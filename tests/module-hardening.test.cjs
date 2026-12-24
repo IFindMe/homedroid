@@ -141,6 +141,7 @@ test('first-visitor wizards declare a setup notice and nothing else does', () =>
   assert.deepEqual(flagged, ['affine', 'homeassistant', 'immich', 'jellyfin', 'romm', 'seerr', 'ytptube']);
   assert.deepEqual(flagged, ['gitea', 'homeassistant', 'immich', 'jellyfin', 'romm', 'seerr', 'ytptube']);
   assert.deepEqual(flagged, ['gramps', 'homeassistant', 'immich', 'jellyfin', 'romm', 'seerr', 'ytptube']);
+  assert.deepEqual(flagged, ['homeassistant', 'immich', 'jellyfin', 'romm', 'seerr', 'termix', 'ytptube']);
   for (const a of catalog) assert.ok(a.setupNotice === undefined || a.setupNotice === true, a.id);
 });
 

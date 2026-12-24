@@ -597,6 +597,8 @@
     <string name="apps_gitea_resource_note">閒置時約 100 MB；複製、打包或提供大型儲存庫時會占用一個核心一段時間。</string>
     <string name="apps_gramps_description">自架的家譜網頁應用程式，用於你的 Gramps 家族樹。瀏覽並編輯人物、家族、事件與媒體，附互動式圖表與地圖。第一次造訪時會建立擁有者帳號，並可匯入 Gramps XML 檔案。</string>
     <string name="apps_gramps_resource_note">閒置時約 350 MB（兩個網頁 worker）；匯入、匯出或產生報告時會占用一個核心一段時間。</string>
+    <string name="apps_termix_description">自架的伺服器管理工具，提供 SSH 終端機、檔案管理員、遠端桌面與其他外掛工具。第一次造訪時會建立管理員帳號。</string>
+    <string name="apps_termix_resource_note">閒置時約 180 MB；外掛程序會視需要啟動，終端機工作階段或檔案傳輸時 CPU 用量會增加。</string>
     <string name="settings_repeater_unsupported">這支手機不支援訊號延伸器所需的 Wi-Fi Direct 功能</string>
     <string name="settings_repeater_error">無法建立 Wi-Fi 網路。請查看服務記錄以瞭解詳細資訊。</string>
     <string name="module_audiobookshelf_description">串流播放有聲書與 Podcast，並在各裝置間同步收聽進度。</string>

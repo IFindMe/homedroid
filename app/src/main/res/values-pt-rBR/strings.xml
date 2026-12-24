@@ -591,6 +591,8 @@
     <string name="apps_gitea_resource_note">Cerca de 100 MB ocioso; clonar, empacotar ou servir repositórios grandes usa um núcleo por um tempo.</string>
     <string name="apps_gramps_description">Aplicativo web de genealogia auto-hospedado para sua árvore familiar do Gramps. Navegue e edite pessoas, famílias, eventos e mídias, com gráficos e mapas interativos. A primeira visita cria a conta do proprietário e pode importar um arquivo XML do Gramps.</string>
     <string name="apps_gramps_resource_note">Cerca de 350 MB ocioso com dois workers web; importar, exportar ou gerar relatórios usa um núcleo por um tempo.</string>
+    <string name="apps_termix_description">Gerenciador de servidores auto-hospedado com terminais SSH, gerenciador de arquivos, área de trabalho remota e outras ferramentas em plugins. A primeira visita cria a conta de administrador.</string>
+    <string name="apps_termix_resource_note">Cerca de 180 MB ocioso; os processos de plugins iniciam sob demanda, e sessões de terminal ou transferências de arquivos usam mais CPU.</string>
     <string name="settings_repeater_unsupported">Este celular não oferece o Wi-Fi Direct necessário para o repetidor</string>
     <string name="settings_repeater_error">Não foi possível criar a rede Wi-Fi. Consulte o log do serviço para ver os detalhes.</string>
     <string name="module_audiobookshelf_description">Ouça audiolivros e podcasts e sincronize o progresso da reprodução entre dispositivos.</string>

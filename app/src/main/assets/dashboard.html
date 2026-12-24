@@ -3843,6 +3843,7 @@ const MODULE_LOGOS = new Set([
   'adguard', 'audiobookshelf', 'brightbean', 'filex', 'fireshare', 'homeassistant', 'immich', 'jellyfin', 'mosquitto',
   'node-red', 'opencode', 'opentubex-sync', 'prowlarr', 'qbittorrent', 'radarr', 'romm', 'runwisp', 'seerr', 'sonarr', 'stalwart', 'syncthing',
   'tailscale', 'vaultwarden', 'ytptube',
+  'tailscale', 'termix', 'vaultwarden', 'ytptube',
 ]);
 const MODULE_GLYPHS = new Map([
   ['ai', 'sparkle'], ['aria2', 'download'], ['camera', 'camera'], ['n8n', 'flow'], ['network', 'net'],
@@ -4027,6 +4028,11 @@ const localizedModules = {
     'pt-BR': {description: 'Aplicativo web de genealogia auto-hospedado para sua árvore familiar do Gramps. Navegue e edite pessoas, famílias, eventos e mídias, com gráficos e mapas interativos. A primeira visita cria a conta do proprietário e pode importar um arquivo XML do Gramps.', note: 'Cerca de 350 MB ocioso com dois workers web; importar, exportar ou gerar relatórios usa um núcleo por um tempo.'},
     ar: {description: 'تطبيق نسب مستضاف ذاتيًا لشجرة عائلتك في Gramps. تصفّح وحرّر الأشخاص والعائلات والأحداث والوسائط، مع مخططات وخرائط تفاعلية. تُنشئ الزيارة الأولى حساب المالك ويمكنها استيراد ملف Gramps XML.', note: 'نحو 350 MB في وضع الخمول مع عاملي ويب؛ ويستهلك الاستيراد أو التصدير أو إنشاء التقارير نواة معالجة لبعض الوقت.'},
     ru: {description: 'Самостоятельно размещённое веб-приложение для генеалогии вашего семейного дерева Gramps. Просматривайте и редактируйте людей, семьи, события и медиафайлы с интерактивными схемами и картами. Первый визит создаёт учётную запись владельца и позволяет импортировать файл Gramps XML.', note: 'Около 350 MB в простое с двумя веб-воркерами; импорт, экспорт или создание отчётов на время занимают одно ядро.'},
+  termix: {
+    en: {description: 'Self-hosted server manager with SSH terminals, a file manager, remote desktop and other plugin tools. The first visit creates the administrator account.', note: 'About 180 MB idle; plugin processes start on demand, and terminal sessions or file transfers use more CPU.'},
+    'pt-BR': {description: 'Gerenciador de servidores auto-hospedado com terminais SSH, gerenciador de arquivos, área de trabalho remota e outras ferramentas em plugins. A primeira visita cria a conta de administrador.', note: 'Cerca de 180 MB ocioso; os processos de plugins iniciam sob demanda, e sessões de terminal ou transferências de arquivos usam mais CPU.'},
+    ar: {description: 'مدير خوادم مستضاف ذاتيًا مع طرفيات SSH ومدير ملفات وسطح مكتب بعيد وأدوات أخرى على شكل إضافات. تُنشئ الزيارة الأولى حساب المسؤول.', note: 'نحو 180 MB في وضع الخمول؛ تبدأ عمليات الإضافات عند الحاجة، وتستهلك جلسات الطرفية أو نقل الملفات مزيدًا من المعالج.'},
+    ru: {description: 'Самостоятельно размещённый менеджер серверов с SSH-терминалами, файловым менеджером, удалённым рабочим столом и другими инструментами-плагинами. Первый визит создаёт учётную запись администратора.', note: 'Около 180 MB в простое; процессы плагинов запускаются по мере необходимости, а сеансы терминала или передача файлов нагружают процессор сильнее.'},
   },
 };
 const APP_LOGIN_COPY = {

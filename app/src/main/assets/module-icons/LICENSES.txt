@@ -2162,10 +2162,18 @@ The Gitea logo (public/assets/img/logo.png) belongs to the Gitea project and
 its contributors, and is used under the MIT License. The full license text is
 reproduced above.
 Gramps Web
-==========
 
 GNU Affero General Public License v3.0
 
 The Gramps Web icon (images/icon192.png) belongs to the Gramps Web project and
 its contributors, and is used under the GNU Affero General Public License,
 version 3. The full license text is reproduced above.
+=======
+Termix
+======
+
+Apache License 2.0
+
+The Termix name, logo and icon (public/icon.png) belong to the Termix project
+and its contributors, and are used under the Apache License, Version 2.0. The
+full license text is reproduced above under "Home Assistant, Node-RED".

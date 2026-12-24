@@ -133,6 +133,7 @@ ssh -p 8022 <phone-ip> torrent list        # 查看進度
 | Immich | 0.8–1.5 GB | 上傳後建立縮圖和轉影片會使用多個核心；臉部與物件辨識關閉 |
 | Home Assistant | 300–500 MB | 依整合項目而異 |
 | AFFiNE | 350–600 MB | 資料庫與快取閒置時約 370 MB；編輯與匯入內容時 CPU 用量增加 |
+| Termix | 150–350 MB | 閒置時約 180 MB；外掛程序會視需要啟動，終端機工作階段或檔案傳輸時 CPU 用量增加 |
 | Minecraft（Paper） | 最多 1 GB Java Heap，另加 Java 用量 | 產生世界時 CPU 用量較高 |
 
 Homedroid 本身約使用 75 MB。一般來說，3 GB RAM 的手機可舒適執行檔案伺服器、Jellyfin、qBittorrent 和幾項小型服務；整套媒體自動化建議 4 GB；Immich 或本機 AI 建議 6 GB 以上。Android 記憶體不足時會關閉背景應用程式，請預留空間。

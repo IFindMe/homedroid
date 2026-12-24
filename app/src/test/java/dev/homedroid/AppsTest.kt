@@ -374,6 +374,21 @@ class AppsTest {
         assertEquals("/docker-entrypoint.sh", grampsServer.run!!.first())
         assertTrue(grampsServer.run!!.joinToString(" ").contains("-b 0.0.0.0:8093"))
         assertTrue(grampsServer.binds.contains("@storage" to "/app/media"))
+        val termix = byId.getValue("termix")
+        assertEquals(8092, termix.port)
+        assertTrue(termix.setupNotice)
+        assertEquals(listOf("arm64", "amd64"), termix.arches)
+        assertEquals("oci", termix.update.kind)
+        assertEquals("ghcr.io/termix-ssh/termix:26.12.2", termix.images["server"])
+        assertNull(termix.storagePath)
+        assertEquals(listOf("server"), termix.services.map { it.name })
+        assertEquals(listOf("termix-server"), termix.serviceNames)
+        val termixServer = termix.services.single()
+        assertEquals("8092", termixServer.env["PORT"])
+        assertEquals("/app/data", termixServer.env["DATA_DIR"])
+        assertEquals("1", termixServer.env["TERMIX_PLUGIN_LAUNCHER"])
+        assertEquals(listOf("@data/termix" to "/app/data"), termixServer.binds)
+        assertNull(termixServer.run)
     }
 
     @Test fun omitsUpdateFallsBackToOciOrManual() {

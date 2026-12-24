@@ -41,5 +41,6 @@ class SetupNoticeCoreTest {
         assertEquals(setOf("affine", "homeassistant", "immich", "jellyfin", "romm", "seerr", "ytptube"), flagged)
         assertEquals(setOf("gitea", "homeassistant", "immich", "jellyfin", "romm", "seerr", "ytptube"), flagged)
         assertEquals(setOf("gramps", "homeassistant", "immich", "jellyfin", "romm", "seerr", "ytptube"), flagged)
+        assertEquals(setOf("homeassistant", "immich", "jellyfin", "romm", "seerr", "termix", "ytptube"), flagged)
     }
 }

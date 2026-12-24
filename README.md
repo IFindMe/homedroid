@@ -263,6 +263,7 @@ To use a self-hosted Headscale server instead of Tailscale's own, enter its `htt
 | Gitea | Git hosting for your own repositories, with issues, pull requests and webhooks (64-bit phones) | 8094 |
 | Gramps Web | Genealogy web app for your Gramps family tree, with charts, maps and media (64-bit phones) | 8093 |
 | RunWisp | Cron jobs and long-running services with a web dashboard, terminal UI and REST API (64-bit phones) | 9477 |
+| Termix | Server manager with SSH terminals, a file manager, remote desktop and other plugin tools (64-bit phones) | 8092 |
 | Wi-Fi repeater | Wi-Fi Direct network with HTTP, SOCKS5 and PAC proxies | 8282, 8283, 8284 |
 | Tailscale / Cloudflare Tunnel | Private / public remote access | Service-dependent |
 
@@ -332,6 +333,7 @@ each module card, and the phone app on each app.
 | Gitea | 80–250 MB | medium | About 100 MB idle; cloning, packing or serving large repositories keeps a core busy for a while. |
 | Gramps Web | 300–600 MB | medium | About 350 MB idle with two web workers; importing, exporting or generating reports keeps a core busy for a while. |
 | RunWisp | 30–60 MB | low | About 30 MB with no jobs running; each job or service adds its own process, and live log streaming adds a little more. |
+| Termix | 150–350 MB | medium | About 180 MB idle; plugin processes start on demand, and terminal sessions or file transfers use more CPU. |
 
 Homedroid itself takes about 75 MB. As a rule of thumb, a phone with 3 GB of RAM runs the file
 server, Jellyfin, qBittorrent and a few small services comfortably. Add the whole media
@@ -700,6 +702,18 @@ password under **Connection details** on the RunWisp card. Define jobs and servi
 beside it, so everything survives restarts and updates. It binds to loopback only: reach it
 through the dashboard, Tailscale or a private domain. The upstream update check is off, since
 Homedroid updates the module itself.
+## Server management (Termix)
+
+Install **Termix** on a 64-bit phone for a self-hosted server manager: SSH terminals, a file
+manager, remote desktop and many more tools are plugins you turn on or off. Open port **8092**
+(the phone's web server already uses 8080) and create the administrator account on the first
+visit; the card shows a notice until you dismiss it. It runs its own nginx and Node backend, and
+everything it keeps (database, keys, plugins, uploads) lives in the module's data folder, so it
+survives restarts and updates. Plugins bundled in the image work offline; the plugin store needs
+network access. Within the phone's shared Linux environment the plugin sandbox runs plugins as
+the module's own user instead of separate Linux users, so treat installed plugins as one trust
+boundary. Keep Termix on a trusted network or reach it over HTTPS through **Domains** or a
+tunnel, and leave about 900 MB free for the image.
 
 ## Jellyfin, Immich and home automation
 
