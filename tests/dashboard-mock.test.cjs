@@ -137,7 +137,7 @@ test('mock serves bundled module logo PNGs on the dashboard origin', async t => 
 });
 test('mock reads every dashboard page with Kotlin-shaped fixtures and independent phones', async t => {
   const f = await fixture(t);
-  for (const route of ['status', 'overview', 'settings', 'modules', 'deploys', 'services', 'job', 'files', 'files/media', 'files/transfers', 'ssh/keys', 'ssh/sessions', 'ssh/history', 'ai', 'ai/routines', 'ai/briefs', 'network', 'network/enabled', 'camera', 'camera/audio', 'cluster', 'backups', 'update', 'tailscale']) {
+  for (const route of ['status', 'overview', 'settings', 'modules', 'deploys', 'services', 'job', 'files', 'files/media', 'files/transfers', 'ssh/keys', 'ssh/sessions', 'ssh/history', 'ai', 'ai/routines', 'ai/briefs', 'camera', 'camera/audio', 'cluster', 'backups', 'update', 'tailscale']) {
     const r = await f.request(route); assert.equal(r.status, 200, route); assert.ok(r.data, route);
   }
   const overview = (await f.request('overview')).data;
@@ -743,15 +743,9 @@ test('mock camera provides decodable media, state transitions, audio chunks and 
   assert.equal((await f.request('camera/audio')).data.running, true);
   await f.request('camera/microphone/stop', 'POST'); assert.equal((await f.request('camera')).data.files.length, 5);
 });
-test('mock network jobs, AI streaming/downloads/routines and deployments complete', async t => {
+test('mock AI streaming/downloads/routines and deployments complete', async t => {
   const f = await fixture(t);
   const {waitFor} = f;
-  assert.equal((await f.request('network/run/http', 'POST', {url: 'https://example.com'})).status, 200);
-  const http = await waitFor('network', data => data.jobs[0]?.result);
-  assert.equal(http.jobs[0].result.Status, 200);
-  assert.equal((await f.request('network/run/ping', 'POST', {host: 'denied'})).status, 200);
-  const ping = await waitFor('network', data => data.jobs.some(j => j.kind === 'ping' && !j.running));
-  assert.equal(ping.jobs.find(j => j.kind === 'ping').tcpFallback, true);
   const ai = (await f.request('ai')).data;
   const chat = await fetch(f.base + '/api/ai/chat', {method: 'POST', headers: {Authorization: 'Bearer demo', 'Content-Type': 'application/json'}, body: JSON.stringify({model: ai.models[0].id, messages: [{role: 'user', content: 'Hello'}]})});
   assert.equal(chat.headers.get('content-type'), 'text/event-stream'); assert.match(await chat.text(), /data: \[DONE\]/);

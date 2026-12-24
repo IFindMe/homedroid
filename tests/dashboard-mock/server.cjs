@@ -17,7 +17,7 @@ const CSP = "default-src 'self'; img-src 'self' blob:; style-src 'self' 'unsafe-
 const MIME = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.wav': 'audio/wav', '.webm': 'video/webm'};
 // Direct links: a dashboard menu is also served on its own path (mirrors DirectLinksCore.kt).
 // "mcp" is left out because /mcp belongs to MCP clients, not to a dashboard page.
-const TAB_PATHS = ['overview', 'modules', 'deploys', 'mail', 'files', 'databases', 'documents', 'network',
+const TAB_PATHS = ['overview', 'modules', 'deploys', 'mail', 'files', 'databases', 'documents',
   'domains', 'request-logs', 'ddns', 'firewall', 'port-forwarding', 'repeater', 'camera', 'cameras', 'cluster', 'desktop', 'battery', 'backups', 'ai', 'ssh', 'settings'];
 const isTabPath = pathname => TAB_PATHS.includes(pathname.replace(/\/$/, '').slice(1));
 const fail = (code, message) => { throw Object.assign(new Error(message), {code}); };
@@ -124,7 +124,7 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
       return job(p, `Moving ${to.def.name}`, () => { to.installed = to.enabled = true; from.enabled = false; if (b.removeSource) from.installed = false; });
     }
     const core = F.CORE.find(c => c.id === id);
-    if (core || ['ai', 'camera', 'network'].includes(id)) {
+    if (core || ['ai', 'camera'].includes(id)) {
       if (!['enable', 'disable'].includes(action)) fail(400, 'Built-in modules can only be enabled or disabled');
       const on = action === 'enable';
       if (core) {
@@ -404,40 +404,6 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
       p.routineRunning = r.id;
       later(() => { p.routineRunning = null; r.lastRun = Date.now(); r.lastError = null; p.briefs.unshift({id: F.hex(8), routine: r.id, name: r.name, time: Date.now(), seconds: 2, model: r.model, where: 'local', text: '**Demo brief:** Your phone is online. Check Modules for services that need attention.', delivery: {}}); });
       return send(res, ok);
-    }
-    return false;
-  }
-  function networkRoute(p, s, method, b, res) {
-    const n = p.network, action = s.join('/');
-    if (method === 'GET' && action === 'enabled') return send(res, {enabled: n.enabled});
-    if (method === 'GET' && !action) {
-      if (n.serverUntil < Date.now() && n.jobs.server) n.jobs.server.running = false;
-      return send(res, F.networkJson(p));
-    }
-    if (!n.enabled) fail(409, 'Turn on Network tools in Modules first');
-    if (method !== 'POST') return false;
-    if (action === 'discover') {
-      n.discovery.running = true; n.discovery.started = Date.now();
-      later(() => { if (!n.discovery.running) return; n.discovery.running = false; n.discovery.devices = [
-        {ip: '192.168.1.1', name: 'Home router', sources: ['ssdp', 'tcp'], ports: [80, 443], lastSeen: Date.now()},
-        {ip: '192.168.1.10', name: 'Living room NAS', sources: ['mdns', 'tcp'], ports: [22, 443, 5000], lastSeen: Date.now()},
-        {ip: '192.168.1.40', name: 'Gaming PC', sources: ['tcp'], ports: [3389], lastSeen: Date.now() - 86400000}]; }); return send(res, ok);
-    }
-    if (action === 'discover/cancel') { n.discovery.running = false; return send(res, ok); }
-    if (action === 'server') { n.serverUntil = Date.now() + 15000; n.jobs.server = {kind: 'server', running: !!b.enabled, cancelled: false, output: b.enabled ? 'Server listening on 5201\nWaiting for a demo client…' : 'Server stopped', error: null}; return send(res, ok); }
-    if (s[0] === 'cancel') { const j = need(n.jobs[s[1]]); j.running = false; j.cancelled = true; return send(res, ok); }
-    if (s[0] === 'run' && ['ping', 'tcp', 'traceroute', 'dns', 'scan', 'http', 'whois', 'iperf', 'speed'].includes(s[1])) {
-      const kind = s[1]; if (n.jobs[kind]?.running) fail(409, 'Tool is already running');
-      if (kind !== 'speed' && !String(b.host || b.url || '').trim()) fail(400, 'Enter a host or URL');
-      const j = n.jobs[kind] = {kind, running: true, cancelled: false, output: `Starting ${kind} (simulated)\n`, error: null, tcpFallback: false, result: null};
-      later(() => {
-        if (j.cancelled) return; j.running = false;
-        const outputs = {ping: '4 packets transmitted, 4 received, 0% packet loss\nrtt min/avg/max = 1.2/2.1/3.4 ms', tcp: 'Connected to port ' + (b.port || 443) + ' in 2.4 ms', traceroute: '1 192.168.1.1  1.4 ms\n2 10.10.0.1  5.2 ms\n3 destination  12.1 ms', dns: 'example.com. 300 IN A 93.184.215.14', scan: '22/tcp open ssh\n80/tcp open http\n443/tcp open https', http: 'HTTP/2 200\nserver: demo\ncontent-type: text/html', whois: 'Domain Name: EXAMPLE.COM\nRegistry: IANA (simulated)', iperf: '[SUM] sender 412 Mbits/sec\n[SUM] receiver 398 Mbits/sec', speed: 'Download 92.4 Mbps; upload 24.8 Mbps; connection latency 12 ms'};
-        j.output += outputs[kind];
-        if (kind === 'http') j.result = {Status: 200, DNS: .004, Connect: .012, TLS: .024, FirstByte: .055, Total: .082, certExpiry: '2027-05-01'};
-        if (kind === 'iperf') j.result = {sentMbps: 412, receivedMbps: 398};
-        if (kind === 'ping' && b.host === 'denied') { j.error = 'Operation not permitted'; j.tcpFallback = true; j.output = 'This phone does not allow ping from apps.'; }
-      }); return send(res, ok);
     }
     return false;
   }
@@ -858,7 +824,6 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
     if (s[0] === 'files' && filesRoute(p, s.slice(1), method, b, raw, req, res, url) !== false) return;
     if (s[0] === 'camera' && await cameraRoute(p, s.slice(1), method, b, req, res, url) !== false) return;
     if (s[0] === 'ai' && aiRoute(p, s.slice(1), method, b, req, res) !== false) return;
-    if (s[0] === 'network' && networkRoute(p, s.slice(1), method, b, res) !== false) return;
     if (action === 'terminal' && method === 'GET') return send(res, {error: 'WebSocket upgrade required'}, 426);
     unknown(req, res);
   }

@@ -227,7 +227,6 @@ function createPhone({id, name, model, ips, variant = 'self', online = true, and
         delivery: {speak: 'sent', ntfy: 'sent'}},
       {id: String(now() - 3 * DAY), routine: 'm8k2q2', name: 'Inbox skim', time: now() - 3 * DAY, seconds: 4, error: 'IMAP login failed: authentication failed'},
     ] : [],
-    network: {enabled: self, installing: false, jobs: {}, discovery: {running: false, devices: [], started: 0}, serverUntil: 0},
     camera: {
       cameras: [
         {id: '0', name: 'Back camera (0)', flash: true, rotation: 90, front: false},
@@ -509,8 +508,6 @@ function modules(p) {
     port: 0, kind: 'core', installed: true, enabled: p.cameraEnabled, state: p.cameraEnabled ? 'ready' : 'needs phone setup'});
   core.push({id: 'ai', name: 'AI', description: 'Chat and an OpenAI-compatible API for your other apps, with models on this phone or cloud services you connect.',
     port: 8090, kind: 'core', installed: true, enabled: p.ai.enabled, state: p.ai.enabled ? 'running' : 'stopped'});
-  core.push({id: 'network', name: 'Network tools', description: 'Phone network, device discovery, DNS, TCP scans and speed tests.',
-    port: 0, kind: 'core', installed: true, enabled: p.network.enabled, state: p.network.installing ? 'installing' : p.network.enabled ? 'ready' : 'stopped'});
   const apps = p.apps.map(a => {
     const def = a.def;
     const shared = def.storage?.shared ? p.apps.filter(x => x !== a && x.installed && x.def.storage?.shared === def.storage.shared).map(x => x.def.name) : [];
@@ -892,20 +889,6 @@ function maskUrl(url) {
   const rest = (u.pathname && u.pathname !== '/') || u.search || u.hash || u.username || u.password;
   return u.protocol + '//' + u.host + (rest ? '/…' : '');
 }
-function networkJson(p) {
-  const n = p.network;
-  return {
-    enabled: n.enabled,
-    interfaces: [{name: 'lo', addresses: ['::1/128', '127.0.0.1/8']}, {name: 'wlan0', addresses: [`fe80::a8b3:${p.id.length}ff:fe21:9c4d/64`, ...p.ips.map(ip => ip + '/24')]},
-      {name: 'rmnet_data2', addresses: ['10.140.22.9/30']}],
-    ssid: p.variant === 'self' ? 'Home WiFi 5G' : 'Home WiFi', gateway: ['192.168.1.1'], dns: ['192.168.1.1', '1.1.1.1'],
-    metrics: sampleMetrics(p),
-    discovery: {running: n.discovery.running, devices: n.discovery.devices.map(x => ({ip: x.ip, name: x.name, sources: x.sources, ports: x.ports, lastSeen: x.lastSeen, found: x.lastSeen >= n.discovery.started}))},
-    jobs: Object.values(n.jobs).sort((a, b) => a.kind.localeCompare(b.kind)).map(j => ({kind: j.kind, running: j.running, cancelled: j.cancelled,
-      output: j.output, result: j.result ?? null, error: j.error, tcpFallback: j.tcpFallback})),
-  };
-}
-
 function cameraJson(p) {
   const c = p.camera;
   return {armed: c.armed, busy: c.busy, recording: c.recording, selected: c.live ? null : c.selected, torch: c.torch, live: c.live,
@@ -1018,6 +1001,6 @@ module.exports = {
   status, ALPINE_REFUSED, alpineMigration, services, serviceList, daemon, modules, job, diagnostics, deploys, deployJson, settings, logs, tailscaleJson,
   minecraftServer, minecraftState, minecraftLoad, minecraftVersions, MINECRAFT_PRESETS, PAPER_VERSIONS, paperJavaForVersion,
   tailscaleServeRoutes, tailscaleRouteConflicts, saveAppRoutes, FUNNEL_PORTS,
-  aiJson, aiModels, aiAlias, routinesJson, briefingOptions, nextRun, rootJson, ROOT_MOCK, ROOT_FEATURE_IDS, maskUrl, networkJson, cameraJson, cameraState, updateJson,
+  aiJson, aiModels, aiAlias, routinesJson, briefingOptions, nextRun, rootJson, ROOT_MOCK, ROOT_FEATURE_IDS, maskUrl, cameraJson, cameraState, updateJson,
   frame, pcm, wav, crc32, serviceNames,
 };

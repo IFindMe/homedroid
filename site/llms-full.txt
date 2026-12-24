@@ -119,7 +119,6 @@ Wi-Fi repeater: HTTP/HTTPS proxy 8282, PAC 8283, SOCKS5 8284 on the Wi-Fi Direct
 Cluster: mutual TLS on 8801. Pair phones, manage services, move apps/data and copy files. No automatic general app failover.
 Homedroid Desktop: local control page 127.0.0.1:8891, MJPEG stream /stream. The computer connects to the phone on 8800.
 USB/SD NAS: browser files and SFTP; USB OTG and storage permission as needed. Databases stay on internal storage. FAT32 cannot hold files over 4 GB; Android 10 removable app folders are deleted on uninstall.
-Network tools: discovery, ping, traceroute, DNS, nmap, HTTP checks, whois, iperf3 and internet speed tests. No live packet capture without root.
 Remote access: Tailscale private access or Cloudflare Tunnel public HTTPS. Both work behind CGNAT without router port forwarding.
 
 ## Setup

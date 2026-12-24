@@ -12,7 +12,7 @@ const ids = Object.keys(res).filter(k => !k.startsWith('_'));
 
 // Built-in modules: the Core(...) list plus the ones Dashboard.modules() adds by hand.
 const coreIds = [...dashboardKt.matchAll(/Core\("([a-z]+)"/g)].map(m => m[1])
-  .concat([...dashboardKt.matchAll(/core\.put\(JSONObject\(\)\.put\("id", "([a-z]+)"\)/g)].map(m => m[1]), 'network');
+  .concat([...dashboardKt.matchAll(/core\.put\(JSONObject\(\)\.put\("id", "([a-z]+)"\)/g)].map(m => m[1]));
 
 test('every module has an estimate, and nothing else does', () => {
   const modules = [...new Set([...coreIds, ...catalog.map(a => a.id)])].sort();

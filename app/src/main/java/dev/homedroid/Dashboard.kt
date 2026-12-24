@@ -29,7 +29,6 @@ class Dashboard(private val ctx: Context) {
     // Room for live views and downloads forwarded to other phones, which hold a thread each.
     private val http = Http(cfg.dashboardPort, threads = 32, handler = ::handle)
     private val cluster = Cluster(ctx) { r, peer -> route(r, peer) }
-    private val network = NetworkTools(ctx, paths)
     private val ai = Ai(ctx)
     private val mail = Mail(cfg, apps, alpine)
     private val repeater = WifiRepeater.get(ctx)
@@ -67,7 +66,6 @@ class Dashboard(private val ctx: Context) {
         portForwards.stop()
         ddns.stop()
         ai.stop()
-        network.stop()
         databases.close()
         domains.stop()
         cluster.stop()
@@ -230,7 +228,6 @@ class Dashboard(private val ctx: Context) {
             seg.firstOrNull() == "mail" -> mail.handle(r, seg.drop(1))
             seg.firstOrNull() == "repeater" -> repeater.handle(r, seg.drop(1))
             seg.firstOrNull() == "mcp" -> mcp.api(r, seg.drop(1), peer != null)
-            seg.firstOrNull() == "network" -> network.handle(r, seg.drop(1))
             seg.firstOrNull() == "ddns" -> ddns.handle(r, seg.drop(1))
             seg.firstOrNull() == "backups" -> backups.handle(r, seg.drop(1))
             seg.firstOrNull() == "domains" -> domains.handle(r, seg.drop(1))
@@ -504,7 +501,6 @@ class Dashboard(private val ctx: Context) {
             .put("description", "Share this phone's internet over its own Wi-Fi network (Wi-Fi Direct) through built-in HTTP and SOCKS5 proxies. No root; devices set a proxy.")
             .put("port", RepeaterCore.HTTP_PORT).put("kind", "core").put("installed", true).put("enabled", cfg.repeaterEnabled)
             .put("state", repeater.json().getString("state")))
-        core.put(network.module())
         // Typical memory and CPU use, shown on each module card.
         val resources = ModuleResources.all(ctx)
         for (list in listOf(core, catalog)) for (i in 0 until list.length()) {
@@ -802,10 +798,6 @@ class Dashboard(private val ctx: Context) {
     }
 
     private fun moduleAction(id: String, action: String, r: Request): Response {
-        if (id == "network") {
-            if (action !in setOf("enable", "disable")) return Response.error(400, "Network tools can only be turned on or off")
-            return network.enable(action == "enable")
-        }
         if (id == "camera") {
             if (action !in setOf("enable", "disable")) return Response.error(400, "IPCam can only be enabled or disabled")
             cfg.cameraEnabled = action == "enable"
