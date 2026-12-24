@@ -133,7 +133,6 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
         if (wasOn && !on) F.halt(p, core.service, stopMs);
         else if (!wasOn && on) F.bump(p, core.service);
         if (id === 'tailscale') { const {appRoutes, ...safe} = b; Object.assign(p.tailscale, safe); if (appRoutes) saveTailscaleAppRoutes(p, appRoutes); }
-        if (id === 'tunnel' && b.token) p.tunnelToken = b.token;
       }
       else if (id === 'camera') p.cameraEnabled = on;
       else p[id].enabled = on;

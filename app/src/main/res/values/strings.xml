@@ -157,7 +157,6 @@
     <string name="state_retrying">Retrying</string>
     <string name="service_ssh">SSH &amp; SFTP</string>
     <string name="service_web">Web hosting</string>
-    <string name="service_cloudflare">Cloudflare Tunnel</string>
     <string name="service_tailscale">Tailscale</string>
     <string name="service_ai">AI (llama.cpp)</string>
 
@@ -276,7 +275,6 @@
     <string name="settings_repeater">Wi-Fi repeater</string>
     <string name="settings_repeater_network">Repeater network</string>
     <string name="settings_repeater_network_body">Name, passphrase and proxy address</string>
-    <string name="settings_tunnel_body">Reach this phone from the internet</string>
     <string name="settings_dns">App DNS servers</string>
     <string name="settings_dns_body">Fixes app installs that fail with DNS errors</string>
     <string name="settings_all_modules">All modules</string>
@@ -353,8 +351,6 @@
     <string name="settings_repeater_on">On · %1$s · %2$d connected</string>
     <string name="settings_repeater_off_body">Share this phone\'s internet with other devices through a proxy</string>
     <string name="settings_starting">Starting…</string>
-    <string name="settings_tunnel_connected">Connected</string>
-    <string name="settings_tunnel_off">Off</string>
     <string name="settings_automatic">Automatic</string>
     <string name="settings_mcp_off_body">Off · tools for status, logs and apps</string>
     <string name="settings_mcp_on_body">On · http://%1$s:%2$d/mcp</string>
@@ -383,11 +379,6 @@
     <string name="settings_dns_error">Enter up to three IP addresses, like 1.1.1.1, 9.9.9.9</string>
     <string name="settings_dns_auto_saved">Using your network\'s DNS servers</string>
     <string name="settings_dns_saved">Apps now use %1$s</string>
-    <string name="settings_tunnel_sheet_body">Paste your tunnel token to connect; clear it to disconnect.</string>
-    <string name="settings_tunnel_token">Tunnel token</string>
-    <string name="settings_tunnel_support">From Cloudflare Zero Trust → Networks → Tunnels.</string>
-    <string name="settings_tunnel_disconnected">Tunnel disconnected</string>
-    <string name="settings_tunnel_saved">Tunnel token saved</string>
     <string name="settings_tailscale_sheet_body">Without an auth key, use the login link in Control panel → Modules → Tailscale.</string>
     <string name="settings_device_name">Device name</string>
     <string name="settings_auth_key">Auth key (optional)</string>

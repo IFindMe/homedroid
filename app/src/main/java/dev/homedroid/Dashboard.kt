@@ -968,7 +968,6 @@ class Dashboard(private val ctx: Context) {
     private fun coreEnabled(id: String) = when (id) {
         "ssh" -> cfg.sshEnabled
         "web" -> cfg.webEnabled
-        "tunnel" -> cfg.tunnelToken.isNotEmpty() && !cfg.isDisabled("tunnel")
         "tailscale" -> cfg.tailscaleEnabled
         else -> false
     }
@@ -978,12 +977,6 @@ class Dashboard(private val ctx: Context) {
         when (id) {
             "ssh" -> cfg.sshEnabled = on
             "web" -> cfg.webEnabled = on
-            "tunnel" -> {
-                val token = r.json().optString("token").trim()
-                if (token.isNotEmpty()) cfg.tunnelToken = token
-                if (on && cfg.tunnelToken.isEmpty()) return Response.error(400, "a tunnel token is needed")
-                cfg.setDisabled("tunnel", !on)
-            }
             "tailscale" -> {
                 if (on) saveTailscale(r.json())?.let { return it }
                 cfg.tailscaleEnabled = on
@@ -1366,7 +1359,6 @@ class Dashboard(private val ctx: Context) {
         private val CORE = listOf(
             Core("ssh", "SSH & SFTP", "Shell and file transfer, public-key login only.", Config.DEFAULT_SSH_PORT, "sshd"),
             Core("web", "Web hosting", "Caddy web server for ~/www and deployed sites.", 8080, "caddy"),
-            Core("tunnel", "Cloudflare Tunnel", "Publishes services on the internet, no port forwarding.", 0, "cloudflared"),
             Core("tailscale", "Tailscale", "Private access from your own devices, anywhere. No VPN slot or root needed.", 0, "tailscaled"),
         )
     }

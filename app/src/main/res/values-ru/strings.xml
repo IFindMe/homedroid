@@ -161,7 +161,6 @@
     <string name="state_retrying">Повтор</string>
     <string name="service_ssh">SSH и SFTP</string>
     <string name="service_web">Веб-хостинг</string>
-    <string name="service_cloudflare">Cloudflare Tunnel</string>
     <string name="service_tailscale">Tailscale</string>
     <string name="service_ai">ИИ (llama.cpp)</string>
 
@@ -280,7 +279,6 @@
     <string name="settings_repeater">Wi-Fi-ретранслятор</string>
     <string name="settings_repeater_network">Сеть ретранслятора</string>
     <string name="settings_repeater_network_body">Имя, пароль и адрес прокси</string>
-    <string name="settings_tunnel_body">Доступ к этому телефону из интернета</string>
     <string name="settings_dns">DNS-серверы для приложений</string>
     <string name="settings_dns_body">Чинит установку приложений при ошибках DNS</string>
     <string name="settings_all_modules">Все модули</string>
@@ -359,8 +357,6 @@
     <string name="settings_repeater_on">Вкл · %1$s · подключено: %2$d</string>
     <string name="settings_repeater_off_body">Раздавайте интернет телефона другим устройствам через прокси</string>
     <string name="settings_starting">Запуск…</string>
-    <string name="settings_tunnel_connected">Подключено</string>
-    <string name="settings_tunnel_off">Выкл</string>
     <string name="settings_automatic">Автоматически</string>
     <string name="settings_mcp_off_body">Выкл · инструменты для статуса, журналов и приложений</string>
     <string name="settings_mcp_on_body">Вкл · http://%1$s:%2$d/mcp</string>
@@ -389,11 +385,6 @@
     <string name="settings_dns_error">Введите до трёх IP-адресов, например 1.1.1.1, 9.9.9.9</string>
     <string name="settings_dns_auto_saved">Используются DNS-серверы вашей сети</string>
     <string name="settings_dns_saved">Приложения теперь используют %1$s</string>
-    <string name="settings_tunnel_sheet_body">Вставьте токен туннеля для подключения; очистите, чтобы отключиться.</string>
-    <string name="settings_tunnel_token">Токен туннеля</string>
-    <string name="settings_tunnel_support">Из Cloudflare Zero Trust → Networks → Tunnels.</string>
-    <string name="settings_tunnel_disconnected">Туннель отключён</string>
-    <string name="settings_tunnel_saved">Токен туннеля сохранён</string>
     <string name="settings_tailscale_sheet_body">Без ключа авторизации используйте ссылку входа в Панели управления → Модули → Tailscale.</string>
     <string name="settings_device_name">Имя устройства</string>
     <string name="settings_auth_key">Ключ авторизации (необязательно)</string>

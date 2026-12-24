@@ -155,7 +155,6 @@
     <string name="state_retrying">重試中</string>
     <string name="service_ssh">SSH 與 SFTP</string>
     <string name="service_web">網站代管</string>
-    <string name="service_cloudflare">Cloudflare Tunnel</string>
     <string name="service_tailscale">Tailscale</string>
     <string name="service_ai">AI（llama.cpp）</string>
 
@@ -274,7 +273,6 @@
     <string name="settings_repeater">Wi-Fi 訊號延伸器</string>
     <string name="settings_repeater_network">延伸器網路</string>
     <string name="settings_repeater_network_body">名稱、密碼片語與 Proxy 位址</string>
-    <string name="settings_tunnel_body">從網際網路連線至這支手機</string>
     <string name="settings_dns">應用程式 DNS 伺服器</string>
     <string name="settings_dns_body">修正常因 DNS 錯誤而失敗的應用程式安裝</string>
     <string name="settings_all_modules">所有模組</string>
@@ -350,8 +348,6 @@
     <string name="settings_repeater_on">已啟用 · %1$s · %2$d 台裝置已連線</string>
     <string name="settings_repeater_off_body">透過 Proxy 將這支手機的網際網路連線分享給其他裝置</string>
     <string name="settings_starting">啟動中…</string>
-    <string name="settings_tunnel_connected">已連線</string>
-    <string name="settings_tunnel_off">已關閉</string>
     <string name="settings_automatic">自動</string>
     <string name="settings_mcp_off_body">已關閉 · 狀態、記錄與應用程式工具</string>
     <string name="settings_mcp_on_body">已啟動 · http://%1$s:%2$d/mcp</string>
@@ -380,11 +376,6 @@
     <string name="settings_dns_error">請輸入最多三個 IP 位址，例如 1.1.1.1、9.9.9.9</string>
     <string name="settings_dns_auto_saved">使用網路的 DNS 伺服器</string>
     <string name="settings_dns_saved">應用程式現在使用 %1$s</string>
-    <string name="settings_tunnel_sheet_body">貼上通道權杖以連線；清除權杖即可中斷連線。</string>
-    <string name="settings_tunnel_token">通道權杖</string>
-    <string name="settings_tunnel_support">位置：Cloudflare Zero Trust → Networks → Tunnels。</string>
-    <string name="settings_tunnel_disconnected">通道已中斷連線</string>
-    <string name="settings_tunnel_saved">通道權杖已儲存</string>
     <string name="settings_tailscale_sheet_body">若沒有驗證金鑰，請使用網頁控制台 **Modules → Tailscale** 中的登入連結。</string>
     <string name="settings_device_name">裝置名稱</string>
     <string name="settings_auth_key">驗證金鑰（選填）</string>

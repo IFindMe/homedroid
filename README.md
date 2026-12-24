@@ -262,7 +262,7 @@ On Tailscale's own server, an app's HTTPS address can also be set to **Service**
 | RunWisp | Cron jobs and long-running services with a web dashboard, terminal UI and REST API (64-bit phones) | 9477 |
 | Termix | Server manager with SSH terminals, a file manager, remote desktop and other plugin tools (64-bit phones) | 8092 |
 | Wi-Fi repeater | Wi-Fi Direct network with HTTP, SOCKS5 and PAC proxies | 8282, 8283, 8284 |
-| Tailscale / Cloudflare Tunnel | Private / public remote access | Service-dependent |
+| Tailscale | Private remote access | Service-dependent |
 
 Nothing you turn off needs to keep running. A foreground service supervises enabled processes,
 restarts failures with backoff, and keeps logs. Start-on-boot is optional.
@@ -289,7 +289,6 @@ each module card, and the phone app on each app.
 |---|---|---|---|
 | SSH & SFTP | about 10 MB | low | A little more while copying files over SFTP. |
 | Web hosting (Caddy) | 40–60 MB | low | Grows with traffic to your sites. |
-| Cloudflare Tunnel | 30–60 MB | low | Grows with the traffic it carries. |
 | Tailscale | 40–80 MB | medium | Encrypts traffic in software, so large transfers keep a core busy. |
 | IPCam | 50–120 MB | medium | Only while streaming or recording. Uses more battery and warms the phone. |
 | Local AI (llama.cpp) | model size + 0.3–1 GB | high | Every core while it answers, nothing in between. A 1.5B model needs about 1.5 GB in all, a 3B model about 2.5 GB. |

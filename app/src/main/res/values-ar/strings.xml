@@ -166,7 +166,6 @@
     <!-- \u200F (right-to-left mark) makes the pair read "SSH and SFTP" from the right. -->
     <string name="service_ssh">\u200FSSH وSFTP</string>
     <string name="service_web">استضافة الويب</string>
-    <string name="service_cloudflare">Cloudflare Tunnel</string>
     <string name="service_tailscale">Tailscale</string>
     <string name="service_ai">الذكاء الاصطناعي (llama.cpp)</string>
 
@@ -285,7 +284,6 @@
     <string name="settings_repeater">مكرّر Wi-Fi</string>
     <string name="settings_repeater_network">شبكة المكرّر</string>
     <string name="settings_repeater_network_body">الاسم وعبارة المرور وعنوان الوكيل (proxy)</string>
-    <string name="settings_tunnel_body">الوصول إلى هذا الهاتف من الإنترنت</string>
     <string name="settings_dns">خوادم DNS للتطبيقات</string>
     <string name="settings_dns_body">يحل مشكلة فشل تثبيت التطبيقات بسبب أخطاء DNS</string>
     <string name="settings_all_modules">كل الوحدات</string>
@@ -366,8 +364,6 @@
     <string name="settings_repeater_on">يعمل · %1$s · المتصلون: %2$d</string>
     <string name="settings_repeater_off_body">مشاركة إنترنت هذا الهاتف مع أجهزة أخرى عبر وكيل (proxy)</string>
     <string name="settings_starting">جارٍ البدء…</string>
-    <string name="settings_tunnel_connected">متصل</string>
-    <string name="settings_tunnel_off">متوقف</string>
     <string name="settings_automatic">تلقائي</string>
     <string name="settings_mcp_off_body">متوقف · أدوات للحالة والسجلات والتطبيقات</string>
     <string name="settings_mcp_on_body">يعمل · http://%1$s:%2$d/mcp</string>
@@ -396,11 +392,6 @@
     <string name="settings_dns_error">أدخل حتى ثلاثة عناوين IP، مثل 1.1.1.1, 9.9.9.9</string>
     <string name="settings_dns_auto_saved">تُستخدم خوادم DNS الخاصة بشبكتك</string>
     <string name="settings_dns_saved">التطبيقات تستخدم الآن %1$s</string>
-    <string name="settings_tunnel_sheet_body">الصق رمز النفق للاتصال، وامسحه لقطع الاتصال.</string>
-    <string name="settings_tunnel_token">رمز النفق</string>
-    <string name="settings_tunnel_support">من Cloudflare Zero Trust ثم Networks ثم Tunnels.</string>
-    <string name="settings_tunnel_disconnected">تم قطع اتصال النفق</string>
-    <string name="settings_tunnel_saved">تم حفظ رمز النفق</string>
     <string name="settings_tailscale_sheet_body">بدون مفتاح مصادقة، استخدم رابط تسجيل الدخول في لوحة التحكم ثم Modules ثم Tailscale.</string>
     <string name="settings_device_name">اسم الجهاز</string>
     <string name="settings_auth_key">مفتاح المصادقة (اختياري)</string>

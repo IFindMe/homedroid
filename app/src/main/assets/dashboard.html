@@ -3788,7 +3788,7 @@ const MODULE_GLYPHS = new Map([
   ['ai', 'sparkle'], ['aria2', 'download'], ['camera', 'camera'], ['n8n', 'flow'], ['network', 'net'],
   ['repeater', 'wifi'], ['ssh', 'terminal'], ['tunnel', 'cloud'],
 ]);
-const VIDEO_GUIDES = {tailscale: 'remote-access', tunnel: 'remote-access', adguard: 'adguard', mail: 'mail', stalwart: 'mail', prowlarr: 'media-automation', radarr: 'media-automation', sonarr: 'media-automation', seerr: 'media-automation', ai: 'ai', repeater: 'wifi-repeater', mcp: 'mcp', desktop: 'desktop'};
+const VIDEO_GUIDES = {tailscale: 'remote-access', adguard: 'adguard', mail: 'mail', stalwart: 'mail', prowlarr: 'media-automation', radarr: 'media-automation', sonarr: 'media-automation', seerr: 'media-automation', ai: 'ai', repeater: 'wifi-repeater', mcp: 'mcp', desktop: 'desktop'};
 const videoGuideLink = id => VIDEO_GUIDES[id] ? `<a class="btn ghost sm" href="https://homedroid.seltiv.com/guides/${VIDEO_GUIDES[id]}/" target="_blank" rel="noopener">Video guide</a>` : '';
 let modules = null, modCheckedNode = Symbol();
 function modUpdateTip(u) {
@@ -5115,16 +5115,6 @@ async function toggleMod(b) {
     body = await tailscaleDialog(true);
     if (!body || !await confirmPublicRoutes(body)) return;
   }
-  if (on && x.id === 'tunnel') {
-    const r = await ask({
-      title: 'Turn on Cloudflare Tunnel', confirm: 'Turn on',
-      html: `<div class="hint">In the Cloudflare dashboard, open <b>Zero Trust → Networks → Tunnels</b>, create a <b>Cloudflared</b> tunnel and copy its token (the long string after <span class="mono">--token</span> in the install command). Then add public hostnames pointing to <span class="mono">http://localhost:&lt;port&gt;</span>.</div>
-        <button type="button" class="btn sm" style="align-self:flex-start" data-act="guide" data-id="tunnel">${icon('book')}Open the step-by-step guide</button>`,
-      input: {label: 'Tunnel token (leave empty to keep the saved one)', placeholder: 'eyJhIjoi…', type: 'password'},
-    });
-    if (!r) return;
-    if (r.value) body.token = r.value;
-  }
   b.setAttribute('aria-checked', on); b.disabled = true;
   run(api(`modules/${x.id}/${on ? 'enable' : 'disable'}`, {method: 'POST', body}), `Turning ${on ? 'on' : 'off'} ${x.name}`);
 }
@@ -5427,34 +5417,6 @@ function portTable() {
   return `<table class="ports">${rows.join('')}</table>`;
 }
 const GUIDES = {
-  tunnel: {title: 'Set up Cloudflare Tunnel', steps: [
-    {title: 'What you need', html: () => `
-      <p>Cloudflare Tunnel gives your apps public addresses like <span class="mono">https://media.example.com</span>. The phone connects out to Cloudflare, so it works on mobile data and behind CGNAT, with no port forwarding and HTTPS included.</p>
-      <ul><li>A free ${ext('https://dash.cloudflare.com/sign-up', 'Cloudflare account')}.</li>
-      <li>A domain that uses Cloudflare for DNS (add it under <b>Websites → Add a domain</b> and change its nameservers at your registrar).</li></ul>`},
-    {title: 'Create a tunnel', html: () => `
-      <ol><li>Open ${ext('https://one.dash.cloudflare.com/', 'Cloudflare Zero Trust')} and pick your account. The first time, choose a team name and the Free plan.</li>
-      <li>Go to <b>Networks → Tunnels</b> and click <b>Create a tunnel</b>.</li>
-      <li>Choose <b>Cloudflared</b>, name it (for example <span class="mono">homedroid</span>) and click <b>Save tunnel</b>.</li></ol>`},
-    {title: 'Copy the tunnel token', html: () => `
-      <ol><li>Cloudflare now shows <b>Install and run a connector</b>. Any operating system tab is fine; you won't run the command.</li>
-      <li>Copy the command and keep only the long part after <span class="mono">--token</span>. It starts with <span class="mono">eyJ</span>.</li>
-      <li>Leave the page open; you'll come back to add hostnames.</li></ol>
-      <p class="hint">The token works like a password for the tunnel. If it leaks, open the tunnel in Cloudflare and refresh its token.</p>`},
-    {title: 'Turn it on in Homedroid', img: 'tunnel-on.png', html: () => `
-      <p>In <b>Modules</b>, switch on <b>Cloudflare Tunnel</b>, paste the token and click <b>Turn on</b>.</p>
-      <p>Within a few seconds the module shows <b>running</b>, and in Cloudflare the connector appears and the tunnel turns <b>Healthy</b>. Click <b>Next</b> there.</p>`},
-    {title: 'Publish an app', html: () => `
-      <ol><li>In the tunnel, open <b>Public hostnames</b> (called <b>Published application routes</b> in newer dashboards) and click <b>Add</b>.</li>
-      <li>Pick a subdomain and your domain, for example <span class="mono">media</span> + <span class="mono">example.com</span>.</li>
-      <li>Set the service type to <b>HTTP</b> and the URL to the app's local address:</li></ol>
-      ${portTable()}
-      <p>Save, and the app is live at <span class="mono">https://media.example.com</span> in under a minute. Repeat for each app.</p>`},
-    {title: 'Keep private things private', html: () => `
-      <ul><li>Everything you publish is on the public internet. Use the apps' own logins, and strong passwords.</li>
-      <li>To publish the dashboard (port 8800), put ${ext('https://one.dash.cloudflare.com/', 'Cloudflare Access')} in front of it: <b>Access → Applications → Add an application → Self-hosted</b>, with a policy that allows only your email.</li>
-      <li>SSH (port ${sshPort()}) can't go through a public hostname without Access; for private access to everything, use the <b>Tailscale</b> module instead.</li></ul>`},
-  ]},
   tailscale: {title: 'Set up Tailscale', steps: [
     {title: 'What you get', html: () => `
       <p>Tailscale puts the phone on your private network (your <b>tailnet</b>). From your laptop or other phone you can open every app at <span class="mono">http://homedroid:&lt;port&gt;</span> and SSH to <span class="mono">homedroid</span>, from anywhere, without publishing anything on the internet.</p>
@@ -7400,7 +7362,7 @@ function paintServices(el, d) {
   setHTML($('#ovSvcHead', el), `Services · ${running} of ${services.length} running${crashing ? ' · <span style="color:var(--bad)">some keep crashing</span>' : ''}`);
   // Name each process after the module or deployment it belongs to.
   const owner = {};
-  m.core.forEach(x => owner[{ssh: 'sshd', web: 'caddy', tunnel: 'cloudflared', tailscale: 'tailscaled'}[x.id]] = {name: x.name, port: x.id === 'web' ? x.port : 0});
+  m.core.forEach(x => owner[{ssh: 'sshd', web: 'caddy', tailscale: 'tailscaled'}[x.id]] = {name: x.name, port: x.id === 'web' ? x.port : 0});
   m.apps.forEach(x => (x.services || [x.id]).forEach((svc, i, all) => {
     const locked = !!x.loginSetup?.pending;
     owner[svc] = {name: all.length > 1 ? `${x.name} · ${svc.slice(x.id.length + 1)}` : x.name, port: i === all.length - 1 && x.openable !== false && !locked ? x.port : 0};

@@ -145,10 +145,6 @@ class Config(ctx: Context) {
         get() = prefs.getBoolean("web", true)
         set(v) = prefs.edit().putBoolean("web", v).apply()
 
-    var tunnelToken: String
-        get() = secrets.get("tunnel_token").orEmpty()
-        set(v) = secrets.put("tunnel_token", v)
-
     var tailscaleEnabled: Boolean
         get() = prefs.getBoolean("tailscale", false)
         set(v) = prefs.edit().putBoolean("tailscale", v).apply()

@@ -157,7 +157,6 @@
     <string name="state_retrying">Reintentando</string>
     <string name="service_ssh">SSH &amp; SFTP</string>
     <string name="service_web">Alojamiento web</string>
-    <string name="service_cloudflare">Cloudflare Tunnel</string>
     <string name="service_tailscale">Tailscale</string>
     <string name="service_ai">IA (llama.cpp)</string>
 
@@ -276,7 +275,6 @@
     <string name="settings_repeater">Repetidor Wi-Fi</string>
     <string name="settings_repeater_network">Red del repetidor</string>
     <string name="settings_repeater_network_body">Nombre, contraseña y dirección del proxy</string>
-    <string name="settings_tunnel_body">Accede a este teléfono desde internet</string>
     <string name="settings_dns">Servidores DNS de las apps</string>
     <string name="settings_dns_body">Soluciona las instalaciones de apps que fallan con errores de DNS</string>
     <string name="settings_all_modules">Todos los módulos</string>
@@ -353,8 +351,6 @@
     <string name="settings_repeater_on">Activado · %1$s · %2$d conectados</string>
     <string name="settings_repeater_off_body">Comparte la conexión a internet de este teléfono con otros dispositivos mediante un proxy</string>
     <string name="settings_starting">Iniciando…</string>
-    <string name="settings_tunnel_connected">Conectado</string>
-    <string name="settings_tunnel_off">Desactivado</string>
     <string name="settings_automatic">Automático</string>
     <string name="settings_mcp_off_body">Desactivado · herramientas de estado, registros y apps</string>
     <string name="settings_mcp_on_body">Activado · http://%1$s:%2$d/mcp</string>
@@ -383,11 +379,6 @@
     <string name="settings_dns_error">Introduce hasta tres direcciones IP, como 1.1.1.1, 9.9.9.9</string>
     <string name="settings_dns_auto_saved">Usando los servidores DNS de tu red</string>
     <string name="settings_dns_saved">Las apps usan ahora %1$s</string>
-    <string name="settings_tunnel_sheet_body">Pega tu token de túnel para conectar; bórralo para desconectar.</string>
-    <string name="settings_tunnel_token">Token de túnel</string>
-    <string name="settings_tunnel_support">Desde Cloudflare Zero Trust → Networks → Tunnels.</string>
-    <string name="settings_tunnel_disconnected">Túnel desconectado</string>
-    <string name="settings_tunnel_saved">Token de túnel guardado</string>
     <string name="settings_tailscale_sheet_body">Sin clave de autenticación, usa el enlace de inicio de sesión en Panel de control → Modules → Tailscale.</string>
     <string name="settings_device_name">Nombre del dispositivo</string>
     <string name="settings_auth_key">Clave de autenticación (opcional)</string>

@@ -262,7 +262,6 @@ class Mcp(
             .put("ips", JSONArray(Device(ctx).ips))
             .put("dashboardPort", cfg.dashboardPort).put("sshPort", cfg.sshPort).put("webPort", cfg.webPort)
             .put("tailscale", JSONObject().put("enabled", cfg.tailscaleEnabled).put("hostname", cfg.tailscaleHostname).put("serve", cfg.tailscaleServe))
-            .put("cloudflareTunnel", cfg.tunnelToken.isNotEmpty() && !cfg.isDisabled("tunnel"))
     }
 
     // --- the audit log ----------------------------------------------------------------------

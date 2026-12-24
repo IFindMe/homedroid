@@ -607,7 +607,6 @@ class MainActivity : MobileActivity() {
     private fun iconFor(name: String) = when (name) {
         "sshd" -> Icon.Terminal
         "caddy" -> Icon.Globe
-        "cloudflared" -> Icon.Cloud
         "tailscaled" -> Icon.Nodes
         "ai-llama" -> Icon.Sparkle
         else -> Icon.Apps
@@ -620,7 +619,6 @@ class MainActivity : MobileActivity() {
         when (name) {
             "sshd" -> return getString(R.string.service_ssh)
             "caddy" -> return getString(R.string.service_web)
-            "cloudflared" -> return getString(R.string.service_cloudflare)
             "tailscaled" -> return getString(R.string.service_tailscale)
             "ai-llama" -> return getString(R.string.service_ai)
         }

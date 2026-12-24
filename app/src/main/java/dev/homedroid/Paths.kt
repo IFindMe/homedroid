@@ -114,7 +114,7 @@ class Paths(ctx: Context) {
         """.trimIndent() + "\n"
 
         /** Command name to bundled binary; tailscaled is also the CLI when run as "tailscale". */
-        val TOOLS = listOf("sshd", "caddy", "cloudflared", "proot", "tailscaled").associateWith { it } +
+        val TOOLS = listOf("sshd", "caddy", "proot", "tailscaled").associateWith { it } +
             ("tailscale" to "tailscaled")
 
         private const val DEFAULT_INDEX =

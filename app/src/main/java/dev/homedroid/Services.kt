@@ -89,14 +89,6 @@ object Services {
                 CaddyConfigCore.env(p.caddyAdminSocket.path),
             )
         )
-        if (c.tunnelToken.isNotEmpty() && !c.isDisabled("tunnel")) add(
-            // Token goes through the environment so it doesn't show up in `ps`.
-            Spec(
-                "cloudflared",
-                listOf(p.exe("cloudflared"), "tunnel", "--no-autoupdate", "run"),
-                mapOf("TUNNEL_TOKEN" to c.tunnelToken),
-            )
-        )
         if (c.tailscaleEnabled) add(Tailscale(p, c).spec())
         // llama.cpp is built for Android itself (LlamaRuntime), so it needs no Alpine.
         Ai.spec(ctx)?.let(::add)

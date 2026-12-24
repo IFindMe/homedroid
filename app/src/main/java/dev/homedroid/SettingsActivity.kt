@@ -28,7 +28,6 @@ class SettingsActivity : MobileActivity() {
     private lateinit var sshPort: MobileUi.ListRow
     private lateinit var web: MobileUi.SwitchRow
     private lateinit var tailscale: MobileUi.SwitchRow
-    private lateinit var tunnel: MobileUi.ListRow
     private lateinit var repeater: MobileUi.SwitchRow
     private lateinit var repeaterInfo: MobileUi.ListRow
     private lateinit var dns: MobileUi.ListRow
@@ -129,8 +128,6 @@ class SettingsActivity : MobileActivity() {
         services.item(repeater.view)
         repeaterInfo = design.listRow(Icon.Key, getString(R.string.settings_repeater_network), getString(R.string.settings_repeater_network_body)) { repeaterSheet() }
         services.item(repeaterInfo.view)
-        tunnel = design.listRow(Icon.Cloud, getString(R.string.service_cloudflare), getString(R.string.settings_tunnel_body)) { editTunnel() }
-        services.item(tunnel.view)
         dns = design.listRow(Icon.Server, getString(R.string.settings_dns), getString(R.string.settings_dns_body)) { editDns() }
         services.item(dns.view)
         services.item(design.listRow(Icon.Tune, getString(R.string.settings_all_modules), getString(R.string.settings_all_modules_body), Trailing.External) {
@@ -279,7 +276,6 @@ class SettingsActivity : MobileActivity() {
         repeater.set(cfg.repeaterEnabled, animate = false)
         repeater.row.setSupporting(repeaterStatus(rep))
         repeaterInfo.setVisible(cfg.repeaterEnabled)
-        tunnel.setValue(if (cfg.tunnelToken.isNotEmpty()) getString(R.string.settings_tunnel_connected) else getString(R.string.settings_tunnel_off))
         dns.setValue(cfg.appsDns.ifEmpty { getString(R.string.settings_automatic) })
 
         mcp.set(cfg.mcpEnabled, animate = false)
@@ -499,12 +495,6 @@ class SettingsActivity : MobileActivity() {
             design.snackbar(if (list.isEmpty()) getString(R.string.settings_dns_auto_saved) else getString(R.string.settings_dns_saved, cfg.appsDns))
             bind(); true
         }
-        save
-    }
-
-    private fun editTunnel() = editor(getString(R.string.service_cloudflare), getString(R.string.settings_tunnel_sheet_body)) { s ->
-        val token = design.field(s.body, getString(R.string.settings_tunnel_token), cfg.tunnelToken, secret = true, supporting = getString(R.string.settings_tunnel_support))
-        val save: () -> Boolean = { cfg.tunnelToken = token.value.trim(); applyServices(); saved(if (cfg.tunnelToken.isEmpty()) getString(R.string.settings_tunnel_disconnected) else getString(R.string.settings_tunnel_saved)); bind(); true }
         save
     }
 
