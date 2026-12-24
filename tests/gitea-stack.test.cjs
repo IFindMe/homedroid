@@ -1,6 +1,8 @@
 // Gitea is a single-service OCI module. The official image supervises Gitea and
-// OpenSSH with s6 and drops to the git user, which cannot work under proot's one
-// fake-root user, so the module runs Gitea directly and serves HTTP only.
+// OpenSSH with s6, so the module runs Gitea directly and serves HTTP only. Gitea
+// refuses to run as root (mustNotRunAsRoot) and proot's fake root is uid 0, so
+// after setup the run script drops to the image's git user with su-exec, the
+// same pattern BrightBean uses for postgres.
 "use strict";
 const {test} = require("node:test");
 const assert = require("node:assert/strict");
@@ -21,15 +23,14 @@ test("Gitea is a pinned OCI module on a port no other module uses", () => {
   assert.deepEqual(gitea.storage, {path: "/data/git", label: "Git repositories"});
 });
 
-test("Gitea runs directly instead of the image's s6 tree and git user", () => {
+test("Gitea runs directly instead of the image's s6 tree, dropping to the git user", () => {
   assert.deepEqual(gitea.services.map(s => s.name), ["server"]);
   assert.equal(svc.image, "server");
   assert.equal(svc.run[0], "/usr/bin/entrypoint", "the image entrypoint prepares the data folders");
   const run = svc.run.join("\n");
   assert.match(run, /environment-to-ini --config \/data\/gitea\/conf\/app\.ini/);
-  assert.match(run, /exec \/app\/gitea\/gitea web/);
+  assert.match(run, /exec su-exec git \/app\/gitea\/gitea web/, "Gitea refuses to run as root");
   assert.doesNotMatch(run, /s6-svscan/);
-  assert.doesNotMatch(run, /su-exec/);
   assert.match(run, /\[cron\.update_checker\]/, "no version check to dl.gitea.com");
   assert.match(run, /ENABLED = false/);
 });
