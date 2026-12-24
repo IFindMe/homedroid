@@ -83,10 +83,6 @@
     <string name="home_deploys_body">Aloja proyectos desde Git</string>
     <string name="home_phones">Tus teléfonos</string>
     <string name="home_phones_body">Emparejar y gestionar un clúster</string>
-    <string name="home_camera">Cámara</string>
-    <string name="home_camera_body">Vista en directo y grabaciones</string>
-    <string name="home_camera_toggle">Acceso a cámara y micrófono</string>
-    <string name="home_camera_toggle_body">Permite que el panel de control use la cámara de este teléfono</string>
     <string name="home_tools">Herramientas</string>
     <string name="home_tools_body">Más formas de poner este teléfono a trabajar</string>
     <string name="home_dock">Dock</string>
@@ -116,8 +112,6 @@
     <string name="home_no_output">Aún no hay salida.</string>
     <string name="home_recent_output">Salida reciente</string>
     <string name="home_restarting">Reiniciando %1$s…</string>
-    <string name="home_camera_permission">Permite el acceso a la cámara y al micrófono para usar la cámara desde el panel de control</string>
-    <string name="home_camera_error">No se pudo iniciar la cámara: %1$s</string>
     <string name="home_standby_description">Pantalla de reposo. Toca para volver a Homedroid.</string>
     <string name="home_server_online">Servidor en línea · %1$d en ejecución</string>
     <string name="home_server_starting">Iniciando servidor</string>

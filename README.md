@@ -235,7 +235,6 @@ On Tailscale's own server, an app's HTTPS address can also be set to **Service**
 | Radarr / Sonarr | Find, download and file movies / TV shows | 7878 / 8989 |
 | Jellyseerr (Seerr) | Search and request page that feeds Radarr and Sonarr | 5055 |
 | Home Assistant | Network and cloud integrations (64-bit phones) | 8123 |
-| IPCam | Live camera, photos, motion clips, microphone and spoken announcements | 8800 |
 | Local AI | llama.cpp, chat, routines, OpenAI-compatible API at `/v1` | 8090 |
 | AdGuard Home | DNS filtering, blocklists and query logs | UI 3000, DNS 1053 |
 | Eclipse Mosquitto | Password-protected MQTT broker for Home Assistant and other smart home devices | 18830 |
@@ -290,7 +289,6 @@ each module card, and the phone app on each app.
 | SSH & SFTP | about 10 MB | low | A little more while copying files over SFTP. |
 | Web hosting (Caddy) | 40–60 MB | low | Grows with traffic to your sites. |
 | Tailscale | 40–80 MB | medium | Encrypts traffic in software, so large transfers keep a core busy. |
-| IPCam | 50–120 MB | medium | Only while streaming or recording. Uses more battery and warms the phone. |
 | Local AI (llama.cpp) | model size + 0.3–1 GB | high | Every core while it answers, nothing in between. A 1.5B model needs about 1.5 GB in all, a 3B model about 2.5 GB. |
 | Wi-Fi repeater | 10–30 MB | medium | Grows with the traffic of the devices on its network. |
 | Jellyfin | 200–450 MB | high | Light when your devices play files as they are. Converting video decodes it in software and can use every core. |

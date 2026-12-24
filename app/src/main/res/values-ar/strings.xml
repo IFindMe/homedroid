@@ -83,10 +83,6 @@
     <string name="home_deploys_body">استضافة مشاريع من Git</string>
     <string name="home_phones">هواتفك</string>
     <string name="home_phones_body">إقران وإدارة مجموعة هواتف</string>
-    <string name="home_camera">الكاميرا</string>
-    <string name="home_camera_body">بث مباشر وتسجيلات</string>
-    <string name="home_camera_toggle">الوصول إلى الكاميرا والميكروفون</string>
-    <string name="home_camera_toggle_body">يسمح للوحة التحكم باستخدام كاميرا هذا الهاتف</string>
     <string name="home_tools">الأدوات</string>
     <string name="home_tools_body">طرق أخرى للاستفادة من هذا الهاتف</string>
     <string name="home_dock">Dock</string>
@@ -116,8 +112,6 @@
     <string name="home_no_output">لا توجد مخرجات بعد.</string>
     <string name="home_recent_output">آخر المخرجات</string>
     <string name="home_restarting">جارٍ إعادة تشغيل %1$s…</string>
-    <string name="home_camera_permission">اسمح بالكاميرا والميكروفون لاستخدام الكاميرا من لوحة التحكم</string>
-    <string name="home_camera_error">تعذّر تشغيل الكاميرا: %1$s</string>
     <string name="home_standby_description">شاشة الاستعداد. انقر للعودة إلى Homedroid.</string>
     <string name="home_server_online">الخادم يعمل · %1$d قيد التشغيل</string>
     <string name="home_server_starting">جارٍ تشغيل الخادم</string>

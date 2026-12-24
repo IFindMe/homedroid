@@ -1290,8 +1290,6 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
         <a title="Wi-Fi repeater" href="#repeater" data-tab="repeater"><svg class="i"><use href="#i-wifi"/></svg><span class="nav-label">Wi-Fi repeater</span></a>
       </div></div>
       <div class="ng" data-group="devices"><div class="nav-group" id="ng-devices">Devices</div><div class="ng-items" role="group" aria-labelledby="ng-devices">
-        <a title="IPCam" href="#camera" data-tab="camera" data-camera-nav class="hidden"><svg class="i"><use href="#i-camera"/></svg><span class="nav-label">IPCam</span></a>
-        <a title="All cameras" href="#cameras" data-tab="cameras" data-wall-nav class="hidden"><svg class="i"><use href="#i-eye"/></svg><span class="nav-label">All cameras</span></a>
         <a title="Cluster" href="#cluster" data-tab="cluster"><svg class="i"><use href="#i-cluster"/></svg><span class="nav-label">Cluster</span><span class="count hidden" data-pairdot title="A phone asks to join"></span></a>
         <a title="Desktop & MacroPads" href="#desktop" data-tab="desktop"><svg class="i"><use href="#i-desktop"/></svg><span class="nav-label">Desktop &amp; MacroPads</span></a>
         <a title="Backups" href="#backups" data-tab="backups"><svg class="i"><use href="#i-archive"/></svg><span class="nav-label">Backups</span></a>
@@ -1448,14 +1446,6 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
       <div class="card pad ipcam-stack" id="aiConnect"></div>
     </section>
 
-    <section data-view="cameras" class="hidden">
-      <div class="page-head"><div><h1>All cameras</h1><div class="sub">A live view from every phone in the cluster. Each phone streams one camera at a time.</div></div></div>
-      <div class="grid wall" id="wallTiles"></div>
-      <h2>Latest captures</h2>
-      <div class="card pad ipcam-stack" id="wallFiles"></div>
-      <p class="hint">The newest photos, videos and recordings from every phone. Open a phone's IPCam page for recording, monitoring and its settings.</p>
-    </section>
-
     <section data-view="overview">
       <div class="page-head"><div><h1>Overview</h1><div class="sub" id="ovSub">&nbsp;</div></div><div class="ov-tools" id="ovTools"></div></div>
       <div class="dash-tabs" id="dashTabs" role="tablist" aria-label="Dashboards" hidden></div>
@@ -1481,7 +1471,6 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
       <div class="page-head"><div><h1>Settings</h1><div class="sub">Connection preferences, startup and dashboard access.</div></div></div>
       <form class="card pad ipcam-stack" id="settingsForm">
         <label class="check"><input id="settingsAutostart" type="checkbox" style="width:auto"> Start server when the phone boots</label>
-        <div class="hint">IPCam access must be enabled on the phone after each restart.</div>
         <label class="check"><input id="settingsMemoryLogs" type="checkbox" style="width:auto" aria-describedby="memoryLogsHelp"> <span id="memoryLogsLabel">Keep logs in memory only</span></label>
         <div class="hint" id="memoryLogsHelp">Spares the phone's storage. Service, install, SSH and web access logs are lost when the server restarts. Changing this restarts SSH.</div>
         <h2>Connections</h2>
@@ -1525,52 +1514,6 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
       <input type="file" id="apkPick" accept=".apk,application/vnd.android.package-archive" class="hidden">
       <h2>Connections</h2>
       <div class="card pad hint" id="settingsConnections"></div>
-    </section>
-
-    <section data-view="camera" class="hidden">
-      <div class="page-head"><div><h1>IPCam</h1><div class="sub">Cameras, microphone and announcements from your phone.</div></div></div>
-      <div id="cameraStatus" class="notice" role="status"></div>
-      <p class="hint">Enable IPCam access in the phone app, then you can turn the display off. Android privacy indicators stay active. Video and microphone audio are saved separately.</p>
-      <div class="card live hidden" id="liveBox">
-        <div class="job-head">
-          <span class="badge live-badge" id="liveBadge">Live</span>
-          <div class="grow ellipsis" id="liveName" style="font-weight:600"></div>
-          <button class="btn ghost sm" data-act="liveClose"><svg class="i"><use href="#i-x"/></svg>Close</button>
-        </div>
-        <div class="vf" id="liveFrame"><div class="vf-wait" id="liveWait">Starting the camera…</div><canvas id="liveImg" role="img" aria-label="Live camera view"></canvas></div>
-        <div class="row ipcam-actions pad" id="liveActions"></div>
-      </div>
-      <div id="captureNotice"></div>
-      <div class="grid" id="cameraControls"></div>
-      <h2>Camera settings</h2>
-      <p class="hint">Settings are saved on the phone separately for each camera. One camera can monitor continuously at a time, even with this page closed. Stop monitoring before taking a manual photo or video. Supported hardware sizes and frame rates may differ from your preset.</p>
-      <div class="grid" id="cameraSettings"></div>
-      <h2>Capture storage</h2>
-      <form id="cameraStorage" class="card pad ipcam-stack">
-        <div id="cameraStorageStatus" role="status"></div>
-        <label class="field">Total space for all captures (MB)<input id="cameraQuota" type="number" min="128" max="102400" step="1" required></label>
-        <div><button class="btn" type="submit">Save storage limit</button></div>
-        <p class="hint">Includes videos, photos and microphone recordings. When space fills up, the phone deletes the oldest completed captures automatically. Active recordings are protected. Reducing the limit also removes old captures; download anything you want to keep first.</p>
-      </form>
-      <div class="ipcam-grid"><div><h2>Microphone</h2>
-      <div class="card pad ipcam-stack">
-        <div id="microphoneStatus" role="status"></div>
-        <div class="row ipcam-actions">
-          <button class="btn" id="listenMic"><svg class="i"><use href="#i-audio"/></svg>Listen</button>
-          <button class="btn primary" id="recordMic"><svg class="i"><use href="#i-mic"/></svg>Record microphone</button>
-          <button class="btn danger" id="stopMic">Stop microphone</button>
-        </div>
-        <div class="hint">Use Stop microphone to end remote access; Stop listening only mutes this browser. Audio recordings stop after 30 minutes. Use headphones when listening to avoid feedback.</div>
-      </div>
-      </div><div><h2>Announce</h2>
-      <form class="card pad ipcam-stack" id="announceForm">
-        <label class="field">Message<textarea id="announcement" rows="2" maxlength="500" required placeholder="Enter a message to speak on the phone"></textarea></label>
-        <div class="row ipcam-actions"><button class="btn primary" id="announceButton" type="submit"><svg class="i"><use href="#i-speaker"/></svg>Announce</button></div>
-        <div class="hint">Uses the phone’s text-to-speech voice, media volume and current audio output.</div>
-      </form>
-      </div></div><h2>Saved captures</h2>
-      <div class="card pad ipcam-stack" id="cameraFiles"></div>
-      <p class="hint">Latest 100 captures. Saved in the app’s camera folder; download files to keep a copy. Clip duration follows that camera’s saved settings. Continued motion starts a new clip when the maximum length is reached.</p>
     </section>
 
     <section data-view="deploys" class="hidden">
@@ -1745,8 +1688,6 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
       <div id="dkPair" style="margin-bottom:16px"></div>
       <h2 style="margin-top:0">Your computers</h2>
       <div id="dkComputers"><div class="card pad"><div class="skeleton" style="width:50%"></div></div></div>
-      <div class="card pad" style="margin-top:16px"><div class="row" style="align-items:flex-start;gap:12px"><svg class="i" style="margin-top:3px;color:var(--accent)"><use href="#i-camera"/></svg><div><b>Use the phone as a webcam</b>
-        <div class="hint" style="margin-top:4px">Pair a computer, then on the phone open <b>MacroPads</b> → <b>Your computers</b> and choose <b>Enable Desktop webcam</b> (it asks for camera permission and keeps a notification while it is ready). Then pick the phone as the camera in Homedroid Desktop. Stop IPCam capture first: only one of them can use the camera at a time. The webcam can’t be turned on from this dashboard because the phone has to grant camera access itself.</div></div></div></div>
       <h2>MacroPads deck</h2>
       <div id="mpEditor"><div class="card pad"><div class="skeleton" style="height:240px"></div></div></div>
     </section>
@@ -3238,7 +3179,6 @@ const WIDGET_TYPES = {
   deploys: {name: 'Deployments', desc: 'Sites and apps you deployed', icon: 'deploy', size: 'M'},
   cluster: {name: 'Cluster phones', desc: 'Your other phones at a glance', icon: 'cluster', size: 'M'},
   ai: {name: 'Ask AI', desc: 'Start a chat from here', icon: 'sparkle', size: 'M'},
-  ipcam: {name: 'IPCam snapshot', desc: 'The newest photo from the camera', icon: 'camera', size: 'M'},
   network: {name: 'Network info', desc: 'Addresses of this phone', icon: 'net', size: 'M'},
   clock: {name: 'Clock and date', desc: 'Local time', icon: 'history', size: 'S'},
   notes: {name: 'Notes', desc: 'Simple text, saved with your layout', icon: 'edit', size: 'M'},
@@ -3589,7 +3529,7 @@ function leaveSoloIfHidden() {
   soloTab = null;
   delete document.documentElement.dataset.solo;
 }
-const POLL = {overview: 5000, modules: 5000, deploys: 6000, files: 0, ssh: 10000, camera: 3000, settings: 0, cluster: 4000, cameras: 5000, ai: 4000};
+const POLL = {overview: 5000, modules: 5000, deploys: 6000, files: 0, ssh: 10000, settings: 0, cluster: 4000, ai: 4000};
 const pageLoaders = {};
 function registerPage(id, loader, interval = 0) { pageLoaders[id] = loader; POLL[id] = interval; }
 let tab = 'overview', authed = false, pollTimer = 0, seq = 0, busyJob = false, routed = false;
@@ -3600,8 +3540,6 @@ function route() {
   routed = true;
   const [hash, ...rest] = location.hash.slice(1).split('/').map(s => { try { return decodeURIComponent(s); } catch (e) { return s; } });
   const t = soloTab || hash;
-  if (tab === 'camera' && t !== 'camera') { stopListening(); closeLive(); }
-  if (tab === 'cameras' && t !== 'cameras') stopWall();
   tab = t in POLL ? t : 'overview';
   if (document.documentElement.dataset.role === 'viewer' && !['overview', 'modules', 'deploys'].includes(tab)) tab = 'overview';
   if (tab === 'settings') { settingsLoaded = false; settingsDirty.clear(); $('#settingsMessage').textContent = ''; }
@@ -3634,14 +3572,11 @@ async function refresh() {
   $('#refreshState').textContent = 'Refreshing…';
   try {
     if (tab === 'cluster') await renderCluster();
-    else if (tab === 'cameras') await renderWall();
     else if (tab === 'ai') await renderAi();
     else {
       const settings = await api('settings');
       if (my !== seq || !authed) return;
-      if (!syncCameraNavigation(settings)) return;
       if (pageLoaders[tab]) await pageLoaders[tab]();
-      else if (tab === 'camera') await renderCamera();
       else if (tab === 'settings') await renderSettings();
       else if (tab === 'overview') await renderOverview();
       else if (tab === 'modules') await renderModules();
@@ -3659,7 +3594,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) clear
 
 function showLogin() {
   setSidebar(false, false);
-  stopListening(); settingsLoaded = false; modCheckedNode = Symbol();
+  settingsLoaded = false; modCheckedNode = Symbol();
   ['#currentPassword', '#newPassword', '#confirmPassword'].forEach(id => $(id).value = '');
   authed = false; clearTimeout(pollTimer); setRole('admin');
   $('#appView').classList.add('hidden'); $('#loginView').classList.remove('hidden');
@@ -5013,7 +4948,6 @@ function modCard(x) {
     ${x.id === 'tailscale' && x.enabled ? tailscaleInfo(x.tailscale) : ''}
     <div class="mod-foot">
       ${!x.installed ? `<button class="btn primary sm" data-act="install" data-id="${esc(x.id)}" ${busy ? 'disabled' : ''}>${icon('download')}Install</button>` : ''}
-      ${x.id === 'camera' && x.enabled ? `<a class="btn sm" href="#camera">${icon('camera')}Open IPCam</a>` : ''}
       ${x.id === 'ai' && x.enabled ? `<a class="btn sm" href="#ai">${icon('sparkle')}Open AI</a>` : ''}
       ${needsLogin ? `<button class="btn primary sm" lang="${locale}" data-act="setupAppLogin" data-id="${esc(x.id)}" ${busy ? 'disabled' : ''}>${icon('key')}${esc(loginCopy.button)}</button>` : ''}
       ${openable ? `<a class="btn sm" href="${appUrl(x.port)}" target="_blank" rel="noopener">${icon('external')}Open</a>` : ''}
@@ -6167,12 +6101,11 @@ function noteNodeError(e) {
 function setNode(id) {
   id = id || null;
   if (id === node) return;
-  stopListening(); closeLive(); if (term.ws) termStop();
+  if (term.ws) termStop();
   node = id; store('node', node);
   connectionSettings = {}; settingsDirty.clear();
-  modules = null; modCheckedNode = Symbol(); settingsLoaded = false; knownCaptures = null; files.root = null; files.path = '';
+  modules = null; modCheckedNode = Symbol(); settingsLoaded = false; files.root = null; files.path = '';
   Object.values(hist).forEach(a => a.length = 0);
-  $('#cameraSettings').dataset.cameras = ''; $('#cameraControls').dataset.markup = ''; delete $('#cameraQuota').dataset.loaded;
   nodeError = null; drawNodes();
   if (tab === 'files') location.hash = '#files'; else refresh();
 }
@@ -6714,7 +6647,6 @@ const ACT = {
     if (+b.dataset.d > 0 && last) $('#guide').close(); else showGuide(guide.id, guide.i + +b.dataset.d);
   },
   closeGuide: () => $('#guide').close(),
-  liveClose: () => closeLive(),
   previewCapture: b => previewCapture(b.dataset.name, b.dataset.base),
   closePreview: () => $('#preview').close(),
   dismissCapture: () => setHTML($('#captureNotice'), ''),
@@ -6870,14 +6802,6 @@ const ACT = {
     if (await ask({title: 'Make a new key?', text: 'Apps using the current key stop working until you give them the new one.', confirm: 'New key', danger: true}))
       run(api('ai/key', {method: 'POST'}), 'New key made');
   },
-  async wallPhoto(b) {
-    const key = b.closest('[data-tile]').dataset.tile, t = wall.tiles.get(key);
-    if (!t) return;
-    b.disabled = true;
-    await run(api('camera/photo', {method: 'POST', at: t.id, body: {id: t.cam, flash: false}}), 'Taking photo…');
-    b.disabled = false;
-  },
-  wallOpen(b) { setNode(b.closest('[data-tile]').dataset.tile || null); location.hash = '#camera'; },
   showJob(b) { setNode(b.dataset.id); $('#jobBox')._open = true; location.hash = '#modules'; },
   nodeHome: () => setNode(null),
   async renameNode() {
@@ -7416,11 +7340,6 @@ const PAINT = {
     setHTML(el, list.length > 1 ? `<div class="wlist">${list.map(m => `<div><span class="dot ${m.online ? 'running' : ''}"></span><span class="grow ellipsis" translate="no">${esc(nodeLabel(m.here ? null : m.id, m.name))}</span><span class="hint wnum">${m.status ? `${m.status.metrics?.cpu?.toFixed?.(0) ?? '–'}% · ${m.status.battery}%` : m.here ? 'this phone' : 'offline'}</span></div>`).join('')}</div>` : wEmpty('cluster', 'This is your only phone.', '#cluster', 'Add a phone'));
   }},
   ai: {shell: () => `<textarea rows="2" data-wai placeholder="Ask anything…" aria-label="Ask the AI"></textarea><div class="row"><button class="btn primary sm" data-act="wAsk">${icon('sparkle')}Ask</button><span class="hint">Opens the AI page with your question.</span></div>`, paint() {}},
-  ipcam: {shell: () => skel(4), async paint(el, w) {
-    const at = wAt(w), s = await wFetch(w, () => api('camera', {at}), 15000), base = at === undefined ? apiBase() : at ? `/api/nodes/${encodeURIComponent(at)}/` : '/api/';
-    const pic = s.files?.find(f => f.name.endsWith('.jpg'));
-    setHTML(el, pic ? `<img class="wcam" src="${captureUrl(pic.name, true, base)}" alt="Newest photo from the camera"><div class="wnote" translate="no">${esc(captureTime(pic.name))}</div>` : wEmpty('camera', s.armed ? 'No photos yet.' : 'IPCam is not enabled on the phone.', '#camera', 'Open IPCam'));
-  }},
   network: {shell: () => skel(3), async paint(el, w) {
     const d = await ovFor(w); if (!d) return;
     setHTML(el, `<div class="reach">${d.status.ips.map(ip => `<span class="mono" translate="no">${esc(ip)}</span>`).join('') || '<span class="muted">No network connection</span>'}</div><div class="wnote">Dashboard on 8800 · SSH on ${sshPort()}</div>`);
@@ -11006,14 +10925,6 @@ function logStorageChrome() {
 logStorageChrome();
 
 // ---- IPCam and settings ----------------------------------------------------------------
-function syncCameraNavigation(settings) {
-  connectionSettings = settings;
-  const enabled = !!settings.cameraEnabled;
-  $$('[data-camera-nav]').forEach(a => a.classList.toggle('hidden', !enabled));
-  if (!enabled && tab === 'camera') { stopListening(); location.hash = '#overview'; return false; }
-  return true;
-}
-function cameraAction(path, opts, done) { return run(api(path, {method: 'POST', ...opts}), done); }
 let settingsLoaded = false;
 const settingsDirty = new Set();
 $('#settingsForm').oninput = e => { if (e.target.id) settingsDirty.add(e.target.id); };
@@ -11173,397 +11084,6 @@ $('#apkPick').onchange = e => {
   x.onerror = () => { toast('Upload failed', true); renderUpdate(); };
   x.send(file);
 };
-
-let cameraState = {}, audioContext = null, audioTimer = null, audioSequence = 0, audioTime = 0;
-let listening = false, audioGeneration = 0;
-function cameraSettingsMarkup(c) {
-  const s = {resolution: 480, fps: 5, rotation: 0, mode: 'motion', sensitivity: 10, quietSeconds: 10, clipSeconds: 60, ...c.settings};
-  const select = (name, label, choices) => `<label class="field">${label}<select name="${name}">${choices.map(([v, text]) => `<option value="${v}" ${String(s[name]) === String(v) ? 'selected' : ''}>${text}</option>`).join('')}</select></label>`;
-  return `<form class="card pad ipcam-stack" data-camera-settings="${esc(c.id)}"><div class="ipcam-title">${esc(c.name)}</div>
-    ${select('resolution', 'Resolution', [[240, '240p · smallest'], [480, '480p · low resource'], [720, '720p · HD'], [1080, '1080p · full HD']])}
-    ${select('fps', 'Frame rate', [2, 5, 10, 15, 30].map(v => [v, v + ' FPS']))}
-    ${select('rotation', 'Rotation', [[0, 'Auto · sensor orientation'], [90, 'Auto + 90°'], [180, 'Auto + 180°'], [270, 'Auto + 270°']])}
-    ${select('mode', 'Continuous monitoring mode', [['motion', 'Save video only when motion occurs'], ['watch', 'Always running · no automatic recording']])}
-    <label class="field">Motion threshold (% of image changed)<input name="sensitivity" type="number" min="1" max="50" value="${s.sensitivity}" required></label>
-    <label class="field">Stop after no motion for (seconds)<input name="quietSeconds" type="number" min="2" max="120" value="${s.quietSeconds}" required></label>
-    <label class="field">Maximum clip length (seconds)<input name="clipSeconds" type="number" min="5" max="1800" value="${s.clipSeconds}" required></label>
-    <div><button class="btn" type="submit">Save camera settings</button></div><div class="hint" data-settings-message role="status"></div>
-  </form>`;
-}
-function renderCameraSettings(state) {
-  const container = $('#cameraSettings'), ids = JSON.stringify(state.cameras.map(c => c.id));
-  if (container.dataset.cameras !== ids) {
-    container.innerHTML = state.cameras.map(cameraSettingsMarkup).join(''); container.dataset.cameras = ids;
-  }
-  if (!$('#cameraQuota').dataset.loaded && state.storage) {
-    $('#cameraQuota').value = state.storage.quotaMb; $('#cameraQuota').dataset.loaded = '1';
-  }
-  $('#cameraStorageStatus').textContent = state.storage ? `${bytes(state.storage.usedBytes)} used of ${state.storage.quotaMb} MB allocated` : '';
-}
-$('#cameraSettings').onsubmit = async e => {
-  e.preventDefault(); const form = e.target, button = form.querySelector('button[type="submit"]');
-  const values = Object.fromEntries(new FormData(form));
-  for (const key of ['resolution', 'fps', 'rotation', 'sensitivity', 'quietSeconds', 'clipSeconds']) values[key] = Number(values[key]);
-  button.disabled = true;
-  try {
-    await api('camera/settings', {method: 'POST', body: {id: form.dataset.cameraSettings, ...values}});
-    form.querySelector('[data-settings-message]').textContent = 'Settings saved on the phone.'; await renderCamera();
-  } catch (e) { form.querySelector('[data-settings-message]').textContent = e.message; }
-  finally { button.disabled = false; }
-};
-$('#cameraStorage').onsubmit = async e => {
-  e.preventDefault();
-  await cameraAction('camera/storage', {body: {quotaMb: Number($('#cameraQuota').value)}}, 'Storage limit saved');
-  await renderCamera();
-};
-async function renderCamera() {
-  try {
-    const state = await api('camera'); cameraState = state;
-    $('#cameraStatus').textContent = !state.armed ? 'Open Homedroid on the phone and tap Enable IPCam camera and microphone access.'
-      : state.error || (state.monitor?.recording ? 'Motion detected · saving video…' : state.monitor?.id ? 'Continuous monitoring active' : state.recording ? 'Recording video…' : state.busy ? 'Capturing…' : 'IPCam ready');
-    const controls = state.cameras.map(c => {
-      const disabled = !state.armed || state.busy || state.recording || !!state.monitor?.id;
-      return `<div class="card pad ipcam-stack"><div class="ipcam-title">${esc(c.name)}</div>
-        <label class="check"><input type="checkbox" data-flash="${esc(c.id)}" style="width:auto" ${!c.flash || disabled ? 'disabled' : ''}> Flash during capture${!c.flash ? ' (unavailable)' : ''}</label>
-        <div class="row ipcam-actions">
-          <button class="btn" data-camera="${esc(c.id)}" data-action="live" ${!state.armed || state.monitor?.id && state.monitor.id !== c.id ? 'disabled' : ''}>${icon('eye')}${state.live === c.id ? 'Close live view' : 'Live view'}</button>
-          <button class="btn" data-camera="${esc(c.id)}" data-action="photo" ${disabled ? 'disabled' : ''}>Take photo</button>
-          <button class="btn primary" data-camera="${esc(c.id)}" data-action="record" ${disabled ? 'disabled' : ''}>Record video</button>
-          ${c.flash ? `<button class="btn" data-camera="${esc(c.id)}" data-action="torch" ${disabled ? 'disabled' : ''}>${state.torch === c.id ? 'Turn flash off' : 'Turn flash on'}</button>` : ''}
-          ${state.selected === c.id ? '<button class="btn danger" data-action="stop">Stop capture</button>' : ''}
-          <button class="btn" data-camera="${esc(c.id)}" data-action="${state.monitor?.id === c.id ? 'monitor/stop' : 'monitor/start'}" ${!state.armed || state.busy || state.recording ? 'disabled' : ''}>${state.monitor?.id === c.id ? 'Stop monitoring' : 'Start continuous monitoring'}</button>
-          ${state.monitor?.id === c.id ? `<span class="hint">Actual preview: ${state.monitor.width} × ${state.monitor.height} · hardware ${state.monitor.fpsMin}–${state.monitor.fpsMax} FPS</span>` : ''}
-        </div></div>`;
-    }).join('') || '<div class="hint">No cameras exposed by Android.</div>';
-    // Preserve flash selection and keyboard focus while polling unchanged controls.
-    const container = $('#cameraControls');
-    if (container.dataset.markup !== controls) {
-      const checked = new Set([...container.querySelectorAll('[data-flash]:checked')].map(x => x.dataset.flash));
-      container.innerHTML = controls; container.dataset.markup = controls;
-      container.querySelectorAll('[data-flash]').forEach(x => x.checked = checked.has(x.dataset.flash));
-    }
-    const mic = state.microphone || {};
-    $('#microphoneStatus').textContent = mic.error || (mic.recording ? 'Recording microphone…' : mic.running ? 'Microphone active' : 'Microphone stopped');
-    $('#listenMic').textContent = listening ? 'Stop listening' : 'Listen';
-    $('#listenMic').disabled = !state.armed;
-    $('#recordMic').disabled = !state.armed || mic.running;
-    $('#stopMic').disabled = !state.armed || !mic.running;
-    $('#announceButton').disabled = !state.armed;
-    setHTML($('#cameraFiles'), state.files.map(f => captureRow(f)).join('') || '<div class="hint">No captures yet.</div>');
-    noteNewCapture(state.files);
-    renderLive(state);
-    renderCameraSettings(state);
-    if (!mic.running && listening) stopListening();
-  } catch (e) { $('#cameraStatus').textContent = e.message; }
-}
-async function cameraButton(e) {
-  const button = e.target.closest('button[data-action]'); if (!button) return;
-  const id = button.dataset.camera, action = button.dataset.action;
-  if (action === 'live') { if (cameraState.live === id && live.id) closeLive(); else openLive(id); return; }
-  const flash = [...$('#cameraControls').querySelectorAll('[data-flash]')].find(x => x.dataset.flash === id)?.checked || false;
-  if (action === 'photo' || action === 'record') expectCapture = true;
-  button.disabled = true;
-  await cameraAction('camera/' + action, {body: {id, flash, enabled: cameraState.torch !== id}}, action === 'photo' ? 'Taking photo…' : null);
-  button.disabled = false;
-  await renderCamera();
-}
-$('#cameraControls').onclick = cameraButton;
-$('#liveActions').onclick = cameraButton;
-
-// Live view: the page asks the phone for the next JPEG frame as soon as it has shown one
-// (plain requests work in every browser, unlike MJPEG). The sensor's frames arrive sideways
-// on most phones, so the page rotates them by the camera's sensor orientation.
-const live = {id: null, gen: 0, controller: null};
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-function openLive(id) {
-  const fresh = live.id !== id;
-  if (fresh) live.controller?.abort();
-  live.id = id; live.opened = Date.now();
-  const gen = fresh ? ++live.gen : live.gen;
-  api('camera/live/start', {method: 'POST', body: {id}}).then(s => {
-    if (live.gen !== gen || live.id !== id) return;
-    cameraState = {...cameraState, ...s}; renderCamera(); if (fresh) liveLoop(gen);
-  }).catch(e => { if (live.gen === gen) { toast(e.message, true); closeLive(false); } });
-  if (fresh) $('#liveWait').classList.remove('hidden');
-  $('#liveBox').classList.remove('hidden');
-  renderLive(cameraState);
-  $('#liveBox').scrollIntoView({behavior: 'auto', block: 'nearest'});
-}
-async function liveLoop(gen) {
-  let after = -1;
-  const img = $('#liveImg');
-  const controller = new AbortController(); live.controller = controller;
-  while (live.id && live.gen === gen) {
-    if (document.hidden) { await sleep(500); continue; }
-    try {
-      const res = await fetch(`${apiBase()}camera/live/frame?after=${after}`, {signal: controller.signal, cache: 'no-store'});
-      if (live.gen !== gen) return;
-      if (res.status === 401) return showLogin();
-      if (res.status !== 200) { if (res.status !== 204) await sleep(1000); continue; }
-      after = +res.headers.get('X-Frame');
-      // Decode offscreen. The canvas retains the previous frame until the new one is ready.
-      const bitmap = await createImageBitmap(await res.blob());
-      try {
-        if (live.gen !== gen || !live.id) return;
-        if (img.width !== bitmap.width || img.height !== bitmap.height) { img.width = bitmap.width; img.height = bitmap.height; }
-        img.getContext('2d').drawImage(bitmap, 0, 0);
-      } finally { bitmap.close(); }
-      $('#liveWait').classList.add('hidden');
-      fitLive();
-    } catch (e) { if (controller.signal.aborted) return; await sleep(1500); }
-  }
-}
-function closeLive(tell = true) {
-  const was = live.id;
-  live.id = null; live.gen++;
-  live.controller?.abort(); live.controller = null;
-  const img = $('#liveImg');
-  img.getContext('2d').clearRect(0, 0, img.width, img.height);
-  $('#liveBox').classList.add('hidden');
-  if (tell && was) api('camera/live/stop', {method: 'POST'}).then(() => tab === 'camera' && renderCamera()).catch(() => {});
-}
-/** Frames pause while the page is hidden, and the phone turns the camera off; ask again on return. */
-document.addEventListener('visibilitychange', () => { if (live.id && !document.hidden && tab === 'camera') openLive(live.id); });
-function fitLive() {
-  const img = $('#liveImg'), w = img.width, h = img.height;
-  if (!w || !h) return;
-  const cam = (cameraState.cameras || []).find(c => c.id === live.id) || {}, r = ((cam.rotation || 0) + (cam.settings?.rotation || 0)) % 360, side = r % 180 !== 0;
-  const [dw, dh] = side ? [h, w] : [w, h], box = $('#liveFrame');
-  box.style.aspectRatio = `${dw} / ${dh}`;
-  box.style.maxWidth = `calc(60vh * ${(dw / dh).toFixed(4)})`;
-  img.style.width = side ? `${(w / h * 100).toFixed(3)}%` : '100%';
-  img.style.height = side ? `${(h / w * 100).toFixed(3)}%` : '100%';
-  img.style.transform = `translate(-50%, -50%) rotate(${r}deg)`;
-}
-function renderLive(state) {
-  if (!live.id) return;
-  if (!state.armed || state.live == null && !state.busy && !state.recording) {
-    // Stopped on the phone, or after nobody watched for a while (not just not started yet).
-    if (state.live == null && Date.now() - live.opened > 5000) closeLive(false);
-    return;
-  }
-  if (state.live && state.live !== live.id) live.id = state.live;
-  const cam = (state.cameras || []).find(c => c.id === live.id) || {id: live.id, name: 'Camera'};
-  $('#liveName').textContent = cam.name;
-  const rec = (state.recording || state.monitor?.recording) && (state.selected == null || state.selected === cam.id);
-  $('#liveBadge').textContent = rec ? 'Recording' : state.busy ? 'Taking photo' : 'Live';
-  const busy = state.busy || state.recording || !!state.monitor?.id;
-  setHTML($('#liveActions'), `
-    <button class="btn" data-camera="${esc(cam.id)}" data-action="photo" ${busy ? 'disabled' : ''}>${icon('camera')}Take photo</button>
-    ${state.recording ? `<button class="btn danger" data-action="stop">Stop recording</button>`
-      : `<button class="btn primary" data-camera="${esc(cam.id)}" data-action="record" ${busy ? 'disabled' : ''}>Record video</button>`}
-    ${cam.flash ? `<button class="btn" data-camera="${esc(cam.id)}" data-action="torch" ${busy ? 'disabled' : ''}>${state.torch === cam.id ? 'Turn flash off' : 'Turn flash on'}</button>` : ''}
-    <span class="hint">${state.monitor?.id ? 'Continuous monitoring stays active after closing this page.' : state.recording ? 'The live view keeps running while recording where the camera allows it.' : 'The phone turns the camera off when you close this or leave the page.'}</span>`);
-  fitLive();
-}
-
-// ---- All cameras -----------------------------------------------------------------------
-// One tile per phone, each running its own frame loop like the live view above, but slower:
-// a wall of phones over Wi-Fi shouldn't saturate it. Leaving the page stops every camera.
-const apiAt = id => id ? `/api/nodes/${encodeURIComponent(id)}/` : '/api/';
-const wall = {tiles: new Map(), shape: ''};
-async function renderWall() {
-  const c = cluster || await loadCluster();
-  if (!c) return;
-  const phones = [{id: null, name: c.self.name}, ...c.members.filter(m => m.online).map(m => ({id: m.id, name: m.name}))];
-  const states = await Promise.all(phones.map(p => api('camera', {at: p.id}).then(s => ({...p, s}), e => ({...p, error: e.message}))));
-  // Rebuild the tiles only when phones or their cameras changed, so the canvases keep their frames.
-  const shape = JSON.stringify(states.map(x => [x.id, x.error ? 'x' : x.s.armed, (x.s?.cameras || []).map(cam => cam.id)]));
-  if (shape !== wall.shape) {
-    stopWall(false);
-    wall.shape = shape;
-    $('#wallTiles').innerHTML = states.map(x => {
-      const key = x.id || '';
-      const cams = x.s?.cameras || [];
-      const why = x.error ? (/enable/i.test(x.error) ? 'IPCam is off on this phone. Turn it on in its Modules.' : x.error)
-        : !x.s.armed ? 'Enable IPCam access in the Homedroid app on this phone.' : !cams.length ? 'No cameras on this phone.' : '';
-      return `<div class="card live" data-tile="${esc(key)}">
-        <div class="job-head"><div class="grow ellipsis" style="font-weight:600" translate="no">${esc(x.name)}</div>
-          ${why ? '' : `<select data-wallcam aria-label="Camera">${cams.map(cam => `<option value="${esc(cam.id)}">${esc(cam.name)}</option>`).join('')}</select>`}</div>
-        <div class="vf"><div class="vf-wait">${esc(why || 'Starting the camera…')}</div><canvas role="img" aria-label="Live view from ${esc(x.name)}"></canvas></div>
-        <div class="row ipcam-actions pad">
-          ${why ? '' : `<button class="btn sm" data-act="wallPhoto">${icon('camera')}Take photo</button>`}
-          <button class="btn ghost sm" data-act="wallOpen">${icon('external')}IPCam page</button>
-          <span class="hint grow" data-wallnote style="text-align:right"></span></div></div>`;
-    }).join('');
-    for (const x of states) {
-      if (x.error || !x.s.armed || !x.s.cameras.length) continue;
-      const el = $(`[data-tile="${CSS.escape(x.id || '')}"]`);
-      // Start on the camera it is already showing or watching, if any.
-      const cam = x.s.monitor?.id || x.s.live || x.s.cameras[0].id;
-      el.querySelector('[data-wallcam]').value = cam;
-      el.querySelector('[data-wallcam]').onchange = e => startTile(x.id, e.target.value);
-      startTile(x.id, cam, x.s.cameras);
-    }
-  }
-  for (const x of states) {
-    const t = wall.tiles.get(x.id || '');
-    if (t && x.s) t.cameras = x.s.cameras;
-    const note = $(`[data-tile="${CSS.escape(x.id || '')}"] [data-wallnote]`);
-    if (note && x.s) note.textContent = x.s.monitor?.recording ? 'Motion · recording' : x.s.recording ? 'Recording' : x.s.monitor?.id ? 'Monitoring' : '';
-  }
-  const files = states.flatMap(x => (x.s?.files || []).map(f => ({...f, phone: x.name, base: apiAt(x.id)})))
-    .sort((a, b) => b.name.localeCompare(a.name)).slice(0, 24);
-  setHTML($('#wallFiles'), files.map(f => captureRow(f, f.base)).join('') || '<div class="hint">No captures yet.</div>');
-}
-function startTile(id, cam, cameras) {
-  const key = id || '', old = wall.tiles.get(key);
-  old?.controller?.abort();
-  const t = {id, cam, gen: (old?.gen || 0) + 1, controller: new AbortController(), cameras: cameras || old?.cameras || []};
-  wall.tiles.set(key, t);
-  const el = $(`[data-tile="${CSS.escape(key)}"]`), wait = el.querySelector('.vf-wait');
-  wait.textContent = 'Starting the camera…'; wait.classList.remove('hidden');
-  api('camera/live/start', {method: 'POST', at: id, body: {id: cam}})
-    .then(() => tileLoop(t, el))
-    .catch(e => { if (wall.tiles.get(key) === t) wait.textContent = e.message; });
-}
-async function tileLoop(t, el) {
-  const canvas = el.querySelector('canvas'), wait = el.querySelector('.vf-wait'), key = t.id || '';
-  let after = -1;
-  while (wall.tiles.get(key) === t && !t.controller.signal.aborted) {
-    if (document.hidden) { await sleep(500); continue; }
-    try {
-      const res = await fetch(`${apiAt(t.id)}camera/live/frame?after=${after}`, {signal: t.controller.signal, cache: 'no-store'});
-      if (res.status === 401) return showLogin();
-      if (res.status !== 200) { await sleep(res.status === 204 ? 0 : 1500); continue; }
-      after = +res.headers.get('X-Frame');
-      const bitmap = await createImageBitmap(await res.blob());
-      try {
-        if (wall.tiles.get(key) !== t) return;
-        if (canvas.width !== bitmap.width || canvas.height !== bitmap.height) { canvas.width = bitmap.width; canvas.height = bitmap.height; }
-        canvas.getContext('2d').drawImage(bitmap, 0, 0);
-      } finally { bitmap.close(); }
-      wait.classList.add('hidden');
-      const cam = t.cameras.find(c => c.id === t.cam) || {};
-      fitCanvas(canvas, el.querySelector('.vf'), ((cam.rotation || 0) + (cam.settings?.rotation || 0)) % 360);
-      await sleep(350);
-    } catch (e) { if (t.controller.signal.aborted) return; await sleep(1500); }
-  }
-}
-/** Shows a sensor-oriented frame upright and whole in a fixed-shape box. */
-function fitCanvas(canvas, box, r) {
-  const w = canvas.width, h = canvas.height, bw = box.clientWidth, bh = box.clientHeight;
-  if (!w || !h || !bw || !bh) return;
-  // The upright frame's shape, fitted inside the box; the canvas is sized before rotating.
-  const side = r % 180 !== 0, a = side ? h / w : w / h;
-  const [fw, fh] = a > bw / bh ? [bw, bw / a] : [bh * a, bh];
-  canvas.style.width = `${side ? fh : fw}px`;
-  canvas.style.height = `${side ? fw : fh}px`;
-  canvas.style.transform = `translate(-50%, -50%) rotate(${r}deg)`;
-}
-/** Stops every tile; [tell] also turns the cameras off on the phones. */
-function stopWall(tell = true) {
-  for (const t of wall.tiles.values()) {
-    t.controller.abort();
-    if (tell) api('camera/live/stop', {method: 'POST', at: t.id}).catch(() => {});
-  }
-  wall.tiles.clear();
-  if (tell) wall.shape = '';
-}
-document.addEventListener('visibilitychange', () => {
-  // The phones stop a camera nobody watches; start them again on return.
-  if (!document.hidden && tab === 'cameras') for (const t of [...wall.tiles.values()]) startTile(t.id, t.cam);
-});
-
-// Captures: preview in the page, or download.
-const captureUrl = (name, inline, base = apiBase()) => `${base}camera/files/${encodeURIComponent(name)}${inline ? '?inline=1' : ''}`;
-const captureKind = name => name.endsWith('.jpg') ? 'Photo' : name.endsWith('.mp4') ? 'Video' : 'Audio';
-function captureTime(name) {
-  const t = +name.split('-')[0];
-  return t ? new Date(t).toLocaleString([], {dateStyle: 'medium', timeStyle: 'short'}) : name;
-}
-/** One capture; [base] is the API of the phone it is on (default: the managed one). */
-function captureRow(f, base) {
-  const kind = captureKind(f.name);
-  const thumb = kind === 'Photo' ? `<img class="thumb" src="${captureUrl(f.name, true, base)}" alt="" loading="lazy">`
-    : `<span class="thumb">${icon(kind === 'Video' ? 'video' : 'audio')}</span>`;
-  return `<div class="capture">${thumb}
-    <div class="grow"><div class="ellipsis" style="font-weight:550">${kind} · ${esc(captureTime(f.name))}${f.phone ? ` · ${esc(f.phone)}` : ''}</div><div class="hint ellipsis">${bytes(f.bytes)} · ${esc(f.name)}</div></div>
-    <button class="btn sm" data-act="previewCapture" data-name="${esc(f.name)}"${base ? ` data-base="${esc(base)}"` : ''}>${icon('eye')}<span class="lbl">Preview</span></button>
-    <a class="btn ghost sm icon" href="${captureUrl(f.name, false, base)}" download title="Download" aria-label="Download">${icon('download')}</a></div>`;
-}
-function previewCapture(name, base) {
-  const kind = captureKind(name), url = captureUrl(name, true, base);
-  $('#previewTitle').textContent = `${kind} · ${captureTime(name)}`;
-  $('#previewDownload').href = captureUrl(name, false, base);
-  $('#previewBody').innerHTML = kind === 'Photo' ? `<img src="${url}" alt="${esc(kind)}">`
-    : kind === 'Video' ? `<video src="${url}" controls autoplay playsinline></video>` : `<audio src="${url}" controls autoplay></audio>`;
-  $('#preview').showModal();
-}
-$('#preview').addEventListener('close', () => { $('#previewBody').innerHTML = ''; });
-// After a photo or video from this page, offer the new file right away.
-let knownCaptures = null, expectCapture = false;
-function noteNewCapture(files) {
-  const names = files.map(f => f.name);
-  if (knownCaptures && expectCapture) {
-    const fresh = names.find(n => !knownCaptures.has(n) && !n.endsWith('.wav'));
-    if (fresh) {
-      expectCapture = false;
-      setHTML($('#captureNotice'), `<div class="notice info wrap" style="margin-bottom:12px">${icon('check')}<span>${captureKind(fresh)} saved · ${esc(captureTime(fresh))}</span>
-        <button class="btn primary sm" data-act="previewCapture" data-name="${esc(fresh)}">${icon('eye')}Preview</button>
-        <a class="btn sm" href="${captureUrl(fresh)}" download>${icon('download')}Download</a>
-        <button class="btn ghost sm icon" data-act="dismissCapture" aria-label="Dismiss">${icon('x')}</button></div>`);
-    }
-  }
-  knownCaptures = new Set(names);
-}
-function stopListening() {
-  listening = false; audioGeneration++; clearTimeout(audioTimer);
-  if (audioContext) audioContext.close().catch(() => {});
-  audioContext = null;
-  const button = $('#listenMic'); if (button) button.textContent = 'Listen';
-}
-async function pollAudio(generation) {
-  if (!listening || generation !== audioGeneration) return;
-  try {
-    const data = await api('camera/audio?after=' + audioSequence);
-    if (!listening || generation !== audioGeneration) return;
-    if (!data.running) { stopListening(); return; }
-    for (const chunk of data.chunks) {
-      const raw = atob(chunk.pcm), bytes = Uint8Array.from(raw, c => c.charCodeAt(0));
-      const view = new DataView(bytes.buffer);
-      const buffer = audioContext.createBuffer(1, Math.floor(bytes.length / 2), data.rate);
-      const samples = buffer.getChannelData(0);
-      for (let i = 0; i < samples.length; i++) samples[i] = view.getInt16(i * 2, true) / 32768;
-      const source = audioContext.createBufferSource(); source.buffer = buffer; source.connect(audioContext.destination);
-      audioTime = Math.max(audioTime, audioContext.currentTime + 0.05);
-      // Drop old backlog after a suspended tab or slow connection.
-      if (audioTime < audioContext.currentTime + 1) { source.start(audioTime); audioTime += buffer.duration; }
-      audioSequence = chunk.sequence;
-    }
-    audioTimer = setTimeout(() => pollAudio(generation), 150);
-  } catch (e) { stopListening(); toast(e.message); }
-}
-$('#listenMic').onclick = async () => {
-  if (listening) { stopListening(); return; }
-  const generation = ++audioGeneration;
-  $('#listenMic').disabled = true;
-  try {
-    audioContext = new (window.AudioContext || window.webkitAudioContext)();
-    await audioContext.resume();
-    if (generation !== audioGeneration) return;
-    if (!cameraState.microphone?.running) await api('camera/microphone/start', {method: 'POST', body: {record: false}});
-    const initial = await api('camera/audio');
-    if (generation !== audioGeneration) return;
-    audioSequence = initial.sequence;
-    audioTime = 0; listening = true;
-    $('#listenMic').textContent = 'Stop listening';
-    pollAudio(generation); await renderCamera();
-  } catch (e) { stopListening(); toast(e.message); }
-  finally { $('#listenMic').disabled = !cameraState.armed; }
-};
-$('#recordMic').onclick = () => cameraAction('camera/microphone/start', {body: {record: true}}, 'Recording microphone');
-$('#stopMic').onclick = () => { stopListening(); cameraAction('camera/microphone/stop', {}, 'Microphone stopped'); };
-$('#announceForm').onsubmit = async e => {
-  e.preventDefault();
-  $('#announceButton').disabled = true;
-  await cameraAction('camera/announce', {body: {text: $('#announcement').value}}, 'Announcement requested');
-  await renderCamera();
-};
-
-
-api('status', {local: true}).then(showApp).catch(showLogin);
-
 
 // ---- Viewer access ---------------------------------------------------------------------
 // An optional second, read-only login. The phone picks the role from the password that matched and

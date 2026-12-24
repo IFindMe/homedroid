@@ -593,7 +593,7 @@ test('Tailscale settings list every installed app and save each app route', asyn
     {id: 'jellyfin', name: 'Jellyfin', installed: true, port: 8096},
     {id: 'filex', name: 'Filex', installed: true, port: 8080},
     {id: 'immich', name: 'Immich', installed: false, port: 2283},
-    {id: 'camera', name: 'IPCam', installed: true, port: 0},
+    {id: 'portless', name: 'Portless', installed: true, port: 0},
   ];
   const tailscale = {hostname: 'homedroid', loginServer: 'https://hs.example.com', hasAuthKey: false, exitNode: false, routes: '', tags: '', serve: 'tailnet',
     proxy: false, proxyPort: 1055, appRoutes: {vaultwarden: 'tailnet', filex: 'funnel'}};
@@ -612,7 +612,7 @@ test('Tailscale settings list every installed app and save each app route', asyn
   assert.match(form.innerHTML, /<select name="route_filex"><option value="off">Off<\/option><option value="tailnet">Tailnet<\/option><option value="funnel" selected>Public \(Funnel\)<\/option>/);
   assert.match(form.innerHTML, /<select name="route_jellyfin"><option value="off" selected>Off<\/option>/);
   assert.doesNotMatch(form.innerHTML, /route_immich/, 'a route needs an installed app');
-  assert.doesNotMatch(form.innerHTML, /route_camera/, 'a route needs an app with a port');
+  assert.doesNotMatch(form.innerHTML, /route_portless/, 'a route needs an app with a port');
   assert.match(form.innerHTML, /Homedroid restores these routes after every restart and update/);
   // The optional login server (Headscale) is shown with its re-login warning and its saved value.
   assert.match(form.innerHTML, /<input name="loginServer" type="url" maxlength="255"/);
@@ -828,17 +828,17 @@ test('right-click or long-press on a menu item copies its direct link', () => {
 });
 
 test('a hidden menu drops direct-link mode so the dashboard is not left empty', () => {
-  const t = soloContext({pathname: '/camera', hidden: ['camera']});
-  assert.equal(t.dataset.solo, 'camera');
+  const t = soloContext({pathname: '/ai', hidden: ['ai']});
+  assert.equal(t.dataset.solo, 'ai');
   t.route(); // first route: the module switches are not loaded yet
-  assert.equal(t.dataset.solo, 'camera');
+  assert.equal(t.dataset.solo, 'ai');
   t.location.hash = '#modules';
   t.route();
   assert.equal(t.dataset.solo, undefined);
   assert.equal(t.tab(), 'modules', 'the redirect hash now wins');
-  const shown = soloContext({pathname: '/camera'});
+  const shown = soloContext({pathname: '/ai'});
   shown.route(); shown.route();
-  assert.equal(shown.dataset.solo, 'camera');
+  assert.equal(shown.dataset.solo, 'ai');
 });
 test('direct-link paths tolerate percent-encoding', () => {
   assert.equal(soloContext({pathname: '/%61i'}).soloTab, 'ai');

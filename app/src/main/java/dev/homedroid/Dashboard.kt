@@ -221,7 +221,6 @@ class Dashboard(private val ctx: Context) {
                 auth.logout(r.cookie(COOKIE))
                 Response.json(JSONObject().put("ok", true), headers = mapOf("Set-Cookie" to "$COOKIE=; Max-Age=0; Path=/; HttpOnly; SameSite=Strict"))
             }
-            seg.firstOrNull() == "camera" -> cameraRoute(r, seg.drop(1))
             seg.firstOrNull() == "ai" && seg.getOrNull(1) in setOf("routines", "briefs", "speak") -> routines.handle(r, seg.drop(1))
             seg.firstOrNull() == "ai" -> ai.handle(r, seg.drop(1))
             seg.firstOrNull() == "root" -> Root.get(ctx).handle(r, seg.drop(1), peer != null)
@@ -489,10 +488,6 @@ class Dashboard(private val ctx: Context) {
             o.put("services", jsonArray(a.serviceNames))
             appState(o, a)
         })
-        core.put(JSONObject().put("id", "camera").put("name", "IPCam")
-            .put("description", "Remote photos, video, flash, microphone and speaker announcements. Enable access in the phone app.")
-            .put("port", 0).put("kind", "core").put("installed", true).put("enabled", cfg.cameraEnabled)
-            .put("state", if (CameraService.instance != null) "ready" else "needs phone setup"))
         core.put(JSONObject().put("id", "ai").put("name", "AI")
             .put("description", "Chat and an OpenAI-compatible API for your other apps, with models on this phone or cloud services you connect.")
             .put("port", AiCore.PORT).put("kind", "core").put("installed", true).put("enabled", ai.cfg.enabled)
@@ -798,15 +793,6 @@ class Dashboard(private val ctx: Context) {
     }
 
     private fun moduleAction(id: String, action: String, r: Request): Response {
-        if (id == "camera") {
-            if (action !in setOf("enable", "disable")) return Response.error(400, "IPCam can only be enabled or disabled")
-            cfg.cameraEnabled = action == "enable"
-            if (!cfg.cameraEnabled) {
-                cfg.cameraArmed = false
-                CameraService.stop(ctx)
-            }
-            return Response.ok()
-        }
         if (id == "repeater") {
             if (action !in setOf("enable", "disable")) return Response.error(400, "The Wi-Fi repeater can only be turned on or off")
             return repeater.setEnabled(action == "enable")?.let { Response.error(409, it) } ?: Response.ok()
@@ -1140,7 +1126,7 @@ class Dashboard(private val ctx: Context) {
         return Response.ok()
     }
 
-    private fun settings() = JSONObject().put("autostart", cfg.autostart).put("cameraEnabled", cfg.cameraEnabled)
+    private fun settings() = JSONObject().put("autostart", cfg.autostart)
         .put("dashboardPort", cfg.dashboardPort).put("sshPort", cfg.sshPort).put("webPort", cfg.webPort)
         .put("appsDns", cfg.appsDns).put("memoryOnlyLogs", cfg.memoryOnlyLogs)
         .put("viewerPasswordSet", cfg.viewerPasswordHash.isNotEmpty())
@@ -1193,69 +1179,6 @@ class Dashboard(private val ctx: Context) {
         true
     } catch (_: java.io.IOException) {
         false
-    }
-
-    private fun cameraRoute(r: Request, seg: List<String>): Response {
-        if (!cfg.cameraEnabled) return Response.error(409, "Enable the IPCam module first")
-        val service = CameraService.instance
-        val dir = CameraService.directory(ctx)
-        if (r.method == "GET" && seg.isEmpty()) {
-            val state = service?.request("status")?.let {
-                if (it.status == 200) JSONObject(String(it.body)) else null
-            } ?: JSONObject().put("armed", false)
-            state.put("cameras", jsonArray(CameraService.cameras(ctx)))
-            val preferences = CameraPreferences(ctx)
-            state.put("storage", JSONObject().put("quotaMb", preferences.quotaMb)
-                .put("usedBytes", CaptureStore(dir) { preferences.quotaMb * 1024L * 1024 }.used()))
-            state.put("files", jsonArray(dir.listFiles().orEmpty()
-                .filter { it.isFile && it.extension in setOf("jpg", "mp4", "wav") }
-                .sortedByDescending { it.name }.take(100).map {
-                    JSONObject().put("name", it.name).put("bytes", it.length())
-                }))
-            return Response.json(state)
-        }
-        if (r.method == "GET" && seg == listOf("audio")) {
-            return service?.let { Response.json(it.audio(r.query["after"]?.toLongOrNull() ?: 0)) }
-                ?: Response.error(409, "Enable IPCam access in the phone app")
-        }
-        if (r.method == "GET" && seg.size == 2 && seg[0] == "files") {
-            val name = seg[1]
-            if (!Regex("[0-9]+-[0-9a-f-]+\\.(jpg|mp4|wav)").matches(name)) return Response.error(404, "No such capture")
-            val file = java.io.File(dir, name)
-            if (!file.isFile) return Response.error(404, "No such capture")
-            return files.download(r, file)
-        }
-        if (r.method == "GET" && seg == listOf("live", "frame")) {
-            val live = service ?: return Response.error(409, "Enable IPCam access in the phone app")
-            val (seq, jpeg) = live.nextFrame(r.query["after"]?.toLongOrNull() ?: -1) ?: return Response(204, byteArrayOf())
-            return Response(200, jpeg, "image/jpeg", mapOf("X-Frame" to seq.toString(), "Cache-Control" to "no-store"))
-        }
-        if (r.method == "POST" && seg == listOf("settings") && service == null) {
-            return try {
-                val body = r.json()
-                val id = body.getString("id")
-                require(id in ctx.getSystemService(android.hardware.camera2.CameraManager::class.java).cameraIdList) { "Unknown camera" }
-                CameraPreferences(ctx).save(id, body)
-                Response.json(JSONObject().put("saved", true))
-            } catch (e: Exception) { Response.error(400, e.message ?: "Invalid camera settings") }
-        }
-        if (r.method == "POST" && seg == listOf("storage") && service == null) {
-            return try {
-                val preferences = CameraPreferences(ctx)
-                val quota = r.json().getInt("quotaMb")
-                require(quota in 128..102400) { "Storage must be between 128 and 102400 MB" }
-                val store = CaptureStore(dir) { preferences.quotaMb * 1024L * 1024 }
-                check(store.activeBytes() <= quota * 1024L * 1024) { "Incomplete captures occupy more than the requested quota" }
-                preferences.quotaMb = quota
-                check(store.reserve(0)) { "Could not free enough capture storage" }
-                Response.json(JSONObject().put("saved", true))
-            } catch (e: Exception) { Response.error(400, e.message ?: "Invalid storage settings") }
-        }
-        if (r.method == "POST" && seg.joinToString("/") in setOf("photo", "record", "stop", "torch", "live/start", "live/stop", "microphone/start", "microphone/stop", "announce", "settings", "storage", "monitor/start", "monitor/stop")) {
-            return service?.request(seg.joinToString("/"), r.json())
-                ?: Response.error(409, "Enable IPCam camera and microphone access in the phone app first")
-        }
-        return Response.error(404, "No such IPCam endpoint")
     }
 
     private fun createDeploy(r: Request): Response {

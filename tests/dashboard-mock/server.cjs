@@ -18,7 +18,7 @@ const MIME = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.c
 // Direct links: a dashboard menu is also served on its own path (mirrors DirectLinksCore.kt).
 // "mcp" is left out because /mcp belongs to MCP clients, not to a dashboard page.
 const TAB_PATHS = ['overview', 'modules', 'deploys', 'mail', 'files', 'databases', 'documents',
-  'domains', 'request-logs', 'ddns', 'firewall', 'port-forwarding', 'repeater', 'camera', 'cameras', 'cluster', 'desktop', 'battery', 'backups', 'ai', 'ssh', 'settings'];
+  'domains', 'request-logs', 'ddns', 'firewall', 'port-forwarding', 'repeater', 'cluster', 'desktop', 'backups', 'ai', 'ssh', 'settings'];
 const isTabPath = pathname => TAB_PATHS.includes(pathname.replace(/\/$/, '').slice(1));
 const fail = (code, message) => { throw Object.assign(new Error(message), {code}); };
 const need = (value, message = 'Not found') => value || fail(404, message);
@@ -124,7 +124,7 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
       return job(p, `Moving ${to.def.name}`, () => { to.installed = to.enabled = true; from.enabled = false; if (b.removeSource) from.installed = false; });
     }
     const core = F.CORE.find(c => c.id === id);
-    if (core || ['ai', 'camera'].includes(id)) {
+    if (core || ['ai'].includes(id)) {
       if (!['enable', 'disable'].includes(action)) fail(400, 'Built-in modules can only be enabled or disabled');
       const on = action === 'enable';
       if (core) {
@@ -134,7 +134,6 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
         else if (!wasOn && on) F.bump(p, core.service);
         if (id === 'tailscale') { const {appRoutes, ...safe} = b; Object.assign(p.tailscale, safe); if (appRoutes) saveTailscaleAppRoutes(p, appRoutes); }
       }
-      else if (id === 'camera') p.cameraEnabled = on;
       else p[id].enabled = on;
       return ok;
     }
@@ -293,42 +292,6 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
       return send(res, transfer);
     }
     return false;
-  }
-  function addCapture(p, ext) { const name = `${Date.now()}-${crypto.randomUUID()}.${ext}`; p.camera.files.unshift({name, bytes: ext === 'jpg' ? 412331 : ext === 'wav' ? 64044 : 18220114}); return name; }
-  async function cameraRoute(p, s, method, b, req, res, url) {
-    if (!p.cameraEnabled) fail(409, 'Enable the IPCam module first');
-    const c = p.camera, action = s.join('/');
-    if (method === 'GET' && !action) return send(res, F.cameraState(p));
-    if (method === 'GET' && s[0] === 'files') { const f = need(c.files.find(x => x.name === s[1]), 'No such capture'); return download(req, res, url, f.name, fileData(f), fileType(f.name)); }
-    if (method === 'GET' && action === 'audio') {
-      const sequence = Math.floor((Date.now() - c.mic.startedAt) / 100), after = +(url.searchParams.get('after') || sequence);
-      return send(res, {running: c.mic.running, rate: 16000, sequence, chunks: c.mic.running ? Array.from({length: Math.min(4, Math.max(0, sequence - after))}, (_, i) => ({sequence: sequence - i, pcm: F.pcm(1600, (sequence - i) * 1600).toString('base64')})).reverse() : []});
-    }
-    if (method === 'GET' && action === 'live/frame') {
-      await new Promise(resolve => later(resolve, 180));
-      if (!c.live && !c.monitor.id) return send(res, Buffer.alloc(0), 204);
-      return send(res, F.frame(++c.frame, p.variant === 'self' ? 0 : 40), 200, {'Content-Type': 'image/png', 'X-Frame': String(c.frame)});
-    }
-    if (method !== 'POST') return false;
-    if (!['photo', 'record', 'stop', 'torch', 'live/start', 'live/stop', 'microphone/start', 'microphone/stop', 'announce', 'settings', 'storage', 'monitor/start', 'monitor/stop'].includes(action)) return false;
-    if (['photo', 'record', 'torch', 'live/start', 'monitor/start', 'settings'].includes(action)) need(c.cameras.find(x => x.id === b.id), 'Unknown camera');
-    if (!c.armed && !['settings', 'storage'].includes(action)) fail(409, 'Enable IPCam access in the phone app');
-    switch (action) {
-      case 'photo': if (c.busy || c.recording || c.monitor.id) fail(409, 'Camera is busy'); c.busy = true; later(() => { c.busy = false; addCapture(p, 'jpg'); }); break;
-      case 'record': if (c.busy || c.recording || c.monitor.id) fail(409, 'Camera is busy'); c.recording = true; c.selected = b.id; break;
-      case 'stop': if (c.recording) addCapture(p, 'mp4'); c.recording = c.busy = false; c.selected = null; break;
-      case 'torch': c.torch = b.enabled ? b.id : null; break;
-      case 'live/start': c.live = b.id; break;
-      case 'live/stop': c.live = null; break;
-      case 'monitor/start': c.monitor.id = c.live = b.id; break;
-      case 'monitor/stop': c.monitor.id = null; c.monitor.recording = false; break;
-      case 'microphone/start': Object.assign(c.mic, {running: true, recording: !!b.record, startedAt: Date.now()}); break;
-      case 'microphone/stop': if (c.mic.recording) addCapture(p, 'wav'); c.mic.running = c.mic.recording = false; break;
-      case 'announce': if (!b.text?.trim() || b.text.length > 500) fail(400, 'Enter a message of up to 500 characters'); break;
-      case 'settings': { const {id, ...settings} = b; Object.assign(c.settings[id], settings); return send(res, {saved: true}); }
-      case 'storage': if (!Number.isInteger(b.quotaMb) || b.quotaMb < 128 || b.quotaMb > 102400) fail(400, 'Storage must be between 128 and 102400 MB'); c.quotaMb = b.quotaMb; return send(res, {saved: true});
-    }
-    send(res, F.cameraJson(p));
   }
   function aiRoute(p, s, method, b, req, res) {
     const a = p.ai, action = s.join('/');
@@ -821,7 +784,6 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
       }); return send(res, ok);
     }
     if (s[0] === 'files' && filesRoute(p, s.slice(1), method, b, raw, req, res, url) !== false) return;
-    if (s[0] === 'camera' && await cameraRoute(p, s.slice(1), method, b, req, res, url) !== false) return;
     if (s[0] === 'ai' && aiRoute(p, s.slice(1), method, b, req, res) !== false) return;
     if (action === 'terminal' && method === 'GET') return send(res, {error: 'WebSocket upgrade required'}, 426);
     unknown(req, res);

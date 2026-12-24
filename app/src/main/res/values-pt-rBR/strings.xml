@@ -77,10 +77,6 @@
     <string name="home_deploys_body">Hospede projetos do Git</string>
     <string name="home_phones">Seus celulares</string>
     <string name="home_phones_body">Pareie e gerencie um cluster</string>
-    <string name="home_camera">Câmera</string>
-    <string name="home_camera_body">Visualização ao vivo e gravações</string>
-    <string name="home_camera_toggle">Acesso à câmera e ao microfone</string>
-    <string name="home_camera_toggle_body">Permite que o painel de controle use a câmera deste celular</string>
     <string name="home_tools">Ferramentas</string>
     <string name="home_tools_body">Mais formas de usar este celular</string>
     <string name="home_dock">Dock</string>
@@ -110,8 +106,6 @@
     <string name="home_no_output">Ainda sem saída.</string>
     <string name="home_recent_output">Saída recente</string>
     <string name="home_restarting">Reiniciando %1$s…</string>
-    <string name="home_camera_permission">Permita câmera e microfone para usar a câmera pelo painel de controle</string>
-    <string name="home_camera_error">Não foi possível iniciar a câmera: %1$s</string>
     <string name="home_standby_description">Tela de espera. Toque para voltar ao Homedroid.</string>
     <string name="home_server_online">Servidor online · %1$d em execução</string>
     <string name="home_server_starting">Servidor iniciando</string>

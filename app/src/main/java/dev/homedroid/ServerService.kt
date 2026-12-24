@@ -244,10 +244,6 @@ class ServerService : Service() {
             }
         }
         current = this
-        // IPCam comes back if it was armed when the server last stopped.
-        val process = android.app.ActivityManager.RunningAppProcessInfo()
-        android.app.ActivityManager.getMyMemoryState(process)
-        CameraService.rearm(this, process.importance == android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND)
         worker.execute(::launch)
         scheduler.scheduleWithFixedDelay(::checkAutoDeploys, AUTO_DEPLOY_MINUTES, AUTO_DEPLOY_MINUTES, TimeUnit.MINUTES)
         // Phones joining or leaving change the balancer's upstreams.
@@ -318,7 +314,6 @@ class ServerService : Service() {
         installer.shutdownNow()
         scheduler.shutdownNow()
         worker.execute(::shutdown)
-        CameraService.stop(this)
         dashboard?.stop()
         val app = applicationContext
         Thread({ runCatching { StatusWidget.refresh(app) } }, "widget").start()

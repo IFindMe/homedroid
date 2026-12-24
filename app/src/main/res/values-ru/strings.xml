@@ -83,10 +83,6 @@
     <string name="home_deploys_body">Хостинг проектов из Git</string>
     <string name="home_phones">Ваши телефоны</string>
     <string name="home_phones_body">Сопряжение и управление кластером</string>
-    <string name="home_camera">Камера</string>
-    <string name="home_camera_body">Прямой эфир и записи</string>
-    <string name="home_camera_toggle">Доступ к камере и микрофону</string>
-    <string name="home_camera_toggle_body">Разрешает панели управления использовать камеру этого телефона</string>
     <string name="home_tools">Инструменты</string>
     <string name="home_tools_body">Ещё способы задействовать этот телефон</string>
     <string name="home_dock">Dock</string>
@@ -116,8 +112,6 @@
     <string name="home_no_output">Вывода пока нет.</string>
     <string name="home_recent_output">Недавний вывод</string>
     <string name="home_restarting">Перезапускаем %1$s…</string>
-    <string name="home_camera_permission">Разрешите камеру и микрофон, чтобы снимать из панели управления</string>
-    <string name="home_camera_error">Камера не запустилась: %1$s</string>
     <string name="home_standby_description">Экран ожидания. Нажмите, чтобы вернуться в Homedroid.</string>
     <string name="home_server_online">Сервер в сети · работает: %1$d</string>
     <string name="home_server_starting">Сервер запускается</string>

@@ -137,7 +137,7 @@ test('mock serves bundled module logo PNGs on the dashboard origin', async t => 
 });
 test('mock reads every dashboard page with Kotlin-shaped fixtures and independent phones', async t => {
   const f = await fixture(t);
-  for (const route of ['status', 'overview', 'settings', 'modules', 'deploys', 'services', 'job', 'files', 'files/media', 'files/transfers', 'ssh/keys', 'ssh/sessions', 'ssh/history', 'ai', 'ai/routines', 'ai/briefs', 'camera', 'camera/audio', 'cluster', 'backups', 'update', 'tailscale']) {
+  for (const route of ['status', 'overview', 'settings', 'modules', 'deploys', 'services', 'job', 'files', 'files/media', 'files/transfers', 'ssh/keys', 'ssh/sessions', 'ssh/history', 'ai', 'ai/routines', 'ai/briefs', 'cluster', 'backups', 'update', 'tailscale']) {
     const r = await f.request(route); assert.equal(r.status, 200, route); assert.ok(r.data, route);
   }
   const overview = (await f.request('overview')).data;
@@ -729,19 +729,6 @@ test('mock file upload, collision, move, cross-phone transfer, download and dele
   const zip = await fetch(f.base + '/api/files/home/download?path=demo', {headers}); assert.equal(zip.headers.get('content-type'), 'application/zip'); assert.equal(Buffer.from(await zip.arrayBuffer()).readUInt32LE(), 0x04034b50);
   assert.equal((await f.request('files/home?path=demo/renamed.txt', 'DELETE')).status, 200);
   assert.equal((await f.request('files/home?path=demo')).data.entries.length, 0);
-});
-test('mock camera provides decodable media, state transitions, audio chunks and saved preferences', async t => {
-  const f = await fixture(t);
-  await f.request('camera/settings', 'POST', {id: '0', rotation: 180, fps: 10});
-  assert.equal((await f.request('camera')).data.cameras[0].settings.rotation, 180);
-  await f.request('camera/live/start', 'POST', {id: '0'});
-  const frame = await fetch(f.base + '/api/camera/live/frame', {headers: {Authorization: 'Bearer demo'}});
-  assert.equal(frame.status, 200); assert.equal(frame.headers.get('x-frame'), '1'); assert.equal(Buffer.from(await frame.arrayBuffer()).subarray(1, 4).toString(), 'PNG');
-  await f.request('camera/photo', 'POST', {id: '0'}); await sleep(30);
-  const c = (await f.request('camera')).data; assert.equal(c.files.length, 4);
-  await f.request('camera/microphone/start', 'POST', {record: true});
-  assert.equal((await f.request('camera/audio')).data.running, true);
-  await f.request('camera/microphone/stop', 'POST'); assert.equal((await f.request('camera')).data.files.length, 5);
 });
 test('mock AI streaming/downloads/routines and deployments complete', async t => {
   const f = await fixture(t);

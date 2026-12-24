@@ -41,15 +41,6 @@ class Config(ctx: Context) {
         get() = prefs.getInt("standby_minutes", BurnIn.DEFAULT_MINUTES).coerceIn(1, 60)
         set(v) = prefs.edit().putInt("standby_minutes", v.coerceIn(1, 60)).apply()
 
-    var cameraEnabled: Boolean
-        get() = prefs.getBoolean("camera", false)
-        set(v) = prefs.edit().putBoolean("camera", v).apply()
-
-    /** IPCam was armed on the phone and not turned off since, so it comes back with the server (see [CameraArmCore]). */
-    var cameraArmed: Boolean
-        get() = prefs.getBoolean("camera_armed", false)
-        set(v) = prefs.edit().putBoolean("camera_armed", v).apply()
-
     /** The master switch for root features ([Root]). Off by default: `su` is never called until it's on. */
     var rootEnabled: Boolean
         get() = prefs.getBoolean("root_enabled", false)

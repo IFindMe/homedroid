@@ -124,7 +124,6 @@ function createPhone({id, name, model, ips, variant = 'self', online = true, and
     storageTotalMb: 228_000, storageFreeMb: self ? 93_760 : 140_200,
     metrics: {cpu: 6, cpuTemp: 41, batteryTemp: 33.5, rx: 42_000, tx: 9_000, cores: 8},
     autostart: true, memoryOnlyLogs: false, sshPort: 8022, appsDns: '',
-    cameraEnabled: true,
     root: {enabled: false, granted: null, detail: '', features: Object.fromEntries(ROOT_FEATURE_IDS.map(id => [id, {enabled: false, settings: {}, last: null}]))},
     core: {ssh: true, web: true, tailscale: self},
     tailscale: {hostname: id === 'self' ? 'homedroid' : name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), hasAuthKey: false, hasApiToken: false, loginServer: '', exitNode: false,
@@ -225,23 +224,7 @@ function createPhone({id, name, model, ips, variant = 'self', online = true, and
         delivery: {speak: 'sent', ntfy: 'sent'}},
       {id: String(now() - 3 * DAY), routine: 'm8k2q2', name: 'Inbox skim', time: now() - 3 * DAY, seconds: 4, error: 'IMAP login failed: authentication failed'},
     ] : [],
-    camera: {
-      cameras: [
-        {id: '0', name: 'Back camera (0)', flash: true, rotation: 90, front: false},
-        {id: '1', name: 'Front camera (1)', flash: false, rotation: 270, front: true},
-      ],
-      settings: {},
-      quotaMb: 4096, armed: true, busy: false, recording: false, selected: null, torch: null, live: null,
-      monitor: {id: null, recording: false}, error: null, frame: 0,
-      mic: {running: false, recording: false, error: null, startedAt: 0},
-      files: self ? [
-        {name: `${now() - 2 * 3600_000}-${crypto.randomUUID()}.jpg`, bytes: 412_331},
-        {name: `${now() - 20 * 3600_000}-${crypto.randomUUID()}.mp4`, bytes: 18_220_114},
-        {name: `${now() - 30 * 3600_000}-${crypto.randomUUID()}.wav`, bytes: 1_920_044},
-      ] : [{name: `${now() - 5 * 3600_000}-${crypto.randomUUID()}.jpg`, bytes: 388_101}],
-    },
   };
-  for (const c of p.camera.cameras) p.camera.settings[c.id] = {resolution: 480, fps: 5, rotation: 0, mode: 'motion', sensitivity: 10, quietSeconds: 10, clipSeconds: 60};
   // Something to look at in "keeps crashing" styles.
   if (self) p.svc.homeassistant = {state: 'backoff', restarts: 4};
   if (self) p.svc['deploy-my-blog'] = {state: 'running', restarts: 1};
@@ -502,8 +485,6 @@ function modules(p) {
     if (c.id === 'tailscale') o.tailscale = tailscaleJson(p);
     return d ? {...o, state: d.state, restarts: d.restarts} : {...o, state: 'stopped'};
   });
-  core.push({id: 'camera', name: 'IPCam', description: 'Remote photos, video, flash, microphone and speaker announcements. Enable access in the phone app.',
-    port: 0, kind: 'core', installed: true, enabled: p.cameraEnabled, state: p.cameraEnabled ? 'ready' : 'needs phone setup'});
   core.push({id: 'ai', name: 'AI', description: 'Chat and an OpenAI-compatible API for your other apps, with models on this phone or cloud services you connect.',
     port: 8090, kind: 'core', installed: true, enabled: p.ai.enabled, state: p.ai.enabled ? 'running' : 'stopped'});
   const apps = p.apps.map(a => {
@@ -611,7 +592,7 @@ function deployJson(p, x, withState = true) {
 }
 const deploys = p => p.deploys.map(x => deployJson(p, x));
 
-const settings = p => ({autostart: p.autostart, memoryOnlyLogs: p.memoryOnlyLogs, cameraEnabled: p.cameraEnabled, dashboardPort: 8800, sshPort: p.sshPort, appsDns: p.appsDns, webPort: 8080, viewerPasswordSet: Boolean(p.viewerPassword)});
+const settings = p => ({autostart: p.autostart, memoryOnlyLogs: p.memoryOnlyLogs, dashboardPort: 8800, sshPort: p.sshPort, appsDns: p.appsDns, webPort: 8080, viewerPasswordSet: Boolean(p.viewerPassword)});
 
 const LOG_LINES = {
   sshd: () => pick(['Accepted publickey for u0_a312 from 192.168.1.23', 'session opened', 'sftp subsystem started', 'Connection closed by 192.168.1.23']),
@@ -887,19 +868,6 @@ function maskUrl(url) {
   const rest = (u.pathname && u.pathname !== '/') || u.search || u.hash || u.username || u.password;
   return u.protocol + '//' + u.host + (rest ? '/…' : '');
 }
-function cameraJson(p) {
-  const c = p.camera;
-  return {armed: c.armed, busy: c.busy, recording: c.recording, selected: c.live ? null : c.selected, torch: c.torch, live: c.live,
-    monitor: {id: c.monitor.id, recording: c.monitor.recording, width: c.monitor.id ? 640 : 0, height: c.monitor.id ? 480 : 0, fpsMin: c.monitor.id ? 5 : 0, fpsMax: c.monitor.id ? 30 : 0},
-    error: c.error, microphone: {running: c.mic.running, recording: c.mic.recording, error: c.mic.error}};
-}
-function cameraState(p) {
-  const c = p.camera;
-  return {...cameraJson(p), cameras: c.cameras.map(x => ({...x, settings: c.settings[x.id]})),
-    storage: {quotaMb: c.quotaMb, usedBytes: c.files.reduce((s, x) => s + x.bytes, 0)},
-    files: [...c.files].sort((a, b) => b.name.localeCompare(a.name)).slice(0, 100)};
-}
-
 function updateJson(p) {
   const u = p.update;
   return {version: p.version, versionCode: 94, latest: u.latest, available: !!u.latest && u.latest.version !== p.version && newer(u.latest.version, p.version),
@@ -999,6 +967,6 @@ module.exports = {
   status, ALPINE_REFUSED, alpineMigration, services, serviceList, daemon, modules, job, diagnostics, deploys, deployJson, settings, logs, tailscaleJson,
   minecraftServer, minecraftState, minecraftLoad, minecraftVersions, MINECRAFT_PRESETS, PAPER_VERSIONS, paperJavaForVersion,
   tailscaleServeRoutes, tailscaleRouteConflicts, saveAppRoutes, FUNNEL_PORTS,
-  aiJson, aiModels, aiAlias, routinesJson, briefingOptions, nextRun, rootJson, ROOT_MOCK, ROOT_FEATURE_IDS, maskUrl, cameraJson, cameraState, updateJson,
+  aiJson, aiModels, aiAlias, routinesJson, briefingOptions, nextRun, rootJson, ROOT_MOCK, ROOT_FEATURE_IDS, maskUrl, updateJson,
   frame, pcm, wav, crc32, serviceNames,
 };

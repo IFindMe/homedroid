@@ -83,10 +83,6 @@
     <string name="home_deploys_body">從 Git 代管專案</string>
     <string name="home_phones">你的手機</string>
     <string name="home_phones_body">配對並管理叢集</string>
-    <string name="home_camera">相機</string>
-    <string name="home_camera_body">即時影像與錄影</string>
-    <string name="home_camera_toggle">相機與麥克風存取權</string>
-    <string name="home_camera_toggle_body">允許控制台使用這支手機的相機</string>
     <string name="home_tools">工具</string>
     <string name="home_tools_body">讓這支手機發揮更多用途</string>
     <string name="home_dock">Dock</string>
@@ -116,8 +112,6 @@
     <string name="home_no_output">尚無輸出。</string>
     <string name="home_recent_output">近期輸出</string>
     <string name="home_restarting">正在重新啟動 %1$s…</string>
-    <string name="home_camera_permission">允許相機和麥克風權限，才能從控制台使用相機</string>
-    <string name="home_camera_error">相機無法啟動：%1$s</string>
     <string name="home_standby_description">待機畫面。點選即可返回 Homedroid。</string>
     <string name="home_server_online">伺服器已上線 · 執行中 %1$d 項</string>
     <string name="home_server_starting">伺服器啟動中</string>
