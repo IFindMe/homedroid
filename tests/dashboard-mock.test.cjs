@@ -581,6 +581,8 @@ test('affine runs as one card over PostgreSQL, Valkey and its server, with a fir
   assert.equal(mod.setupNotice, true);
   assert.equal(mod.openable, true);
   assert.equal(mod.storageLabel, 'Workspace files');
+  assert.equal(mod.resources.cpu, 'medium');
+});
 test('gitea installs as one card with a first-run notice and a movable repository library', async t => {
   const f = await fixture(t);
   const before = (await f.request('modules')).data.apps.find(a => a.id === 'gitea');
@@ -595,6 +597,8 @@ test('gitea installs as one card with a first-run notice and a movable repositor
   assert.equal(mod.setupNotice, true);
   assert.equal(mod.openable, true);
   assert.equal(mod.storageLabel, 'Git repositories');
+  assert.equal(mod.resources.cpu, 'medium');
+});
 test('gramps installs as one card with a first-run notice and a movable media library', async t => {
   const f = await fixture(t);
   const before = (await f.request('modules')).data.apps.find(a => a.id === 'gramps');
@@ -609,6 +613,8 @@ test('gramps installs as one card with a first-run notice and a movable media li
   assert.equal(mod.setupNotice, true);
   assert.equal(mod.openable, true);
   assert.equal(mod.storageLabel, 'Media files');
+  assert.equal(mod.resources.cpu, 'medium');
+});
 test('termix installs as one card with a first-run notice and no storage library', async t => {
   const f = await fixture(t);
   const before = (await f.request('modules')).data.apps.find(a => a.id === 'termix');

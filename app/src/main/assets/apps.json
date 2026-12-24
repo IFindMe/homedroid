@@ -1368,7 +1368,7 @@
       "server": "ghcr.io/toeverything/affine:0.27.4",
       "postgres": "pgvector/pgvector:0.8.7-pg16"
     },
-    "install": "apk add --no-cache valkey valkey-lua",
+    "install": "apk add --no-cache valkey && case \"$(valkey-server --version)\" in *v=[0-8].*) ;; *) apk add --no-cache valkey-lua ;; esac",
     "uninstall": "true",
     "data": [],
     "run": [],

@@ -19,7 +19,7 @@ test("AFFiNE is a pinned multi-service OCI module on its own port", () => {
     server: "ghcr.io/toeverything/affine:0.27.4",
     postgres: "pgvector/pgvector:0.8.7-pg16",
   });
-  assert.equal(affine.install, "apk add --no-cache valkey valkey-lua");
+  assert.equal(affine.install, 'apk add --no-cache valkey && case "$(valkey-server --version)" in *v=[0-8].*) ;; *) apk add --no-cache valkey-lua ;; esac');
   assert.deepEqual(affine.services.map(s => s.name), ["postgres", "valkey", "server"]);
   assert.deepEqual(affine.storage, {path: "/root/.affine/storage", label: "Workspace files"});
 });
