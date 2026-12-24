@@ -148,7 +148,6 @@
     <string name="state_stopped">Detenido</string>
     <string name="state_retrying">Reintentando</string>
     <string name="service_ssh">SSH &amp; SFTP</string>
-    <string name="service_web">Alojamiento web</string>
     <string name="service_tailscale">Tailscale</string>
 
     <!-- App lock screen. -->
@@ -259,7 +258,6 @@
     <string name="settings_services_body">Los cambios reinician los servicios que estén en ejecución.</string>
     <string name="settings_ssh_port">Puerto SSH</string>
     <string name="settings_ssh_port_body">Cámbialo si otra app ya usa este puerto</string>
-    <string name="settings_web_body">Sirve sitios web con Caddy · puerto %1$d</string>
     <string name="settings_tailscale_body">Acceso privado desde tus propios dispositivos, desde cualquier lugar</string>
     <string name="settings_tailscale_setup">Configuración de Tailscale</string>
     <string name="settings_tailscale_setup_body">Nombre del dispositivo y clave de autenticación opcional</string>

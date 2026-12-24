@@ -153,13 +153,13 @@ class PortForwardCoreTest {
         assertEquals(emptyList<String>() to listOf(a), PortForwardCore.diff(emptyMap(), listOf(a)))
     }
 
-    @Test fun firewallJudgesClientsByWebAndEverythingRules() {
+    @Test fun firewallJudgesClientsByEverythingRules() {
         fun rules(json: String) = FirewallCore.rules(JSONObject(json)).getOrThrow()
         val outside = FirewallCore.parseIp("203.0.113.9")
         val lan = FirewallCore.parseIp("192.168.4.4")
-        val web = rules("""{"rules":[{"action":"allow","cidr":"192.168.0.0/16","scope":"web"}]}""")
-        assertFalse(FirewallCore.allows(web, PortForwardCore.FIREWALL_SCOPE, outside))
-        assertTrue(FirewallCore.allows(web, PortForwardCore.FIREWALL_SCOPE, lan))
+        val allowLan = rules("""{"rules":[{"action":"allow","cidr":"192.168.0.0/16","scope":"all"}]}""")
+        assertFalse(FirewallCore.allows(allowLan, PortForwardCore.FIREWALL_SCOPE, outside))
+        assertTrue(FirewallCore.allows(allowLan, PortForwardCore.FIREWALL_SCOPE, lan))
         val all = rules("""{"rules":[{"action":"deny","cidr":"192.168.4.0/24","scope":"all"}]}""")
         assertFalse(FirewallCore.allows(all, PortForwardCore.FIREWALL_SCOPE, lan))
         // Dashboard-only rules say nothing about forwarded ports.

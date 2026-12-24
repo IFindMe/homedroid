@@ -132,10 +132,6 @@ class Config(ctx: Context) {
         get() = prefs.getBoolean("ssh", true)
         set(v) = prefs.edit().putBoolean("ssh", v).apply()
 
-    var webEnabled: Boolean
-        get() = prefs.getBoolean("web", true)
-        set(v) = prefs.edit().putBoolean("web", v).apply()
-
     var tailscaleEnabled: Boolean
         get() = prefs.getBoolean("tailscale", false)
         set(v) = prefs.edit().putBoolean("tailscale", v).apply()
@@ -265,7 +261,6 @@ class Config(ctx: Context) {
             require(validPort(v)) { "port must be between 1024 and 65535" }
             prefs.edit().putInt("ssh_port", v).apply()
         }
-    val webPort: Int get() = 8080
 
     companion object {
         const val DEFAULT_SSH_PORT = 8022

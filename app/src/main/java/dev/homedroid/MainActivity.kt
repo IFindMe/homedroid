@@ -566,7 +566,6 @@ class MainActivity : MobileActivity() {
 
     private fun iconFor(name: String) = when (name) {
         "sshd" -> Icon.Terminal
-        "caddy" -> Icon.Globe
         "tailscaled" -> Icon.Nodes
         else -> Icon.Apps
     }
@@ -577,7 +576,6 @@ class MainActivity : MobileActivity() {
     private fun serviceName(name: String): String {
         when (name) {
             "sshd" -> return getString(R.string.service_ssh)
-            "caddy" -> return getString(R.string.service_web)
             "tailscaled" -> return getString(R.string.service_tailscale)
         }
         catalog.firstOrNull { it.id == name }?.let { return it.name }

@@ -32,18 +32,16 @@ class Dashboard(private val ctx: Context) {
     private val mail = Mail(cfg, apps, alpine)
     private val repeater = WifiRepeater.get(ctx)
     private val databases = Databases(paths, files, apps, deploys, alpine)
-    private val firewall: Firewall = Firewall(ctx) { domains.apply() }
-    private val domains: Domains = Domains(ctx, paths, deploys, apps) { firewall.rules }
+    private val firewall = Firewall(ctx)
     private val ddns = Ddns(ctx)
     private val backups = Backups(ctx)
-    private val portForwards = PortForwards(ctx, { apps.catalog.map { it.port }.toSet() + cfg.sshPort + cfg.dashboardPort + cfg.webPort }, { firewall.rules })
+    private val portForwards = PortForwards(ctx, { apps.catalog.map { it.port }.toSet() + cfg.sshPort + cfg.dashboardPort }, { firewall.rules })
     private val uiPrefs = UiPrefs(java.io.File(paths.root, "ui-prefs.json"))
     private val directShare = DirectShare(lanNetworks = ::shareNetworks)
 
     fun start() {
         http.start()
         phoneInstance = this
-        domains.start()
         ddns.start()
         portForwards.start()
         repeater.resume()
@@ -60,7 +58,6 @@ class Dashboard(private val ctx: Context) {
         portForwards.stop()
         ddns.stop()
         databases.close()
-        domains.stop()
         cluster.stop()
         DesktopLink.closeIfInitialized()
         http.stop()
@@ -217,7 +214,6 @@ class Dashboard(private val ctx: Context) {
             seg.firstOrNull() == "repeater" -> repeater.handle(r, seg.drop(1))
             seg.firstOrNull() == "ddns" -> ddns.handle(r, seg.drop(1))
             seg.firstOrNull() == "backups" -> backups.handle(r, seg.drop(1))
-            seg.firstOrNull() == "domains" -> domains.handle(r, seg.drop(1))
             seg.firstOrNull() == "firewall" -> firewall.handle(r, seg.drop(1))
             seg.firstOrNull() == "port-forwards" -> portForwards.handle(r, seg.drop(1), peer != null)
             seg.firstOrNull() == "ui" && seg.getOrNull(1) == "prefs" -> uiPrefs.handle(r, seg.drop(2))
@@ -881,7 +877,6 @@ class Dashboard(private val ctx: Context) {
             confirmPassword = confirm,
             onRestartFallback = { app.serviceNames.mapNotNull(::daemon).lastOrNull()?.restart() },
         )
-        if (res.status == 200) domains.syncAuthGatesAsync(force = true)
         return Response.json(res.body, res.status)
     }
 
@@ -929,7 +924,6 @@ class Dashboard(private val ctx: Context) {
 
     private fun coreEnabled(id: String) = when (id) {
         "ssh" -> cfg.sshEnabled
-        "web" -> cfg.webEnabled
         "tailscale" -> cfg.tailscaleEnabled
         else -> false
     }
@@ -938,7 +932,6 @@ class Dashboard(private val ctx: Context) {
     private fun setCoreEnabled(id: String, on: Boolean, r: Request): Response? {
         when (id) {
             "ssh" -> cfg.sshEnabled = on
-            "web" -> cfg.webEnabled = on
             "tailscale" -> {
                 if (on) saveTailscale(r.json())?.let { return it }
                 cfg.tailscaleEnabled = on
@@ -1103,7 +1096,7 @@ class Dashboard(private val ctx: Context) {
     }
 
     private fun settings() = JSONObject().put("autostart", cfg.autostart)
-        .put("dashboardPort", cfg.dashboardPort).put("sshPort", cfg.sshPort).put("webPort", cfg.webPort)
+        .put("dashboardPort", cfg.dashboardPort).put("sshPort", cfg.sshPort)
         .put("appsDns", cfg.appsDns).put("memoryOnlyLogs", cfg.memoryOnlyLogs)
         .put("viewerPasswordSet", cfg.viewerPasswordHash.isNotEmpty())
 
@@ -1185,12 +1178,6 @@ class Dashboard(private val ctx: Context) {
         return Response.ok()
     }
 
-    /** Synchronously applies custom-domain auth gates before services start. */
-    fun syncDomainsNow(): String? = domains.syncGatesNow()
-
-    /** Reconciles custom-domain auth gates in the background after login setup completes. */
-    fun syncDomainsAsync() = domains.syncAuthGatesAsync(force = true)
-
     private class Core(val id: String, val name: String, val description: String, val port: Int, val service: String)
 
     companion object {
@@ -1257,7 +1244,6 @@ class Dashboard(private val ctx: Context) {
 
         private val CORE = listOf(
             Core("ssh", "SSH & SFTP", "Shell and file transfer, public-key login only.", Config.DEFAULT_SSH_PORT, "sshd"),
-            Core("web", "Web hosting", "Caddy web server for ~/www and deployed sites.", 8080, "caddy"),
             Core("tailscale", "Tailscale", "Private access from your own devices, anywhere. No VPN slot or root needed.", 0, "tailscaled"),
         )
     }

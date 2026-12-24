@@ -21,11 +21,6 @@ class Paths(ctx: Context) {
     val home = File(root, "home")
     val www = File(home, "www")
     val tmp: File = ctx.cacheDir
-    val caddyfile = File(etc, "Caddyfile")
-    /** Caddy's admin API socket (private to the app uid); the path must stay under 108 bytes. */
-    val caddyAdminSocket = File(root, "run/caddy-admin.sock")
-    /** Caddy snippets Homedroid manages, imported at the end of [caddyfile]. */
-    val caddyDir = File(etc, "Caddyfile.d")
     val hostKey = File(etc, "ssh_host_ed25519_key")
     val authorizedKeys = File(home, ".ssh/authorized_keys")
     /** One JSON line per SSH or web terminal session, written by sshd. */
@@ -52,9 +47,6 @@ class Paths(ctx: Context) {
             } catch (_: ErrnoException) {
             }
         }
-        if (!caddyfile.exists()) caddyfile.writeText(CaddyConfigCore.default(caddyAdminSocket.path))
-        else CaddyConfigCore.migrate(caddyfile.readText(), caddyAdminSocket.path)?.let { caddyfile.writeText(it) }
-        File(www, "index.html").let { if (!it.exists()) it.writeText(DEFAULT_INDEX) }
         if (!authorizedKeys.exists()) authorizedKeys.writeText("")
     }
 
@@ -114,11 +106,8 @@ class Paths(ctx: Context) {
         """.trimIndent() + "\n"
 
         /** Command name to bundled binary; tailscaled is also the CLI when run as "tailscale". */
-        val TOOLS = listOf("sshd", "caddy", "proot", "tailscaled").associateWith { it } +
+        val TOOLS = listOf("sshd", "proot", "tailscaled").associateWith { it } +
             ("tailscale" to "tailscaled")
 
-        private const val DEFAULT_INDEX =
-            "<!doctype html><title>Homedroid</title><h1>It works!</h1>" +
-                "<p>Served by Caddy from an Android phone. Edit ~/www over SFTP.</p>\n"
     }
 }

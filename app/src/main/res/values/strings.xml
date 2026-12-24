@@ -148,7 +148,6 @@
     <string name="state_stopped">Stopped</string>
     <string name="state_retrying">Retrying</string>
     <string name="service_ssh">SSH &amp; SFTP</string>
-    <string name="service_web">Web hosting</string>
     <string name="service_tailscale">Tailscale</string>
 
     <!-- App lock screen. -->
@@ -259,7 +258,6 @@
     <string name="settings_services_body">Changes restart services that are running.</string>
     <string name="settings_ssh_port">SSH port</string>
     <string name="settings_ssh_port_body">Change it if another app already uses this port</string>
-    <string name="settings_web_body">Serve websites with Caddy · port %1$d</string>
     <string name="settings_tailscale_body">Private access from your own devices, anywhere</string>
     <string name="settings_tailscale_setup">Tailscale setup</string>
     <string name="settings_tailscale_setup_body">Device name and optional auth key</string>

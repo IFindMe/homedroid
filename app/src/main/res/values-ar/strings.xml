@@ -157,7 +157,6 @@
     <string name="state_retrying">يعيد المحاولة</string>
     <!-- \u200F (right-to-left mark) makes the pair read "SSH and SFTP" from the right. -->
     <string name="service_ssh">\u200FSSH وSFTP</string>
-    <string name="service_web">استضافة الويب</string>
     <string name="service_tailscale">Tailscale</string>
 
     <!-- App lock screen. -->
@@ -268,7 +267,6 @@
     <string name="settings_services_body">التغييرات تعيد تشغيل الخدمات العاملة.</string>
     <string name="settings_ssh_port">منفذ SSH</string>
     <string name="settings_ssh_port_body">غيّره إذا كان تطبيق آخر يستخدم هذا المنفذ</string>
-    <string name="settings_web_body">استضافة المواقع عبر Caddy · المنفذ %1$d</string>
     <string name="settings_tailscale_body">وصول خاص من أجهزتك أينما كنت</string>
     <string name="settings_tailscale_setup">إعداد Tailscale</string>
     <string name="settings_tailscale_setup_body">اسم الجهاز ومفتاح مصادقة اختياري</string>

@@ -152,7 +152,6 @@
     <string name="state_stopped">Остановлен</string>
     <string name="state_retrying">Повтор</string>
     <string name="service_ssh">SSH и SFTP</string>
-    <string name="service_web">Веб-хостинг</string>
     <string name="service_tailscale">Tailscale</string>
 
     <!-- App lock screen. -->
@@ -263,7 +262,6 @@
     <string name="settings_services_body">Изменения перезапускают работающие службы.</string>
     <string name="settings_ssh_port">Порт SSH</string>
     <string name="settings_ssh_port_body">Смените, если этот порт занят другим приложением</string>
-    <string name="settings_web_body">Сайты на Caddy · порт %1$d</string>
     <string name="settings_tailscale_body">Личный доступ с ваших устройств откуда угодно</string>
     <string name="settings_tailscale_setup">Настройка Tailscale</string>
     <string name="settings_tailscale_setup_body">Имя устройства и необязательный ключ авторизации</string>

@@ -18,7 +18,7 @@ const MIME = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.c
 // Direct links: a dashboard menu is also served on its own path (mirrors DirectLinksCore.kt).
 // "mcp" is left out because /mcp belongs to MCP clients, not to a dashboard page.
 const TAB_PATHS = ['overview', 'modules', 'deploys', 'mail', 'files', 'databases', 'documents',
-  'domains', 'request-logs', 'ddns', 'firewall', 'port-forwarding', 'repeater', 'cluster', 'desktop', 'backups', 'ssh', 'settings'];
+  'ddns', 'firewall', 'port-forwarding', 'repeater', 'cluster', 'desktop', 'backups', 'ssh', 'settings'];
 const isTabPath = pathname => TAB_PATHS.includes(pathname.replace(/\/$/, '').slice(1));
 const fail = (code, message) => { throw Object.assign(new Error(message), {code}); };
 const need = (value, message = 'Not found') => value || fail(404, message);
@@ -593,7 +593,7 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
       if (method === 'POST' && s[2] === 'restart') { need(F.daemon(p, s[1]), 'Service is not running'); F.bump(p, s[1], true); return send(res, ok); }
     }
     // Console pages: databases, documents, domains, logs, DDNS, firewall, MCP, deployment settings and hooks, MacroPads, desktop.
-    if (['db', 'docs', 'domains', 'ddns', 'firewall', 'port-forwards', 'macropads', 'desktop', 'mail', 'repeater'].includes(s[0]) || (s[0] === 'deploys' && s.length >= 3 && ['settings', 'token', 'upload', 'pipeline', 'runs'].includes(s[2]))) {
+    if (['db', 'docs', 'ddns', 'firewall', 'port-forwards', 'macropads', 'desktop', 'mail', 'repeater'].includes(s[0]) || (s[0] === 'deploys' && s.length >= 3 && ['settings', 'token', 'upload', 'pipeline', 'runs'].includes(s[2]))) {
       const handled = await X.route(extras, p, s, method, b, raw, url, res, send, {later, stepMs: jobStepMs});
       if (handled !== false) return;
     }
@@ -601,10 +601,10 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
       if (method === 'POST' && s.length === 1) {
         const upload = b.source === 'upload';
         if (!b.name?.trim() || (!upload && !b.repo) || !(b.port >= 1024 && b.port <= 65535)) fail(400, upload ? 'Enter a name and port' : 'Enter a name, repository URL and port');
-        if (p.deploys.some(x => x.port === b.port || x.balanced?.port === b.port)) fail(400, `port ${b.port} is already used`);
+        if (p.deploys.some(x => x.port === b.port)) fail(400, `port ${b.port} is already used`);
         if (p.job.running) fail(409, 'Another job is running');
         const d = {...b, id: b.name.toLowerCase().replace(/[^\w-]/g, '-'), repo: upload ? '' : b.repo, source: b.source || 'git', branch: b.branch || 'main', env: b.env || {}, commit: null, detected: b.runtime === 'auto' ? 'node' : b.runtime, error: null,
-          token: 'hd_' + F.hex(40), webhookSecret: upload ? '' : 'whsec_' + F.hex(40), balanced: b.balanced || null, pipeline: b.pipeline || []};
+          token: 'hd_' + F.hex(40), webhookSecret: upload ? '' : 'whsec_' + F.hex(40), pipeline: b.pipeline || []};
         if (p.deploys.some(x => x.id === d.id)) fail(400, `a deployment called ${d.id} already exists`); p.deploys.push(d);
         const created = {...F.deployJson(p, d), token: d.token, webhookSecret: d.webhookSecret};
         if (!upload) job(p, `Deploying ${d.name}`, () => { d.commit = F.hex(40); });

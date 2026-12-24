@@ -171,33 +171,7 @@ function docsRoute(x, s, method, b, url, res, send) {
   return false;
 }
 
-// ---- Domains, logs, DDNS, firewall -----------------------------------------------------------
-const hostOk = h => { const s = String(h || '').trim().toLowerCase(); return s.includes('.') && s.split('.').every(l => /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/.test(l)) && !/^\d+$/.test(s.split('.').at(-1)) ? s : null; };
-function targetOk(t) {
-  if (!t) return 'Choose where the domain points';
-  if (t.type === 'deploy' || t.type === 'app') return /^[a-z0-9][a-z0-9-]{0,63}$/.test(t.id || '') ? null : `Choose a ${t.type === 'app' ? 'app' : 'deployment'}`;
-  if (t.type === 'static') return !t.path || t.path.split('/').every(p => /^[A-Za-z0-9._~@+-]+$/.test(p) && p !== '.' && p !== '..') ? null : 'The folder must be inside ~/www, like "blog"';
-  if (t.type === 'port') return Number.isInteger(t.port) && t.port >= 1 && t.port <= 65535 && ![8080, 8800, 8801].includes(t.port) ? null : "Enter the local port the service listens on (not 8080, 8800 or 8801, Homedroid's own)";
-  return `Unknown target type "${String(t.type).slice(0, 20)}"`;
-}
-function domainsState() {
-  const t = Date.now();
-  return [
-    {id: 'a1b2c3d4e5f6', host: 'blog.example.com', target: {type: 'deploy', id: 'my-blog'}, headers: {'X-Frame-Options': 'DENY', '-Server': ''}, routes: [{path: '/api', target: {type: 'deploy', id: 'api-server'}, strip: true}],
-      token: hex(32), verified: true, verifiedAt: t - 5 * 86400000, verifyError: null},
-    {id: 'f6e5d4c3b2a1', host: 'photos.example.org', target: {type: 'app', id: 'jellyfin'}, headers: {}, routes: [], token: hex(32), verified: false, verifiedAt: 0, verifyError: 'https://photos.example.org: Unable to resolve host "photos.example.org"'},
-  ];
-}
-function logsState() {
-  const t = Date.now(), hosts = ['blog.example.com', 'blog.example.com', 'blog.example.com', 'photos.example.org'];
-  const paths = ['/', '/posts/hello-world', '/api/posts?limit=20', '/assets/app.css', '/favicon.ico', '/wp-login.php', '/api/comments', '/rss.xml', '/posts/mock-server'];
-  const statuses = [200, 200, 200, 200, 200, 304, 301, 404, 404, 500, 403];
-  return Array.from({length: 260}, (_, i) => {
-    const status = statuses[(i * 7 + 3) % statuses.length], bad = i % 13 === 0;
-    return {time: t - (260 - i) * 41000, host: hosts[i % hosts.length], method: i % 11 === 0 ? 'POST' : 'GET', uri: paths[(i * 5) % paths.length], status: bad ? 502 : status,
-      duration: Math.round((2 + ((i * 37) % 140) + (bad ? 900 : 0)) * 1000) / 1000, size: status === 304 ? 0 : 400 + ((i * 7919) % 90000), remote: `${[203, 198, 51, 192][i % 4]}.${(i * 3) % 250}.${(i * 11) % 250}.${(i % 200) + 1}`};
-  });
-}
+// ---- DDNS, firewall -----------------------------------------------------------
 function ddnsState() {
   const t = Date.now();
   return [
@@ -247,11 +221,10 @@ function firewallRoute(x, s, method, b, res, send) {
     if (!['allow', 'deny'].includes(r.action)) fail(400, `Rule ${i + 1}: action must be allow or deny`);
     const c = String(r.cidr || '').trim(), [a, p] = c.split('/');
     if (!net.isIP(a) || (p !== undefined && !(/^\d{1,3}$/.test(p) && +p <= (net.isIPv6(a) ? 128 : 32)))) fail(400, `Rule ${i + 1}: "${c.slice(0, 60)}" isn't an IP address or range like 192.168.1.0/24`);
-    const scope = r.scope || 'all'; if (!['dashboard', 'web', 'all'].includes(scope)) fail(400, `Rule ${i + 1}: scope must be dashboard, web or all`);
+    const scope = r.scope || 'all'; if (!['dashboard', 'all'].includes(scope)) fail(400, `Rule ${i + 1}: scope must be dashboard or all`);
     return {action: r.action, cidr: c, scope, note: String(r.note || '').trim().slice(0, 80)};
   });
   if (!fwAllowsServer(out, 'dashboard', you)) fail(409, `These rules would block your own address (${you}) from the dashboard`);
-  if (out.some(r => r.cidr === '10.66.66.0/24' && r.action === 'deny' && r.scope !== 'dashboard')) fail(409, 'Caddy rejected the web rules: simulated Caddy error');
   x.firewall = out; return send(res, {rules: out, you, panel: false});
 }
 
@@ -295,41 +268,6 @@ function pfRoute(x, s, method, b, res, send) {
 }
 // ---- End port forwarding ---------------------------------------------------------------------
 
-function domainsRoute(x, s, method, b, url, res, send, F2, p) {
-  if (method === 'GET' && !s.length) return send(res, {domains: x.domains, error: x.domainsError, config: '/data/data/dev.homedroid/files/etc/Caddyfile.d/homedroid-domains.caddy'});
-  // Like Domains.logs: with logs kept in memory only, Caddy discards the access log.
-  if (method === 'GET' && s[0] === 'logs' && p?.memoryOnlyLogs) return send(res, {entries: []});
-  if (method === 'GET' && s[0] === 'logs') {
-    x.logs.push(...Array.from({length: 2}, (_, i) => ({...x.logs[(Date.now() + i) % x.logs.length], time: Date.now() - i * 900})));
-    const host = url.searchParams.get('host'), status = (url.searchParams.get('status') || '').replace(/xx$/, ''), limit = Math.min(1000, +url.searchParams.get('limit') || 100);
-    const list = x.logs.filter(e => (!host || e.host === host) && (!status || String(e.status).startsWith(status))).slice(-limit).reverse();
-    return send(res, {entries: list});
-  }
-  if (method === 'POST' && !s.length) {
-    const old = x.domains.find(d => d.id === b.id), host = hostOk(b.host);
-    if (!host) fail(400, 'Enter a domain name like blog.example.com');
-    const te = targetOk(b.target); if (te) fail(400, te);
-    for (const [k, v] of Object.entries(b.headers || {})) { if (!/^-?[A-Za-z0-9!#$%&'*+.^_`|~-]{1,100}$/.test(k)) fail(400, `"${k.slice(0, 40)}" isn't a valid header name`); if (/["\\\n]/.test(String(v))) fail(400, `The value of ${k} can't contain quotes, backslashes or line breaks`); }
-    const seen = new Set();
-    (b.routes || []).forEach((r, i) => { if (!/^\/[A-Za-z0-9._~@+\/-]*$/.test(r.path) || r.path === '/') fail(400, `Route ${i + 1}: the path must look like /api`); if (seen.has(r.path)) fail(400, `The path ${r.path} is listed twice`); seen.add(r.path); const e = targetOk(r.target); if (e) fail(400, `Route ${r.path}: ${e}`); });
-    if (x.domains.some(d => d.host === host && d.id !== old?.id)) fail(409, `${host} is already set up`);
-    if (host.startsWith('rejected.')) fail(409, 'Caddy rejected the config: adapting config using caddyfile: parsing caddyfile tokens for \'reverse_proxy\': simulated error at Caddyfile.d/homedroid-domains.caddy:12');
-    const same = old && old.host === host;
-    const d = {id: old?.id || hex(12), host, target: b.target, headers: b.headers || {}, routes: (b.routes || []).map(r => ({path: r.path, target: r.target, strip: !!r.strip})), token: old?.token || hex(32),
-      verified: !!(same && old.verified), verifiedAt: same ? old.verifiedAt : 0, verifyError: same ? old.verifyError : null};
-    const i = x.domains.indexOf(old); if (i >= 0) x.domains[i] = d; else x.domains.push(d);
-    return send(res, d);
-  }
-  if (method === 'DELETE' && s.length === 1) { need(x.domains.find(d => d.id === s[0]), 'No such domain'); x.domains = x.domains.filter(d => d.id !== s[0]); return send(res, ok); }
-  if (method === 'POST' && s[1] === 'verify') {
-    const d = need(x.domains.find(v => v.id === s[0]), 'No such domain');
-    x.verifyTries[d.id] = (x.verifyTries[d.id] || 0) + 1;
-    if (d.host.includes('blog') || x.verifyTries[d.id] > 1) Object.assign(d, {verified: true, verifiedAt: Date.now(), verifyError: null});
-    else Object.assign(d, {verified: false, verifyError: `http://${d.host}: connection timed out. Check the tunnel's public hostname or your port forwarding.`});
-    return send(res, d);
-  }
-  return false;
-}
 const need = (v, m = 'Not found') => v || fail(404, m);
 
 // ---- Deployment extras -----------------------------------------------------------------------
@@ -349,17 +287,7 @@ function deployExtras(x, p, s, method, b, raw, url, res, send, later, stepMs) {
     if (d.replica) fail(400, 'this is a copy of another phone\'s deployment: change it there');
     if ('env' in b) { const env = b.env || {}; if (Object.keys(env).some(k => !/^[A-Za-z_][A-Za-z0-9_]*$/.test(k))) fail(400, 'environment variable names must be letters, digits and _'); if (Object.values(env).some(v => v === '***')) fail(400, 'masked values can\'t be saved'); d.env = env; }
     for (const k of ['branch', 'build', 'start', 'runtime', 'autoDeploy', 'replicated']) if (k in b) d[k] = b[k];
-    if (!['auto', 'node', 'python', 'go', 'php', 'bun', 'deno', 'static'].includes(d.runtime)) fail(400, `unknown runtime ${d.runtime}`);
-    if ('balanced' in b) {
-      if (b.balanced) {
-        const bal = b.balanced; if (!(bal.port >= 1024 && bal.port <= 65535)) fail(400, 'the balancer port must be between 1024 and 65535');
-        if (p.deploys.some(o => o !== d && (o.port === bal.port || o.balanced?.port === bal.port)) || bal.port === d.port) fail(400, `balancer port ${bal.port} is already used`);
-        if (!['round_robin', 'first', 'least_conn', 'ip_hash', 'random'].includes(bal.policy)) fail(400, `unknown balancing policy ${bal.policy}`);
-        if (!/^\/[A-Za-z0-9._~\/?&=%+-]*$/.test(bal.healthUri || '/')) fail(400, 'the health check path must start with / and have no spaces');
-        if (!(bal.interval >= 2 && bal.interval <= 3600)) fail(400, 'the health check interval must be 2–3600 seconds');
-        d.balanced = {port: bal.port, policy: bal.policy, healthUri: bal.healthUri || '/', interval: bal.interval};
-      } else d.balanced = null;
-    }
+    if (!['auto', 'node', 'python', 'go', 'php', 'bun', 'deno'].includes(d.runtime)) fail(400, `unknown runtime ${d.runtime}`);
     if ('pipeline' in b) { if (b.pipeline.length > 30) fail(400, 'a pipeline can have at most 30 steps'); b.pipeline.forEach((st, i) => { if (!String(st.run || '').trim()) fail(400, `pipeline step ${i + 1} needs a run command`); }); d.pipeline = b.pipeline.map((st, i) => ({name: st.name || `Step ${i + 1}`, run: st.run})); }
     return send(res, json());
   }
@@ -716,7 +644,7 @@ function repeaterRoute(x, rest, method, b, res, send, ctx) {
 
 function createExtras() {
   return {portForwards: [{id: 'a1b2c3d4', name: 'NAS web', listenPort: 12345, host: '192.168.2.2', port: 224, protocol: 'tcp', bind: 'all', enabled: true}, {id: 'e5f6a7b8', name: 'Game server', listenPort: 13000, host: '192.168.2.40', port: 13000, protocol: 'both', bind: 'all', enabled: true}, {id: 'c9d0e1f2', name: 'Camera', listenPort: 14000, host: '10.0.0.7', port: 554, protocol: 'tcp', bind: 'localhost', enabled: false}],
-    docs: docState(), domains: domainsState(), domainsError: null, verifyTries: {}, logs: logsState(), ddns: ddnsState(), firewall: [{action: 'allow', cidr: '192.168.0.0/16', scope: 'all', note: 'Home network'}, {action: 'deny', cidr: '203.0.113.0/24', scope: 'web', note: 'Scanner'}],
+    docs: docState(), ddns: ddnsState(), firewall: [{action: 'allow', cidr: '192.168.0.0/16', scope: 'all', note: 'Home network'}, {action: 'deny', cidr: '203.0.113.0/24', scope: 'all', note: 'Scanner'}],
     runs: {}, desktop: desktopState(), helpers: dashboardHelpers(), pageHelpers: dashboardPageHelpers(), mail: mailState(), repeater: repeaterState()};
 }
 /** Handles a console-page request, or returns false. [s] is the path after /api/ (node prefix removed). */
@@ -724,7 +652,6 @@ function route(x, p, s, method, b, raw, url, res, send, ctx) {
   const area = s[0], rest = s.slice(1);
   if (area === 'db') return dbRoute(x, rest, method, b, url, res, send);
   if (area === 'docs') return docsRoute(x, rest, method, b, url, res, send);
-  if (area === 'domains') return domainsRoute(x, rest, method, b, url, res, send, null, p);
   if (area === 'ddns') {
     if (method === 'GET' && !rest.length) return send(res, {entries: x.ddns.map(pub)});
     if (method === 'POST' && !rest.length) return send(res, ddnsUpsert(x, b));

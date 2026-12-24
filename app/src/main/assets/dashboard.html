@@ -1282,8 +1282,6 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
         <a title="Documents" href="#documents" data-tab="documents"><svg class="i"><use href="#i-docs"/></svg><span class="nav-label">Documents</span></a>
       </div></div>
       <div class="ng" data-group="network" ><div class="nav-group" id="ng-network">Network &amp; Access</div><div class="ng-items" role="group" aria-labelledby="ng-network">
-        <a title="Domains" href="#domains" data-tab="domains"><svg class="i"><use href="#i-globe"/></svg><span class="nav-label">Domains</span></a>
-        <a title="Request logs" href="#request-logs" data-tab="request-logs"><svg class="i"><use href="#i-logs"/></svg><span class="nav-label">Request logs</span></a>
         <a title="Dynamic DNS" href="#ddns" data-tab="ddns"><svg class="i"><use href="#i-cloud"/></svg><span class="nav-label">Dynamic DNS</span></a>
         <a title="Firewall" href="#firewall" data-tab="firewall"><svg class="i"><use href="#i-shield"/></svg><span class="nav-label">Firewall</span></a>
         <a title="Port forwarding" href="#port-forwarding" data-tab="port-forwarding"><svg class="i"><use href="#i-net"/></svg><span class="nav-label">Port forwarding</span></a>
@@ -1519,23 +1517,6 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
       <div class="dox"><aside class="card" id="doxCols"><div class="pad"><div class="skeleton" style="width:70%"></div></div></aside><div id="doxMain"></div></div>
     </section>
 
-    <section data-view="domains" class="hidden">
-      <div class="page-head"><div class="grow"><h1>Domains</h1><div class="sub">Serve your own domain names from this phone: each name points at a deployment, an app, a folder or a port.</div></div>
-        <button class="btn primary" data-act="domEdit"><svg class="i"><use href="#i-plus"/></svg>Add a domain</button></div>
-      <div id="domBody"><div class="grid"><div class="card pad"><div class="skeleton" style="height:18px;width:50%"></div><div class="skeleton" style="height:14px;width:80%;margin-top:12px"></div></div><div class="card pad"><div class="skeleton" style="height:18px;width:50%"></div><div class="skeleton" style="height:14px;width:80%;margin-top:12px"></div></div></div></div>
-    </section>
-
-    <section data-view="request-logs" class="hidden">
-      <div class="page-head"><div class="grow"><h1>Request logs</h1><div class="sub">Who is visiting your sites: the newest requests Web hosting has served.</div></div></div>
-      <div class="toolbar"><select id="rlHost" data-change="rlHost" aria-label="Host" style="min-width:200px"><option value="">All hosts</option></select>
-        <div class="fchips" id="rlChips" role="group" aria-label="Status"><button type="button" data-act="rlStatus" data-s="" aria-pressed="true">All</button><button type="button" data-act="rlStatus" data-s="2xx" aria-pressed="false">2xx</button><button type="button" data-act="rlStatus" data-s="3xx" aria-pressed="false">3xx</button><button type="button" data-act="rlStatus" data-s="4xx" aria-pressed="false">4xx</button><button type="button" data-act="rlStatus" data-s="5xx" aria-pressed="false">5xx</button></div>
-        <select data-change="rlLimit" aria-label="How many" style="width:auto"><option value="100">Last 100</option><option value="250">Last 250</option><option value="500">Last 500</option><option value="1000">Last 1000</option></select>
-        <div class="grow"></div><label class="row" style="gap:8px">Auto-refresh<button type="button" class="switch" role="switch" aria-checked="false" aria-label="Auto-refresh" data-act="rlAuto"></button></label>
-        <button class="btn" data-act="rlRefresh"><svg class="i"><use href="#i-sync"/></svg>Refresh</button></div>
-      <div class="hint" id="rlSummary" style="margin-bottom:8px"></div>
-      <div class="card" id="rlTable"><div class="pad"><div class="skeleton" style="height:200px"></div></div></div>
-    </section>
-
     <section data-view="ddns" class="hidden">
       <div class="page-head"><div class="grow"><h1>Dynamic DNS</h1><div class="sub">Keep a DuckDNS or Cloudflare name pointed at your home’s public address, even when your provider changes it.</div></div>
         <button class="btn primary" data-act="ddnsEdit"><svg class="i"><use href="#i-plus"/></svg>Add an entry</button></div>
@@ -1560,7 +1541,7 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
         <div class="row pad" style="border-top:1px solid var(--line);flex-wrap:wrap"><button class="btn" data-act="fwAdd" data-a="allow"><svg class="i"><use href="#i-plus"/></svg>Allow rule</button><button class="btn" data-act="fwAdd" data-a="deny"><svg class="i"><use href="#i-plus"/></svg>Deny rule</button>
           <button class="btn ghost" data-act="fwAdd" data-a="allow" data-cidr="192.168.0.0/16" data-note="Home network">+ Home network</button><button class="btn ghost" data-act="fwAddMe">+ My address</button>
           <div class="grow"></div><button class="btn" id="fwRevert" data-act="fwRevert" disabled>Revert</button><button class="btn primary" id="fwSave" data-act="fwSave" disabled>Save rules</button></div></div>
-      <div class="hint" style="margin-top:8px"><b>Dashboard</b> rules guard this page (port 8800). <b>Web sites</b> rules guard the sites and domains Caddy serves (port 8080).</div>
+      <div class="hint" style="margin-top:8px"><b>Dashboard</b> rules guard this page (port 8800). <b>Everything</b> rules guard the dashboard and forwarded ports.</div>
     </section>
 
     <section data-view="port-forwarding" class="hidden">
@@ -1568,7 +1549,7 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
         <button class="btn primary" data-act="pfEdit"><svg class="i"><use href="#i-plus"/></svg>Add a rule</button></div>
       <div class="notice info wrap" style="margin-bottom:16px"><svg class="i"><use href="#i-info"/></svg><span>You can only forward to devices on a private network (like 192.168.x.x, 10.x.x.x or Tailscale 100.x.x.x), never to this phone itself. Visitors are checked against the Firewall rules that apply to Web sites or Everything.</span></div>
       <div id="pfBody"><div class="grid"><div class="card pad"><div class="skeleton" style="height:18px;width:50%"></div><div class="skeleton" style="height:14px;width:80%;margin-top:12px"></div></div></div></div>
-      <div class="hint" style="margin-top:12px">Rules set to “This phone only” listen on 127.0.0.1: Tailscale, a Cloudflare Tunnel or Caddy on this phone can reach them, other devices on your Wi-Fi can’t.</div>
+      <div class="hint" style="margin-top:12px">Rules set to “This phone only” listen on 127.0.0.1: Tailscale on this phone can reach them, other devices on your Wi-Fi can’t.</div>
     </section>
 
     <section data-view="desktop" class="hidden">
@@ -1831,7 +1812,6 @@ const DASH_ROWS = [
   ['SSH & SFTP', 'SSH e SFTP', 'SSH وSFTP', 'SSH и SFTP'],
   ['Logs', 'Logs', 'السجلات', 'Журналы'],
   ['Restart', 'Reiniciar', 'إعادة التشغيل', 'Перезапустить'],
-  ['Web hosting', 'Hospedagem web', 'استضافة الويب', 'Веб-хостинг'],
   ['Open', 'Abrir', 'فتح', 'Открыть'],
   ['Open :%1', 'Abrir :%1', 'فتح :%1', 'Открыть :%1'],
   ['backoff', 'recuo', 'تأجيل', 'пауза'],
@@ -1961,7 +1941,6 @@ const DASH_ROWS = [
   ['New collection', 'Nova coleção', 'مجموعة جديدة', 'Новая коллекция'],
   ['Serve your own domain names from this phone: each name points at a deployment, an app, a folder or a port.', 'Sirva seus próprios nomes de domínio a partir deste celular: cada nome aponta para um deploy, um app, uma pasta ou uma porta.', 'قدّم أسماء النطاقات الخاصة بك من هذا الهاتف: يشير كل اسم إلى عملية نشر أو تطبيق أو مجلد أو منفذ.', 'Обслуживайте собственные доменные имена с этого телефона: каждое имя указывает на развёртывание, приложение, папку или порт.'],
   ['Add a domain', 'Adicionar um domínio', 'إضافة نطاق', 'Добавить домен'],
-  ['Who is visiting your sites: the newest requests Web hosting has served.', 'Quem está visitando seus sites: as requisições mais recentes atendidas pela Hospedagem web.', 'من يزور مواقعك: أحدث الطلبات التي خدمتها «استضافة الويب».', 'Кто посещает ваши сайты: последние запросы, обработанные веб-хостингом.'],
   ['Host', 'Host', 'المضيف', 'Хост'],
   ['All hosts', 'Todos os hosts', 'كل المضيفين', 'Все хосты'],
   ['Status', 'Status', 'الحالة', 'Статус'],
@@ -1996,7 +1975,6 @@ const DASH_ROWS = [
   ['+ My address', '+ Meu endereço', '+ عنواني', '+ Мой адрес'],
   ['Revert', 'Reverter', 'تراجع', 'Отменить'],
   ['Save rules', 'Salvar regras', 'حفظ القواعد', 'Сохранить правила'],
-  ['<b>Dashboard</b> rules guard this page (port 8800). <b>Web sites</b> rules guard the sites and domains Caddy serves (port 8080).', 'As regras de <b>Painel</b> protegem esta página (porta 8800). As regras de <b>Sites</b> protegem os sites e domínios servidos pelo Caddy (porta 8080).', 'قواعد <b>لوحة التحكم</b> تحمي هذه الصفحة (المنفذ 8800). وقواعد <b>المواقع</b> تحمي المواقع والنطاقات التي يقدّمها Caddy (المنفذ 8080).', 'Правила <b>«Панель»</b> защищают эту страницу (порт 8800). Правила <b>«Сайты»</b> защищают сайты и домены, которые обслуживает Caddy (порт 8080).'],
   ['Let AI assistants such as Claude, Cursor and VS Code look after this phone through the Model Context Protocol, or ask the built-in agent yourself.', 'Deixe assistentes de IA como Claude, Cursor e VS Code cuidarem deste celular pelo Model Context Protocol, ou converse você mesmo com o agente integrado.', 'دع مساعدي الذكاء الاصطناعي مثل Claude وCursor وVS Code يتولّون أمر هذا الهاتف عبر Model Context Protocol، أو اسأل الوكيل المدمج بنفسك.', 'Позвольте ИИ-ассистентам вроде Claude, Cursor и VS Code управлять этим телефоном через Model Context Protocol или спросите встроенного агента сами.'],
   ['Video guide', 'Guia em vídeo', 'دليل الفيديو', 'Видеоруководство'],
   ['Server addresses', 'Endereços do servidor', 'عناوين الخادم', 'Адреса сервера'],
@@ -2716,7 +2694,7 @@ const DASH_ROWS = [
   ['Relay a port on this phone to a device on your home network, so it can be reached through Tailscale or a Cloudflare Tunnel.', 'Encaminhe uma porta deste celular para um dispositivo da sua rede doméstica, para acessá-lo pelo Tailscale ou por um Cloudflare Tunnel.', 'مرِّر منفذًا في هذا الهاتف إلى جهاز في شبكتك المنزلية ليمكن الوصول إليه عبر Tailscale أو Cloudflare Tunnel.', 'Перенаправляйте порт этого телефона на устройство в домашней сети, чтобы оно было доступно через Tailscale или Cloudflare Tunnel.'],
   ['Add a rule', 'Adicionar uma regra', 'إضافة قاعدة', 'Добавить правило'],
   ['You can only forward to devices on a private network (like 192.168.x.x, 10.x.x.x or Tailscale 100.x.x.x), never to this phone itself. Visitors are checked against the Firewall rules that apply to Web sites or Everything.', 'Só é possível encaminhar para dispositivos em uma rede privada (como 192.168.x.x, 10.x.x.x ou Tailscale 100.x.x.x), nunca para o próprio celular. Os visitantes são verificados pelas regras do Firewall que se aplicam a Sites ou Tudo.', 'يمكنك التوجيه فقط إلى أجهزة في شبكة خاصة (مثل 192.168.x.x أو 10.x.x.x أو Tailscale 100.x.x.x) وليس إلى هذا الهاتف نفسه. تُفحص عناوين الزوار وفق قواعد جدار الحماية التي تنطبق على المواقع أو كل شيء.', 'Пересылать можно только на устройства в частной сети (например, 192.168.x.x, 10.x.x.x или Tailscale 100.x.x.x), но не на сам телефон. Посетители проверяются по правилам брандмауэра, действующим для пунктов «Сайты» и «Всё».'],
-  ['Rules set to “This phone only” listen on 127.0.0.1: Tailscale, a Cloudflare Tunnel or Caddy on this phone can reach them, other devices on your Wi-Fi can’t.', 'As regras definidas como “Somente este celular” escutam em 127.0.0.1: o Tailscale, um Cloudflare Tunnel ou o Caddy deste celular chegam até elas, mas outros dispositivos do seu Wi-Fi não.', 'القواعد المضبوطة على «هذا الهاتف فقط» تستمع على 127.0.0.1: يمكن لـ Tailscale أو Cloudflare Tunnel أو Caddy على هذا الهاتف الوصول إليها، ولا تستطيع أجهزة Wi-Fi الأخرى ذلك.', 'Правила «Только этот телефон» слушают на 127.0.0.1: до них доберутся Tailscale, Cloudflare Tunnel или Caddy на этом телефоне, но не другие устройства в вашем Wi-Fi.'],
+  ['Rules set to “This phone only” listen on 127.0.0.1: Tailscale on this phone can reach them, other devices on your Wi-Fi can’t.', 'As regras definidas como “Somente este celular” escutam em 127.0.0.1: o Tailscale, um Cloudflare Tunnel ou o Caddy deste celular chegam até elas, mas outros dispositivos do seu Wi-Fi não.', 'القواعد المضبوطة على «هذا الهاتف فقط» تستمع على 127.0.0.1: يمكن لـ Tailscale أو Cloudflare Tunnel أو Caddy على هذا الهاتف الوصول إليها، ولا تستطيع أجهزة Wi-Fi الأخرى ذلك.', 'Правила «Только этот телефон» слушают на 127.0.0.1: до них доберутся Tailscale, Cloudflare Tunnel или Caddy на этом телефоне, но не другие устройства в вашем Wi-Fi.'],
   ['No forwarding rules yet. Add one to relay a port on this phone to a device on your network.', 'Ainda não há regras de encaminhamento. Adicione uma para encaminhar uma porta deste celular a um dispositivo da sua rede.', 'لا توجد قواعد توجيه بعد. أضف قاعدة لتمرير منفذ في هذا الهاتف إلى جهاز في شبكتك.', 'Правил пока нет. Добавьте правило, чтобы перенаправить порт этого телефона на устройство в вашей сети.'],
   ['Listening', 'Escutando', 'يستمع', 'Слушает'],
   ['Error', 'Erro', 'خطأ', 'Ошибка'],
@@ -3315,7 +3293,6 @@ function drawCommands() {
     {label: 'New deployment', run: () => { location.hash = '#deploys'; newDeploy(); }},
     {label: 'Add a phone', run: () => { location.hash = '#cluster'; addPhone(); }},
     {label: 'Pair a computer', run: () => { location.hash = '#desktop'; setTimeout(() => ACT.dkPair(), 300); }},
-    {label: 'Add a domain', run: () => { location.hash = '#domains'; setTimeout(() => ACT.domEdit({dataset: {}}), 300); }},
     {label: 'Switch colour mode', run: () => ACT.theme()},
     {label: 'Refresh current page', run: () => refresh()},
     {label: 'Log out', run: () => ACT.logout()},
@@ -5393,7 +5370,6 @@ function depChips(x) {
   if (x.autoDeploy) chips.push(`<span class="chip">${icon('sync')}Auto-deploy</span>`);
   if (x.replica) chips.push(`<span class="chip" title="A copy of another phone's deployment">${icon('cluster')}Replica</span>`);
   else if (x.replicated) chips.push(`<span class="chip" title="Rolled out to the other phones after each deploy">${icon('cluster')}Replicated</span>`);
-  if (x.balanced) chips.push(`<span class="chip" title="Load balanced: ${esc(x.balanced.policy)}">${icon('net')}Balanced on :${x.balanced.port}</span>`);
   if (x.pipeline?.length) chips.push(`<span class="chip">${icon('flow')}${x.pipeline.length} pipeline ${x.pipeline.length === 1 ? 'step' : 'steps'}</span>`);
   return chips.join('');
 }
@@ -5437,25 +5413,17 @@ function depOverview(d) {
       ${d.build ? fact('Build', `<span class="mono">${esc(d.build)}</span>`) : ''}${d.start ? fact('Start', `<span class="mono">${esc(d.start)}</span>`) : ''}
       ${fact('Environment', Object.keys(d.env || {}).length ? Object.keys(d.env).map(k => `<span class="chip mono">${esc(k)}</span>`).join(' ') : '<span class="muted">None</span>')}
       ${fact('Cluster', d.replica ? 'Replica of another phone' : d.replicated ? 'Rolled out to the other phones after each deploy' : 'Only on this phone')}
-      ${fact('Load balancer', d.balanced ? `Port ${d.balanced.port} · ${esc((POLICIES.find(p => p[0] === d.balanced.policy) || [0, d.balanced.policy])[1])} · health check ${esc(d.balanced.healthUri)} every ${d.balanced.interval} s` : '<span class="muted">Off</span>')}
       ${fact('Pipeline', d.pipeline?.length ? d.pipeline.map(s => esc(s.name)).join(' → ') : '<span class="muted">No steps in settings</span>')}
       ${fact('Deploy hooks', `${d.hasToken ? 'Token set' : 'No token yet'} · ${d.hasWebhookSecret ? 'GitHub secret set' : 'no GitHub secret'}`)}
     </dl></div>`;
 }
 // Settings
-const depBalanceFields = (b, on) => `<label class="check"><input type="checkbox" name="balOn" data-change="depBal" ${on ? 'checked' : ''}><span>Load-balance across phones<br><span class="hint">A balancer on its own port spreads visitors over this phone and every cluster phone that has this deployment (turn on Replicated).</span></span></label>
-  <div id="depBal" class="${on ? '' : 'hidden'} stack">${notice('', 'Needs <b>Web hosting</b> turned on in Modules: the balancer is part of its Caddy server.')}
-    <div class="fgrid"><label class="field">Balancer port<input name="balPort" type="number" min="1024" max="65535" placeholder="9000" value="${esc(b?.port || '')}"></label>
-      <label class="field">Policy<select name="balPolicy">${POLICIES.map(([v, n]) => `<option value="${v}" ${v === (b?.policy || 'round_robin') ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-      <label class="field">Health check path<input name="balHealth" placeholder="/" value="${esc(b?.healthUri || '/')}" spellcheck="false"></label>
-      <label class="field">Check every (seconds)<input name="balInterval" type="number" min="2" max="3600" value="${esc(b?.interval || 10)}"></label></div></div>`;
 const stepRow = (s = {name: '', run: ''}) => `<div class="rowedit step" data-row><input data-name placeholder="Name (optional)" value="${esc(s.name)}" aria-label="Step name" autocomplete="off"><input data-run class="mono" placeholder="npm test" value="${esc(s.run)}" aria-label="Command" spellcheck="false" autocomplete="off">
   <button type="button" class="btn ghost sm icon danger" data-act="rowDel" aria-label="Remove step">${icon('x')}</button></div>`;
 const depPipelineEditor = steps => `<div><div class="row"><b class="grow">Pipeline steps</b><button type="button" class="btn sm" data-act="depAddStep">${icon('plus')}Add step</button></div>
   <div class="hint" style="margin:4px 0 8px">Commands run in order inside the project after each build (tests, lint, migrations). A failing step stops the rest. Leave this empty to use <span class="mono">.homedroid/pipeline.json</span> from the project, if it has one.</div>
   <div id="depSteps" class="rows">${(steps || []).map(stepRow).join('')}</div></div>`;
 const readSteps = box => stepsClean($$('[data-row]', box).map(r => ({name: $('[data-name]', r).value, run: $('[data-run]', r).value})));
-const readBalance = f => balanceBody({on: f.elements.balOn.checked, port: f.elements.balPort.value, policy: f.elements.balPolicy.value, healthUri: f.elements.balHealth.value, interval: f.elements.balInterval.value});
 function depSettings(d) {
   if (d.replica) return notice('info', 'This is a copy that another phone in the cluster rolled out here, so its settings can only be changed on that phone.');
   const git = d.source === 'git';
@@ -5469,7 +5437,6 @@ function depSettings(d) {
       <label class="check"><input type="checkbox" name="envOn" data-change="depEnv"><span>Replace the variables<br><span class="hint">Saving then replaces the whole list. Type every value you want to keep, because the old ones can’t be read back.</span></span></label>
       <div id="depEnvBox" class="hidden" style="margin-top:8px"><textarea name="env" rows="5" class="mono" spellcheck="false" placeholder="KEY=value, one per line">${esc(Object.keys(d.env || {}).map(k => k + '=').join('\n'))}</textarea></div></div>
     <label class="check"><input type="checkbox" name="replicated" ${d.replicated ? 'checked' : ''}><span>Replicated<br><span class="hint">After each deploy, roll it out to the other phones in your cluster, one at a time, waiting for each to answer.</span></span></label>
-    ${depBalanceFields(d.balanced, !!d.balanced)}
     ${depPipelineEditor(d.pipeline)}
     <div id="depSetErr"></div>
     <div class="row"><button class="btn primary" type="submit" id="depSave">Save settings</button><span class="hint">Changes apply the next time it deploys; a new port or balancer applies right away.</span></div></form>`;
@@ -5479,7 +5446,7 @@ document.addEventListener('submit', async e => {
   e.preventDefault();
   const f = e.target, d = dep.cur, btn = $('#depSave'), err = $('#depSetErr');
   const body = {runtime: f.elements.runtime.value, build: f.elements.build.value.trim(), start: f.elements.start.value.trim(), replicated: f.elements.replicated.checked,
-    balanced: readBalance(f), pipeline: readSteps($('#depSteps'))};
+    pipeline: readSteps($('#depSteps'))};
   if (d.source === 'git') { body.branch = f.elements.branch.value.trim() || 'main'; body.autoDeploy = f.elements.autoDeploy.checked; }
   if (f.elements.envOn.checked) body.env = envToMap(f.elements.env.value);
   btn.disabled = true; err.innerHTML = '';
@@ -5587,7 +5554,7 @@ function runDetail(d, r) {
 // Create
 const DEP_PORT_HINT = 'Between 1024 and 65535 and not used by another app. Your app is told to listen here through the PORT variable.';
 function newDeploy(prefill) {
-  const x = {source: 'git', runtime: 'auto', branch: 'main', autoDeploy: false, replicated: false, name: '', port: '', repo: '', build: '', start: '', env: '', balanced: null, pipeline: [], ...prefill};
+  const x = {source: 'git', runtime: 'auto', branch: 'main', autoDeploy: false, replicated: false, name: '', port: '', repo: '', build: '', start: '', env: '', pipeline: [], ...prefill};
   formDialog({title: 'New deployment', wide: true, confirm: 'Create', body: `
     <div class="seg" role="group" aria-label="Source" id="depSource"><button type="button" data-act="depSource" data-s="git" aria-pressed="${x.source === 'git'}">From Git</button><button type="button" data-act="depSource" data-s="upload" aria-pressed="${x.source === 'upload'}">Upload an archive</button></div>
     <input type="hidden" name="source" value="${x.source}">
@@ -5602,11 +5569,11 @@ function newDeploy(prefill) {
     <label class="field">Environment variables<textarea name="env" rows="3" placeholder="KEY=value, one per line" class="mono" spellcheck="false">${esc(x.env)}</textarea></label>
     <label class="check" data-src="git"><input type="checkbox" name="autoDeploy" ${x.autoDeploy ? 'checked' : ''}><span>Redeploy when the branch changes <span class="hint">(checked every 5 minutes)</span></span></label>
     <label class="check"><input type="checkbox" name="replicated" ${x.replicated ? 'checked' : ''}><span>Replicated<br><span class="hint">Roll it out to the other phones in your cluster after each deploy.</span></span></label>
-    ${depBalanceFields(x.balanced, !!x.balanced)}${depPipelineEditor(x.pipeline)}`,
+    ${depPipelineEditor(x.pipeline)}`,
     submit: async form => {
       const f = form.elements, source = f.source.value;
       const body = {name: f.name.value.trim(), port: Number(f.port.value), source, runtime: f.runtime.value, build: f.build.value.trim(), start: f.start.value.trim(), env: envToMap(f.env.value),
-        replicated: f.replicated.checked, balanced: readBalance(form), pipeline: readSteps($('#depSteps', form))};
+        replicated: f.replicated.checked, pipeline: readSteps($('#depSteps', form))};
       if (source === 'git') { if (!f.repo.value.trim()) throw new Error('Enter the repository URL'); Object.assign(body, {repo: f.repo.value.trim(), branch: f.branch.value.trim() || 'main', autoDeploy: f.autoDeploy.checked}); }
       const r = await api('deploys', {method: 'POST', body});
       dep.secrets[r.id] = {token: r.token, webhookSecret: r.webhookSecret};
@@ -7107,33 +7074,6 @@ function fwProblems(rules, you, panel) {
 }
 const fwBody = rules => ({rules: rules.map(r => ({action: r.action, cidr: r.cidr.trim(), scope: r.scope || 'all', note: (r.note || '').trim()}))});
 
-// Domains
-const TARGET_TYPES = [{id: 'deploy', name: 'Deployment'}, {id: 'app', name: 'App'}, {id: 'static', name: 'Static folder'}, {id: 'port', name: 'Local port'}];
-function targetLabel(t, deploys = [], apps = []) {
-  if (!t) return 'Not set';
-  if (t.type === 'deploy') { const d = deploys.find(x => x.id === t.id); return 'Deployment ' + (d ? d.name + ' (port ' + d.port + ')' : t.id + ' (missing)'); }
-  if (t.type === 'app') { const a = apps.find(x => x.id === t.id); return 'App ' + (a ? a.name : t.id); }
-  if (t.type === 'static') return 'Folder ~/www' + (t.path ? '/' + t.path : '');
-  if (t.type === 'port') return 'Port ' + t.port;
-  return 'Unknown';
-}
-/** The API target object from a type and the value typed or picked. */
-function makeTarget(type, value) {
-  value = String(value ?? '').trim();
-  if (type === 'static') return {type, path: value.replace(/^\/+|\/+$/g, '')};
-  if (type === 'port') return {type, port: Number(value) || 0};
-  return {type, id: value};
-}
-const targetValue = t => !t ? '' : t.type === 'static' ? t.path || '' : t.type === 'port' ? String(t.port || '') : t.id || '';
-/** The POST body for a domain from its editor rows; empty rows are dropped. */
-function domainBody(f) {
-  const headers = {};
-  for (const h of f.headers || []) if (h.k.trim()) headers[h.k.trim()] = h.k.trim().startsWith('-') ? '' : h.v;
-  return {...(f.id ? {id: f.id} : {}), host: f.host.trim().toLowerCase(), target: f.target, headers,
-    routes: (f.routes || []).filter(r => r.path.trim()).map(r => ({path: r.path.trim(), target: r.target, strip: !!r.strip}))};
-}
-const verifyUrl = (d, scheme = 'http') => `${scheme}://${d.host}/.well-known/homedroid-verify/${d.token}`;
-
 // DDNS
 const DDNS_PROVIDERS = {duckdns: {name: 'DuckDNS', mark: 'DuckDNS'}, cloudflare: {name: 'Cloudflare', mark: 'Cloudflare'}};
 const ddnsName = e => e.provider === 'duckdns' ? e.domain.split(',').map(x => x.trim()).filter(Boolean).map(x => x + '.duckdns.org').join(', ') : e.record;
@@ -7144,8 +7084,7 @@ function ddnsBody(f) {
 }
 
 // Deployments
-const RUNTIMES = [['auto', 'Detect automatically'], ['node', 'Node.js'], ['python', 'Python'], ['go', 'Go'], ['php', 'PHP'], ['bun', 'Bun'], ['deno', 'Deno'], ['static', 'Static site']];
-const POLICIES = [['round_robin', 'Round robin'], ['first', 'First available'], ['least_conn', 'Fewest connections'], ['ip_hash', 'Same visitor, same phone (IP hash)'], ['random', 'Random']];
+const RUNTIMES = [['auto', 'Detect automatically'], ['node', 'Node.js'], ['python', 'Python'], ['go', 'Go'], ['php', 'PHP'], ['bun', 'Bun'], ['deno', 'Deno']];
 const runtimeName = id => (RUNTIMES.find(r => r[0] === id) || [id, id])[1];
 /** "KEY=value" lines to an object. Lines with the masked value *** are skipped: the phone never shows the real ones. */
 function envToMap(text) {
@@ -7157,7 +7096,6 @@ function envToMap(text) {
   return env;
 }
 const stepsClean = rows => (rows || []).map(r => ({name: String(r.name || '').trim(), run: String(r.run || '').trim()})).filter(r => r.run).map((r, i) => ({name: r.name || 'Step ' + (i + 1), run: r.run}));
-function balanceBody(b) { return b && b.on ? {port: Number(b.port) || 0, policy: b.policy || 'round_robin', healthUri: b.healthUri || '/', interval: Number(b.interval) || 10} : null; }
 /** The origin hooks are called on: this dashboard, or the managed phone's address on the same port. */
 const hookOrigin = (loc, nodeAddress) => nodeAddress ? `${loc.protocol}//${nodeAddress}${loc.port ? ':' + loc.port : ''}` : loc.origin;
 const hookUrl = (origin, path) => origin + path;
@@ -7188,18 +7126,6 @@ ${upload ? `      - uses: actions/checkout@v4
 const runTone = s => s === 'passed' ? 'running' : s === 'failed' ? 'failed' : s === 'running' || s === 'queued' ? 'starting' : '';
 const runBusy = r => r && (r.status === 'queued' || r.status === 'running');
 
-// MCP
-function mcpSnippets(url, token) {
-  const t = token || 'hdm_…';
-  return {
-    claude: `claude mcp add --transport http homedroid ${url} \\\n  --header "Authorization: Bearer ${t}"`,
-    desktop: JSON.stringify({mcpServers: {homedroid: {command: 'npx', args: ['-y', 'mcp-remote', url, '--allow-http', '--header', 'Authorization: Bearer ${HOMEDROID_MCP_TOKEN}'], env: {HOMEDROID_MCP_TOKEN: t}}}}, null, 2),
-    cursor: JSON.stringify({mcpServers: {homedroid: {url, headers: {Authorization: 'Bearer ' + t}}}}, null, 2),
-    vscode: JSON.stringify({inputs: [{type: 'promptString', id: 'homedroid-token', description: 'Homedroid MCP token', password: true}], servers: {homedroid: {type: 'http', url, headers: {Authorization: 'Bearer ${input:homedroid-token}'}}}}, null, 2),
-  };
-}
-/** The last turns of a chat as the agent wants them: plain user and assistant text only. */
-const agentHistory = msgs => msgs.filter(m => (m.role === 'user' || m.role === 'assistant') && m.content && !m.error).slice(-20).map(m => ({role: m.role, content: m.content}));
 
 // Databases
 function dbCell(c) {
@@ -7931,136 +7857,6 @@ Object.assign(ACT, {
 registerPage('documents', renderDocuments, 0);
 // ---- End Databases ---------------------------------------------------------------------
 
-// ---- Domains ---------------------------------------------------------------------------
-// Custom domains served by Caddy on the phone's web port, each pointing at a deployment, an app, a folder or a port.
-const dom = {list: [], error: null, config: '', deploys: [], apps: []};
-async function renderDomains() {
-  const [d, deploys, mods] = await Promise.all([api('domains'), api('deploys').catch(() => []), api('modules').catch(() => ({apps: []}))]);
-  dom.list = d.domains || []; dom.error = d.error; dom.config = d.config; dom.deploys = deploys;
-  dom.apps = (mods.apps || []).map(a => ({id: a.id, name: a.name, installed: a.installed}));
-  const verified = dom.list.filter(x => x.verified).length;
-  setHTML($('#domBody'), `${dom.error ? `<div style="margin-bottom:16px">${notice('bad', `<b>Caddy can’t load the domains config.</b><br>${esc(dom.error)}<br><span class="hint">Fix the target or Caddyfile it mentions and save any domain again to retry.${dom.config ? ' Managed file: <span class="mono">' + esc(dom.config) + '</span>' : ''}</span>`)}</div>` : ''}
-    ${dom.list.length ? `<div class="grid">${dom.list.map(domCard).join('')}</div><p class="hint" style="margin-top:10px">${dom.list.length} ${dom.list.length === 1 ? 'domain' : 'domains'}, ${verified} verified.</p>`
-      : emptyState('globe', 'No domains yet. Point a name you own at an app or site on this phone.', `<div><button class="btn primary" data-act="domEdit">${icon('plus')}Add a domain</button></div>`)}
-    <details class="card pad domhelp" ${dom.list.length ? '' : 'open'}><summary>How to point a domain at your phone</summary>${domGuide()}</details>`);
-}
-const domGuide = () => `<div class="guide-cols"><div><h4>Cloudflare Tunnel <span class="badge plain">recommended</span></h4>
-  <ol><li>Turn on the <b>Tunnel</b> and <b>Web hosting</b> modules in Modules.</li>
-  <li>In Cloudflare Zero Trust, open your tunnel and add a <b>public hostname</b>: your domain, with the service set to <span class="mono">http://localhost:8080</span>.</li>
-  <li>Add the same domain here, then press <b>Verify</b>.</li></ol>
-  <p class="hint">Works behind any router and gives you HTTPS. No ports to open.</p></div>
-  <div><h4>DNS and port forwarding</h4>
-  <ol><li>Create an <b>A record</b> for your domain pointing at your home’s public IP. <b>Dynamic DNS</b> keeps it current.</li>
-  <li>On your router, forward port 80 (and 443 if you terminate TLS elsewhere) to this phone’s port <span class="mono">8080</span>.</li>
-  <li>Add the domain here and press <b>Verify</b>.</li></ol>
-  <p class="hint">Traffic reaches the phone as plain HTTP. For HTTPS, use the tunnel or put the phone behind Tailscale Serve.</p></div></div>`;
-function domCard(d) {
-  const nh = Object.keys(d.headers || {}).length, nr = (d.routes || []).length;
-  return `<div class="card mod"><div class="mod-head"><div class="avatar" style="background:var(--accent-soft);color:var(--accent)">${icon('globe')}</div>
-    <div class="grow"><div class="title ellipsis" title="${esc(d.host)}" translate="no">${esc(d.host)}</div>
-    ${d.verified ? `<span class="badge running" title="Verified ${esc(d.verifiedAt ? dateFmt.format(d.verifiedAt) : '')}">Verified</span>` : '<span class="badge starting">Not verified</span>'}</div>
-    <a class="btn ghost sm icon" href="http://${esc(d.host)}" target="_blank" rel="noopener" title="Open ${esc(d.host)}" aria-label="Open ${esc(d.host)}">${icon('external')}</a></div>
-    <div class="chips"><span class="chip">${icon('port')}${esc(targetLabel(d.target, dom.deploys, dom.apps))}</span>
-      ${nr ? `<span class="chip">${nr} path ${nr === 1 ? 'route' : 'routes'}</span>` : ''}${nh ? `<span class="chip">${nh} ${nh === 1 ? 'header' : 'headers'}</span>` : ''}</div>
-    ${nr ? `<div class="hint">${d.routes.map(r => `<span class="mono" translate="no">${esc(r.path)}</span> → ${esc(targetLabel(r.target, dom.deploys, dom.apps))}`).join('<br>')}</div>` : ''}
-    ${!d.verified && d.verifyError ? `<div class="notice">${icon('alert')}<span>${esc(d.verifyError)}</span></div>` : ''}
-    <div class="mod-foot"><button class="btn sm ${d.verified ? '' : 'primary'}" data-act="domVerify" data-id="${esc(d.id)}">${icon('check')}${d.verified ? 'Verify again' : 'Verify'}</button>
-      <button class="btn sm" data-act="domEdit" data-id="${esc(d.id)}">${icon('edit')}Edit</button><div class="grow"></div>
-      <button class="btn ghost sm icon danger" data-act="domDelete" data-id="${esc(d.id)}" data-host="${esc(d.host)}" title="Delete" aria-label="Delete ${esc(d.host)}">${icon('trash')}</button></div></div>`;
-}
-/** A target picker: the kind of target, and the one control for its value. */
-function targetPicker(t, small = false) {
-  const type = t?.type || 'deploy';
-  return `<div class="tpick ${small ? 'small' : ''}" data-tp><select data-change="tpType" aria-label="Target type">${TARGET_TYPES.map(x => `<option value="${x.id}" ${x.id === type ? 'selected' : ''}>${x.name}</option>`).join('')}</select><span class="tp-val">${targetValueControl(type, t)}</span></div>`;
-}
-function targetValueControl(type, t) {
-  const v = t && t.type === type ? targetValue(t) : '';
-  if (type === 'deploy') return `<select aria-label="Deployment" required>${dom.deploys.length ? dom.deploys.map(d => `<option value="${esc(d.id)}" ${d.id === v ? 'selected' : ''}>${esc(d.name)} · port ${d.port}</option>`).join('') : '<option value="">No deployments yet</option>'}</select>`;
-  if (type === 'app') {
-    const apps = dom.apps.filter(a => a.installed || a.id === v);
-    return `<select aria-label="App" required>${apps.length ? apps.map(a => `<option value="${esc(a.id)}" ${a.id === v ? 'selected' : ''}>${esc(a.name)}</option>`).join('') : '<option value="">No apps installed</option>'}</select>`;
-  }
-  if (type === 'static') return `<input aria-label="Folder inside ~/www" value="${esc(v)}" placeholder="blog   (a folder in ~/www; empty for ~/www itself)" spellcheck="false" autocomplete="off">`;
-  return `<input aria-label="Port" type="number" min="1" max="65535" value="${esc(v)}" placeholder="3000" required>`;
-}
-CHG.tpType = (sel, e) => { const box = sel.closest('[data-tp]'); $('.tp-val', box).innerHTML = targetValueControl(sel.value, null); };
-const readTargetPicker = box => makeTarget($('select', box).value, $('.tp-val select, .tp-val input', box).value);
-const routeRow = (r = {path: '', target: null, strip: false}) => `<div class="rowedit route" data-row><input data-path class="mono" placeholder="/api" value="${esc(r.path)}" aria-label="Path prefix" spellcheck="false" autocomplete="off">
-  ${targetPicker(r.target, true)}<label class="check slim"><input type="checkbox" data-strip ${r.strip ? 'checked' : ''}><span>Strip prefix</span></label>
-  <button type="button" class="btn ghost sm icon danger" data-act="rowDel" aria-label="Remove route">${icon('x')}</button></div>`;
-function domForm(d) {
-  const x = d || {host: '', target: null, headers: {}, routes: []};
-  formDialog({title: d ? 'Edit ' + d.host : 'Add a domain', wide: true, confirm: d ? 'Save' : 'Add domain',
-    body: `<label class="field">Domain<input name="host" required placeholder="blog.example.com" value="${esc(x.host)}" spellcheck="false" autocomplete="off"><span class="hint">A full name like <span class="mono">blog.example.com</span>. Wildcards can’t be verified.</span></label>
-    <div class="field"><span>Send visitors to</span>${targetPicker(x.target)}</div>
-    <div><div class="row"><b class="grow">Path routes</b><button type="button" class="btn sm" data-act="domAddRoute">${icon('plus')}Add route</button></div>
-      <div class="hint" style="margin:4px 0 8px">Send part of the site elsewhere: <span class="mono">/api</span> to a different deployment, for example. The longest matching path wins. “Strip prefix” removes the path before the request arrives.</div>
-      <div id="domRoutes" class="rows">${(x.routes || []).map(routeRow).join('')}</div></div>
-    <div><div class="row"><b class="grow">Response headers</b><button type="button" class="btn sm" data-act="domAddHeader">${icon('plus')}Add header</button></div>
-      <div class="hint" style="margin:4px 0 8px">Added to every response, like <span class="mono">X-Frame-Options</span>. Start a name with <span class="mono">-</span> to remove a header the app sets (<span class="mono">-Server</span>).</div>
-      <div id="domHeaders" class="rows">${Object.entries(x.headers || {}).map(([k, v]) => kvRow(k, v, {kp: 'Header', vp: 'Value'})).join('')}</div></div>
-    ${d ? '' : `<div class="hint">After you add it, press <b>Verify</b> to check that the name really reaches this phone.</div>`}`,
-    submit: async form => {
-      const target = readTargetPicker($('[data-tp]', form));
-      const routes = $$('#domRoutes [data-row]', form).map(r => ({path: $('[data-path]', r).value, target: readTargetPicker($('[data-tp]', r)), strip: $('[data-strip]', r).checked}));
-      const headers = readKv($('#domHeaders', form));
-      const bad = routes.find(r => r.path.trim() && !r.path.trim().startsWith('/'));
-      if (bad) throw new Error(`The route path “${bad.path}” must start with a slash, like /api.`);
-      await api('domains', {method: 'POST', body: domainBody({id: d?.id, host: form.elements.host.value, target, headers, routes})});
-      toast(d ? 'Saved' : 'Domain added'); refresh();
-    }});
-}
-Object.assign(ACT, {
-  domEdit: b => domForm(b.dataset.id ? dom.list.find(x => x.id === b.dataset.id) : null),
-  domAddRoute: () => $('#domRoutes').insertAdjacentHTML('beforeend', routeRow()),
-  domAddHeader: () => $('#domHeaders').insertAdjacentHTML('beforeend', kvRow('', '', {kp: 'Header', vp: 'Value'})),
-  async domDelete(b) { if (await ask({title: `Delete ${b.dataset.host}?`, text: 'The domain stops being served by this phone. The DNS record or tunnel hostname stays as it is.', confirm: 'Delete', danger: true})) run(api('domains/' + encodeURIComponent(b.dataset.id), {method: 'DELETE'}), 'Domain deleted'); },
-  domVerify(b) {
-    const d = dom.list.find(x => x.id === b.dataset.id);
-    formDialog({title: 'Verify ' + d.host, confirm: 'Check now', wide: true,
-      body: `<p style="margin:0">Verification asks the domain itself for a secret this phone serves. If it comes back, the name reaches this phone.</p>${copyLine(verifyUrl(d), 'Address copied')}
-        <ol class="hint" style="margin:0;padding-left:20px;display:grid;gap:6px"><li>Make sure the domain reaches this phone: a Cloudflare Tunnel public hostname for <span class="mono">http://localhost:8080</span>, or an A record plus port forwarding.</li>
-        <li>Open the address above from outside your home network (or just press <b>Check now</b>). It should show a long random token.</li></ol>
-        ${d.verifyError ? notice('', esc(d.verifyError)) : ''}`,
-      submit: async () => {
-        const r = await api(`domains/${encodeURIComponent(d.id)}/verify`, {method: 'POST'});
-        refresh();
-        if (!r.verified) throw new Error(r.verifyError || 'The domain did not answer with this phone’s token.');
-        toast(d.host + ' is verified');
-      }});
-  },
-});
-registerPage('domains', renderDomains, 0);
-
-// ---- Request logs ----------------------------------------------------------------------
-const rl = {host: '', status: '', limit: 100, auto: false, hosts: []};
-async function renderRequestLogs() {
-  const q = new URLSearchParams({limit: String(rl.limit)});
-  if (rl.host) q.set('host', rl.host);
-  if (rl.status) q.set('status', rl.status);
-  const [r, d] = await Promise.all([api('domains/logs?' + q), api('domains').catch(() => ({domains: []}))]);
-  const hosts = [...new Set([...(d.domains || []).map(x => x.host), ...r.entries.map(x => x.host), rl.host].filter(Boolean))].sort();
-  if (hosts.join() !== rl.hosts.join()) { rl.hosts = hosts; $('#rlHost').innerHTML = `<option value="">All hosts</option>${hosts.map(h => `<option ${h === rl.host ? 'selected' : ''}>${esc(h)}</option>`).join('')}`; }
-  const entries = r.entries, groups = {};
-  entries.forEach(e => { const c = statusClass(e.status); groups[c] = (groups[c] || 0) + 1; });
-  $('#rlSummary').textContent = entries.length ? `${entries.length} newest requests · ${['2xx', '3xx', '4xx', '5xx'].filter(c => groups[c]).map(c => `${groups[c]} ${c}`).join(' · ')}` : '';
-  const rlChanged = setHTML($('#rlTable'), entries.length ? `<div class="gridwrap"><table class="dtable stack"><thead><tr><th>Time</th><th>Host</th><th>Request</th><th>Status</th><th class="r">Time taken</th><th class="r">Size</th><th>From</th></tr></thead><tbody>${entries.map(e => `<tr>
-    <td class="nowrap" title="${esc(dateFmt.format(e.time))}">${esc(clock(e.time))}</td><td class="ellipsis" style="max-width:180px" title="${esc(e.host)}" translate="no">${esc(e.host)}</td>
-    <td class="mono reqcell" title="${esc(e.method + ' ' + e.uri)}"><b>${esc(e.method)}</b> ${esc(clip(e.uri, 70))}</td>
-    <td><span class="badge s${statusClass(e.status)[0]}">${e.status}</span></td><td class="r nowrap">${fmtMs(e.duration)}</td><td class="r nowrap">${e.size ? bytes(e.size) : '—'}</td><td class="mono muted">${esc(e.remote)}</td></tr>`).join('')}</tbody></table></div>`
-    : `<div class="empty">${icon('logs')}<div>No requests logged${rl.host || rl.status ? ' for this filter' : ' yet'}.<br><span class="hint">Requests to your domains and to the web port appear here once Web hosting has served them.</span></div></div>`);
-  if (rlChanged) stackTable($('#rlTable'));
-  POLL['request-logs'] = rl.auto ? 4000 : 0;
-}
-CHG.rlHost = t => { rl.host = t.value; refresh(); };
-CHG.rlLimit = t => { rl.limit = +t.value; refresh(); };
-Object.assign(ACT, {
-  rlStatus(b) { rl.status = b.dataset.s; $$('#rlChips button').forEach(x => x.setAttribute('aria-pressed', x === b)); refresh(); },
-  rlAuto(b) { rl.auto = !isOn(b); setSwitch(b, rl.auto); POLL['request-logs'] = rl.auto ? 4000 : 0; if (rl.auto) refresh(); else clearTimeout(pollTimer); },
-  rlRefresh: () => refresh(),
-});
-registerPage('request-logs', renderRequestLogs, 0);
-
 // ---- Dynamic DNS -----------------------------------------------------------------------
 const ddns = {entries: []};
 async function renderDdns() {
@@ -8118,7 +7914,7 @@ async function renderFirewall() {
   $('#fwYou').textContent = d.you || 'unknown';
   drawFwRules(); fwSync();
 }
-const FW_SCOPES = [['all', 'Everything'], ['dashboard', 'Dashboard'], ['web', 'Web sites']];
+const FW_SCOPES = [['all', 'Everything'], ['dashboard', 'Dashboard']];
 function drawFwRules() {
   const box = $('#fwRules');
   box.innerHTML = fw.rules.length ? fw.rules.map((r, i) => `<div class="fwrule" data-i="${i}">
@@ -8155,7 +7951,7 @@ Object.assign(ACT, {
   fwAdd(b) { fw.rules.push({action: b.dataset.a || 'allow', cidr: b.dataset.cidr || '', scope: 'all', note: b.dataset.note || ''}); drawFwRules(); fwSync(); if (!b.dataset.cidr) $$('#fwRules [data-input="fwCidr"]').at(-1)?.focus(); },
   fwAddMe() { if (fw.you) { fw.rules.push({action: 'allow', cidr: fw.you, scope: 'dashboard', note: 'My address'}); drawFwRules(); fwSync(); } },
   async fwAllowLoopback() {
-    if (!fw.rules.some(r => r.action === 'allow' && r.cidr.trim() === '127.0.0.1' && (r.scope || 'all') !== 'web')) fw.rules.push({action: 'allow', cidr: '127.0.0.1', scope: 'dashboard', note: 'Tunnels, Tailscale and this phone'});
+    if (!fw.rules.some(r => r.action === 'allow' && r.cidr.trim() === '127.0.0.1')) fw.rules.push({action: 'allow', cidr: '127.0.0.1', scope: 'dashboard', note: 'Tunnels, Tailscale and this phone'});
     drawFwRules(); fwSync();
     const p = fwProblems(fw.rules, fw.you, fw.panel); if (p.valid && !p.lockout) await ACT.fwSave($('#fwSave'));
   },
@@ -8261,7 +8057,6 @@ registerPage('port-forwarding', renderPortForwarding, 5000);
 // ---- End port forwarding -----------------------------------------------------------------
 
 // ---- Deployment actions ----------------------------------------------------------------
-CHG.depBal = t => $('#depBal').classList.toggle('hidden', !t.checked);
 CHG.depEnv = t => { $('#depEnvBox').classList.toggle('hidden', !t.checked); };
 Object.assign(ACT, {
   depSource(b) {
@@ -10270,7 +10065,7 @@ async function renderSettings() {
     if (!settingsDirty.has('settingsMemoryLogs')) $('#settingsMemoryLogs').checked = !!data.memoryOnlyLogs;
     if (!settingsDirty.has('settingsSshPort')) $('#settingsSshPort').value = data.sshPort || 8022;
     if (!settingsDirty.has('settingsAppsDns')) $('#settingsAppsDns').value = data.appsDns || '';
-    $('#settingsConnections').textContent = `Dashboard: ${data.dashboardPort} · SSH: ${data.sshPort} · Web hosting: ${data.webPort}`;
+    $('#settingsConnections').textContent = `Dashboard: ${data.dashboardPort} · SSH: ${data.sshPort}`;
     globalThis.renderViewerStatus?.(data); // defined by the Viewer access section below
     settingsLoaded = true;
   } catch (e) { $('#settingsMessage').textContent = e.message; }

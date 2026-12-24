@@ -140,7 +140,6 @@
     <string name="state_stopped">Parado</string>
     <string name="state_retrying">Tentando de novo</string>
     <string name="service_ssh">SSH e SFTP</string>
-    <string name="service_web">Hospedagem web</string>
     <string name="service_tailscale">Tailscale</string>
 
     <string name="lock_title">O Homedroid está bloqueado</string>
@@ -250,7 +249,6 @@
     <string name="settings_services_body">As mudanças reiniciam os serviços em execução.</string>
     <string name="settings_ssh_port">Porta SSH</string>
     <string name="settings_ssh_port_body">Altere se outro app já usa esta porta</string>
-    <string name="settings_web_body">Sirva sites com o Caddy · porta %1$d</string>
     <string name="settings_tailscale_body">Acesso privado aos seus dispositivos, de qualquer lugar</string>
     <string name="settings_tailscale_setup">Configurar Tailscale</string>
     <string name="settings_tailscale_setup_body">Nome do dispositivo e chave de autenticação opcional</string>

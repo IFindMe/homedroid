@@ -89,8 +89,7 @@ class ServerService : Service() {
         /**
          * Saves the "keep logs in memory only" setting and applies it without a full restart:
          * service and job logs follow [LogStore] at once, the shell startup file is rewritten
-         * (new shells only), and a reconcile restarts just sshd (its session-log argument changes)
-         * while Caddy reloads its access-log setting through its admin API.
+         * (new shells only), and a reconcile restarts just sshd (its session-log argument changes).
          */
         fun applyLogStorage(ctx: Context, memoryOnly: Boolean) {
             val cfg = Config(ctx)
@@ -188,7 +187,6 @@ class ServerService : Service() {
         }
 
         fun syncAuthGates() {
-            current?.dashboard?.syncDomainsAsync()
         }
 
         fun restartAppServices(app: AppDef) {
@@ -246,8 +244,6 @@ class ServerService : Service() {
         current = this
         worker.execute(::launch)
         scheduler.scheduleWithFixedDelay(::checkAutoDeploys, AUTO_DEPLOY_MINUTES, AUTO_DEPLOY_MINUTES, TimeUnit.MINUTES)
-        // Phones joining or leaving change the balancer's upstreams.
-        scheduler.scheduleWithFixedDelay({ runCatching { DeployOps(this, Paths(this)).refreshBalancer() } }, 1, AUTO_DEPLOY_MINUTES, TimeUnit.MINUTES)
         // Home-screen widgets, if any are placed. A failure must not cancel the schedule.
         scheduler.scheduleWithFixedDelay({ runCatching { StatusWidget.refresh(this) } }, 5, 60, TimeUnit.SECONDS)
         // Scheduled module backups: only queues the job; it runs behind installs and updates. Stops with the server.
@@ -396,7 +392,6 @@ class ServerService : Service() {
 
     private fun syncDomainsAndGate(paths: Paths, alpine: Alpine, cfg: Config): Set<String> {
         val domainError = try {
-            dashboard?.syncDomainsNow()
         } catch (e: Exception) {
             e.message ?: e.javaClass.simpleName
         }
@@ -496,7 +491,6 @@ class ServerService : Service() {
             }
         }
         Jobs.finish(error)
-        if (!deploy || d.balance != null) runCatching { ops.refreshBalancer() }
         return error
     }
 

@@ -26,7 +26,6 @@ class SettingsActivity : MobileActivity() {
     private lateinit var memoryLogs: MobileUi.SwitchRow
     private lateinit var ssh: MobileUi.SwitchRow
     private lateinit var sshPort: MobileUi.ListRow
-    private lateinit var web: MobileUi.SwitchRow
     private lateinit var tailscale: MobileUi.SwitchRow
     private lateinit var repeater: MobileUi.SwitchRow
     private lateinit var repeaterInfo: MobileUi.ListRow
@@ -116,8 +115,6 @@ class SettingsActivity : MobileActivity() {
         services.item(ssh.view)
         sshPort = design.listRow(Icon.Plug, getString(R.string.settings_ssh_port), getString(R.string.settings_ssh_port_body)) { editSshPort() }
         services.item(sshPort.view)
-        web = design.switchRow(Icon.Globe, getString(R.string.service_web), getString(R.string.settings_web_body, cfg.webPort), cfg.webEnabled) { cfg.webEnabled = it; applyServices() }
-        services.item(web.view)
         tailscale = design.switchRow(Icon.Nodes, getString(R.string.service_tailscale), getString(R.string.settings_tailscale_body), cfg.tailscaleEnabled) { cfg.tailscaleEnabled = it; applyServices() }
         services.item(tailscale.view)
         services.item(design.listRow(Icon.Key, getString(R.string.settings_tailscale_setup), getString(R.string.settings_tailscale_setup_body)) { editTailscale() }.view)
@@ -255,7 +252,6 @@ class SettingsActivity : MobileActivity() {
         ssh.set(cfg.sshEnabled, animate = false)
         ssh.row.setSupporting(getString(R.string.settings_ssh_support, cfg.sshPort))
         sshPort.setValue(cfg.sshPort.toString())
-        web.set(cfg.webEnabled, animate = false)
         tailscale.set(cfg.tailscaleEnabled, animate = false)
         val rep = WifiRepeater.get(this).json()
         repeater.set(cfg.repeaterEnabled, animate = false)

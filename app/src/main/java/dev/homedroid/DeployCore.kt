@@ -102,7 +102,6 @@ object Runtimes {
                 "for f in main.ts main.js server.ts mod.ts; do [ -f \$f ] && exec deno run -A \$f; done; " +
                 "echo 'Set a start command for this Deno app' >&2; exit 1",
         ),
-        Runtime("static", "", "", ""),
     )
 
     /** What a deployment's runtime may be set to. */
@@ -111,13 +110,13 @@ object Runtimes {
     fun get(id: String) = ALL.firstOrNull { it.id == id }
 
     /** The runtime for a project, given whether each relative path exists in it. */
-    fun detect(exists: (String) -> Boolean): String =
-        RULES.firstOrNull { (_, files) -> files.any(exists) }?.first ?: "static"
+    fun detect(exists: (String) -> Boolean): String? =
+        RULES.firstOrNull { (_, files) -> files.any(exists) }?.first
 
     /** The same rules as [detect], as shell that sets rt in the project folder. */
     fun detectScript(): String = RULES.mapIndexed { i, (rt, files) ->
         (if (i == 0) "if " else "elif ") + files.joinToString(" || ") { "[ -f $it ]" } + "; then rt=$rt"
-    }.joinToString("\n") + "\nelse rt=static; fi"
+    }.joinToString("\n") + "\nelse rt=; fi"
 
     /** Shell case statement over rt: install dependencies, then the default build unless one is set in BUILD. */
     fun installScript(): String = buildString {
@@ -250,69 +249,6 @@ class PipelineRuns(private val dir: File, private val keep: Int = 20, private va
         /** Keeps the end of a step's output. */
         fun clip(log: String) = if (log.length <= MAX_STEP_LOG) log else "…\n" + log.takeLast(MAX_STEP_LOG)
     }
-}
-
-/** How a deployment is served from several phones at once. */
-class Balance(val port: Int, val policy: String, val healthUri: String, val interval: Int) {
-    fun toJson(): JSONObject = JSONObject().put("port", port).put("policy", policy).put("healthUri", healthUri).put("interval", interval)
-
-    companion object {
-        val POLICIES = setOf("round_robin", "first", "least_conn", "ip_hash", "random")
-
-        /** Throws IllegalArgumentException when invalid; null when [o] is null. */
-        fun parse(o: JSONObject?): Balance? {
-            o ?: return null
-            val port = o.optInt("port", 0)
-            require(port in 1024..65535) { "the balancer port must be between 1024 and 65535" }
-            val policy = o.optString("policy", "round_robin").ifEmpty { "round_robin" }
-            require(policy in POLICIES) { "unknown balancing policy $policy" }
-            val uri = o.optString("healthUri", "/").ifEmpty { "/" }
-            // It's written into the Caddyfile: nothing that could end a token or a block.
-            require(uri.length <= 200 && Regex("/[A-Za-z0-9._~/?&=%+-]*").matches(uri)) { "the health check path must start with / and have no spaces" }
-            val interval = o.optInt("interval", 10)
-            require(interval in 2..3600) { "the health check interval must be 2–3600 seconds" }
-            return Balance(port, policy, uri, interval)
-        }
-    }
-}
-
-/** The Caddy configuration for load-balanced deployments. */
-object Balancer {
-    const val IMPORT = "import Caddyfile.d/*.caddy"
-    const val SNIPPET = "homedroid-balancer.caddy"
-
-    class Site(val id: String, val balance: Balance, val upstreams: List<String>)
-
-    /** A Caddy upstream for [host]:[port], or null for anything that isn't a plain address or name. */
-    fun upstream(host: String, port: Int): String? {
-        if (port !in 1..65535 || !Peer.validHost(host) || '%' in host) return null
-        return if (':' in host) "[$host]:$port" else "$host:$port"
-    }
-
-    /** This phone first, then each other phone running the deployment. */
-    fun upstreams(localPort: Int, peers: List<Pair<String, Int>>): List<String> =
-        (listOf("127.0.0.1:$localPort") + peers.mapNotNull { (h, p) -> upstream(h, p) }).distinct()
-
-    fun snippet(sites: List<Site>): String = buildString {
-        append("# Managed by Homedroid: load-balanced deployments. Changes here are overwritten.\n")
-        for (s in sites.sortedBy { it.id }) {
-            if (s.upstreams.isEmpty()) continue
-            val b = s.balance
-            append("\n# ${s.id}\n:${b.port} {\n")
-            append("\treverse_proxy ${s.upstreams.joinToString(" ")} {\n")
-            append("\t\tlb_policy ${b.policy}\n")
-            append("\t\tlb_try_duration 5s\n")
-            append("\t\thealth_uri ${b.healthUri}\n")
-            append("\t\thealth_interval ${b.interval}s\n")
-            append("\t\thealth_timeout 5s\n")
-            append("\t\tfail_duration 30s\n")
-            append("\t}\n}\n")
-        }
-    }
-
-    /** [caddyfile] with the import of Homedroid's snippets added at the end, or null if it's already there. */
-    fun withImport(caddyfile: String): String? =
-        if (caddyfile.contains(IMPORT)) null else caddyfile.trimEnd() + "\n\n" + IMPORT + "\n"
 }
 
 /**

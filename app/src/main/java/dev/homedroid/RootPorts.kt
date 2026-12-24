@@ -24,8 +24,8 @@ object RootPorts : RootFeature {
     private fun targets(ctx: Context): RootPortsCore.Targets {
         val cfg = Config(ctx)
         return RootPortsCore.Targets(
-            web = if (cfg.webEnabled) cfg.webPort else null,
-            https = RootPortsCore.HTTPS_LISTEN_PORT?.takeIf { cfg.webEnabled },
+            web = null,
+            https = null,
             dns = Tailscale.DNS_PORT.takeIf { adguardEnabled(ctx, cfg) },
         )
     }

@@ -287,7 +287,6 @@ each module card, and the phone app on each app.
 | Module | Memory | CPU | When it works hardest |
 |---|---|---|---|
 | SSH & SFTP | about 10 MB | low | A little more while copying files over SFTP. |
-| Web hosting (Caddy) | 40–60 MB | low | Grows with traffic to your sites. |
 | Tailscale | 40–80 MB | medium | Encrypts traffic in software, so large transfers keep a core busy. |
 | Local AI (llama.cpp) | model size + 0.3–1 GB | high | Every core while it answers, nothing in between. A 1.5B model needs about 1.5 GB in all, a 3B model about 2.5 GB. |
 | Wi-Fi repeater | 10–30 MB | medium | Grows with the traffic of the devices on its network. |

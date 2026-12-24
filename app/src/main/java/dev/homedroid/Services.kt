@@ -82,13 +82,6 @@ object Services {
                 mapOf("HOMEDROID_TERMINAL_TOKEN" to Terminal.token),
             )
         )
-        if (c.webEnabled) add(
-            Spec(
-                "caddy",
-                CaddyConfigCore.launch(p.caddyAdminSocket.path, listOf(p.exe("caddy"), "run", "--config", p.caddyfile.path, "--adapter", "caddyfile")),
-                CaddyConfigCore.env(p.caddyAdminSocket.path),
-            )
-        )
         if (c.tailscaleEnabled) add(Tailscale(p, c).spec())
         val alpine = Alpine(ctx, p)
         if (alpine.installed) {

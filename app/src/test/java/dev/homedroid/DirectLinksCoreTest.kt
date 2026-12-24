@@ -9,7 +9,7 @@ class DirectLinksCoreTest {
     // The nav's data-tab values in dashboard.html.
     private val navTabs = setOf(
         "overview", "modules", "deploys", "mail", "files", "databases", "documents",
-        "domains", "request-logs", "ddns", "firewall", "port-forwarding", "repeater",
+         "ddns", "firewall", "port-forwarding", "repeater",
         "cluster", "desktop", "backups", "ssh", "root", "settings",
     )
 
@@ -20,7 +20,6 @@ class DirectLinksCoreTest {
     @Test fun pathsMapBackToTheirMenu() {
         for (tab in navTabs) assertEquals(tab, DirectLinksCore.tabForPath("/$tab"))
         assertEquals("files", DirectLinksCore.tabForPath("/files"))
-        assertEquals("request-logs", DirectLinksCore.tabForPath("/request-logs"))
         assertEquals("overview", DirectLinksCore.tabForPath("/overview"))
     }
 

@@ -12,7 +12,7 @@ object DirectLinksCore {
     /** The menu ids reachable as a path, mirroring the nav's `data-tab` values in dashboard.html. */
     val TABS = setOf(
         "overview", "modules", "deploys", "mail", "files", "databases", "documents",
-        "domains", "request-logs", "ddns", "firewall", "port-forwarding", "repeater",
+         "ddns", "firewall", "port-forwarding", "repeater",
         "cluster", "desktop", "backups", "ssh", "root", "settings",
     )
 

@@ -65,7 +65,7 @@ class FileBrowser(private val ctx: Context, private val paths: Paths) {
             val dir = apps.libraryDir(app, cfg, alpine)!!
             add(FileRoot(key.lowercase(), "${app.storageLabel} (${group.joinToString { it.name }})", dir))
         }
-        add(FileRoot("home", "Home (SSH, web hosting in www)", paths.home))
+        add(FileRoot("home", "Home (SSH)", paths.home))
         if (Storage.hasAccess(ctx)) {
             @Suppress("DEPRECATION")
             val primary = Environment.getExternalStorageDirectory()

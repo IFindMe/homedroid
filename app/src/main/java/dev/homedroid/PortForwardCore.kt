@@ -22,7 +22,7 @@ object PortForwardCore {
     val BUILTIN_PORTS = setOf(8800, 8801, 8080, 8090, 8091, 8282, 8283, 8284, 1053, 1055, 8022)
 
     /** The Firewall scope clients are judged by: rules for web sites and for everything (not the dashboard-only ones). */
-    const val FIREWALL_SCOPE = "web"
+    const val FIREWALL_SCOPE = "all"
 
     data class Rule(
         val id: String,

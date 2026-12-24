@@ -43,7 +43,7 @@ test('mock serves CSP dashboard/vendor assets, login cookies, and explicit unkno
 });
 test('mock serves the dashboard on direct-link paths', async t => {
   const f = await fixture(t);
-  for (const tab of ['overview', 'ssh', 'files', 'request-logs']) {
+  for (const tab of ['overview', 'ssh', 'files', 'ddns']) {
     for (const route of [`/${tab}`, `/${tab}/`]) {
       const page = await fetch(f.base + route);
       assert.equal(page.status, 200, route);
@@ -157,10 +157,8 @@ test('mock validates and persists the memory-only logs setting (off by default)'
   assert.equal((await f.request('settings')).data.memoryOnlyLogs, true);
   assert.equal((await f.request('settings', 'POST', {autostart: false})).status, 200);
   assert.equal((await f.request('settings')).data.memoryOnlyLogs, true, 'other saves leave it alone');
-  assert.deepEqual((await f.request('domains/logs')).data.entries, [], 'Caddy discards the access log');
   await f.request('settings', 'POST', {memoryOnlyLogs: false});
   assert.equal((await f.request('settings')).data.memoryOnlyLogs, false);
-  assert.ok((await f.request('domains/logs')).data.entries.length > 0);
 });
 test('mock validates and persists SSH/DNS settings, including server errors and password sessions', async t => {
   const f = await fixture(t);

@@ -1,7 +1,6 @@
 {
   "_about": "Typical memory and CPU use of each module, for the dashboard, the phone's app library and the README. Memory is what the module's processes keep resident; measured on an emulator at idle where possible (see docs/releases/v0.9.6-beta.md), otherwise from the projects' own guidance. cpu is low, medium or high: what to expect while the module is busy.",
   "ssh": {"ram": "about 10 MB", "cpu": "low", "note": "A little more while copying files over SFTP."},
-  "web": {"ram": "40–60 MB", "cpu": "low", "note": "Grows with traffic to your sites."},
   "tailscale": {"ram": "40–80 MB", "cpu": "medium", "note": "Encrypts traffic in software, so large transfers keep a core busy."},
   "repeater": {"ram": "10–30 MB", "cpu": "medium", "note": "Grows with the traffic of the devices on its network."},
   "jellyfin": {"ram": "200–450 MB", "cpu": "high", "note": "Light when your devices play files as they are. Converting video decodes it in software and can use every core."},

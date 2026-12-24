@@ -146,7 +146,6 @@
     <string name="state_stopped">已停止</string>
     <string name="state_retrying">重試中</string>
     <string name="service_ssh">SSH 與 SFTP</string>
-    <string name="service_web">網站代管</string>
     <string name="service_tailscale">Tailscale</string>
 
     <!-- App lock screen. -->
@@ -257,7 +256,6 @@
     <string name="settings_services_body">變更會重新啟動正在執行的服務。</string>
     <string name="settings_ssh_port">SSH 連接埠</string>
     <string name="settings_ssh_port_body">若此連接埠已被其他應用程式使用，請變更連接埠</string>
-    <string name="settings_web_body">使用 Caddy 架設網站 · 連接埠 %1$d</string>
     <string name="settings_tailscale_body">隨時隨地從自己的裝置安全連線</string>
     <string name="settings_tailscale_setup">Tailscale 設定</string>
     <string name="settings_tailscale_setup_body">裝置名稱與選填的驗證金鑰</string>
