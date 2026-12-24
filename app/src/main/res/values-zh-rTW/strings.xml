@@ -587,6 +587,8 @@
     <string name="apps_brightbean_resource_note">PostgreSQL、Gunicorn 與背景 worker 會常駐記憶體；處理上傳媒體與排程貼文時會短暫提高 CPU 使用率。</string>
     <string name="apps_affine_description">自架的檔案、白板、資料庫與表格工作空間。PostgreSQL 與 Valkey 會一同執行，第一次造訪時會建立管理員帳號。</string>
     <string name="apps_affine_resource_note">閒置時約 370 MB（含資料庫與快取）；編輯與匯入內容時 CPU 用量會增加。</string>
+    <string name="apps_bytestash_description">在你的手機上自架的程式碼片段庫：透過網頁介面儲存、標記、搜尋與分享片段，使用手機上的 SQLite，並提供供 AI 助理使用的 MCP 端點。以 admin 與「連線詳細資料」中的密碼登入；新註冊會保持關閉。</string>
+    <string name="apps_bytestash_resource_note">單一 Node 程序搭配 SQLite。瀏覽時很輕量；儲存或搜尋大量片段時會多一點 CPU 用量。</string>
     <string name="settings_repeater_unsupported">這支手機不支援訊號延伸器所需的 Wi-Fi Direct 功能</string>
     <string name="settings_repeater_error">無法建立 Wi-Fi 網路。請查看服務記錄以瞭解詳細資訊。</string>
     <string name="module_audiobookshelf_description">串流播放有聲書與 Podcast，並在各裝置間同步收聽進度。</string>

@@ -581,6 +581,8 @@
     <string name="apps_brightbean_resource_note">PostgreSQL, Gunicorn e o worker em segundo plano ficam residentes; processar mídias enviadas e publicações agendadas usa mais CPU brevemente.</string>
     <string name="apps_affine_description">Espaço de trabalho auto-hospedado para documentos, quadros brancos, bancos de dados e tabelas. O PostgreSQL e o Valkey rodam junto, e a primeira visita cria sua conta de administrador.</string>
     <string name="apps_affine_resource_note">Cerca de 370 MB ocioso com o banco de dados e o cache; editar e importar conteúdo usa mais CPU.</string>
+    <string name="apps_bytestash_description">Biblioteca de snippets de código hospedada no seu celular: salve, marque, pesquise e compartilhe trechos em uma interface web, com SQLite no aparelho e um endpoint MCP para assistentes de IA. Entre como admin com a senha em Dados de conexão; novos cadastros ficam fechados.</string>
+    <string name="apps_bytestash_resource_note">Um único processo Node com SQLite. Leve durante a navegação; salvar ou pesquisar muitos snippets usa um pouco mais de CPU.</string>
     <string name="settings_repeater_unsupported">Este celular não oferece o Wi-Fi Direct necessário para o repetidor</string>
     <string name="settings_repeater_error">Não foi possível criar a rede Wi-Fi. Consulte o log do serviço para ver os detalhes.</string>
     <string name="module_audiobookshelf_description">Ouça audiolivros e podcasts e sincronize o progresso da reprodução entre dispositivos.</string>

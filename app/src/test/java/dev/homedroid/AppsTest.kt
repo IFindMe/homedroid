@@ -76,6 +76,12 @@ class AppsTest {
         assertEquals("admin", filex.connection?.username)
         assertNull(filex.noticePattern)
 
+        val bytestash = byId.getValue("bytestash")
+        assertEquals(5000, bytestash.port)
+        assertEquals("oci", bytestash.update.kind)
+        assertEquals("admin", bytestash.connection?.username)
+        assertEquals("@data/bytestash/.homedroid-password", bytestash.connection?.passwordPath)
+
         assertEquals("oci", byId.getValue("seerr").update.kind)
         val immich = byId.getValue("immich")
         assertEquals("oci", immich.update.kind)

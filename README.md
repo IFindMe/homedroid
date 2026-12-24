@@ -258,6 +258,7 @@ To use a self-hosted Headscale server instead of Tailscale's own, enter its `htt
 | opencode | AI coding agent with a web interface, reached over Tailscale HTTPS or a private domain (64-bit phones) | 4096 |
 | BrightBean Studio | Social media scheduling, approvals, inbox and media library across 10+ platforms (64-bit phones) | 8020 |
 | AFFiNE | Workspace for docs, whiteboards, databases and tables, with PostgreSQL and Valkey alongside (64-bit phones) | 3010 |
+| ByteStash | Code snippet library with tags, search, sharing and an MCP endpoint for AI assistants | 5000 |
 | Wi-Fi repeater | Wi-Fi Direct network with HTTP, SOCKS5 and PAC proxies | 8282, 8283, 8284 |
 | Tailscale / Cloudflare Tunnel | Private / public remote access | Service-dependent |
 
@@ -322,6 +323,7 @@ each module card, and the phone app on each app.
 | opencode | 340–600 MB | medium | Mostly idle between requests; while the agent builds or indexes a project or runs commands, CPU and memory use rise. |
 | BrightBean Studio | 220–450 MB | medium | PostgreSQL, Gunicorn and the background worker stay resident; processing uploaded media and scheduled posts uses more CPU briefly. |
 | AFFiNE | 350–600 MB | medium | About 370 MB idle with the database and cache; editing and importing content use more CPU. |
+| ByteStash | 100–250 MB | low | A single Node process with SQLite. Light while browsing; saving or searching many snippets adds a little CPU. |
 
 Homedroid itself takes about 75 MB. As a rule of thumb, a phone with 3 GB of RAM runs the file
 server, Jellyfin, qBittorrent and a few small services comfortably. Add the whole media
@@ -639,6 +641,14 @@ stay in the module's data. The server image is AFFiNE's Enterprise Edition under
 (an EE subscription covers enterprise features), not a fully open-source license; see
 [THIRD_PARTY.md](THIRD_PARTY.md). Keep it on your network or reach it over HTTPS through
 **Domains** or a tunnel, and leave about 1 GB free for the images.
+## Code snippets (ByteStash)
+
+Install **ByteStash** to keep a private library of code snippets with tags, language
+filters and share links. Open it on port 5000 and sign in as `admin` with the password
+under **Connection details**; Homedroid creates that admin on the first start, so open
+sign-ups stay closed. Snippets and the SQLite database live in the module's data folder.
+The MCP endpoint at `/mcp` lets AI assistants search and edit snippets with an API key made
+in **Settings → API Keys**.
 
 ## Jellyfin, Immich and home automation
 
