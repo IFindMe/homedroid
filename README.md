@@ -262,6 +262,7 @@ To use a self-hosted Headscale server instead of Tailscale's own, enter its `htt
 | Frigate | NVR for IP cameras: live views, object detection, recording and review (64-bit phones) | 8971 |
 | Gitea | Git hosting for your own repositories, with issues, pull requests and webhooks (64-bit phones) | 8094 |
 | Gramps Web | Genealogy web app for your Gramps family tree, with charts, maps and media (64-bit phones) | 8093 |
+| RunWisp | Cron jobs and long-running services with a web dashboard, terminal UI and REST API (64-bit phones) | 9477 |
 | Wi-Fi repeater | Wi-Fi Direct network with HTTP, SOCKS5 and PAC proxies | 8282, 8283, 8284 |
 | Tailscale / Cloudflare Tunnel | Private / public remote access | Service-dependent |
 
@@ -330,6 +331,7 @@ each module card, and the phone app on each app.
 | Frigate | 1–3 GB | high | Several ffmpeg processes per camera plus the CPU detector. A few low-resolution cameras fit a modern phone; more cameras raise CPU and memory fast. |
 | Gitea | 80–250 MB | medium | About 100 MB idle; cloning, packing or serving large repositories keeps a core busy for a while. |
 | Gramps Web | 300–600 MB | medium | About 350 MB idle with two web workers; importing, exporting or generating reports keeps a core busy for a while. |
+| RunWisp | 30–60 MB | low | About 30 MB with no jobs running; each job or service adds its own process, and live log streaming adds a little more. |
 
 Homedroid itself takes about 75 MB. As a rule of thumb, a phone with 3 GB of RAM runs the file
 server, Jellyfin, qBittorrent and a few small services comfortably. Add the whole media
@@ -689,6 +691,15 @@ members from the Users page. Long tasks (large imports, exports, reports) run in
 process, so a big import can take a while - keep the screen open. Gramps Web is designed to be
 reached over HTTPS: keep it on a trusted network or use **Domains** or a tunnel, and leave about
 1.9 GB free for the image.
+## Cron jobs and process supervision (RunWisp)
+
+Install **RunWisp** on a 64-bit phone to run scheduled jobs and keep long-running services
+alive with one small daemon. Its web dashboard is on port 9477; sign in with the generated
+password under **Connection details** on the RunWisp card. Define jobs and services in
+`runwisp.toml` inside the module's data folder. Run history, logs and the SQLite database live
+beside it, so everything survives restarts and updates. It binds to loopback only: reach it
+through the dashboard, Tailscale or a private domain. The upstream update check is off, since
+Homedroid updates the module itself.
 
 ## Jellyfin, Immich and home automation
 
