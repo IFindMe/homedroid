@@ -649,6 +649,8 @@
     <string name="apps_frigate_resource_note">عدة عمليات ffmpeg لكل كاميرا إضافة إلى كاشف المعالج. تكفي بضع كاميرات بدقة منخفضة لهاتف حديث؛ ويزداد استهلاك المعالج والذاكرة بسرعة مع المزيد.</string>
     <string name="apps_gitea_description">خدمة Git مستضافة ذاتيًا لمستودعاتك ومشكلاتك وطلبات الدمج. استنسخ وادفع عبر HTTP باستخدام رمز وصول. تُنشئ الزيارة الأولى حساب المسؤول.</string>
     <string name="apps_gitea_resource_note">نحو 100 MB في وضع الخمول؛ ويستهلك استنساخ المستودعات الكبيرة أو حزمها أو تقديمها نواة معالجة لبعض الوقت.</string>
+    <string name="apps_gramps_description">تطبيق نسب مستضاف ذاتيًا لشجرة عائلتك في Gramps. تصفّح وحرّر الأشخاص والعائلات والأحداث والوسائط، مع مخططات وخرائط تفاعلية. تُنشئ الزيارة الأولى حساب المالك ويمكنها استيراد ملف Gramps XML.</string>
+    <string name="apps_gramps_resource_note">نحو 350 MB في وضع الخمول مع عاملي ويب؛ ويستهلك الاستيراد أو التصدير أو إنشاء التقارير نواة معالجة لبعض الوقت.</string>
     <string name="job_progress_download">جارٍ تنزيل %1$s</string>
     <string name="job_progress_download_plain">جارٍ التنزيل</string>
     <string name="job_progress_packages_download">جارٍ تنزيل الحزم</string>

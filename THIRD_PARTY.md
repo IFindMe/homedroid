@@ -35,6 +35,7 @@ at their original aspect ratios for the dashboard. Their license texts are also 
 | filex.png | [BRF-Tech/filex/web/public/favicon.svg](https://github.com/BRF-Tech/filex/blob/5c2050b950a1ff159228fcfcf77c08141843f048/web/public/favicon.svg) | MIT |
 | frigate.png | [frigate.video/images/favicon.png](https://frigate.video/images/favicon.png) | MIT |
 | gitea.png | [go-gitea/gitea/public/assets/img/logo.png](https://github.com/go-gitea/gitea/blob/v28.5.0/public/assets/img/logo.png) | MIT |
+| gramps.png | [gramps-project/gramps-web/images/icon192.png](https://github.com/gramps-project/gramps-web/blob/v26.12.1/images/icon192.png) | AGPL-3.0 |
 | homeassistant.png | [home-assistant/frontend/public/static/icons/favicon-192x192.png](https://github.com/home-assistant/frontend/blob/fb36af8945d972744bc14c6b3c16bcd2e4e81995/public/static/icons/favicon-192x192.png) | Apache-2.0 |
 | immich.png | [immich-app/immich/design/immich-logo.svg](https://github.com/immich-app/immich/blob/97d81caa805c5ef512d7a4b838cf9abee49b3f05/design/immich-logo.svg) | AGPL-3.0 |
 | jellyfin.png | [jellyfin/jellyfin-ux/branding/SVG/icon-transparent.svg](https://github.com/jellyfin/jellyfin-ux/blob/69a2b7b1237732a134dd501ff55b9404cf2d1601/branding/SVG/icon-transparent.svg) | CC BY-SA 4.0 |
@@ -88,3 +89,4 @@ user installs the corresponding app, and remain under their own licenses:
 - ByteStash container image (GPL-3.0): https://github.com/jordan-dalby/ByteStash
 - Frigate container image (MIT, with Debian, Python, ffmpeg, go2rtc and nginx inside under their own licenses): https://github.com/blakeblackshear/frigate
 - Gitea container image (MIT, with Alpine Linux, OpenSSH, SQLite and the other packages inside under their own licenses): https://github.com/go-gitea/gitea
+- Gramps Web container image (AGPL-3.0, with Gramps (GPL-2.0) and the Debian and Python packages inside under their own licenses): https://github.com/gramps-project/gramps-web

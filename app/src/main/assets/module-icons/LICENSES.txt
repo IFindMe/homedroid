@@ -2160,3 +2160,11 @@ MIT License
 The Gitea logo (public/assets/img/logo.png) belongs to the Gitea project and
 its contributors, and is used under the MIT License. The full license text is
 reproduced above.
+Gramps Web
+==========
+
+GNU Affero General Public License v3.0
+
+The Gramps Web icon (images/icon192.png) belongs to the Gramps Web project and
+its contributors, and is used under the GNU Affero General Public License,
+version 3. The full license text is reproduced above.

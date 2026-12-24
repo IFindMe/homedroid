@@ -261,6 +261,7 @@ To use a self-hosted Headscale server instead of Tailscale's own, enter its `htt
 | ByteStash | Code snippet library with tags, search, sharing and an MCP endpoint for AI assistants | 5000 |
 | Frigate | NVR for IP cameras: live views, object detection, recording and review (64-bit phones) | 8971 |
 | Gitea | Git hosting for your own repositories, with issues, pull requests and webhooks (64-bit phones) | 8094 |
+| Gramps Web | Genealogy web app for your Gramps family tree, with charts, maps and media (64-bit phones) | 8093 |
 | Wi-Fi repeater | Wi-Fi Direct network with HTTP, SOCKS5 and PAC proxies | 8282, 8283, 8284 |
 | Tailscale / Cloudflare Tunnel | Private / public remote access | Service-dependent |
 
@@ -328,6 +329,7 @@ each module card, and the phone app on each app.
 | ByteStash | 100–250 MB | low | A single Node process with SQLite. Light while browsing; saving or searching many snippets adds a little CPU. |
 | Frigate | 1–3 GB | high | Several ffmpeg processes per camera plus the CPU detector. A few low-resolution cameras fit a modern phone; more cameras raise CPU and memory fast. |
 | Gitea | 80–250 MB | medium | About 100 MB idle; cloning, packing or serving large repositories keeps a core busy for a while. |
+| Gramps Web | 300–600 MB | medium | About 350 MB idle with two web workers; importing, exporting or generating reports keeps a core busy for a while. |
 
 Homedroid itself takes about 75 MB. As a rule of thumb, a phone with 3 GB of RAM runs the file
 server, Jellyfin, qBittorrent and a few small services comfortably. Add the whole media
@@ -675,6 +677,18 @@ Clone and push over HTTP using an access token; there is no separate SSH port, a
 own SSH server stays on 8022. Self registration is off; the administrator adds users from Site
 Administration. Keep it on a trusted network or reach it over HTTPS through **Domains** or a
 tunnel, and leave about 200 MB free for the image.
+## Family trees (Gramps Web)
+
+Install **Gramps Web** on a 64-bit phone to browse and edit your genealogy in the browser, with
+the same data model as the Gramps desktop app. Open port **8093**: the first visit creates the
+owner account and can import a Gramps XML file, so finish setup right away; the card shows a
+notice until you dismiss it. The tree database, user accounts, search index and caches stay in
+the module's data, and media files live in the card's **Media files** folder (the module's
+`/app/media`), which you can move to another volume. Self sign-up is off; the owner adds family
+members from the Users page. Long tasks (large imports, exports, reports) run inside the web
+process, so a big import can take a while - keep the screen open. Gramps Web is designed to be
+reached over HTTPS: keep it on a trusted network or use **Domains** or a tunnel, and leave about
+1.9 GB free for the image.
 
 ## Jellyfin, Immich and home automation
 

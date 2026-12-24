@@ -595,6 +595,20 @@ test('gitea installs as one card with a first-run notice and a movable repositor
   assert.equal(mod.setupNotice, true);
   assert.equal(mod.openable, true);
   assert.equal(mod.storageLabel, 'Git repositories');
+test('gramps installs as one card with a first-run notice and a movable media library', async t => {
+  const f = await fixture(t);
+  const before = (await f.request('modules')).data.apps.find(a => a.id === 'gramps');
+  assert.equal(before.installed, false);
+  assert.equal(before.port, 8093);
+  assert.equal((await f.request('modules/gramps/install', 'POST')).status, 200);
+  await f.waitFor('job', data => !data.running);
+  await f.waitFor('modules', data => data.apps.find(a => a.id === 'gramps')?.state === 'running');
+  const mod = (await f.request('modules')).data.apps.find(a => a.id === 'gramps');
+  assert.deepEqual(mod.services, ['gramps-server']);
+  assert.equal(mod.state, 'running');
+  assert.equal(mod.setupNotice, true);
+  assert.equal(mod.openable, true);
+  assert.equal(mod.storageLabel, 'Media files');
   assert.equal(mod.resources.cpu, 'medium');
 });
 test('mock serves a redacted plain-text diagnostics report as a download, for this phone and others', async t => {

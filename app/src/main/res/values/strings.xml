@@ -596,6 +596,8 @@
     <string name="apps_frigate_resource_note">Several ffmpeg processes per camera plus the CPU detector. A few low-resolution cameras fit a modern phone; more cameras raise CPU and memory fast.</string>
     <string name="apps_gitea_description">Self-hosted Git service for your own repositories, issues and pull requests. Clone and push over HTTP with an access token. The first visit creates the administrator account.</string>
     <string name="apps_gitea_resource_note">About 100 MB idle; cloning, packing or serving large repositories keeps a core busy for a while.</string>
+    <string name="apps_gramps_description">Self-hosted genealogy web app for your Gramps family tree. Browse and edit people, families, events and media, with interactive charts and maps. The first visit creates the owner account and can import a Gramps XML file.</string>
+    <string name="apps_gramps_resource_note">About 350 MB idle with two web workers; importing, exporting or generating reports keeps a core busy for a while.</string>
     <string name="settings_repeater_unsupported">This phone does not support the Wi-Fi Direct feature the repeater needs</string>
     <string name="settings_repeater_error">Could not create the Wi-Fi network. See the service log for details.</string>
     <string name="module_audiobookshelf_description">Stream audiobooks and podcasts and sync your listening progress across devices.</string>

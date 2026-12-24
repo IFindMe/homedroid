@@ -40,5 +40,6 @@
   "affine": {"ram": "350–600 MB", "cpu": "medium", "note": "About 370 MB idle with the database and cache; editing and importing content use more CPU."},
   "bytestash": {"ram": "100\u2013250 MB", "cpu": "low", "note": "A single Node process with SQLite. Light while browsing; saving or searching many snippets adds a little CPU."},
   "frigate": {"ram": "1\u20133 GB", "cpu": "high", "note": "Several ffmpeg processes per camera plus the CPU detector. A few low-resolution cameras fit a modern phone; more cameras raise CPU and memory fast."},
-  "gitea": {"ram": "80–250 MB", "cpu": "medium", "note": "About 100 MB idle; cloning, packing or serving large repositories keeps a core busy for a while."}
+  "gitea": {"ram": "80–250 MB", "cpu": "medium", "note": "About 100 MB idle; cloning, packing or serving large repositories keeps a core busy for a while."},
+  "gramps": {"ram": "300–600 MB", "cpu": "medium", "note": "About 350 MB idle with two web workers; importing, exporting or generating reports keeps a core busy for a while."}
 }

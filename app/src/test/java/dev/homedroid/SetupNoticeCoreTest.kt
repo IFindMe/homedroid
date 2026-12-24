@@ -40,5 +40,6 @@ class SetupNoticeCoreTest {
         val flagged = Apps.parse(file.readText()).filter { it.setupNotice }.map { it.id }.toSet()
         assertEquals(setOf("affine", "homeassistant", "immich", "jellyfin", "romm", "seerr", "ytptube"), flagged)
         assertEquals(setOf("gitea", "homeassistant", "immich", "jellyfin", "romm", "seerr", "ytptube"), flagged)
+        assertEquals(setOf("gramps", "homeassistant", "immich", "jellyfin", "romm", "seerr", "ytptube"), flagged)
     }
 }
