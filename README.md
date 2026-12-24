@@ -259,6 +259,7 @@ To use a self-hosted Headscale server instead of Tailscale's own, enter its `htt
 | BrightBean Studio | Social media scheduling, approvals, inbox and media library across 10+ platforms (64-bit phones) | 8020 |
 | AFFiNE | Workspace for docs, whiteboards, databases and tables, with PostgreSQL and Valkey alongside (64-bit phones) | 3010 |
 | ByteStash | Code snippet library with tags, search, sharing and an MCP endpoint for AI assistants | 5000 |
+| Frigate | NVR for IP cameras: live views, object detection, recording and review (64-bit phones) | 8971 |
 | Wi-Fi repeater | Wi-Fi Direct network with HTTP, SOCKS5 and PAC proxies | 8282, 8283, 8284 |
 | Tailscale / Cloudflare Tunnel | Private / public remote access | Service-dependent |
 
@@ -324,6 +325,7 @@ each module card, and the phone app on each app.
 | BrightBean Studio | 220–450 MB | medium | PostgreSQL, Gunicorn and the background worker stay resident; processing uploaded media and scheduled posts uses more CPU briefly. |
 | AFFiNE | 350–600 MB | medium | About 370 MB idle with the database and cache; editing and importing content use more CPU. |
 | ByteStash | 100–250 MB | low | A single Node process with SQLite. Light while browsing; saving or searching many snippets adds a little CPU. |
+| Frigate | 1–3 GB | high | Several ffmpeg processes per camera plus the CPU detector. A few low-resolution cameras fit a modern phone; more cameras raise CPU and memory fast. |
 
 Homedroid itself takes about 75 MB. As a rule of thumb, a phone with 3 GB of RAM runs the file
 server, Jellyfin, qBittorrent and a few small services comfortably. Add the whole media
@@ -649,6 +651,16 @@ under **Connection details**; Homedroid creates that admin on the first start, s
 sign-ups stay closed. Snippets and the SQLite database live in the module's data folder.
 The MCP endpoint at `/mcp` lets AI assistants search and edit snippets with an API key made
 in **Settings → API Keys**.
+## NVR for IP cameras (Frigate)
+
+Install **Frigate** on a 64-bit phone to watch and record IP cameras with local object
+detection. Open its web UI on port 8971, sign in as `admin` with the password under
+**Connection details**, and add cameras in the config. Recordings and snapshots go to the
+card's **Recordings** folder, which can be moved to an SD card or USB drive; the config and
+database stay in the module data folder. There is no Coral or GPU inside Homedroid, so
+detection runs on the CPU: use a low-resolution detect stream and start with one or two
+cameras. The authenticated UI on 8971 is reachable on your network (and through Tailscale);
+the internal unauthenticated port and the RTSP/WebRTC ports are bound to 127.0.0.1 only.
 
 ## Jellyfin, Immich and home automation
 

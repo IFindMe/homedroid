@@ -81,6 +81,13 @@ class AppsTest {
         assertEquals("oci", bytestash.update.kind)
         assertEquals("admin", bytestash.connection?.username)
         assertEquals("@data/bytestash/.homedroid-password", bytestash.connection?.passwordPath)
+        val frigate = byId.getValue("frigate")
+        assertEquals(8971, frigate.port)
+        assertEquals("oci", frigate.update.kind)
+        assertEquals(listOf("arm64", "amd64"), frigate.arches)
+        assertEquals("/media/frigate", frigate.storagePath)
+        assertEquals("admin", frigate.connection?.username)
+        assertEquals("@data/frigate/config/.homedroid-password", frigate.connection?.passwordPath)
 
         assertEquals("oci", byId.getValue("seerr").update.kind)
         val immich = byId.getValue("immich")

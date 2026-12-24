@@ -38,5 +38,6 @@
   "opencode": {"ram": "340–600 MB", "cpu": "medium", "note": "Mostly idle between requests; while the agent builds or indexes a project or runs commands, CPU and memory use rise."},
   "brightbean": {"ram": "220–450 MB", "cpu": "medium", "note": "PostgreSQL, Gunicorn and the background worker stay resident; processing uploaded media and scheduled posts uses more CPU briefly."},
   "affine": {"ram": "350–600 MB", "cpu": "medium", "note": "About 370 MB idle with the database and cache; editing and importing content use more CPU."},
-  "bytestash": {"ram": "100\u2013250 MB", "cpu": "low", "note": "A single Node process with SQLite. Light while browsing; saving or searching many snippets adds a little CPU."}
+  "bytestash": {"ram": "100\u2013250 MB", "cpu": "low", "note": "A single Node process with SQLite. Light while browsing; saving or searching many snippets adds a little CPU."},
+  "frigate": {"ram": "1\u20133 GB", "cpu": "high", "note": "Several ffmpeg processes per camera plus the CPU detector. A few low-resolution cameras fit a modern phone; more cameras raise CPU and memory fast."}
 }
