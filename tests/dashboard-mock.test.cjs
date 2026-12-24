@@ -41,9 +41,9 @@ test('mock serves CSP dashboard/vendor assets, login cookies, and explicit unkno
   assert.equal((await f.request('missing')).status, 404); assert.match(f.logs[0], /Unhandled GET \/api\/missing/);
   assert.equal((await fetch(f.base + '/vendor/%2e%2e%2fDashboard.kt')).status, 404);
 });
-test('mock serves the dashboard on direct-link paths, but never on /mcp', async t => {
+test('mock serves the dashboard on direct-link paths', async t => {
   const f = await fixture(t);
-  for (const tab of ['overview', 'ai', 'files', 'request-logs']) {
+  for (const tab of ['overview', 'terminal', 'files', 'ddns']) {
     for (const route of [`/${tab}`, `/${tab}/`]) {
       const page = await fetch(f.base + route);
       assert.equal(page.status, 200, route);
@@ -51,12 +51,10 @@ test('mock serves the dashboard on direct-link paths, but never on /mcp', async 
       assert.match(await page.text(), /How to add a page/, route);
     }
   }
-  // Reserved and unknown paths keep their old answers.
-  assert.equal((await fetch(f.base + '/mcp')).status, 404);
-  assert.equal((await fetch(f.base + '/mcp/')).status, 404);
+  // Unknown paths keep their old answers.
   assert.equal((await fetch(f.base + '/nope')).status, 404);
-  assert.equal((await fetch(f.base + '/ai//')).status, 404);
-  assert.equal((await fetch(f.base + '/AI')).status, 404);
+  assert.equal((await fetch(f.base + '/terminal//')).status, 404);
+  assert.equal((await fetch(f.base + '/SSH')).status, 404);
 });
 test('mock direct share uses one-use invites and exchanges only browser descriptions', async t => {
   const f = await fixture(t);
@@ -137,7 +135,7 @@ test('mock serves bundled module logo PNGs on the dashboard origin', async t => 
 });
 test('mock reads every dashboard page with Kotlin-shaped fixtures and independent phones', async t => {
   const f = await fixture(t);
-  for (const route of ['status', 'overview', 'settings', 'modules', 'deploys', 'services', 'job', 'files', 'files/media', 'files/transfers', 'ssh/keys', 'ssh/sessions', 'ssh/history', 'ai', 'ai/routines', 'ai/briefs', 'network', 'network/enabled', 'camera', 'camera/audio', 'cluster', 'wol', 'battery-guard', 'backups', 'update', 'tailscale']) {
+  for (const route of ['status', 'overview', 'settings', 'modules', 'deploys', 'services', 'job', 'files', 'files/media', 'files/transfers', 'terminal/sessions', 'terminal/history', 'cluster', 'backups', 'update', 'tailscale']) {
     const r = await f.request(route); assert.equal(r.status, 200, route); assert.ok(r.data, route);
   }
   const overview = (await f.request('overview')).data;
@@ -145,9 +143,6 @@ test('mock reads every dashboard page with Kotlin-shaped fixtures and independen
   assert.ok(overview.modules.apps.some(a => a.installed));
   const {members} = (await f.request('cluster')).data;
   const remote = `nodes/${members[0].id}/`;
-  assert.equal((await f.request(remote + 'settings', 'POST', {sshPort: 2223})).status, 200);
-  assert.equal((await f.request(remote + 'settings')).data.sshPort, 2223);
-  assert.equal((await f.request('settings')).data.sshPort, 8022);
   assert.equal((await f.request(`nodes/${members[1].id}/status`)).status, 502);
 });
 test('mock validates and persists the memory-only logs setting (off by default)', async t => {
@@ -159,18 +154,14 @@ test('mock validates and persists the memory-only logs setting (off by default)'
   assert.equal((await f.request('settings')).data.memoryOnlyLogs, true);
   assert.equal((await f.request('settings', 'POST', {autostart: false})).status, 200);
   assert.equal((await f.request('settings')).data.memoryOnlyLogs, true, 'other saves leave it alone');
-  assert.deepEqual((await f.request('domains/logs')).data.entries, [], 'Caddy discards the access log');
   await f.request('settings', 'POST', {memoryOnlyLogs: false});
   assert.equal((await f.request('settings')).data.memoryOnlyLogs, false);
-  assert.ok((await f.request('domains/logs')).data.entries.length > 0);
 });
-test('mock validates and persists SSH/DNS settings, including server errors and password sessions', async t => {
+test('mock validates and persists DNS settings, including server errors and password sessions', async t => {
   const f = await fixture(t);
-  for (const sshPort of [22, 8800, 8080, 8801, 70000, 2222.5]) assert.equal((await f.request('settings', 'POST', {sshPort})).status, 400);
   assert.equal((await f.request('settings', 'POST', {appsDns: 'not-an-ip'})).status, 400);
-  assert.equal((await f.request('settings', 'POST', {sshPort: 2222, appsDns: '1.1.1.1, 9.9.9.9'})).status, 200);
-  const settings = (await f.request('settings')).data; assert.equal(settings.sshPort, 2222); assert.equal(settings.appsDns, '1.1.1.1, 9.9.9.9');
-  assert.equal((await f.request('modules')).data.core.find(x => x.id === 'ssh').port, 2222);
+  assert.equal((await f.request('settings', 'POST', {appsDns: '1.1.1.1, 9.9.9.9'})).status, 200);
+  const settings = (await f.request('settings')).data; assert.equal(settings.appsDns, '1.1.1.1, 9.9.9.9');
   await f.request('settings', 'POST', {appsDns: ''}); assert.equal((await f.request('settings')).data.appsDns, '');
   assert.equal((await f.request('settings', 'POST', {password: 'new-demo-password', currentPassword: 'wrong'})).status, 403);
   const changed = await f.request('settings', 'POST', {password: 'new-demo-password', currentPassword: 'demo'}); assert.equal(changed.status, 200); assert.ok(changed.headers.get('set-cookie'));
@@ -641,9 +632,9 @@ test('mock serves a redacted plain-text diagnostics report as a download, for th
   assert.match(res.headers.get('content-disposition'), /^attachment; filename="homedroid-diagnostics-\d{8}-\d{6}\.txt"$/);
   assert.equal(res.headers.get('cache-control'), 'no-store');
   const text = await res.text();
-  for (const heading of ['== App ==', '== Device ==', '== Server ==', '== Modules ==', '== Job ==', '== Services ==', '== Cloudflare solver log ==']) assert.ok(text.includes(heading), heading);
+  for (const heading of ['== App ==', '== Device ==', '== Server ==', '== Modules ==', '== Job ==', '== Services ==']) assert.ok(text.includes(heading), heading);
   assert.match(text, /^Homedroid diagnostics\nGenerated: \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z\n/);
-  assert.match(text, /-- sshd: running, 0 restarts --\n {2}\S/);
+  assert.match(text, /-- terminal: running, 0 restarts --\n {2}\S/);
   assert.doesNotMatch(text, /Bearer demo|password=|rpc-secret/i);
   assert.match(text, /\nUptime: [^\n]+\nLogs: saved to storage\n/);
   await request('settings', 'POST', {memoryOnlyLogs: true});
@@ -730,38 +721,9 @@ test('mock file upload, collision, move, cross-phone transfer, download and dele
   assert.equal((await f.request('files/home?path=demo/renamed.txt', 'DELETE')).status, 200);
   assert.equal((await f.request('files/home?path=demo')).data.entries.length, 0);
 });
-test('mock camera provides decodable media, state transitions, audio chunks and saved preferences', async t => {
-  const f = await fixture(t);
-  await f.request('camera/settings', 'POST', {id: '0', rotation: 180, fps: 10});
-  assert.equal((await f.request('camera')).data.cameras[0].settings.rotation, 180);
-  await f.request('camera/live/start', 'POST', {id: '0'});
-  const frame = await fetch(f.base + '/api/camera/live/frame', {headers: {Authorization: 'Bearer demo'}});
-  assert.equal(frame.status, 200); assert.equal(frame.headers.get('x-frame'), '1'); assert.equal(Buffer.from(await frame.arrayBuffer()).subarray(1, 4).toString(), 'PNG');
-  await f.request('camera/photo', 'POST', {id: '0'}); await sleep(30);
-  const c = (await f.request('camera')).data; assert.equal(c.files.length, 4);
-  await f.request('camera/microphone/start', 'POST', {record: true});
-  assert.equal((await f.request('camera/audio')).data.running, true);
-  await f.request('camera/microphone/stop', 'POST'); assert.equal((await f.request('camera')).data.files.length, 5);
-});
-test('mock network jobs, AI streaming/downloads/routines and deployments complete', async t => {
+test('mock deployment creation completes', async t => {
   const f = await fixture(t);
   const {waitFor} = f;
-  assert.equal((await f.request('network/run/http', 'POST', {url: 'https://example.com'})).status, 200);
-  const http = await waitFor('network', data => data.jobs[0]?.result);
-  assert.equal(http.jobs[0].result.Status, 200);
-  assert.equal((await f.request('network/run/ping', 'POST', {host: 'denied'})).status, 200);
-  const ping = await waitFor('network', data => data.jobs.some(j => j.kind === 'ping' && !j.running));
-  assert.equal(ping.jobs.find(j => j.kind === 'ping').tcpFallback, true);
-  const ai = (await f.request('ai')).data;
-  const chat = await fetch(f.base + '/api/ai/chat', {method: 'POST', headers: {Authorization: 'Bearer demo', 'Content-Type': 'application/json'}, body: JSON.stringify({model: ai.models[0].id, messages: [{role: 'user', content: 'Hello'}]})});
-  assert.equal(chat.headers.get('content-type'), 'text/event-stream'); assert.match(await chat.text(), /data: \[DONE\]/);
-  assert.equal((await f.request('ai/download', 'POST', {id: 'qwen2.5-0.5b'})).status, 200);
-  await waitFor('ai', data => data.download.state === 'done');
-  const id = (await f.request('ai/routines')).data.routines[0].id;
-  const previousBrief = (await f.request('ai/briefs')).data[0]?.id;
-  assert.equal((await f.request(`ai/routines/${id}/run`, 'POST')).status, 200);
-  const briefs = await waitFor('ai/briefs', data => data[0] && data[0].id !== previousBrief);
-  assert.match(briefs[0].text, /Demo brief/);
   assert.equal((await f.request('deploys', 'POST', {name: 'test', repo: 'https://example.com/test', port: 3300, runtime: 'node', env: {}})).status, 200);
   await waitFor('deploys', data => data.find(d => d.id === 'test')?.commit);
 });
@@ -879,33 +841,6 @@ test('mock marks aria2 as not openable before and after install', async t => {
   assert.ok(['starting', 'running'].includes(after.state));
 });
 
-test('the Cloudflare solver module can be turned on and off like the other built-in modules', async t => {
-  const f = await fixture(t);
-  const find = async () => (await f.request('modules')).data.core.find(m => m.id === 'solver');
-  const before = await find();
-  assert.ok(before, 'the module is listed');
-  assert.equal(before.kind, 'core');
-  assert.equal(before.port, 0, 'nothing to open: it only listens on the phone');
-  assert.equal(before.enabled, false);
-  assert.equal(before.state, 'stopped');
-  assert.equal((await f.request('modules/solver/enable', 'POST', {})).status, 200);
-  const on = await find();
-  assert.equal(on.enabled, true);
-  assert.equal(on.state, 'running');
-  assert.equal((await f.request('modules/solver/disable', 'POST', {})).status, 200);
-  assert.equal((await find()).state, 'stopped');
-  assert.equal((await f.request('modules/solver/install', 'POST', {})).status, 400, 'a built-in module can only be turned on or off');
-});
-
-test('the Cloudflare solver has its own log for the Logs button', async t => {
-  const f = await fixture(t);
-  assert.deepEqual((await f.request('services/solver/logs')).data.lines, [], 'nothing while it is off');
-  await f.request('modules/solver/enable', 'POST', {});
-  const lines = (await f.request('services/solver/logs')).data.lines;
-  assert.ok(lines.some(l => /Listening on 127\.0\.0\.1:8191/.test(l)));
-  assert.ok(lines.some(l => /answered in \d+ ms/.test(l)));
-});
-
 test('Tailscale login server: empty by default, saved normalized, bad values rejected', async t => {
   const f = await fixture(t);
   assert.equal((await f.request('tailscale')).data.loginServer, '');
@@ -1002,7 +937,7 @@ test('mock surfaces transient stopping state while a disabled service exits with
 
   const midSvcs = (await f.request('services')).data;
   assert.equal(midSvcs.find(s => s.name === 'jellyfin')?.state, 'stopping');
-  assert.equal(midSvcs.find(s => s.name === 'sshd')?.state, 'running');
+  assert.equal(midSvcs.find(s => s.name === 'terminal')?.state, 'running');
 
   const stoppedMods = await f.waitFor('modules', d => d.apps.find(a => a.id === 'jellyfin')?.state === 'stopped');
   assert.equal(stoppedMods.apps.find(a => a.id === 'jellyfin')?.enabled, false);

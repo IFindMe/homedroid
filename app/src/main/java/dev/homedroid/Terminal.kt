@@ -13,25 +13,24 @@ import java.security.SecureRandom
 import java.util.Base64
 
 /**
- * The dashboard's web terminal: a WebSocket from the browser, relayed to sshd's terminal
- * port on loopback (native/sshd/terminal.go), which runs the shell on a PTY.
+ * The dashboard's web terminal: a WebSocket from the browser, relayed to the terminal
+ * daemon's loopback port (native/terminal), which runs the shell on a PTY.
  *
  * Browser to phone: binary messages are keystrokes, text messages are JSON {cols, rows}
  * resizes. Phone to browser: binary messages with terminal output.
  */
 object Terminal {
     /**
-     * Loopback port sshd serves the web terminal on, picked once per process: the first free one
-     * from 8023 up, so it never collides with an SSH port the user chose (or another app's
-     * server). Not a system-assigned (ephemeral) port: on Android the app's own connections to
-     * a listener on one of those were refused, and the web terminal never opened.
+     * Loopback port the terminal daemon serves the web terminal on, picked once per process:
+     * the first free one from 8023 up. Not a system-assigned (ephemeral) port: on Android the
+     * app's own connections to a listener on one of those were refused, and the web terminal
+     * never opened.
      */
     @Volatile private var picked = 0
 
-    /** The terminal port; [sshPort] (the user's SSH port) is never chosen. */
     @Synchronized
-    fun port(sshPort: Int = Config.DEFAULT_SSH_PORT): Int {
-        if (picked == 0) picked = freePort(8023, avoid = setOf(sshPort, 8080, 8800, 8801))
+    fun port(): Int {
+        if (picked == 0) picked = freePort(8023, avoid = setOf(8080, 8800, 8801))
         return picked
     }
 
@@ -46,7 +45,7 @@ object Terminal {
         return java.net.ServerSocket(0, 1, NetworkCore.LOOPBACK_V4).use { it.localPort }
     }
 
-    /** Proves to sshd that a terminal connection comes from this app, not another one on the phone. */
+    /** Proves to the terminal daemon that a connection comes from this app, not another one on the phone. */
     val token: String = ByteArray(32).also(SecureRandom()::nextBytes).joinToString("") { "%02x".format(it) }
 
     private const val GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
@@ -79,7 +78,7 @@ object Terminal {
         val shell = try {
             Socket().apply { connect(InetSocketAddress("127.0.0.1", port()), 3000) }
         } catch (e: IOException) {
-            android.util.Log.w("Homedroid", "web terminal: can't reach sshd on 127.0.0.1:${port()}", e)
+            android.util.Log.w("Homedroid", "web terminal: can't reach the terminal daemon on 127.0.0.1:${port()}", e)
             ws.send("The shell service isn't running yet, so the terminal can't start. Try again in a moment.\r\n".toByteArray())
             ws.close()
             return

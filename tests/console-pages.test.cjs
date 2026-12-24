@@ -39,15 +39,6 @@ test('firewall: deny wins, allow lists, loopback and lock-out', () => {
   const p = H.fwProblems([{action: 'allow', cidr: 'bad', scope: 'all'}], '192.168.1.23'); assert.equal(p.valid, false); assert.match(p.errors[0], /Enter an address/); assert.equal(p.lockout, false);
   assert.deepEqual(JSON.parse(JSON.stringify(H.fwBody([{action: 'allow', cidr: ' 1.2.3.4 ', note: ' x '}]))), {rules: [{action: 'allow', cidr: '1.2.3.4', scope: 'all', note: 'x'}]});
 });
-test('domains: targets, labels and the request body', () => {
-  assert.deepEqual(JSON.parse(JSON.stringify(H.makeTarget('static', '/blog/'))), {type: 'static', path: 'blog'});
-  assert.deepEqual(JSON.parse(JSON.stringify(H.makeTarget('port', '3000'))), {type: 'port', port: 3000});
-  assert.equal(H.targetLabel({type: 'deploy', id: 'x'}, [{id: 'x', name: 'My X', port: 3000}]), 'Deployment My X (port 3000)');
-  assert.match(H.targetLabel({type: 'deploy', id: 'gone'}), /missing/);
-  const body = H.domainBody({host: ' Blog.Example.com ', target: {type: 'port', port: 1}, headers: [{k: 'X-A', v: '1'}, {k: '-Server', v: 'ignored'}, {k: ' ', v: 'x'}], routes: [{path: '/api', target: {type: 'port', port: 2}, strip: 1}, {path: '', target: null}]});
-  assert.equal(body.host, 'blog.example.com'); assert.deepEqual(JSON.parse(JSON.stringify(body.headers)), {'X-A': '1', '-Server': ''}); assert.equal(body.routes.length, 1); assert.equal(body.routes[0].strip, true);
-  assert.equal(H.verifyUrl({host: 'a.b', token: 't'}), 'http://a.b/.well-known/homedroid-verify/t');
-});
 test('ddns bodies keep a blank token and name entries', () => {
   assert.equal(H.ddnsBody({provider: 'duckdns', domain: ' me ', token: ''}).token, ''); assert.equal(H.ddnsBody({provider: 'cloudflare', zone: 'a.com', record: 'h.a.com', proxied: 1}).proxied, true);
   assert.equal(H.ddnsName({provider: 'duckdns', domain: 'a,b'}), 'a.duckdns.org, b.duckdns.org');
@@ -55,19 +46,11 @@ test('ddns bodies keep a blank token and name entries', () => {
 test('deployments: env, steps, balancing, hooks and workflow', () => {
   assert.deepEqual(JSON.parse(JSON.stringify(H.envToMap('A=1\nB=***\n=x\nC = two=2'))), {A: '1', C: 'two=2'});
   assert.deepEqual(JSON.parse(JSON.stringify(H.stepsClean([{name: '', run: ' npm test '}, {name: 'x', run: ''}]))), [{name: 'Step 1', run: 'npm test'}]);
-  assert.equal(H.balanceBody({on: false}), null); assert.deepEqual(JSON.parse(JSON.stringify(H.balanceBody({on: true, port: '9000', policy: '', healthUri: '', interval: ''}))), {port: 9000, policy: 'round_robin', healthUri: '/', interval: 10});
   assert.equal(H.hookOrigin({protocol: 'http:', port: '8800', origin: 'http://me:8800'}, null), 'http://me:8800'); assert.equal(H.hookOrigin({protocol: 'http:', port: '8800'}, '10.0.0.2'), 'http://10.0.0.2:8800');
   const y = H.ghActionsYaml({source: 'git', branch: 'main', hooks: {deploy: '/hooks/deploy/x', artifact: '/hooks/deploy/x/artifact'}}, 'https://h.example');
   assert.match(y, /https:\/\/h\.example\/hooks\/deploy\/x\?wait=1/); assert.match(y, /secrets\.HOMEDROID_DEPLOY_TOKEN/); assert.match(y, /branches: \[main\]/);
   assert.match(H.ghActionsYaml({source: 'upload', branch: 'main', hooks: {deploy: '/d', artifact: '/a'}}, 'https://h'), /--data-binary @site\.zip/);
   assert.equal(H.fmtMs(0.2), '<1 ms'); assert.equal(H.fmtMs(1500), '1.50 s'); assert.equal(H.statusClass(404), '4xx');
-});
-test('mcp snippets and agent history', () => {
-  const s = H.mcpSnippets('http://h:8800/mcp', 'hdm_x');
-  assert.match(s.claude, /claude mcp add --transport http homedroid http:\/\/h:8800\/mcp/); assert.match(s.claude, /Bearer hdm_x/);
-  assert.equal(JSON.parse(s.cursor).mcpServers.homedroid.headers.Authorization, 'Bearer hdm_x'); assert.equal(JSON.parse(s.vscode).servers.homedroid.type, 'http'); assert.ok(JSON.parse(s.desktop).mcpServers.homedroid.args.includes('--allow-http'));
-  assert.match(H.mcpSnippets('u').claude, /hdm_…/);
-  assert.deepEqual(JSON.parse(JSON.stringify(H.agentHistory([{role: 'user', content: 'a'}, {role: 'assistant', error: 'x'}, {role: 'assistant', content: 'b', toolCalls: []}]))), [{role: 'user', content: 'a'}, {role: 'assistant', content: 'b'}]);
 });
 test('databases: cells, parameters and relation layout', () => {
   assert.equal(H.dbCell(null).kind, 'null'); assert.equal(H.dbCell(4).kind, 'num'); assert.equal(H.dbCell({blob: 9, hex: 'ff'}).kind, 'blob'); assert.equal(H.dbCell({text: 'a', size: 5000}).kind, 'long');
@@ -130,15 +113,8 @@ test('mock: documents CRUD and filters', async t => {
   assert.equal((await r(`docs/todo/${made.data._id}`, 'DELETE')).status, 200); assert.equal((await r(`docs/todo/${made.data._id}`)).status, 404);
   assert.equal((await r('docs/todo', 'DELETE')).status, 200);
 });
-test('mock: domains, logs, ddns and firewall', async t => {
-  const r = await mock(t), d = (await r('domains')).data;
-  assert.equal(d.domains.length, 2); assert.equal((await r('domains', 'POST', {host: 'x', target: {type: 'port', port: 3000}})).status, 400);
-  assert.equal((await r('domains', 'POST', {host: 'blog.example.com', target: {type: 'port', port: 3000}})).status, 409);
-  const rej = await r('domains', 'POST', {host: 'rejected.example.com', target: {type: 'port', port: 3000}}); assert.equal(rej.status, 409); assert.match(rej.data.error, /Caddy rejected/);
-  const added = await r('domains', 'POST', {host: 'new.example.com', target: {type: 'static', path: 'blog'}, routes: [{path: '/api', target: {type: 'port', port: 3100}, strip: true}]}); assert.equal(added.status, 200); assert.equal(added.data.verified, false);
-  assert.equal((await r(`domains/${added.data.id}/verify`, 'POST')).data.verified, false); assert.equal((await r(`domains/${added.data.id}/verify`, 'POST')).data.verified, true);
-  const logs = (await r('domains/logs?status=5xx&limit=10')).data.entries; assert.ok(logs.length && logs.every(e => e.status >= 500));
-  assert.ok((await r('domains/logs?host=photos.example.org')).data.entries.every(e => e.host === 'photos.example.org'));
+test('mock: ddns and firewall', async t => {
+  const r = await mock(t);
   const dd = (await r('ddns')).data.entries; assert.equal(dd[0].token, '***');
   assert.equal((await r('ddns', 'POST', {provider: 'duckdns', domain: 'x'})).status, 400);
   assert.equal((await r('ddns', 'POST', {id: dd[0].id, provider: 'duckdns', domain: 'myhome2', token: '***'})).data.domain, 'myhome2'); assert.equal((await r(`ddns/${dd[0].id}/update`, 'POST')).data.result, 'ok');
@@ -149,21 +125,11 @@ test('mock: domains, logs, ddns and firewall', async t => {
   const withLoop = (await r('firewall', 'POST', {rules: [{action: 'allow', cidr: '192.168.1.0/24', scope: 'all'}, {action: 'allow', cidr: '127.0.0.1', scope: 'dashboard', note: 'Tunnels, Tailscale and this phone'}]})).data;
   assert.equal(withLoop.rules.length, 2); assert.equal(withLoop.rules[1].cidr, '127.0.0.1'); assert.equal(withLoop.panel, false);
 });
-test('mock: MCP settings, token, agent approvals', async t => {
-  const r = await mock(t), s = (await r('mcp/settings')).data; assert.ok(s.tools.some(x => x.write)); assert.ok(s.urls.length);
-  assert.equal((await r('mcp/settings', 'POST', {enabled: 'yes'})).status, 400); assert.equal((await r('mcp/settings', 'POST', {allowWrite: true})).data.allowWrite, true);
-  const t1 = (await r('mcp/token')).data.token, t2 = (await r('mcp/token', 'POST')).data.token; assert.notEqual(t1, t2);
-  const a = (await r('mcp/agent', 'POST', {message: 'Restart sshd'})).data; assert.equal(a.toolCalls[0].pending, true); assert.equal(a.pending.length, 1);
-  assert.equal((await r('mcp/agent/approve', 'POST', {id: a.toolCalls[0].id})).data.ok, true); assert.equal((await r('mcp/agent/pending')).data.pending.length, 0); assert.equal((await r('mcp/agent/approve', 'POST', {id: 'x'})).status, 404);
-  assert.ok((await r('mcp/agent', 'POST', {message: 'how much storage'})).data.toolCalls[0].result); assert.equal((await r('mcp/agent', 'POST', {message: ''})).status, 400);
-  assert.ok((await r('mcp/audit?limit=5')).data.entries.length);
-});
 test('mock: deployment settings, hooks, uploads and pipelines', async t => {
   const r = await mock(t), list = (await r('deploys')).data, blog = list.find(x => x.id === 'my-blog');
   assert.equal(blog.hooks.deploy, '/hooks/deploy/my-blog'); assert.equal(blog.env.NODE_ENV, '***'); assert.equal(blog.pipeline.length, 3);
   assert.equal((await r('deploys/my-blog/settings', 'POST', {env: {A: '***'}})).status, 400);
-  const saved = (await r('deploys/my-blog/settings', 'POST', {runtime: 'bun', balanced: {port: 9100, policy: 'least_conn', healthUri: '/', interval: 5}, pipeline: [{name: '', run: 'npm test'}]})).data; assert.equal(saved.runtime, 'bun'); assert.equal(saved.balanced.policy, 'least_conn'); assert.equal(saved.pipeline[0].name, 'Step 1'); assert.equal(saved.env.NODE_ENV, '***');
-  assert.equal((await r('deploys/my-blog/settings', 'POST', {balanced: {port: 3100, policy: 'random', interval: 5}})).status, 400);
+  const saved = (await r('deploys/my-blog/settings', 'POST', {runtime: 'bun', pipeline: [{name: '', run: 'npm test'}]})).data; assert.equal(saved.runtime, 'bun'); assert.equal(saved.pipeline[0].name, 'Step 1'); assert.equal(saved.env.NODE_ENV, '***');
   assert.match((await r('deploys/my-blog/token', 'POST', {kind: 'token'})).data.token, /^hd_/); assert.match((await r('deploys/my-blog/token', 'POST', {kind: 'webhook'})).data.webhookSecret, /^whsec_/);
   assert.equal((await r('deploys/my-blog/upload', 'POST', undefined, Buffer.from('zip'))).status, 409);
   const up = await r('deploys/docs-site/upload?wait=1', 'POST', undefined, Buffer.from('PK-archive')); assert.match(up.data.commit, /^upload-/);

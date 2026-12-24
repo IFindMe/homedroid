@@ -20,6 +20,17 @@ object DdnsCore {
     val IPV4_SOURCES = listOf("https://api.ipify.org", "https://ipv4.icanhazip.com", "https://checkip.amazonaws.com")
     val IPV6_SOURCES = listOf("https://api6.ipify.org", "https://ipv6.icanhazip.com")
 
+    private val HOST_LABEL = Regex("[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?")
+
+    /** A plain hostname with at least one dot, lowercased. */
+    fun host(raw: String): String? {
+        val v = raw.trim().lowercase().removeSuffix(".")
+        if (v.length > 253 || '.' !in v) return null
+        val labels = v.split('.')
+        if (!labels.all { HOST_LABEL.matches(it) } || labels.last().all { it.isDigit() }) return null
+        return v
+    }
+
     /** An address from a "what's my IP" service: the first line, IPv4 or IPv6 as asked, public only. */
     fun parseIp(text: String, v6: Boolean): String? {
         val ip = FirewallCore.parseIp(text.trim().lineSequence().firstOrNull().orEmpty()) ?: return null
@@ -57,8 +68,8 @@ object DdnsCore {
             }
             "cloudflare" -> {
                 val zone = o.optString("zone").trim().lowercase()
-                if (!Regex("[0-9a-f]{32}").matches(zone) && DomainsCore.host(zone) == null) return fail("Enter the zone ID or the zone's domain, like example.com")
-                val record = DomainsCore.host(o.optString("record")) ?: return fail("Enter the record's full name, like home.example.com")
+                if (!Regex("[0-9a-f]{32}").matches(zone) && DdnsCore.host(zone) == null) return fail("Enter the zone ID or the zone's domain, like example.com")
+                val record = DdnsCore.host(o.optString("record")) ?: return fail("Enter the record's full name, like home.example.com")
                 e.put("zone", zone).put("record", record).put("proxied", o.optBoolean("proxied"))
             }
             else -> return fail("Choose DuckDNS or Cloudflare")

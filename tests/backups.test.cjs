@@ -29,7 +29,7 @@ const LOCALES = [['en-US', 'en'], ['pt-BR', 'pt-BR'], ['ar-SA', 'ar'], ['ru-RU',
 test('markers are present and the page is wired into the dashboard', () => {
   assert.ok(helpers.length > 200 && pageCode.length > 1000);
   assert.ok(html.indexOf('// ---- End backups helpers') < html.indexOf('// ---- Backups ---'));
-  assert.ok(html.indexOf('// ---- End backups ---') < html.indexOf('// ---- Root helpers'), 'outside the root and battery guard slices');
+  assert.ok(html.indexOf('// ---- End backups ---') < html.indexOf('// ---- Root helpers'), 'outside the root slices');
   assert.match(html, /<a title="Backups" href="#backups" data-tab="backups">/);
   assert.match(html, /<section data-view="backups" class="hidden">/);
   for (const id of ['bkHead', 'bkJob', 'bkForm', 'bkResults', 'bkHow']) assert.ok(html.includes(`id="${id}"`), id);

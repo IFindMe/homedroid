@@ -65,10 +65,10 @@ test('resizing to desktop restores persistent navigation and unlocks the page', 
   assert.equal(t.$('main').inert, false);
   assert.equal(t.classes.has('nav-open'), false);
 });
-test('each page has one navigation entry, including optional cameras, and no bottom tab bar', () => {
+test('each page has one navigation entry, and no bottom tab bar', () => {
   assert.ok(!html.includes('class="tabbar"'));
   const nav = html.match(/<nav class="nav"[\s\S]*?<\/nav>/)[0];
-  for (const page of ['overview', 'modules', 'deploys', 'files', 'ssh', 'ai', 'camera', 'cameras', 'cluster', 'settings']) {
+  for (const page of ['overview', 'modules', 'deploys', 'files', 'terminal', 'cluster', 'settings']) {
     assert.equal((nav.match(new RegExp(`data-tab="${page}"`, 'g')) || []).length, 1);
   }
 });

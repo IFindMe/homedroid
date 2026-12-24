@@ -38,9 +38,9 @@ class LogStoreCoreTest {
         for (bad in listOf<Any?>("true", 1, null, org.json.JSONObject.NULL)) assertNull(LogStoreCore.parseSetting(bad))
     }
 
-    @Test fun sshdRecordsSessionsOnlyWhenLogsAreSaved() {
-        assertEquals(listOf("-session-log", "/d/logs/ssh-sessions.jsonl"), LogStoreCore.sshdSessionLogArgs("/d/logs/ssh-sessions.jsonl", false))
-        assertEquals(emptyList<String>(), LogStoreCore.sshdSessionLogArgs("/d/logs/ssh-sessions.jsonl", true))
+    @Test fun terminalRecordsSessionsOnlyWhenLogsAreSaved() {
+        assertEquals(listOf("-session-log", "/d/logs/terminal-sessions.jsonl"), LogStoreCore.sessionLogArgs("/d/logs/terminal-sessions.jsonl", false))
+        assertEquals(emptyList<String>(), LogStoreCore.sessionLogArgs("/d/logs/terminal-sessions.jsonl", true))
     }
 
     @Test fun linesAreBatchedUntilTheIntervalPasses() {

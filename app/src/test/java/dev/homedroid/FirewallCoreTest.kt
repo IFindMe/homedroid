@@ -97,15 +97,4 @@ class FirewallCoreTest {
         assertTrue(FirewallCore.rules(JSONObject()).getOrThrow().isEmpty())
     }
 
-    @Test fun webRulesBecomeCaddyMatchers() {
-        assertNull(FirewallCore.caddyRules(rules(Triple("allow", "10.0.0.0/8", "dashboard"))))
-        val c = FirewallCore.caddyRules(rules(Triple("deny", "203.0.113.0/24", "web"), Triple("deny", "2001:db8::/32", "all"), Triple("allow", "198.51.100.0/24", "web")))!!
-        assertTrue(c.contains("client_ip 203.0.113.0/24 2001:db8::/32\n"))
-        assertTrue(c.contains("not client_ip 127.0.0.0/8 ::1"))
-        assertTrue(c.contains("respond @homedroid_denied \"Forbidden\" 403"))
-        assertTrue(c.contains("@homedroid_unlisted not client_ip 198.51.100.0/24 127.0.0.0/8 ::1\n"))
-        assertTrue(c.contains("respond @homedroid_unlisted \"Forbidden\" 403"))
-        val denyOnly = FirewallCore.caddyRules(rules(Triple("deny", "203.0.113.7", "web")))!!
-        assertFalse(denyOnly.contains("unlisted"))
-    }
 }

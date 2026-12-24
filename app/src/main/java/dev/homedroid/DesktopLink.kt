@@ -65,12 +65,10 @@ class DesktopLink private constructor(private val ctx: Context) {
         try { save() } catch (e: Exception) { computers[id] = c; throw e }
         streams[id]?.active = false
         acknowledgements.disconnect(id)
-        DesktopWebcamService.instance?.revoke(id)
         return true
     }
     @Synchronized fun closeStreams() {
         streams.forEach { (id, stream) -> stream.active = false; acknowledgements.disconnect(id) }
-        DesktopWebcamService.instance?.stopStream()
     }
     @Synchronized private fun authenticate(r: Request): String? {
         val token = r.headers["authorization"]?.takeIf { it.startsWith("Bearer ") }?.removePrefix("Bearer ") ?: return null
@@ -100,17 +98,13 @@ class DesktopLink private constructor(private val ctx: Context) {
         val id = authenticate(r) ?: return Response.error(401, "Pair again")
         return when (r.method to r.path) {
             "GET" to "/desktop/v1/hello" -> Response.json(JSONObject().put("phone", Build.MODEL).put("computerId", id)
-                .put("cameras", DesktopWebcamService.cameras(ctx)).put("features", JSONArray(listOf("webcam", "macros"))))
+                .put("features", JSONArray(listOf("macros"))))
             "GET" to "/desktop/v1/events" -> events(id)
             "POST" to "/desktop/v1/ack" -> {
                 val a = r.json(); val ok = a.get("ok"); require(ok is Boolean)
                 val error = if (ok) null else a.optString("error", "Action failed").take(512)
                 if (acknowledgements.ack(a.getString("id"), id, error)) Response.ok() else Response.error(404, "Unknown or expired action")
             }
-            "GET" to "/desktop/v1/webcam" -> DesktopWebcamService.instance?.stream(id, r.query) { paired(id) }
-                ?: Response.error(409, "Enable Desktop webcam on the phone's MacroPads screen first")
-            "POST" to "/desktop/v1/webcam/control" -> DesktopWebcamService.instance?.control(id, r.json())
-                ?: Response.error(409, "No webcam stream is running")
             else -> Response.error(404, "No such desktop endpoint")
         }
     }

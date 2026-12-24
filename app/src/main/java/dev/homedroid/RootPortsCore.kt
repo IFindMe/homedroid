@@ -22,9 +22,8 @@ object RootPortsCore {
     const val DNS = 53
 
     /**
-     * The port Homedroid serves HTTPS on, or null while it has no HTTPS listener: Caddy runs with
-     * `auto_https off` on the web port only (see CaddyConfigCore), so a 443 mapping has nowhere to go.
-     * When Homedroid gets an HTTPS listener, set this and the default of [Settings.https] follows.
+     * The port Homedroid serves HTTPS on, or null while it has no HTTPS listener, so a 443
+     * mapping has nowhere to go. When Homedroid gets an HTTPS listener, set this and the default of [Settings.https] follows.
      */
     val HTTPS_LISTEN_PORT: Int? = null
 

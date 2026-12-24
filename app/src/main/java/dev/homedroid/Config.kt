@@ -41,29 +41,6 @@ class Config(ctx: Context) {
         get() = prefs.getInt("standby_minutes", BurnIn.DEFAULT_MINUTES).coerceIn(1, 60)
         set(v) = prefs.edit().putInt("standby_minutes", v.coerceIn(1, 60)).apply()
 
-    var cameraEnabled: Boolean
-        get() = prefs.getBoolean("camera", false)
-        set(v) = prefs.edit().putBoolean("camera", v).apply()
-
-    /** IPCam was armed on the phone and not turned off since, so it comes back with the server (see [CameraArmCore]). */
-    var cameraArmed: Boolean
-        get() = prefs.getBoolean("camera_armed", false)
-        set(v) = prefs.edit().putBoolean("camera_armed", v).apply()
-
-    var wolEnabled: Boolean
-        get() = prefs.getBoolean("wol", false)
-        set(v) = prefs.edit().putBoolean("wol", v).apply()
-
-    /** IR blaster (see [IrBlaster]): sends infrared codes through the phone's emitter. */
-    var irEnabled: Boolean
-        get() = prefs.getBoolean("ir", false)
-        set(v) = prefs.edit().putBoolean("ir", v).apply()
-
-    /** Battery guard (see [BatteryGuard]): switches a smart plug to keep the battery between two levels. */
-    var batteryGuardEnabled: Boolean
-        get() = prefs.getBoolean("battery_guard", false)
-        set(v) = prefs.edit().putBoolean("battery_guard", v).apply()
-
     /** The master switch for root features ([Root]). Off by default: `su` is never called until it's on. */
     var rootEnabled: Boolean
         get() = prefs.getBoolean("root_enabled", false)
@@ -76,37 +53,6 @@ class Config(ctx: Context) {
     /** The saved settings of root feature [id] as JSON text; "{}" when none were saved. Never holds secrets. */
     fun rootFeatureSettings(id: String): String = prefs.getString("root_settings_$id", null) ?: "{}"
     fun setRootFeatureSettings(id: String, json: String) = prefs.edit().putString("root_settings_$id", json).apply()
-
-    var batteryGuardLow: Int
-        get() = prefs.getInt("battery_guard_low", BatteryGuardCore.DEFAULT_LOW)
-        set(v) = prefs.edit().putInt("battery_guard_low", v).apply()
-
-    var batteryGuardHigh: Int
-        get() = prefs.getInt("battery_guard_high", BatteryGuardCore.DEFAULT_HIGH)
-        set(v) = prefs.edit().putInt("battery_guard_high", v).apply()
-
-    var batteryGuardMethod: String
-        get() = prefs.getString("battery_guard_method", "GET")!!
-        set(v) = prefs.edit().putString("battery_guard_method", v).apply()
-
-    /** The plug's addresses can carry a token (a Home Assistant webhook id), so they are kept with the secrets. */
-    var batteryGuardOnUrl: String
-        get() = secrets.get("battery_guard_on").orEmpty()
-        set(v) = secrets.put("battery_guard_on", v)
-
-    var batteryGuardOffUrl: String
-        get() = secrets.get("battery_guard_off").orEmpty()
-        set(v) = secrets.put("battery_guard_off", v)
-
-    /** "plug" (the smart plug, default) or "root" (stop charging through the kernel, see [BatteryGuardCore.CHARGE_CONTROLS]). */
-    var batteryGuardControl: String
-        get() = prefs.getString("battery_guard_control", BatteryGuardCore.CONTROL_PLUG)!!
-        set(v) = prefs.edit().putString("battery_guard_control", v).apply()
-
-    /** The Cloudflare solver (see [Solver]): a FlareSolverr-compatible service for Prowlarr, on this phone only. */
-    var solverEnabled: Boolean
-        get() = prefs.getBoolean("solver", false)
-        set(v) = prefs.edit().putBoolean("solver", v).apply()
 
     /** The Wi-Fi repeater (see [WifiRepeater]); it starts and stops with the server while this is on. */
     var repeaterEnabled: Boolean
@@ -181,18 +127,6 @@ class Config(ctx: Context) {
     var autostart: Boolean
         get() = prefs.getBoolean("autostart", true)
         set(v) = prefs.edit().putBoolean("autostart", v).apply()
-
-    var sshEnabled: Boolean
-        get() = prefs.getBoolean("ssh", true)
-        set(v) = prefs.edit().putBoolean("ssh", v).apply()
-
-    var webEnabled: Boolean
-        get() = prefs.getBoolean("web", true)
-        set(v) = prefs.edit().putBoolean("web", v).apply()
-
-    var tunnelToken: String
-        get() = secrets.get("tunnel_token").orEmpty()
-        set(v) = secrets.put("tunnel_token", v)
 
     var tailscaleEnabled: Boolean
         get() = prefs.getBoolean("tailscale", false)
@@ -309,22 +243,6 @@ class Config(ctx: Context) {
             }
         }
 
-    /** The built-in MCP server (see [Mcp]); off until the user turns it on. */
-    var mcpEnabled: Boolean
-        get() = prefs.getBoolean("mcp", false)
-        set(v) = prefs.edit().putBoolean("mcp", v).apply()
-
-    /** Lets MCP clients use tools that change things (restarts, redeploys, wake on LAN). */
-    var mcpAllowWrite: Boolean
-        get() = prefs.getBoolean("mcp_write", false)
-        set(v) = prefs.edit().putBoolean("mcp_write", v).apply()
-
-    /** The MCP clients' bearer token, made on first use. */
-    var mcpToken: String
-        get() = secrets.get("mcp_token")
-            ?: if (secrets.unreadable("mcp_token")) "" else McpCore.newToken().also { secrets.put("mcp_token", it) }
-        set(v) = secrets.put("mcp_token", v)
-
     val dashboardPort: Int get() = 8800
 
     /** DNS servers for Alpine and apps, comma-separated; empty uses the network's (see [DnsConfig]). */
@@ -332,17 +250,7 @@ class Config(ctx: Context) {
         get() = prefs.getString("apps_dns", "")!!
         set(v) = prefs.edit().putString("apps_dns", v).apply()
 
-    /** Another SSH server on the phone (Termux's, for one) may already hold 8022. */
-    var sshPort: Int
-        get() = prefs.getInt("ssh_port", DEFAULT_SSH_PORT).takeIf { validPort(it) } ?: DEFAULT_SSH_PORT
-        set(v) {
-            require(validPort(v)) { "port must be between 1024 and 65535" }
-            prefs.edit().putInt("ssh_port", v).apply()
-        }
-    val webPort: Int get() = 8080
-
     companion object {
-        const val DEFAULT_SSH_PORT = 8022
 
         /** Ports an app may listen on, minus the ones Homedroid itself uses. */
         fun validPort(port: Int) = port in 1024..65535 && port != 8800 && port != 8801 && port != 8080

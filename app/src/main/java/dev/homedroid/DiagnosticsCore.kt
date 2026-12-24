@@ -38,7 +38,6 @@ object DiagnosticsCore {
         val services: List<Service>,
         val job: Job?,
         val modules: List<Module>,
-        val solverLog: List<String> = emptyList(),
         /** Logs kept in memory only: the report then has no history from before the last start. */
         val memoryOnlyLogs: Boolean = false,
     )
@@ -256,8 +255,6 @@ object DiagnosticsCore {
             out.add("-- ${field(svc.name)}: ${field(svc.state)}, ${svc.restarts} restarts --")
             tail(svc.log, MAX_SERVICE_LINES).mapTo(out) { "  $it" }
         }
-        section("Cloudflare solver log")
-        tail(report.solverLog, MAX_SERVICE_LINES).mapTo(out) { "  $it" }
         return capBytes(out, maxBytes)
     }
 

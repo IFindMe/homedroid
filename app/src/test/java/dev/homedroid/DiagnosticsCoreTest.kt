@@ -137,7 +137,6 @@ class DiagnosticsCoreTest {
     private fun report(
         services: List<DiagnosticsCore.Service> = emptyList(),
         job: DiagnosticsCore.Job? = null,
-        solver: List<String> = emptyList(),
     ) = DiagnosticsCore.Report(
         generatedAt = "2026-12-10T12:00:00Z", appVersion = "1.10.0", versionCode = 11000, androidRelease = "14", sdk = 34,
         deviceModel = "Google Pixel 6", abi = "arm64-v8a", serverRunning = true, uptimeS = 93784,
@@ -145,7 +144,6 @@ class DiagnosticsCoreTest {
         batteryPercent = 80, charging = true, batteryTempC = 31.25,
         services = services, job = job,
         modules = listOf(DiagnosticsCore.Module("jellyfin", "running", "current"), DiagnosticsCore.Module("aria2", "backoff", null)),
-        solverLog = solver,
     )
 
     @Test
@@ -160,7 +158,6 @@ class DiagnosticsCoreTest {
             report(
                 services = listOf(DiagnosticsCore.Service("caddy", "running", 0, listOf("started"))),
                 job = DiagnosticsCore.Job("Installing Jellyfin", false, "apk failed", listOf("── Installing Jellyfin", "── failed: apk failed")),
-                solver = listOf("04:12:01 Listening"),
             ),
         )
         val expected = """
@@ -199,9 +196,6 @@ class DiagnosticsCoreTest {
             == Services ==
             -- caddy: running, 0 restarts --
               started
-
-            == Cloudflare solver log ==
-              04:12:01 Listening
         """.trimIndent() + "\n"
         assertEquals(expected, text)
     }
@@ -212,16 +206,17 @@ class DiagnosticsCoreTest {
         assertTrue(text.contains("(none installed)"))
         assertTrue(text.contains("== Job ==\n(none)"))
         assertTrue(text.contains("(none running)"))
-        assertTrue(text.contains("== Cloudflare solver log ==\n  (no output)"))
     }
 
     @Test
     fun formatRedactsEveryLogLineAndField() {
         val text = DiagnosticsCore.format(
             report(
-                services = listOf(DiagnosticsCore.Service("aria2", "running", 1, listOf("RPC secret: abc123", "Mail admin login: admin / s3cr3t", "ok"))),
+                services = listOf(
+                    DiagnosticsCore.Service("aria2", "running", 1, listOf("RPC secret: abc123", "Mail admin login: admin / s3cr3t", "ok")),
+                    DiagnosticsCore.Service("solver", "running", 0, listOf("password=solverpw")),
+                ),
                 job = DiagnosticsCore.Job("Installing", false, "failed: token=zzz999", listOf("fetch https://u:pw@host/x")),
-                solver = listOf("password=solverpw"),
             ),
         )
         for (secret in listOf("abc123", "s3cr3t", "zzz999", "pw@", "solverpw")) assertFalse("leaked $secret", text.contains(secret))
@@ -253,14 +248,14 @@ class DiagnosticsCoreTest {
         assertTrue(small.toByteArray().size <= 2048)
         assertTrue(small.contains("[truncated: the report is limited to 2 KB]"))
 
-        val long = DiagnosticsCore.format(report(solver = listOf("y".repeat(5000))))
+        val long = DiagnosticsCore.format(report(services = listOf(DiagnosticsCore.Service("aria2", "running", 0, listOf("y".repeat(5000))))))
         assertTrue(long.contains("[line truncated]"))
         assertFalse(long.contains("y".repeat(1001)))
     }
 
     @Test
     fun stripsAnsiAndControlCharacters() {
-        val text = DiagnosticsCore.format(report(solver = listOf("\u001B[31mred\u001B[0m\u0000 text\r")))
+        val text = DiagnosticsCore.format(report(services = listOf(DiagnosticsCore.Service("aria2", "running", 0, listOf("\u001B[31mred\u001B[0m\u0000 text\r")))))
         assertTrue(text.contains("  red text\n"))
     }
 

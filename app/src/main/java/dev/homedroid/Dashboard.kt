@@ -24,38 +24,24 @@ class Dashboard(private val ctx: Context) {
     private val deployApi = DeployApi(ctx, paths)
     private val alpine = Alpine(ctx, paths)
     private val files = FileBrowser(ctx, paths)
-    private val ssh = SshAdmin(paths, alpine)
+    private val terminalAdmin = TerminalAdmin(paths, alpine)
     private val auth = AuthSecurity(cfg.dashboardAuth, persist = { cfg.dashboardAuth = it })
     // Room for live views and downloads forwarded to other phones, which hold a thread each.
     private val http = Http(cfg.dashboardPort, threads = 32, handler = ::handle)
     private val cluster = Cluster(ctx) { r, peer -> route(r, peer) }
-    private val network = NetworkTools(ctx, paths)
-    private val ai = Ai(ctx)
-    private val solver = Solver(ctx, cfg)
-    private val wol = WakeOnLan(ctx, cfg)
-    private val ir = IrBlaster(ctx, cfg)
-    private val batteryGuard = BatteryGuard(ctx, cfg)
     private val mail = Mail(cfg, apps, alpine)
     private val repeater = WifiRepeater.get(ctx)
-    private val routines = Routines(ctx, ai)
     private val databases = Databases(paths, files, apps, deploys, alpine)
-    private val mcp = Mcp(ctx, cfg, files, ai) { route(it) }
-    private val firewall: Firewall = Firewall(ctx) { domains.apply() }
-    private val domains: Domains = Domains(ctx, paths, deploys, apps) { firewall.rules }
+    private val firewall = Firewall(ctx)
     private val ddns = Ddns(ctx)
     private val backups = Backups(ctx)
-    private val portForwards = PortForwards(ctx, { apps.catalog.map { it.port }.toSet() + cfg.sshPort + cfg.dashboardPort + cfg.webPort }, { firewall.rules })
+    private val portForwards = PortForwards(ctx, { apps.catalog.map { it.port }.toSet() + cfg.dashboardPort }, { firewall.rules })
     private val uiPrefs = UiPrefs(java.io.File(paths.root, "ui-prefs.json"))
     private val directShare = DirectShare(lanNetworks = ::shareNetworks)
 
     fun start() {
         http.start()
         phoneInstance = this
-        ai.start()
-        solver.start()
-        routines.start()
-        batteryGuard.start()
-        domains.start()
         ddns.start()
         portForwards.start()
         repeater.resume()
@@ -68,16 +54,10 @@ class Dashboard(private val ctx: Context) {
 
     fun stop() {
         if (phoneInstance === this) phoneInstance = null
-        routines.stop()
-        batteryGuard.stop()
         repeater.suspend()
         portForwards.stop()
         ddns.stop()
-        ai.stop()
-        solver.stop()
-        network.stop()
         databases.close()
-        domains.stop()
         cluster.stop()
         DesktopLink.closeIfInitialized()
         http.stop()
@@ -116,8 +96,6 @@ class Dashboard(private val ctx: Context) {
             return pngAsset("module-icons", r.path.removePrefix("/module-icons/"))
         }
         if (r.path.startsWith("/desktop/v1/")) return DesktopLink.get(ctx).handle(r)
-        // MCP clients use their own token, not a dashboard session.
-        if (r.path == "/mcp" || r.path.startsWith("/mcp/")) return mcp.handle(r)
         // Deploy hooks for CI: authenticated by their own token or signature, not a session.
         if (r.path.startsWith("/hooks/")) return deployApi.hook(r)
         // A dashboard menu can be bookmarked on its own: /ai, /files, … (same page, same login).
@@ -231,20 +209,11 @@ class Dashboard(private val ctx: Context) {
                 auth.logout(r.cookie(COOKIE))
                 Response.json(JSONObject().put("ok", true), headers = mapOf("Set-Cookie" to "$COOKIE=; Max-Age=0; Path=/; HttpOnly; SameSite=Strict"))
             }
-            seg.firstOrNull() == "camera" -> cameraRoute(r, seg.drop(1))
-            seg.firstOrNull() == "ai" && seg.getOrNull(1) in setOf("routines", "briefs", "speak") -> routines.handle(r, seg.drop(1))
-            seg.firstOrNull() == "ai" -> ai.handle(r, seg.drop(1))
-            seg.firstOrNull() == "wol" -> wol.handle(r, seg.drop(1))
-            seg.firstOrNull() == "ir" -> ir.handle(r, seg.drop(1))
-            seg.firstOrNull() == "battery-guard" -> batteryGuard.handle(r, seg.drop(1), peer != null)
             seg.firstOrNull() == "root" -> Root.get(ctx).handle(r, seg.drop(1), peer != null)
             seg.firstOrNull() == "mail" -> mail.handle(r, seg.drop(1))
             seg.firstOrNull() == "repeater" -> repeater.handle(r, seg.drop(1))
-            seg.firstOrNull() == "mcp" -> mcp.api(r, seg.drop(1), peer != null)
-            seg.firstOrNull() == "network" -> network.handle(r, seg.drop(1))
             seg.firstOrNull() == "ddns" -> ddns.handle(r, seg.drop(1))
             seg.firstOrNull() == "backups" -> backups.handle(r, seg.drop(1))
-            seg.firstOrNull() == "domains" -> domains.handle(r, seg.drop(1))
             seg.firstOrNull() == "firewall" -> firewall.handle(r, seg.drop(1))
             seg.firstOrNull() == "port-forwards" -> portForwards.handle(r, seg.drop(1), peer != null)
             seg.firstOrNull() == "ui" && seg.getOrNull(1) == "prefs" -> uiPrefs.handle(r, seg.drop(2))
@@ -300,7 +269,7 @@ class Dashboard(private val ctx: Context) {
             r.method == "GET" && seg == listOf("terminal") ->
                 if (peer != null) Terminal.open(r, ServerService.running, fromPeer = true) { cluster.state.byFingerprint(r.peer) != null }
                 else Terminal.open(r, ServerService.running) { sessionValid(r) }
-            seg[0] == "ssh" -> ssh.handle(r, seg.drop(1))
+            seg[0] == "terminal" -> terminalAdmin.handle(r, seg.drop(1))
             seg[0] == "tailscale" -> tailscaleRoute(r, seg.drop(1))
             r.method == "GET" && seg == listOf("update") -> Response.json(Updater.json(ctx, r.query["refresh"] == "1"))
             r.method == "POST" && seg == listOf("update", "allow-installs") -> {
@@ -449,7 +418,7 @@ class Dashboard(private val ctx: Context) {
                     .put("id", m.id)
                     .put("name", m.name)
                     .put("description", m.description)
-                    .put("port", if (m.id == "ssh") cfg.sshPort else m.port)
+                    .put("port", m.port)
                     .put("kind", "core")
                     .put("installed", true)
                     .put("enabled", coreEnabled(m.id))
@@ -503,37 +472,10 @@ class Dashboard(private val ctx: Context) {
             o.put("services", jsonArray(a.serviceNames))
             appState(o, a)
         })
-        core.put(JSONObject().put("id", "camera").put("name", "IPCam")
-            .put("description", "Remote photos, video, flash, microphone and speaker announcements. Enable access in the phone app.")
-            .put("port", 0).put("kind", "core").put("installed", true).put("enabled", cfg.cameraEnabled)
-            .put("state", if (CameraService.instance != null) "ready" else "needs phone setup"))
-        core.put(JSONObject().put("id", "ai").put("name", "AI")
-            .put("description", "Chat and an OpenAI-compatible API for your other apps, with models on this phone or cloud services you connect.")
-            .put("port", AiCore.PORT).put("kind", "core").put("installed", true).put("enabled", ai.cfg.enabled)
-            .put("state", if (ai.running) "running" else "stopped"))
-        core.put(JSONObject().put("id", "wol").put("name", "Wake on LAN")
-            .put("description", "Wake computers at home from anywhere: the phone sends the magic packet on your network.")
-            .put("port", 0).put("kind", "core").put("installed", true).put("enabled", cfg.wolEnabled)
-            .put("state", if (cfg.wolEnabled) "ready" else "stopped"))
-        val irAvailable = ir.available
-        core.put(JSONObject().put("id", "ir").put("name", "IR blaster")
-            .put("description", "Send infrared codes from this phone's own emitter, for example from Home Assistant automations. Only on phones with an IR emitter.")
-            .put("port", 0).put("kind", "core").put("installed", true).put("enabled", cfg.irEnabled && irAvailable).put("available", irAvailable)
-            .put("state", if (!irAvailable) "no IR emitter" else if (cfg.irEnabled) "ready" else "stopped"))
-        core.put(JSONObject().put("id", "battery").put("name", "Battery guard")
-            .put("description", "For a phone that stays plugged in: switches a smart plug so the battery stays between two levels instead of sitting at 100%.")
-            .put("port", 0).put("kind", "core").put("installed", true).put("enabled", cfg.batteryGuardEnabled)
-            .put("state", if (cfg.batteryGuardEnabled) "ready" else "stopped"))
-        core.put(JSONObject().put("id", "solver").put("name", "Cloudflare solver")
-            .put("description", "Passes Cloudflare's browser checks for Prowlarr with this phone's own WebView, so indexers behind them work. A FlareSolverr stand-in that only this phone can reach; Prowlarr and its indexers are connected to it for you.")
-            .put("port", 0).put("kind", "core").put("installed", true).put("enabled", cfg.solverEnabled)
-            .put("state", if (solver.running) "running" else "stopped")
-            .put("notice", solver.lastError?.let { "The last check failed: $it" }))
         core.put(JSONObject().put("id", "repeater").put("name", "Wi-Fi repeater")
             .put("description", "Share this phone's internet over its own Wi-Fi network (Wi-Fi Direct) through built-in HTTP and SOCKS5 proxies. No root; devices set a proxy.")
             .put("port", RepeaterCore.HTTP_PORT).put("kind", "core").put("installed", true).put("enabled", cfg.repeaterEnabled)
             .put("state", repeater.json().getString("state")))
-        core.put(network.module())
         // Typical memory and CPU use, shown on each module card.
         val resources = ModuleResources.all(ctx)
         for (list in listOf(core, catalog)) for (i in 0 until list.length()) {
@@ -607,7 +549,6 @@ class Dashboard(private val ctx: Context) {
             modules = apps.catalog.filter(apps::isInstalled).map { a ->
                 DiagnosticsCore.Module(a.id, appState(JSONObject(), a).getString("state"), AppUpdates.statusFor(ctx, apps, alpine, a)?.status)
             },
-            solverLog = solver.log.tail(DiagnosticsCore.MAX_SERVICE_LINES + 1),
             memoryOnlyLogs = LogStore.memoryOnly,
         )
         return Response(
@@ -620,7 +561,6 @@ class Dashboard(private val ctx: Context) {
     }
 
     private fun logs(name: String): Response {
-        if (name == "solver") return Response.json(JSONObject().put("name", name).put("lines", jsonArray(solver.log.tail(200))))
         val d = daemon(name) ?: return Response.error(404, "$name is not running")
         return Response.json(JSONObject().put("name", name).put("lines", jsonArray(d.log.tail(200))))
     }
@@ -833,50 +773,9 @@ class Dashboard(private val ctx: Context) {
     }
 
     private fun moduleAction(id: String, action: String, r: Request): Response {
-        if (id == "network") {
-            if (action !in setOf("enable", "disable")) return Response.error(400, "Network tools can only be turned on or off")
-            return network.enable(action == "enable")
-        }
-        if (id == "camera") {
-            if (action !in setOf("enable", "disable")) return Response.error(400, "IPCam can only be enabled or disabled")
-            cfg.cameraEnabled = action == "enable"
-            if (!cfg.cameraEnabled) {
-                cfg.cameraArmed = false
-                CameraService.stop(ctx)
-            }
-            return Response.ok()
-        }
-        if (id == "ir") {
-            if (action !in setOf("enable", "disable")) return Response.error(400, "The IR blaster can only be turned on or off")
-            return ir.setEnabled(action == "enable")?.let { Response.error(409, it) } ?: Response.ok()
-        }
-        if (id == "battery") {
-            if (action !in setOf("enable", "disable")) return Response.error(400, "Battery guard can only be turned on or off")
-            batteryGuard.setEnabled(action == "enable")
-            return Response.ok()
-        }
-        if (id == "wol") {
-            if (action !in setOf("enable", "disable")) return Response.error(400, "Wake on LAN can only be turned on or off")
-            cfg.wolEnabled = action == "enable"
-            return Response.ok()
-        }
         if (id == "repeater") {
             if (action !in setOf("enable", "disable")) return Response.error(400, "The Wi-Fi repeater can only be turned on or off")
             return repeater.setEnabled(action == "enable")?.let { Response.error(409, it) } ?: Response.ok()
-        }
-        if (id == "solver") {
-            if (action !in setOf("enable", "disable")) return Response.error(400, "The Cloudflare solver can only be turned on or off")
-            cfg.solverEnabled = action == "enable"
-            if (cfg.solverEnabled) solver.start() else solver.stop()
-            return Response.ok()
-        }
-        if (id == "ai") {
-            if (action !in setOf("enable", "disable")) return Response.error(400, "AI can only be turned on or off")
-            ai.cfg.enabled = action == "enable"
-            if (ai.cfg.enabled) ai.start() else ai.stop()
-            // Starts or stops the on-phone model with the other services.
-            ServerService.reconcile(ctx)
-            return Response.ok()
         }
         CORE.firstOrNull { it.id == id }?.let { m ->
             val wasTailscaleEnabled = cfg.tailscaleEnabled
@@ -978,7 +877,6 @@ class Dashboard(private val ctx: Context) {
             confirmPassword = confirm,
             onRestartFallback = { app.serviceNames.mapNotNull(::daemon).lastOrNull()?.restart() },
         )
-        if (res.status == 200) domains.syncAuthGatesAsync(force = true)
         return Response.json(res.body, res.status)
     }
 
@@ -1025,9 +923,6 @@ class Dashboard(private val ctx: Context) {
     }
 
     private fun coreEnabled(id: String) = when (id) {
-        "ssh" -> cfg.sshEnabled
-        "web" -> cfg.webEnabled
-        "tunnel" -> cfg.tunnelToken.isNotEmpty() && !cfg.isDisabled("tunnel")
         "tailscale" -> cfg.tailscaleEnabled
         else -> false
     }
@@ -1035,14 +930,6 @@ class Dashboard(private val ctx: Context) {
     /** Returns an error response, or null on success. */
     private fun setCoreEnabled(id: String, on: Boolean, r: Request): Response? {
         when (id) {
-            "ssh" -> cfg.sshEnabled = on
-            "web" -> cfg.webEnabled = on
-            "tunnel" -> {
-                val token = r.json().optString("token").trim()
-                if (token.isNotEmpty()) cfg.tunnelToken = token
-                if (on && cfg.tunnelToken.isEmpty()) return Response.error(400, "a tunnel token is needed")
-                cfg.setDisabled("tunnel", !on)
-            }
             "tailscale" -> {
                 if (on) saveTailscale(r.json())?.let { return it }
                 cfg.tailscaleEnabled = on
@@ -1206,8 +1093,8 @@ class Dashboard(private val ctx: Context) {
         return Response.ok()
     }
 
-    private fun settings() = JSONObject().put("autostart", cfg.autostart).put("cameraEnabled", cfg.cameraEnabled).put("wolEnabled", cfg.wolEnabled).put("irEnabled", cfg.irEnabled && ir.available)
-        .put("dashboardPort", cfg.dashboardPort).put("sshPort", cfg.sshPort).put("webPort", cfg.webPort)
+    private fun settings() = JSONObject().put("autostart", cfg.autostart)
+        .put("dashboardPort", cfg.dashboardPort)
         .put("appsDns", cfg.appsDns).put("memoryOnlyLogs", cfg.memoryOnlyLogs)
         .put("viewerPasswordSet", cfg.viewerPasswordHash.isNotEmpty())
 
@@ -1235,15 +1122,6 @@ class Dashboard(private val ctx: Context) {
             cfg.appsDns = dns.joinToString(", ")
             Thread({ runCatching { Alpine(ctx, paths).refresh() } }, "dns").start()
         }
-        if (body.has("sshPort")) {
-            val port = body.optInt("sshPort", -1)
-            if (!Config.validPort(port)) return Response.error(400, "Choose a port between 1024 and 65535 that Homedroid doesn't use")
-            if (port != cfg.sshPort) {
-                if (!portFree(port) || deploys.usesPort(port)) return Response.error(409, "Another app on the phone is already using port $port")
-                cfg.sshPort = port
-                if (cfg.sshEnabled) ServerService.reconcile(ctx)
-            }
-        }
         if (password.isNotEmpty()) {
             synchronized(auth) {
                 cfg.dashboardPassword = password
@@ -1259,69 +1137,6 @@ class Dashboard(private val ctx: Context) {
         true
     } catch (_: java.io.IOException) {
         false
-    }
-
-    private fun cameraRoute(r: Request, seg: List<String>): Response {
-        if (!cfg.cameraEnabled) return Response.error(409, "Enable the IPCam module first")
-        val service = CameraService.instance
-        val dir = CameraService.directory(ctx)
-        if (r.method == "GET" && seg.isEmpty()) {
-            val state = service?.request("status")?.let {
-                if (it.status == 200) JSONObject(String(it.body)) else null
-            } ?: JSONObject().put("armed", false)
-            state.put("cameras", jsonArray(CameraService.cameras(ctx)))
-            val preferences = CameraPreferences(ctx)
-            state.put("storage", JSONObject().put("quotaMb", preferences.quotaMb)
-                .put("usedBytes", CaptureStore(dir) { preferences.quotaMb * 1024L * 1024 }.used()))
-            state.put("files", jsonArray(dir.listFiles().orEmpty()
-                .filter { it.isFile && it.extension in setOf("jpg", "mp4", "wav") }
-                .sortedByDescending { it.name }.take(100).map {
-                    JSONObject().put("name", it.name).put("bytes", it.length())
-                }))
-            return Response.json(state)
-        }
-        if (r.method == "GET" && seg == listOf("audio")) {
-            return service?.let { Response.json(it.audio(r.query["after"]?.toLongOrNull() ?: 0)) }
-                ?: Response.error(409, "Enable IPCam access in the phone app")
-        }
-        if (r.method == "GET" && seg.size == 2 && seg[0] == "files") {
-            val name = seg[1]
-            if (!Regex("[0-9]+-[0-9a-f-]+\\.(jpg|mp4|wav)").matches(name)) return Response.error(404, "No such capture")
-            val file = java.io.File(dir, name)
-            if (!file.isFile) return Response.error(404, "No such capture")
-            return files.download(r, file)
-        }
-        if (r.method == "GET" && seg == listOf("live", "frame")) {
-            val live = service ?: return Response.error(409, "Enable IPCam access in the phone app")
-            val (seq, jpeg) = live.nextFrame(r.query["after"]?.toLongOrNull() ?: -1) ?: return Response(204, byteArrayOf())
-            return Response(200, jpeg, "image/jpeg", mapOf("X-Frame" to seq.toString(), "Cache-Control" to "no-store"))
-        }
-        if (r.method == "POST" && seg == listOf("settings") && service == null) {
-            return try {
-                val body = r.json()
-                val id = body.getString("id")
-                require(id in ctx.getSystemService(android.hardware.camera2.CameraManager::class.java).cameraIdList) { "Unknown camera" }
-                CameraPreferences(ctx).save(id, body)
-                Response.json(JSONObject().put("saved", true))
-            } catch (e: Exception) { Response.error(400, e.message ?: "Invalid camera settings") }
-        }
-        if (r.method == "POST" && seg == listOf("storage") && service == null) {
-            return try {
-                val preferences = CameraPreferences(ctx)
-                val quota = r.json().getInt("quotaMb")
-                require(quota in 128..102400) { "Storage must be between 128 and 102400 MB" }
-                val store = CaptureStore(dir) { preferences.quotaMb * 1024L * 1024 }
-                check(store.activeBytes() <= quota * 1024L * 1024) { "Incomplete captures occupy more than the requested quota" }
-                preferences.quotaMb = quota
-                check(store.reserve(0)) { "Could not free enough capture storage" }
-                Response.json(JSONObject().put("saved", true))
-            } catch (e: Exception) { Response.error(400, e.message ?: "Invalid storage settings") }
-        }
-        if (r.method == "POST" && seg.joinToString("/") in setOf("photo", "record", "stop", "torch", "live/start", "live/stop", "microphone/start", "microphone/stop", "announce", "settings", "storage", "monitor/start", "monitor/stop")) {
-            return service?.request(seg.joinToString("/"), r.json())
-                ?: Response.error(409, "Enable IPCam camera and microphone access in the phone app first")
-        }
-        return Response.error(404, "No such IPCam endpoint")
     }
 
     private fun createDeploy(r: Request): Response {
@@ -1351,12 +1166,6 @@ class Dashboard(private val ctx: Context) {
         ServerService.undeploy(ctx, id)
         return Response.ok()
     }
-
-    /** Synchronously applies custom-domain auth gates before services start. */
-    fun syncDomainsNow(): String? = domains.syncGatesNow()
-
-    /** Reconciles custom-domain auth gates in the background after login setup completes. */
-    fun syncDomainsAsync() = domains.syncAuthGatesAsync(force = true)
 
     private class Core(val id: String, val name: String, val description: String, val port: Int, val service: String)
 
@@ -1423,9 +1232,6 @@ class Dashboard(private val ctx: Context) {
         )
 
         private val CORE = listOf(
-            Core("ssh", "SSH & SFTP", "Shell and file transfer, public-key login only.", Config.DEFAULT_SSH_PORT, "sshd"),
-            Core("web", "Web hosting", "Caddy web server for ~/www and deployed sites.", 8080, "caddy"),
-            Core("tunnel", "Cloudflare Tunnel", "Publishes services on the internet, no port forwarding.", 0, "cloudflared"),
             Core("tailscale", "Tailscale", "Private access from your own devices, anywhere. No VPN slot or root needed.", 0, "tailscaled"),
         )
     }

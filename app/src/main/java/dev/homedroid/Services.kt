@@ -66,40 +66,17 @@ object Services {
     }
 
     fun enabled(ctx: Context, p: Paths, c: Config, skipAppIds: Set<String> = emptySet()): List<Spec> = buildList {
-        // sshd also serves the dashboard's terminal, so it runs even with SSH off: then it only
-        // listens on loopback, on a port picked by the system.
         add(
             Spec(
-                "sshd", listOf(
-                    p.exe("sshd"),
-                    "-listen", if (c.sshEnabled) ":${c.sshPort}" else "127.0.0.1:0",
-                    "-hostkey", p.hostKey.path,
-                    "-authorized-keys", p.authorizedKeys.path,
+                "terminal", listOf(
+                    p.exe("terminal"),
+                    "-listen", "127.0.0.1:${Terminal.port()}",
                     "-home", p.home.path,
-                ) + LogStoreCore.sshdSessionLogArgs(p.sessionLog.path, c.memoryOnlyLogs) + listOf(
-                    "-terminal-listen", "127.0.0.1:${Terminal.port(c.sshPort)}",
-                ),
+                ) + LogStoreCore.sessionLogArgs(p.sessionLog.path, c.memoryOnlyLogs),
                 mapOf("HOMEDROID_TERMINAL_TOKEN" to Terminal.token),
             )
         )
-        if (c.webEnabled) add(
-            Spec(
-                "caddy",
-                CaddyConfigCore.launch(p.caddyAdminSocket.path, listOf(p.exe("caddy"), "run", "--config", p.caddyfile.path, "--adapter", "caddyfile")),
-                CaddyConfigCore.env(p.caddyAdminSocket.path),
-            )
-        )
-        if (c.tunnelToken.isNotEmpty() && !c.isDisabled("tunnel")) add(
-            // Token goes through the environment so it doesn't show up in `ps`.
-            Spec(
-                "cloudflared",
-                listOf(p.exe("cloudflared"), "tunnel", "--no-autoupdate", "run"),
-                mapOf("TUNNEL_TOKEN" to c.tunnelToken),
-            )
-        )
         if (c.tailscaleEnabled) add(Tailscale(p, c).spec())
-        // llama.cpp is built for Android itself (LlamaRuntime), so it needs no Alpine.
-        Ai.spec(ctx)?.let(::add)
         val alpine = Alpine(ctx, p)
         if (alpine.installed) {
             val deploys = Deploys(ctx, p)

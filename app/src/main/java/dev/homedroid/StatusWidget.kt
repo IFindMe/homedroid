@@ -39,7 +39,7 @@ object WidgetModel {
         }
         .sortedWith(compareBy({ listOf(BAD, WARN, OK, OFF).indexOf(it.color) }, { it.name.lowercase() }))
 
-    /** A readable name for a supervised process (sshd, jellyfin, immich-server, deploy-blog…). */
+    /** A readable name for a supervised process (terminal, jellyfin, immich-server, deploy-blog…). */
     fun label(name: String, apps: List<AppDef>, deploys: List<Deploy>): String {
         CORE[name]?.let { return it }
         if (name.startsWith("deploy-")) deploys.firstOrNull { it.service == name }?.let { return it.name }
@@ -117,8 +117,8 @@ object WidgetModel {
     /** The Dock clock widget: a one-line strip below 180×110 dp, the stacked clock above. */
     fun clockFull(widthDp: Int, heightDp: Int): Boolean = widthDp >= 180 && heightDp >= 110
 
-    private val CORE = mapOf("sshd" to "SSH & SFTP", "caddy" to "Web hosting", "cloudflared" to "Cloudflare Tunnel",
-        "tailscaled" to "Tailscale", Ai.SERVICE to "AI model")
+    private val CORE = mapOf("terminal" to "Terminal",
+        "tailscaled" to "Tailscale")
 }
 
 /**

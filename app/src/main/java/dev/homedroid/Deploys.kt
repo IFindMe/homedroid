@@ -25,7 +25,6 @@ class Deploy(
     val replicated: Boolean = false,
     /** A copy another phone rolled out here: no hooks, no further rollout. */
     val replica: Boolean = false,
-    val balance: Balance? = null,
     /** Pipeline steps from the settings; empty to use .homedroid/pipeline.json from the project. */
     val pipeline: List<PipelineStep> = emptyList(),
     /** SHA-256 of the deploy hook token; the token itself is shown once. */
@@ -49,7 +48,6 @@ class Deploy(
         .put("source", source)
         .put("replicated", replicated)
         .put("replica", replica)
-        .put("balanced", balance?.toJson() ?: JSONObject.NULL)
         .put("pipeline", Pipelines.toJson(pipeline))
         .put("hasToken", tokenHash.isNotEmpty())
         .put("hasWebhookSecret", webhookSecret.isNotEmpty())
@@ -71,7 +69,7 @@ class Deploy(
         .put("runtime", runtime).put("build", build).put("start", start)
         .put("env", JSONObject(env)).put("autoDeploy", autoDeploy)
         .put("source", source).put("replicated", replicated).put("replica", replica)
-        .put("balanced", balance?.toJson() ?: JSONObject.NULL).put("pipeline", Pipelines.toJson(pipeline))
+        .put("pipeline", Pipelines.toJson(pipeline))
         .put("tokenHash", tokenHash).put("webhookSecret", webhookSecret)
 
     companion object {
@@ -99,8 +97,8 @@ class Deploys(private val ctx: Context, private val paths: Paths) {
 
     fun get(id: String) = all().firstOrNull { it.id == id }
 
-    /** Whether a deployment (or its load balancer) listens on [port]. */
-    fun usesPort(port: Int) = all().any { it.port == port || it.balance?.port == port }
+    /** Whether a deployment listens on [port]. */
+    fun usesPort(port: Int) = all().any { it.port == port }
 
     /**
      * Adds a deployment from the dashboard's settings, or with [imported] from another phone's
@@ -158,16 +156,12 @@ class Deploys(private val ctx: Context, private val paths: Paths) {
         if (source == "git") require(repo.startsWith("https://") || repo.startsWith("git@")) { "repo must be an https:// or git@ URL" }
         val port = o.optInt("port", 0)
         require(port in 1024..65535) { "port must be between 1024 and 65535" }
-        // sshd's port is the user's choice (see Config.sshPort), so the fixed 8022 above isn't the whole story.
-        val taken = all().filter { it.id != id }.flatMap { listOfNotNull(it.port, it.balance?.port) }.toSet() + RESERVED_PORTS + Config(ctx).sshPort
+        val taken = all().filter { it.id != id }.map { it.port }.toSet() + RESERVED_PORTS
         require(port !in taken) { "port $port is already used" }
         val runtime = o.optString("runtime", "auto").ifEmpty { "auto" }
         require(runtime in Runtimes.CHOICES) { "unknown runtime $runtime" }
         val env = o.optJSONObject("env")?.let { e -> e.keys().asSequence().associateWith { e.getString(it) } }.orEmpty()
         require(env.keys.all { ENV_NAME.matches(it) }) { "environment variable names must be letters, digits and _" }
-        // Balancing is done by the phone the deployment comes from.
-        val balance = if (replica) null else Balance.parse(o.optJSONObject("balanced"))
-        if (balance != null) require(balance.port != port && balance.port !in taken) { "balancer port ${balance.port} is already used" }
         return Deploy(
             id = id,
             name = name,
@@ -182,7 +176,6 @@ class Deploys(private val ctx: Context, private val paths: Paths) {
             source = source,
             replicated = !replica && o.optBoolean("replicated", false),
             replica = replica,
-            balance = balance,
             pipeline = Pipelines.parse(o.opt("pipeline")),
             tokenHash = if (imported && !replica) o.optString("tokenHash") else "",
             webhookSecret = when {
@@ -281,13 +274,6 @@ class Deploys(private val ctx: Context, private val paths: Paths) {
     fun spec(d: Deploy, alpine: Alpine): Spec? {
         val st = state(d, alpine)
         if (st.commit == null || st.runtime == null) return null
-        if (st.runtime == "static") {
-            val root = File(alpine.root, "srv/${d.id}/${st.root ?: "."}").canonicalFile
-            return Spec(
-                d.service,
-                listOf(paths.exe("caddy"), "file-server", "--root", root.path, "--listen", ":${d.port}"),
-            )
-        }
         val start = d.start.ifEmpty { Runtimes.defaultStart(st.runtime) }
         return Spec(
             d.service,
@@ -332,7 +318,6 @@ class Deploys(private val ctx: Context, private val paths: Paths) {
         source = o.optString("source", "git").ifEmpty { "git" },
         replicated = o.optBoolean("replicated"),
         replica = o.optBoolean("replica"),
-        balance = try { Balance.parse(o.optJSONObject("balanced")) } catch (_: IllegalArgumentException) { null },
         pipeline = try { Pipelines.parse(o.opt("pipeline")) } catch (_: IllegalArgumentException) { emptyList() },
         tokenHash = o.optString("tokenHash"),
         webhookSecret = o.optString("webhookSecret"),
@@ -346,7 +331,7 @@ class Deploys(private val ctx: Context, private val paths: Paths) {
         private val ENV_NAME = Regex("[A-Za-z_][A-Za-z0-9_]*")
 
         /** Settings [update] may change. */
-        private val EDITABLE = listOf("branch", "build", "start", "runtime", "env", "autoDeploy", "replicated", "balanced", "pipeline")
+        private val EDITABLE = listOf("branch", "build", "start", "runtime", "env", "autoDeploy", "replicated", "pipeline")
 
         /** Ports used by Homedroid and the catalog apps. */
         private val RESERVED_PORTS = setOf(2019, 2283, 5432, 6379, 8022, 8080, 8081, 8090, 8091, 8096, 8123, 8800, 8801)

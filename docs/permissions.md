@@ -39,12 +39,11 @@ shown only while the permission is not already granted.
 | `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE` | Run the server as a foreground service with a notification. | Always-on server. | Install-time. |
 | `RECEIVE_BOOT_COMPLETED` | Start the server after the phone boots. | "Start on boot". | Install-time; it only starts the server if you left it enabled, and it does not start anything else. The receiver is not exported and ignores every action except boot completed and its own package being replaced. |
 | `POST_NOTIFICATIONS` | Show the server's status notification and alerts. | Always-on server. | Prompted on Android 13+. No disclosure screen: it only shows Homedroid's own status. |
-| `TRANSMIT_IR` | Send infrared codes through the phone's IR blaster. | IR blaster module. | Install-time; has no effect on phones without an IR blaster. |
 
 ## Audit notes (2.0)
 
 Every declared permission was checked against the code. Each is still used; none was removed, and the
-permissions the project owner chose to keep (camera, microphone, IR, full-screen intent, boot, battery
+permissions the project owner chose to keep (camera, microphone, full-screen intent, boot, battery
 exemption, install packages, all files access) are unchanged. What changed:
 
 - `READ_EXTERNAL_STORAGE` now has `maxSdkVersion="29"`. `Storage.kt` asks for it only below Android 11

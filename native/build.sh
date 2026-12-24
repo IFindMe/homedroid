@@ -44,7 +44,7 @@ gobuild() { # abi srcdir package name [extra-ldflags] [tags]
 "$here/prepare-go-sources.sh"
 
 for abi in "${abis[@]}"; do
-  gobuild "$abi" "$here/sshd" . sshd
+  gobuild "$abi" "$here/terminal" . terminal
   gobuild "$abi" "$work/caddy-$CADDY_VERSION" ./cmd/caddy caddy
   gobuild "$abi" "$work/cloudflared-$CLOUDFLARED_VERSION" ./cmd/cloudflared cloudflared \
     "-X main.Version=$CLOUDFLARED_VERSION"

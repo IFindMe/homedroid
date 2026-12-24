@@ -29,27 +29,27 @@ class DeployCoreTest {
         assertEquals("node", detect("package.json", "go.mod"))
         assertEquals("go", detect("go.mod"))
         assertEquals("python", detect("pyproject.toml"))
+        assertNull(detect("index.html"))
         assertEquals("php", detect("public/index.php"))
         assertEquals("php", detect("index.php"))
-        assertEquals("static", detect("index.html"))
     }
 
     @Test fun shellDetectionFollowsTheSameRules() {
         val script = Runtimes.detectScript()
         val lines = script.lines()
         assertTrue(lines.first().startsWith("if [ -f deno.json ] || [ -f deno.jsonc ]; then rt=deno"))
-        assertEquals("else rt=static; fi", lines.last())
+        assertEquals("else rt=; fi", lines.last())
         assertEquals(Runtimes.RULES.size + 1, lines.size)
         Runtimes.RULES.forEach { (rt, files) -> files.forEach { assertTrue(script.contains("[ -f $it ]")) }; assertTrue(script.contains("rt=$rt")) }
     }
 
     @Test fun everyRuntimeIsInstallableAndStartable() {
         val install = Runtimes.installScript()
-        for (r in Runtimes.ALL.filter { it.id != "static" }) {
+        for (r in Runtimes.ALL) {
             assertTrue(r.id, install.contains("${r.id})"))
             assertTrue(r.id, Runtimes.defaultStart(r.id).isNotEmpty())
         }
-        assertEquals(listOf("auto", "node", "python", "go", "php", "bun", "deno", "static"), Runtimes.CHOICES)
+        assertEquals(listOf("auto", "node", "python", "go", "php", "bun", "deno"), Runtimes.CHOICES)
         assertTrue(install.contains("apk add --no-cache go"))
         assertTrue(install.contains("apk add --no-cache deno"))
         // Bun's binary is checked against the release's checksums before it's installed.
@@ -128,53 +128,6 @@ class DeployCoreTest {
         assertFalse(runs.list()[0].getJSONArray("steps").getJSONObject(0).has("log"))
         assertNull(runs.get("../../etc/passwd"))
         assertTrue(PipelineRuns.clip("x".repeat(PipelineRuns.MAX_STEP_LOG + 10)).length <= PipelineRuns.MAX_STEP_LOG + 2)
-    }
-
-    // --- balancing ------------------------------------------------------------------------
-
-    @Test fun balanceSettingsAreValidated() {
-        val b = Balance.parse(JSONObject().put("port", 9000))!!
-        assertEquals("round_robin", b.policy)
-        assertEquals("/", b.healthUri)
-        assertEquals(10, b.interval)
-        assertNull(Balance.parse(null))
-        assertEquals("first", Balance.parse(JSONObject().put("port", 9000).put("policy", "first"))!!.policy)
-        for (bad in listOf(
-            JSONObject().put("port", 80),
-            JSONObject().put("port", 9000).put("policy", "weighted"),
-            JSONObject().put("port", 9000).put("healthUri", "/x }\n:80 {"),
-            JSONObject().put("port", 9000).put("healthUri", "health"),
-            JSONObject().put("port", 9000).put("interval", 1),
-        )) try { Balance.parse(bad); fail(bad.toString()) } catch (_: IllegalArgumentException) {}
-    }
-
-    @Test fun upstreamsStartWithThisPhoneAndSkipOddHosts() {
-        val list = Balancer.upstreams(3000, listOf("192.168.1.20" to 3000, "fe80::1" to 3000, "a b" to 3000, "fe80::2%wlan0" to 3000, "192.168.1.20" to 3000, "10.0.0.2" to 0))
-        assertEquals(listOf("127.0.0.1:3000", "192.168.1.20:3000", "[fe80::1]:3000"), list)
-    }
-
-    @Test fun snippetIsACaddySiteBlockPerDeployment() {
-        val text = Balancer.snippet(listOf(
-            Balancer.Site("web", Balance(9000, "first", "/health", 15), listOf("127.0.0.1:3000", "192.168.1.20:3000")),
-            Balancer.Site("none", Balance(9001, "round_robin", "/", 10), emptyList()),
-        ))
-        assertTrue(text.startsWith("# Managed by Homedroid"))
-        assertTrue(text.contains(":9000 {\n\treverse_proxy 127.0.0.1:3000 192.168.1.20:3000 {\n\t\tlb_policy first\n"))
-        assertTrue(text.contains("\t\thealth_uri /health\n\t\thealth_interval 15s\n"))
-        assertFalse(text.contains(":9001"))
-        assertEquals(text.count { it == '{' }, text.count { it == '}' })
-        assertEquals("# Managed by Homedroid: load-balanced deployments. Changes here are overwritten.\n", Balancer.snippet(emptyList()))
-    }
-
-    @Test fun importIsAddedOnceAtTheEnd() {
-        val user = "{\n\tauto_https off\n}\n\n:8080 {\n\tfile_server\n}\n"
-        val once = Balancer.withImport(user)!!
-        assertTrue(once.startsWith(user.trimEnd()))
-        assertTrue(once.endsWith("\n" + Balancer.IMPORT + "\n"))
-        assertNull(Balancer.withImport(once))
-        // Someone else (the domains feature) may have added the same line already.
-        assertNull(Balancer.withImport("$user\nimport Caddyfile.d/*.caddy\n# mine\n"))
-        assertEquals("import Caddyfile.d/*.caddy", Balancer.IMPORT)
     }
 
     // --- uploads --------------------------------------------------------------------------

@@ -24,17 +24,10 @@ class SettingsActivity : MobileActivity() {
     private lateinit var standbyAfter: MobileUi.ListRow
     private lateinit var autostart: MobileUi.SwitchRow
     private lateinit var memoryLogs: MobileUi.SwitchRow
-    private lateinit var ssh: MobileUi.SwitchRow
-    private lateinit var sshPort: MobileUi.ListRow
-    private lateinit var web: MobileUi.SwitchRow
     private lateinit var tailscale: MobileUi.SwitchRow
-    private lateinit var tunnel: MobileUi.ListRow
     private lateinit var repeater: MobileUi.SwitchRow
     private lateinit var repeaterInfo: MobileUi.ListRow
     private lateinit var dns: MobileUi.ListRow
-    private lateinit var mcp: MobileUi.SwitchRow
-    private lateinit var mcpWrite: MobileUi.SwitchRow
-    private lateinit var mcpToken: MobileUi.ListRow
     private lateinit var lock: MobileUi.SwitchRow
     private lateinit var changePin: MobileUi.ListRow
     private var biometric: MobileUi.SwitchRow? = null
@@ -116,12 +109,6 @@ class SettingsActivity : MobileActivity() {
 
         // Services & connections
         val services = design.group(page, getString(R.string.settings_services), getString(R.string.settings_services_body))
-        ssh = design.switchRow(Icon.Terminal, getString(R.string.service_ssh), "", cfg.sshEnabled) { cfg.sshEnabled = it; applyServices() }
-        services.item(ssh.view)
-        sshPort = design.listRow(Icon.Plug, getString(R.string.settings_ssh_port), getString(R.string.settings_ssh_port_body)) { editSshPort() }
-        services.item(sshPort.view)
-        web = design.switchRow(Icon.Globe, getString(R.string.service_web), getString(R.string.settings_web_body, cfg.webPort), cfg.webEnabled) { cfg.webEnabled = it; applyServices() }
-        services.item(web.view)
         tailscale = design.switchRow(Icon.Nodes, getString(R.string.service_tailscale), getString(R.string.settings_tailscale_body), cfg.tailscaleEnabled) { cfg.tailscaleEnabled = it; applyServices() }
         services.item(tailscale.view)
         services.item(design.listRow(Icon.Key, getString(R.string.settings_tailscale_setup), getString(R.string.settings_tailscale_setup_body)) { editTailscale() }.view)
@@ -129,8 +116,6 @@ class SettingsActivity : MobileActivity() {
         services.item(repeater.view)
         repeaterInfo = design.listRow(Icon.Key, getString(R.string.settings_repeater_network), getString(R.string.settings_repeater_network_body)) { repeaterSheet() }
         services.item(repeaterInfo.view)
-        tunnel = design.listRow(Icon.Cloud, getString(R.string.service_cloudflare), getString(R.string.settings_tunnel_body)) { editTunnel() }
-        services.item(tunnel.view)
         dns = design.listRow(Icon.Server, getString(R.string.settings_dns), getString(R.string.settings_dns_body)) { editDns() }
         services.item(dns.view)
         services.item(design.listRow(Icon.Tune, getString(R.string.settings_all_modules), getString(R.string.settings_all_modules_body), Trailing.External) {
@@ -142,18 +127,6 @@ class SettingsActivity : MobileActivity() {
         services.item(design.listRow(Icon.Nodes, getString(R.string.settings_port_forwarding), getString(R.string.settings_port_forwarding_body), Trailing.External) {
             DashboardActivity.open(this, "port-forwarding")
         }.view)
-
-        // MCP server
-        val ai = design.group(page, getString(R.string.settings_mcp), getString(R.string.settings_mcp_body))
-        mcp = design.switchRow(Icon.Sparkle, getString(R.string.settings_mcp), "", cfg.mcpEnabled) { on ->
-            cfg.mcpEnabled = on; bind()
-            if (on) design.snackbar(getString(R.string.settings_mcp_on_snackbar), getString(R.string.settings_token)) { tokenSheet() }
-        }
-        ai.item(mcp.view)
-        mcpWrite = design.switchRow(Icon.Shield, getString(R.string.settings_mcp_write), "", cfg.mcpAllowWrite) { cfg.mcpAllowWrite = it; bind() }
-        ai.item(mcpWrite.view)
-        mcpToken = design.listRow(Icon.Key, getString(R.string.settings_mcp_token), getString(R.string.settings_mcp_token_body)) { tokenSheet() }
-        ai.item(mcpToken.view)
 
         // App lock
         val security = design.group(page, getString(R.string.settings_app_lock), getString(R.string.settings_app_lock_body))
@@ -179,9 +152,8 @@ class SettingsActivity : MobileActivity() {
         access.item(design.listRow(Icon.Key, getString(R.string.settings_dashboard_password), getString(R.string.settings_dashboard_password_body)) { editPassword() }.view)
         access.item(design.listRow(Icon.Eye, getString(R.string.settings_viewer_password), getString(R.string.settings_viewer_password_body)) { editViewerPassword() }.view)
         access.item(design.listRow(Icon.Trash, getString(R.string.settings_viewer_password_remove), getString(R.string.settings_viewer_password_remove_body)) { removeViewerPassword() }.view)
-        access.item(design.listRow(Icon.Shield, getString(R.string.settings_ssh_keys), getString(R.string.settings_ssh_keys_body)) { editKeys() }.view)
         access.item(design.listRow(Icon.Terminal, getString(R.string.settings_terminal), getString(R.string.settings_terminal_body), Trailing.External) {
-            DashboardActivity.open(this, "ssh")
+            DashboardActivity.open(this, "terminal")
         }.view)
 
         // Phone & permissions
@@ -270,25 +242,12 @@ class SettingsActivity : MobileActivity() {
         modulesDays.setValue(daysLabel(window.days))
         modulesWindow.setVisible(window.enabled)
         modulesDays.setVisible(window.enabled)
-        ssh.set(cfg.sshEnabled, animate = false)
-        ssh.row.setSupporting(getString(R.string.settings_ssh_support, cfg.sshPort))
-        sshPort.setValue(cfg.sshPort.toString())
-        web.set(cfg.webEnabled, animate = false)
         tailscale.set(cfg.tailscaleEnabled, animate = false)
         val rep = WifiRepeater.get(this).json()
         repeater.set(cfg.repeaterEnabled, animate = false)
         repeater.row.setSupporting(repeaterStatus(rep))
         repeaterInfo.setVisible(cfg.repeaterEnabled)
-        tunnel.setValue(if (cfg.tunnelToken.isNotEmpty()) getString(R.string.settings_tunnel_connected) else getString(R.string.settings_tunnel_off))
         dns.setValue(cfg.appsDns.ifEmpty { getString(R.string.settings_automatic) })
-
-        mcp.set(cfg.mcpEnabled, animate = false)
-        val ip = Device.localIps().firstOrNull()
-        mcp.row.setSupporting(if (!cfg.mcpEnabled) getString(R.string.settings_mcp_off_body) else if (ip != null) getString(R.string.settings_mcp_on_body, ip, cfg.dashboardPort) else getString(R.string.settings_mcp_no_ip))
-        mcpWrite.set(cfg.mcpAllowWrite, animate = false)
-        mcpWrite.setEnabled(cfg.mcpEnabled)
-        mcpWrite.row.setSupporting(if (cfg.mcpAllowWrite) getString(R.string.settings_mcp_write_body) else getString(R.string.settings_mcp_readonly_body))
-        mcpToken.setEnabled(cfg.mcpEnabled)
 
         val locked = AppLock.enabled(this)
         lock.set(locked, animate = false)
@@ -426,23 +385,6 @@ class SettingsActivity : MobileActivity() {
 
     // --- services ---------------------------------------------------------------------------
 
-    private fun editSshPort() = editor(getString(R.string.settings_ssh_port), getString(R.string.settings_ssh_port_sheet_body, DEFAULT_SSH)) { s ->
-        val port = design.field(s.body, getString(R.string.settings_port), cfg.sshPort.toString(), numeric = true, supporting = getString(R.string.settings_port_support))
-        val save: () -> Boolean = save@{
-            port.error(null)
-            val value = port.value.trim().toIntOrNull()
-            if (value == null || !Config.validPort(value)) { port.error(getString(R.string.settings_port_error)); return@save false }
-            if (value != cfg.sshPort) {
-                if (!portFree(value) || Deploys(this, Paths(this)).usesPort(value)) { port.error(getString(R.string.settings_port_taken, value)); return@save false }
-                cfg.sshPort = value
-                if (cfg.sshEnabled && ServerService.active) ServerService.reconcile(this)
-                design.snackbar(getString(R.string.settings_ssh_port_changed, value) + if (cfg.sshEnabled && ServerService.active) getString(R.string.settings_restarting_suffix) else ".")
-            }
-            bind(); true
-        }
-        save
-    }
-
     private val dayPresets get() = listOf(
         AutoUpdateCore.ALL_DAYS to getString(R.string.settings_days_every),
         setOf(1, 2, 3, 4, 5) to getString(R.string.settings_days_weekdays),
@@ -502,12 +444,6 @@ class SettingsActivity : MobileActivity() {
         save
     }
 
-    private fun editTunnel() = editor(getString(R.string.service_cloudflare), getString(R.string.settings_tunnel_sheet_body)) { s ->
-        val token = design.field(s.body, getString(R.string.settings_tunnel_token), cfg.tunnelToken, secret = true, supporting = getString(R.string.settings_tunnel_support))
-        val save: () -> Boolean = { cfg.tunnelToken = token.value.trim(); applyServices(); saved(if (cfg.tunnelToken.isEmpty()) getString(R.string.settings_tunnel_disconnected) else getString(R.string.settings_tunnel_saved)); bind(); true }
-        save
-    }
-
     private fun editTailscale() = editor(getString(R.string.settings_tailscale_setup), getString(R.string.settings_tailscale_sheet_body)) { s ->
         val host = design.field(s.body, getString(R.string.settings_device_name), cfg.tailscaleHostname)
         val key = design.field(s.body, getString(R.string.settings_auth_key), cfg.tailscaleAuthKey, secret = true)
@@ -529,33 +465,6 @@ class SettingsActivity : MobileActivity() {
             }
         }
         save
-    }
-
-    // --- MCP --------------------------------------------------------------------------------
-
-    private fun tokenSheet() {
-        val s = design.sheet(getString(R.string.settings_mcp_token), getString(R.string.settings_mcp_token_sheet_body))
-        val token = design.field(s.body, getString(R.string.settings_token), cfg.mcpToken, secret = true, mono = true)
-        token.edit.isFocusable = false; token.edit.isLongClickable = false
-        val ip = Device.localIps().firstOrNull()
-        val endpoint = ip?.let { "http://$it:${cfg.dashboardPort}/mcp" }
-        if (endpoint != null) {
-            s.body.addView(design.text(getString(R.string.settings_endpoint), TypeStyle.LabelLarge, p.onSurfaceVariant), design.lp(top = Space.LG, start = 4))
-            s.body.addView(design.text(endpoint, TypeStyle.BodyLarge).apply { setTextIsSelectable(true) }, design.lp(top = Space.XS, start = 4))
-        }
-        val actions = FlowLayout(this, design.dp(Space.SM), 0)
-        actions.addView(design.button(getString(R.string.settings_copy_token), ButtonKind.Tonal, Icon.Copy) { design.copy(getString(R.string.settings_mcp_token), cfg.mcpToken, sensitive = true, host = s.frame) })
-        if (endpoint != null) actions.addView(design.button(getString(R.string.settings_copy_endpoint), ButtonKind.Outlined, Icon.Copy) { design.copy(getString(R.string.settings_endpoint), endpoint, host = s.frame) })
-        actions.addView(design.button(getString(R.string.settings_new_token), ButtonKind.DangerText, Icon.Refresh) {
-            design.confirm(getString(R.string.settings_new_token_title), getString(R.string.settings_new_token_body), getString(R.string.settings_new_token), destructive = true) {
-                cfg.mcpToken = McpCore.newToken()
-                token.edit.setText(cfg.mcpToken)
-                s.snackbar(getString(R.string.settings_new_token_made))
-            }
-        })
-        s.body.addView(actions, design.lp(top = Space.LG))
-        s.done()
-        s.show()
     }
 
     // --- app lock ---------------------------------------------------------------------------
@@ -647,26 +556,7 @@ class SettingsActivity : MobileActivity() {
         s.show()
     }
 
-    private fun editKeys() = editor(getString(R.string.settings_ssh_keys), getString(R.string.settings_ssh_keys_sheet_body)) { s ->
-        val paths = Paths(this)
-        val keys = design.field(s.body, getString(R.string.settings_authorized_keys), paths.authorizedKeys.takeIf { it.exists() }?.readText().orEmpty(),
-            multiline = true, mono = true, hint = "ssh-ed25519 AAAA… you@laptop", supporting = getString(R.string.settings_keys_support))
-        val save: () -> Boolean = save@{
-            keys.error(null)
-            val value = keys.value.trim()
-            if (value.contains("PRIVATE KEY")) { keys.error(getString(R.string.settings_keys_private)); return@save false }
-            paths.authorizedKeys.parentFile!!.mkdirs()
-            val tmp = File(paths.authorizedKeys.path + ".phone.tmp")
-            tmp.writeText(if (value.isEmpty()) "" else "$value\n")
-            check(tmp.renameTo(paths.authorizedKeys)) { getString(R.string.settings_keys_error) }
-            design.snackbar(getString(R.string.settings_keys_saved))
-            true
-        }
-        save
-    }
-
     private companion object {
-        const val DEFAULT_SSH = Config.DEFAULT_SSH_PORT
         const val REQUEST_REPEATER = 77
     }
 

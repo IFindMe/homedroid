@@ -24,8 +24,8 @@ object LogStoreCore {
     /** The settings API value: a JSON boolean, or null when it is anything else. */
     fun parseSetting(value: Any?): Boolean? = value as? Boolean
 
-    /** sshd's session-history arguments: none when logs stay in memory, so sshd records nothing. */
-    fun sshdSessionLogArgs(path: String, memoryOnly: Boolean): List<String> =
+    /** The terminal daemon's session-history argument: none when logs stay in memory. */
+    fun sessionLogArgs(path: String, memoryOnly: Boolean): List<String> =
         if (memoryOnly) emptyList() else listOf("-session-log", path)
 
     /**

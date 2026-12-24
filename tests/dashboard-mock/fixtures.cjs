@@ -29,24 +29,8 @@ const serviceNames = a => a.services?.length ? a.services.map(s => `${a.id}-${s.
 
 // The core modules from Dashboard.CORE, with their supervisor service names.
 const CORE = [
-  {id: 'ssh', name: 'SSH & SFTP', description: 'Shell and file transfer, public-key login only.', port: 8022, service: 'sshd'},
-  {id: 'web', name: 'Web hosting', description: 'Caddy web server for ~/www and deployed sites.', port: 8080, service: 'caddy'},
-  {id: 'tunnel', name: 'Cloudflare Tunnel', description: 'Publishes services on the internet, no port forwarding.', port: 0, service: 'cloudflared'},
   {id: 'tailscale', name: 'Tailscale', description: 'Private access from your own devices, anywhere. No VPN slot or root needed.', port: 0, service: 'tailscaled'},
 ];
-
-// AiCore.CATALOG
-const AI_CATALOG = [
-  ['qwen2.5-0.5b', 'Qwen2.5 0.5B Instruct', 'qwen2.5-0.5b-instruct-q4_k_m.gguf', 491400032, 'Fastest; fine for short summaries'],
-  ['qwen2.5-1.5b', 'Qwen2.5 1.5B Instruct', 'qwen2.5-1.5b-instruct-q4_k_m.gguf', 1117320736, 'Good balance for most phones'],
-  ['qwen2.5-3b', 'Qwen2.5 3B Instruct', 'qwen2.5-3b-instruct-q4_k_m.gguf', 2104932768, 'Better answers; needs 6 GB of RAM or more'],
-  ['llama3.2-1b', 'Llama 3.2 1B Instruct', 'Llama-3.2-1B-Instruct-Q4_K_M.gguf', 807694464, 'Small and quick'],
-  ['llama3.2-3b', 'Llama 3.2 3B Instruct', 'Llama-3.2-3B-Instruct-Q4_K_M.gguf', 2019377696, 'Good writing; needs 6 GB of RAM or more'],
-  ['gemma3-1b', 'Gemma 3 1B', 'gemma-3-1b-it-Q4_K_M.gguf', 806058240, 'Small, multilingual'],
-  ['gemma4-e2b', 'Gemma 4 E2B', 'gemma-4-E2B_q4_0-it.gguf', 3349516256, 'Newest Gemma: smart for its speed, multilingual; runs like a 2B model'],
-  ['gemma3-4b', 'Gemma 3 4B', 'gemma-3-4b-it-Q4_K_M.gguf', 2489757856, 'Best quality here; needs 8 GB of RAM'],
-].map(([id, name, file, bytes, note]) => ({id, name, file, bytes, note, ramMb: Math.round(bytes / 1048576 * 1.25 + 300)}));
-const aiAlias = file => file.replace(/\.gguf$/, '').toLowerCase();
 
 // ---- Files: an in-memory tree per location ------------------------------------------------
 const DAY = 86400000;
@@ -124,13 +108,9 @@ function createPhone({id, name, model, ips, variant = 'self', online = true, and
     battery: self ? 82 : 64, charging: self,
     storageTotalMb: 228_000, storageFreeMb: self ? 93_760 : 140_200,
     metrics: {cpu: 6, cpuTemp: 41, batteryTemp: 33.5, rx: 42_000, tx: 9_000, cores: 8},
-    autostart: true, memoryOnlyLogs: false, sshPort: 8022, appsDns: '',
-    cameraEnabled: true, wolEnabled: self, solverEnabled: false,
-    ir: {available: self, enabled: false, ranges: [{min: 30000, max: 60000}], sent: []},
+    autostart: true, memoryOnlyLogs: false, appsDns: '',
     root: {enabled: false, granted: null, detail: '', features: Object.fromEntries(ROOT_FEATURE_IDS.map(id => [id, {enabled: false, settings: {}, last: null}]))},
-    batteryGuard: {enabled: self, control: 'plug', stopped: false, low: 30, high: 85, method: 'GET', onUrl: self ? 'http://192.168.1.50/relay/0?turn=on' : '', offUrl: self ? 'http://192.168.1.50/relay/0?turn=off' : '', last: null},
-    core: {ssh: true, web: true, tunnel: false, tailscale: self},
-    tunnelToken: '',
+    core: {tailscale: self},
     tailscale: {hostname: id === 'self' ? 'homedroid' : name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), hasAuthKey: false, hasApiToken: false, loginServer: '', exitNode: false,
       routes: '', tags: '', serve: 'tailnet', proxy: false,
       // One saved app route on the phone serving the dashboard, so the card and dialog show one.
@@ -166,25 +146,19 @@ function createPhone({id, name, model, ips, variant = 'self', online = true, and
     deploys: self ? [
       {id: 'my-blog', name: 'my-blog', repo: 'https://github.com/example/my-blog', branch: 'main', port: 3000, runtime: 'auto',
         build: 'npm run build', start: 'npm start', env: {NODE_ENV: '***'}, autoDeploy: true, replicated: true, token: 'hd_demo', webhookSecret: 'whsec_demo', pipeline: [{name: 'Install', run: 'npm ci'}, {name: 'Test', run: 'npm test'}, {name: 'Lint', run: 'npm run lint'}], commit: '9f3c2a1d4b5e6f708192a3b4c5d6e7f809102b3c', detected: 'node', error: null},
-      {id: 'status-page', name: 'status-page', repo: 'https://github.com/example/status-page', branch: 'main', port: 3100, runtime: 'static',
-        build: '', start: '', env: {}, autoDeploy: false, balanced: {port: 9000, policy: 'round_robin', healthUri: '/', interval: 10}, commit: 'a1b2c3d4e5f60718293a4b5c6d7e8f9012345678', detected: 'static', error: null},
-      {id: 'docs-site', name: 'docs-site', source: 'upload', repo: '', branch: 'main', port: 3200, runtime: 'static', build: '', start: '', env: {}, autoDeploy: false, token: 'hd_demo2', commit: 'upload-3fa91c27d0b4', detected: 'static', error: null},
+      {id: 'status-page', name: 'status-page', repo: 'https://github.com/example/status-page', branch: 'main', port: 3100, runtime: 'node',
+        build: 'npm run build', start: 'npm start', env: {}, autoDeploy: false, commit: 'a1b2c3d4e5f60718293a4b5c6d7e8f9012345678', detected: 'node', error: null},
+      {id: 'docs-site', name: 'docs-site', source: 'upload', repo: '', branch: 'main', port: 3200, runtime: 'node', build: '', start: '', env: {}, autoDeploy: false, token: 'hd_demo2', commit: 'upload-3fa91c27d0b4', detected: 'node', error: null},
       {id: 'api-server', name: 'api-server', repo: 'https://***@github.com/example/api-server', branch: 'develop', port: 5000, runtime: 'python',
         build: 'pip install -r requirements.txt', start: 'python app.py', env: {DATABASE_URL: '***', SECRET_KEY: '***'}, autoDeploy: false,
         commit: null, detected: 'python', error: 'build failed'},
     ] : [],
     files: fileRoots(variant),
     transfers: [], nextTransfer: 1,
-    ssh: {
-      keys: self ? [
-        {type: 'ssh-ed25519', fingerprint: 'SHA256:3v1q8Tz0ZJm7dXk2b5Wl0yQyM4cY8oKfN1rUeP6sHgA', name: 'laptop'},
-        {type: 'ssh-rsa', fingerprint: 'SHA256:Qk8r0Lz2bN6vT1yM5xW3cJ7hF9dS4aP0eR2uI8oK6gY', name: 'work-desktop'},
-      ] : [],
+    terminal: {
       sessions: self ? [
-        {start: Math.floor(now() / 1000) - 600, end: 0, ip: '192.168.1.23', key: 'laptop', user: 'u0_a312', via: 'ssh', shells: 1, sftp: false, forwards: [], commands: ['htop', 'ls -la www']},
-        {start: Math.floor(now() / 1000) - 7200, end: Math.floor(now() / 1000) - 5400, ip: '192.168.1.23', key: 'laptop', user: 'u0_a312', via: 'ssh', shells: 0, sftp: true, forwards: ['localhost:8096'], commands: []},
-        {start: Math.floor(now() / 1000) - 86400, end: Math.floor(now() / 1000) - 86000, ip: '127.0.0.1', via: 'web', shells: 1, sftp: false, forwards: [], commands: ['df -h', 'top -n 1']},
-        {start: Math.floor(now() / 1000) - 90000, end: Math.floor(now() / 1000) - 90000, ip: '203.0.113.77', user: 'root', failed: 'no matching key'},
+        {start: Math.floor(now() / 1000) - 600, end: 0, ip: '192.168.1.23', via: 'web', shells: 1, commands: ['htop', 'ls -la']},
+        {start: Math.floor(now() / 1000) - 86400, end: Math.floor(now() / 1000) - 86000, ip: '127.0.0.1', via: 'web', shells: 1, commands: ['df -h', 'top -n 1']},
       ] : [],
       history: {
         phone: self ? [[3600, 'htop'], [3700, 'ls -la www'], [86400, 'df -h'], [86500, 'top -n 1'], [90000, 'cat /proc/cpuinfo']]
@@ -198,60 +172,7 @@ function createPhone({id, name, model, ips, variant = 'self', online = true, and
       latest: {version: '0.9.5', published: '2026-11-20T10:12:00Z', apk: 'homedroid-0.9.5-arm64-v8a.apk', size: 18_912_331,
         notes: 'Faster file browser\nCluster: copy folders between phones\nAI: Gemma 4 E2B in the catalog\nFixes for Tailscale Funnel'}},
     version: VERSION,
-    ai: {
-      enabled: self, key: 'hd-' + hex(40), localSupported: true, localUnsupported: null, runtimeInstalled: self, runtimeOutdated: false, runtimeBytes: 17_301_504,
-      device: 'auto', devices: self ? [{id: 'Vulkan0', name: 'Adreno (TM) 740'}] : [],
-      benchmark: self ? {model: 'qwen2.5-1.5b-instruct-q4_k_m.gguf', bytes: 1117320736, at: now() - 6 * DAY,
-        cpu: {pp: 61.4, tg: 11.8}, gpu: {pp: 142.9, tg: 17.3, device: 'Vulkan0', name: 'Adreno (TM) 740'}} : null,
-      localModel: self ? 'qwen2.5-1.5b-instruct-q4_k_m.gguf' : null,
-      files: self ? [{file: 'qwen2.5-1.5b-instruct-q4_k_m.gguf', bytes: 1117320736}] : [],
-      contextSize: 4096, threads: 0, fallback: self ? 'openai/gpt-4o-mini' : '',
-      modelsDir: '/data/user/0/dev.homedroid/files/ai/models',
-      download: null, benchmarking: false,
-      providers: self ? [{id: 'openai', type: 'openai', name: 'OpenAI', baseUrl: 'https://api.openai.com/v1', hasKey: true, models: ['gpt-4o-mini', 'gpt-4.1', 'o4-mini']},
-        {id: 'ollama-desktop', type: 'compatible', name: 'Ollama desktop', baseUrl: 'http://192.168.1.23:11434/v1', hasKey: false, models: ['llama3.1:8b', 'qwen2.5-coder:14b']}] : [],
-    },
-    routines: self ? [
-      {id: 'm8k2q1', name: 'Morning brief', enabled: true, schedule: {type: 'weekdays', time: '07:00', hours: 3},
-        sources: [{type: 'weather', place: 'London, England, United Kingdom', lat: 51.50853, lon: -0.12574}, {type: 'rss', url: 'https://feeds.bbci.co.uk/news/world/rss.xml'}, {type: 'email'}, {type: 'phone'}],
-        instruction: 'Give me my morning brief: the weather and what to wear, the five most important news stories in one line each, emails that need a reply today, and anything wrong with my phone server. Keep it under 200 words so it can be read aloud.',
-        model: 'local/qwen2.5-1.5b-instruct-q4_k_m', cloudEmail: false, speak: 'self', ntfy: true, telegram: false, lastRun: now() - 26 * 3600_000, lastError: null},
-      {id: 'm8k2q2', name: 'Inbox skim', enabled: false, schedule: {type: 'interval', time: '00:00', hours: 3}, sources: [{type: 'email'}],
-        instruction: 'List the unread emails that need my attention, most important first, one line each.',
-        model: 'openai/gpt-4o-mini', cloudEmail: true, speak: '', ntfy: false, telegram: true, lastRun: now() - 3 * DAY, lastError: 'IMAP login failed: authentication failed'},
-    ] : [],
-    routineRunning: null,
-    routineSettings: {email: {host: 'imap.example.com', port: 993, user: 'me@example.com', hasPassword: true, hours: 12},
-      ntfy: {server: 'https://ntfy.sh', topic: 'homedroid-demo', hasToken: false}, telegram: {chat: '', hasToken: false}},
-    briefs: self ? [
-      {id: String(now() - 26 * 3600_000), routine: 'm8k2q1', name: 'Morning brief', time: now() - 26 * 3600_000, seconds: 38, model: 'local/qwen2.5-1.5b-instruct-q4_k_m', where: 'local',
-        text: '**Weather:** 9 °C and cloudy, light rain after 3 pm. Take a jacket and an umbrella.\n\n**News:**\n- Markets steady ahead of central bank meeting\n- New climate agreement signed by 40 countries\n- Rail strike called off\n\n**Email:** Your landlord asked about the boiler visit; reply today.\n\n**Phone:** All services running, battery 82%, 94 GB free.',
-        delivery: {speak: 'sent', ntfy: 'sent'}},
-      {id: String(now() - 3 * DAY), routine: 'm8k2q2', name: 'Inbox skim', time: now() - 3 * DAY, seconds: 4, error: 'IMAP login failed: authentication failed'},
-    ] : [],
-    wol: self ? [
-      {id: 'a1b2c3d4e5f6', name: 'Gaming PC', mac: '3c:7c:3f:12:34:56', host: '192.168.1.40', broadcast: ''},
-      {id: 'b2c3d4e5f6a1', name: 'NAS', mac: '00:11:32:aa:bb:cc', host: '192.168.1.10', broadcast: '192.168.1.255'},
-      {id: 'c3d4e5f6a1b2', name: 'Office workstation', mac: 'd8:bb:c1:01:02:03', host: '', broadcast: ''},
-    ] : [],
-    network: {enabled: self, installing: false, jobs: {}, discovery: {running: false, devices: [], started: 0}, serverUntil: 0},
-    camera: {
-      cameras: [
-        {id: '0', name: 'Back camera (0)', flash: true, rotation: 90, front: false},
-        {id: '1', name: 'Front camera (1)', flash: false, rotation: 270, front: true},
-      ],
-      settings: {},
-      quotaMb: 4096, armed: true, busy: false, recording: false, selected: null, torch: null, live: null,
-      monitor: {id: null, recording: false}, error: null, frame: 0,
-      mic: {running: false, recording: false, error: null, startedAt: 0},
-      files: self ? [
-        {name: `${now() - 2 * 3600_000}-${crypto.randomUUID()}.jpg`, bytes: 412_331},
-        {name: `${now() - 20 * 3600_000}-${crypto.randomUUID()}.mp4`, bytes: 18_220_114},
-        {name: `${now() - 30 * 3600_000}-${crypto.randomUUID()}.wav`, bytes: 1_920_044},
-      ] : [{name: `${now() - 5 * 3600_000}-${crypto.randomUUID()}.jpg`, bytes: 388_101}],
-    },
   };
-  for (const c of p.camera.cameras) p.camera.settings[c.id] = {resolution: 480, fps: 5, rotation: 0, mode: 'motion', sensitivity: 10, quietSeconds: 10, clipSeconds: 60};
   // Something to look at in "keeps crashing" styles.
   if (self) p.svc.homeassistant = {state: 'backoff', restarts: 4};
   if (self) p.svc['deploy-my-blog'] = {state: 'running', restarts: 1};
@@ -338,11 +259,10 @@ function status(p) {
 
 /** Supervisor daemons that would run with the current configuration. */
 function serviceList(p) {
-  const names = [];
+  const names = ['terminal'];
   for (const c of CORE) if (p.core[c.id]) names.push(c.service);
   for (const a of p.apps) if (a.installed && a.enabled) names.push(...serviceNames(a.def));
   for (const dep of p.deploys) if (dep.commit) names.push('deploy-' + dep.id);
-  if (p.ai.enabled && p.ai.localModel && p.ai.runtimeInstalled && !p.ai.benchmarking) names.push('ai-llama');
   return names;
 }
 function daemon(p, name) {
@@ -508,25 +428,10 @@ function allocateServiceName(app, taken) {
 function modules(p) {
   const core = CORE.map(c => {
     const d = daemon(p, c.service);
-    const o = {id: c.id, name: c.name, description: c.description, port: c.id === 'ssh' ? p.sshPort : c.port, kind: 'core', installed: true, enabled: p.core[c.id]};
+    const o = {id: c.id, name: c.name, description: c.description, port: c.port, kind: 'core', installed: true, enabled: p.core[c.id]};
     if (c.id === 'tailscale') o.tailscale = tailscaleJson(p);
     return d ? {...o, state: d.state, restarts: d.restarts} : {...o, state: 'stopped'};
   });
-  core.push({id: 'camera', name: 'IPCam', description: 'Remote photos, video, flash, microphone and speaker announcements. Enable access in the phone app.',
-    port: 0, kind: 'core', installed: true, enabled: p.cameraEnabled, state: p.cameraEnabled ? 'ready' : 'needs phone setup'});
-  core.push({id: 'ai', name: 'AI', description: 'Chat and an OpenAI-compatible API for your other apps, with models on this phone or cloud services you connect.',
-    port: 8090, kind: 'core', installed: true, enabled: p.ai.enabled, state: p.ai.enabled ? 'running' : 'stopped'});
-  core.push({id: 'wol', name: 'Wake on LAN', description: 'Wake computers at home from anywhere: the phone sends the magic packet on your network.',
-    port: 0, kind: 'core', installed: true, enabled: p.wolEnabled, state: p.wolEnabled ? 'ready' : 'stopped'});
-  core.push({id: 'ir', name: 'IR blaster', description: "Send infrared codes from this phone's own emitter, for example from Home Assistant automations. Only on phones with an IR emitter.",
-    port: 0, kind: 'core', installed: true, enabled: p.ir.enabled && p.ir.available, available: p.ir.available,
-    state: !p.ir.available ? 'no IR emitter' : p.ir.enabled ? 'ready' : 'stopped'});
-  core.push({id: 'battery', name: 'Battery guard', description: 'For a phone that stays plugged in: switches a smart plug so the battery stays between two levels instead of sitting at 100%.',
-    port: 0, kind: 'core', installed: true, enabled: p.batteryGuard.enabled, state: p.batteryGuard.enabled ? 'ready' : 'stopped'});
-  core.push({id: 'solver', name: 'Cloudflare solver', description: "Passes Cloudflare's browser checks for Prowlarr with this phone's own WebView, so indexers behind them work. A FlareSolverr stand-in that only this phone can reach; Prowlarr and its indexers are connected to it for you.",
-    port: 0, kind: 'core', installed: true, enabled: p.solverEnabled, state: p.solverEnabled ? 'running' : 'stopped'});
-  core.push({id: 'network', name: 'Network tools', description: 'Phone network, device discovery, DNS, TCP scans and speed tests.',
-    port: 0, kind: 'core', installed: true, enabled: p.network.enabled, state: p.network.installing ? 'installing' : p.network.enabled ? 'ready' : 'stopped'});
   const apps = p.apps.map(a => {
     const def = a.def;
     const shared = def.storage?.shared ? p.apps.filter(x => x !== a && x.installed && x.def.storage?.shared === def.storage.shared).map(x => x.def.name) : [];
@@ -617,7 +522,6 @@ function diagnostics(p, stamp = new Date()) {
     lines.push(`-- ${n}: ${dm.state}, ${dm.restarts} restarts --`);
     (logs(p, n)?.lines.slice(-60) || ['(no output)']).forEach(l => lines.push('  ' + l));
   }
-  lines.push('', '== Cloudflare solver log ==', '  (no output)');
   return lines.join('\n') + '\n';
 }
 
@@ -625,7 +529,7 @@ function deployJson(p, x, withState = true) {
   const dmn = daemon(p, 'deploy-' + x.id);
   const o = {id: x.id, name: x.name, repo: (x.repo || '').replace(/:\/\/[^@/]+@/, '://***@'), branch: x.branch, port: x.port, runtime: x.runtime, build: x.build,
     start: x.start, env: Object.fromEntries(Object.keys(x.env).map(k => [k, '***'])), autoDeploy: x.autoDeploy,
-    source: x.source || 'git', replicated: !!x.replicated, replica: !!x.replica, balanced: x.balanced || null, pipeline: x.pipeline || [],
+    source: x.source || 'git', replicated: !!x.replicated, replica: !!x.replica, pipeline: x.pipeline || [],
     hasToken: !!x.token, hasWebhookSecret: !!x.webhookSecret,
     hooks: {deploy: `/hooks/deploy/${x.id}`, artifact: `/hooks/deploy/${x.id}/artifact`, github: `/hooks/github/${x.id}`},
     state: dmn?.state || 'stopped', restarts: dmn?.restarts || 0};
@@ -633,10 +537,10 @@ function deployJson(p, x, withState = true) {
 }
 const deploys = p => p.deploys.map(x => deployJson(p, x));
 
-const settings = p => ({autostart: p.autostart, memoryOnlyLogs: p.memoryOnlyLogs, cameraEnabled: p.cameraEnabled, wolEnabled: p.wolEnabled, irEnabled: p.ir.enabled && p.ir.available, dashboardPort: 8800, sshPort: p.sshPort, appsDns: p.appsDns, webPort: 8080, viewerPasswordSet: Boolean(p.viewerPassword)});
+const settings = p => ({autostart: p.autostart, memoryOnlyLogs: p.memoryOnlyLogs, dashboardPort: 8800, appsDns: p.appsDns, viewerPasswordSet: Boolean(p.viewerPassword)});
 
 const LOG_LINES = {
-  sshd: () => pick(['Accepted publickey for u0_a312 from 192.168.1.23', 'session opened', 'sftp subsystem started', 'Connection closed by 192.168.1.23']),
+  terminal: () => pick(['session started', 'shell exited', 'session ended']),
   caddy: () => `{"level":"info","ts":${(now() / 1000).toFixed(3)},"logger":"http.log.access","msg":"handled request","request":{"method":"GET","uri":"${pick(['/', '/style.css', '/img/logo.svg'])}"},"status":200}`,
   tailscaled: () => pick(['magicsock: endpoints changed', 'wgengine: Reconfig: configuring router', 'netmap: peers=5', 'health(warnable=network-status): ok']),
   jellyfin: () => `[${stamp()}] [INF] ${pick(['Playback started: Sintel (2010)', 'Library scan finished in 00:00:04', 'Transcoding with h264_mediacodec'])}`,
@@ -645,7 +549,6 @@ const LOG_LINES = {
   adguard: () => `${stamp()} [info] ${pick(['dnsproxy: starting', 'blocked doubleclick.net for 192.168.1.23', 'filter list updated: 142,331 rules'])}`,
   syncthing: () => `${stamp()} INF ${pick(['GUI and API listening (address="[::]:8384")', 'TCP listener starting (address="[::]:22000")', 'Completed initial scan of sendreceive folder "Notes"'])}`,
   vaultwarden: () => `[${stamp()}][vaultwarden::api::core][INFO] ${pick(['Rocket has launched from http://127.0.0.1:8000', 'POST /identity/connect/token => 200 OK', 'GET /api/sync => 200 OK'])}`,
-  'ai-llama': () => pick(['srv  update_slots: all slots are idle', 'slot launch_slot_: id 0 | task 41 | processing task', 'prompt eval time = 812.11 ms / 211 tokens', 'eval time = 4120.07 ms / 72 tokens (17.47 tokens per second)']),
 };
 function logs(p, name) {
   if (!serviceList(p).includes(name)) return null;
@@ -655,71 +558,6 @@ function logs(p, name) {
   while (l.at < now() - 3000) { l.at += rand(2000, 6000); l.lines.push(gen()); }
   l.lines = l.lines.slice(-200);
   return {name, lines: l.lines};
-}
-
-function aiModels(p) {
-  const out = [];
-  if (p.ai.localModel && p.ai.files.some(x => x.file === p.ai.localModel)) {
-    const a = aiAlias(p.ai.localModel);
-    out.push({id: 'local/' + a, name: a, local: true, label: 'On this phone'});
-  }
-  for (const pr of p.ai.providers) for (const m of pr.models) out.push({id: `${pr.id}/${m}`, name: m, local: false, label: pr.name});
-  return out;
-}
-function aiJson(p) {
-  const a = p.ai, ram = p.ramTotalMb, free = 98_311_221_248;
-  const localState = !a.localModel ? 'none' : a.benchmarking ? 'benchmarking' : !a.enabled || !a.runtimeInstalled ? 'stopped'
-    : a.loadingUntil > now() ? 'loading' : 'ready';
-  const speed = a.benchmark ? Math.max(a.benchmark.cpu?.tg || 0, a.benchmark.gpu?.tg || 0) : null;
-  let recommended = null;
-  const cat = AI_CATALOG.map(m => {
-    const fit = m.bytes > free ? 'no-space' : m.ramMb < ram * 0.55 ? 'fits' : m.ramMb < ram * 0.75 ? 'tight' : 'too-big';
-    const wps = speed ? round1(speed * 1117320736 / m.bytes * 0.75) : null;
-    return {id: m.id, name: m.name, bytes: m.bytes, ramMb: m.ramMb, note: m.note, file: m.file, downloaded: a.files.some(x => x.file === m.file),
-      fit, recommended: false, reason: fit === 'fits' ? (wps ? `about ${wps.toFixed(1)} words/s on this phone` : 'fits in memory') : fit === 'tight' ? 'leaves little memory for other apps' : 'needs more memory than this phone has',
-      wordsPerSecond: wps};
-  });
-  recommended = cat.filter(c => c.fit === 'fits' && (c.wordsPerSecond ?? 10) >= 8).sort((x, y) => y.bytes - x.bytes)[0];
-  if (recommended) { recommended.recommended = true; recommended.reason = 'The best model this phone runs comfortably and quickly enough'; }
-  return {
-    enabled: a.enabled, running: a.enabled, port: 8090, key: a.key, ips: p.ips, ramTotalMb: ram, cores: p.metrics.cores,
-    localSupported: a.localSupported, localUnsupported: a.localUnsupported, runtimeInstalled: a.runtimeInstalled, runtimeOutdated: a.runtimeOutdated, runtimeBytes: a.runtimeBytes,
-    runtimeAbi: 'arm64-v8a', device: a.device, devices: a.runtimeInstalled ? a.devices : [], benchmark: a.benchmark,
-    localModel: a.localModel, localState, localError: localState === 'loading' ? 'Loading model' : null,
-    contextSize: a.contextSize, threads: a.threads, effectiveThreads: a.threads || 4, fallback: a.fallback,
-    modelsDir: a.modelsDir, modelsFree: free,
-    modelsDirs: [{path: null, label: 'Inside the app'}, {path: '/storage/7A1B-22F0/Android/data/dev.homedroid/files/models', label: 'SD card'}],
-    files: a.files, catalog: cat, download: a.download, providers: a.providers, models: aiModels(p),
-  };
-}
-
-// Mirrors BriefingOptions in RoutinesCore.kt: a routine without options behaves as before.
-const BRIEFING_DEFAULTS = {maxArticles: 12, maxChars: 400, skipIntermediate: false, systemPrompt: '', intermediatePrompt: '', timeoutSec: 0};
-const BRIEFING_DEFAULTS_INFO = {maxArticles: 12, maxChars: 400, maxPrompt: 4000,
-  systemPrompt: 'You write short personal briefings from the material given. Use only that material and say when something is missing. Write plain text: short paragraphs or bullet points, no tables.',
-  intermediatePrompt: 'You condense source material for a personal briefing. Keep names, numbers and dates. Use only what is given.'};
-/** Validates briefing options like BriefingOptions.from; returns {options} or {error}. */
-function briefingOptions(o) {
-  if (o == null) return {options: {...BRIEFING_DEFAULTS}};
-  const int = (k, msg, ok) => { if (o[k] == null || o[k] === '') return BRIEFING_DEFAULTS[k]; const v = typeof o[k] === 'number' ? o[k] : Number(String(o[k]).trim()); if (!Number.isInteger(v) || !ok(v)) throw new Error(msg); return v; };
-  const prompt = (k, label) => { const v = String(o[k] ?? '').trim(); if (v.length > 4000) throw new Error(`${label} can be up to 4000 characters`); if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(v)) throw new Error(`${label} has invalid characters`); return v; };
-  try {
-    return {options: {maxArticles: int('maxArticles', 'Use 1 to 50 articles per feed', v => v >= 1 && v <= 50), maxChars: int('maxChars', 'Use 200 to 20000 characters per article', v => v >= 200 && v <= 20000),
-      skipIntermediate: o.skipIntermediate === true, systemPrompt: prompt('systemPrompt', 'The prompt'), intermediatePrompt: prompt('intermediatePrompt', 'The summary prompt'),
-      timeoutSec: int('timeoutSec', 'Use a timeout of 30 seconds to 30 minutes', v => v === 0 || (v >= 30 && v <= 1800))}};
-  } catch (e) { return {error: e.message}; }
-}
-function routinesJson(p) {
-  return {routines: p.routines.map(r => ({...r, options: {...BRIEFING_DEFAULTS, ...(r.options || {})}, nextRun: nextRun(r.schedule), running: p.routineRunning === r.id})),
-    settings: p.routineSettings, defaults: BRIEFING_DEFAULTS_INFO};
-}
-function nextRun(s) {
-  if (s.type === 'interval') return now() + (s.hours || 3) * 3600_000 - (now() % ((s.hours || 3) * 3600_000));
-  const [h, m] = String(s.time || '08:00').split(':').map(Number);
-  const t = new Date(); t.setHours(h, m, 0, 0);
-  if (t.getTime() <= now()) t.setDate(t.getDate() + 1);
-  if (s.type === 'weekdays') while ([0, 6].includes(t.getDay())) t.setDate(t.getDate() + 1);
-  return t.getTime();
 }
 
 // ---- Root features (Root.kt) ----
@@ -902,90 +740,13 @@ function rootJson(p) {
 }
 // ---- End root features ----
 
-/** GET /api/battery-guard, with the state worked out as BatteryGuardCore.state does. */
-function batteryGuardJson(p) {
-  const g = p.batteryGuard, level = p.battery, charging = p.charging, root = g.control === 'root';
-  const ready = !!(p.root.enabled && p.root.granted), controlFile = root && ready ? '/sys/class/power_supply/battery/batt_slate_mode' : null;
-  let state;
-  if (root) {
-    // BatteryGuardCore.rootState: charging allowed unless the guard stopped it; a stop is due at the upper level, a resume at the lower.
-    const due = level >= g.high ? !g.stopped : level <= g.low ? g.stopped : false;
-    state = !g.enabled ? 'off' : !ready ? 'needs_root' : due ? 'waiting' : g.stopped ? 'holding' : 'charging';
-  } else {
-    const configured = !!(g.onUrl && g.offUrl), due = charging ? level >= g.high : level <= g.low;
-    state = !g.enabled ? 'off' : !configured ? 'needs_setup' : due ? 'waiting' : charging ? 'charging' : 'holding';
-  }
-  return {enabled: g.enabled, state, control: g.control, rootReady: ready, controlFile, battery: {level, charging, tempC: p.metrics.batteryTemp}, low: g.low, high: g.high, method: g.method, onUrl: maskUrl(g.onUrl), offUrl: maskUrl(g.offUrl), last: g.last};
-}
-/** BatteryGuardCore.mask: scheme, host and port; anything after them becomes "…". */
+/** URL mask: scheme, host and port; anything after them becomes "…". */
 function maskUrl(url) {
   if (!url) return '';
   let u; try { u = new URL(url); } catch { return '…'; }
   const rest = (u.pathname && u.pathname !== '/') || u.search || u.hash || u.username || u.password;
   return u.protocol + '//' + u.host + (rest ? '/…' : '');
 }
-function wolJson(p) {
-  return {devices: p.wol.map(x => ({...x, ...(x.host ? {online: x.host.endsWith('.40') ? Math.random() < 0.9 : x.host.endsWith('.10')} : {})})),
-    broadcasts: ['192.168.1.255']};
-}
-
-function networkJson(p) {
-  const n = p.network;
-  return {
-    enabled: n.enabled,
-    interfaces: [{name: 'lo', addresses: ['::1/128', '127.0.0.1/8']}, {name: 'wlan0', addresses: [`fe80::a8b3:${p.id.length}ff:fe21:9c4d/64`, ...p.ips.map(ip => ip + '/24')]},
-      {name: 'rmnet_data2', addresses: ['10.140.22.9/30']}],
-    ssid: p.variant === 'self' ? 'Home WiFi 5G' : 'Home WiFi', gateway: ['192.168.1.1'], dns: ['192.168.1.1', '1.1.1.1'],
-    metrics: sampleMetrics(p),
-    discovery: {running: n.discovery.running, devices: n.discovery.devices.map(x => ({ip: x.ip, name: x.name, sources: x.sources, ports: x.ports, lastSeen: x.lastSeen, found: x.lastSeen >= n.discovery.started}))},
-    jobs: Object.values(n.jobs).sort((a, b) => a.kind.localeCompare(b.kind)).map(j => ({kind: j.kind, running: j.running, cancelled: j.cancelled,
-      output: j.output, result: j.result ?? null, error: j.error, tcpFallback: j.tcpFallback})),
-  };
-}
-
-/** GET /api/ir (IrCore.status). */
-function irJson(p) {
-  return {available: p.ir.available, enabled: p.ir.enabled && p.ir.available, frequencies: p.ir.ranges,
-    limits: {maxPattern: 1024, maxValueUs: 1_000_000, maxTotalUs: 2_000_000}};
-}
-/** The request checks of IrCore.parseRequest for {frequency, pattern}; Pronto is accepted when it is four-digit hex words with a matching length. */
-function irParse(b, ranges) {
-  let frequency, pattern;
-  const err = error => ({error});
-  if (b.pronto !== undefined && (b.frequency !== undefined || b.pattern !== undefined)) return err('Send either a Pronto code or a frequency and pattern, not both');
-  if (b.pronto !== undefined) {
-    if (typeof b.pronto !== 'string') return err('pronto must be a string');
-    const w = b.pronto.trim().split(/\s+/).filter(Boolean);
-    if (w.length < 6 || !w.every(x => /^[0-9a-fA-F]{4}$/.test(x))) return err('Pronto words are four hex digits, like 006D');
-    const v = w.map(x => parseInt(x, 16));
-    if (v[0] !== 0 || v[1] === 0 || w.length !== 4 + 2 * (v[2] + v[3]) || v[2] + v[3] === 0) return err("The Pronto code's header doesn't match");
-    const period = v[1] * 0.241246;
-    frequency = Math.round(1e6 / period);
-    pattern = v.slice(4, 4 + 2 * (v[2] || v[3])).map(x => Math.max(1, Math.round(x * period)));
-  } else {
-    ({frequency, pattern} = b);
-    if (!Number.isInteger(frequency)) return err('The frequency must be a whole number of hertz');
-    if (!Array.isArray(pattern) || !pattern.every(Number.isInteger)) return err('The pattern must be a list of microsecond durations');
-  }
-  if (!ranges.some(r => frequency >= r.min && frequency <= r.max)) return err("The frequency must be within the emitter's range");
-  if (!pattern.length || pattern.length > 1024) return err('The pattern needs 1 to 1024 values');
-  if (pattern.some(x => x < 1 || x > 1_000_000)) return err('Each pattern value must be 1–1000000 microseconds');
-  if (pattern.reduce((a, c) => a + c, 0) > 2_000_000) return err('The whole signal can last at most 2 seconds');
-  return {frequency, pattern};
-}
-function cameraJson(p) {
-  const c = p.camera;
-  return {armed: c.armed, busy: c.busy, recording: c.recording, selected: c.live ? null : c.selected, torch: c.torch, live: c.live,
-    monitor: {id: c.monitor.id, recording: c.monitor.recording, width: c.monitor.id ? 640 : 0, height: c.monitor.id ? 480 : 0, fpsMin: c.monitor.id ? 5 : 0, fpsMax: c.monitor.id ? 30 : 0},
-    error: c.error, microphone: {running: c.mic.running, recording: c.mic.recording, error: c.mic.error}};
-}
-function cameraState(p) {
-  const c = p.camera;
-  return {...cameraJson(p), cameras: c.cameras.map(x => ({...x, settings: c.settings[x.id]})),
-    storage: {quotaMb: c.quotaMb, usedBytes: c.files.reduce((s, x) => s + x.bytes, 0)},
-    files: [...c.files].sort((a, b) => b.name.localeCompare(a.name)).slice(0, 100)};
-}
-
 function updateJson(p) {
   const u = p.update;
   return {version: p.version, versionCode: 94, latest: u.latest, available: !!u.latest && u.latest.version !== p.version && newer(u.latest.version, p.version),
@@ -1080,11 +841,11 @@ function macroLooks() {
 
 module.exports = {
   MACRO_ASSET_IDS, macroAssets, macroLooks,
-  LOGIN_NOTICES, loginNotice, ASSETS, VERSION, CORE, AI_CATALOG, now, rand, pick, hex, clamp,
+  LOGIN_NOTICES, loginNotice, ASSETS, VERSION, CORE, now, rand, pick, hex, clamp,
   createPhone, createCluster, startJob, installLines, jobProgress, MOCK_DOWNLOAD_BYTES, bump, halt, isStopping, walk, treeSize,
   status, ALPINE_REFUSED, alpineMigration, services, serviceList, daemon, modules, job, diagnostics, deploys, deployJson, settings, logs, tailscaleJson,
   minecraftServer, minecraftState, minecraftLoad, minecraftVersions, MINECRAFT_PRESETS, PAPER_VERSIONS, paperJavaForVersion,
   tailscaleServeRoutes, tailscaleRouteConflicts, saveAppRoutes, FUNNEL_PORTS,
-  aiJson, aiModels, aiAlias, routinesJson, briefingOptions, nextRun, wolJson, batteryGuardJson, rootJson, ROOT_MOCK, ROOT_FEATURE_IDS, maskUrl, networkJson, cameraJson, cameraState, irJson, irParse, updateJson,
+  rootJson, ROOT_MOCK, ROOT_FEATURE_IDS, maskUrl, updateJson,
   frame, pcm, wav, crc32, serviceNames,
 };

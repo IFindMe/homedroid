@@ -19,13 +19,6 @@ its own dashboard, never by another phone in a cluster, and the read-only viewer
 | Scheduled reboot | Restarts the phone at a set time and days, only after a minimum uptime (never a reboot loop). Turn on **Start on boot** so the server comes back. | Stops the schedule |
 | Run modules with chroot (experimental) | Runs module daemons in a real chroot instead of proot: faster, but **modules then run as real root on the phone**. Modules that need System V IPC, container-image modules, the terminal, installs and deployments stay on proot. A daemon whose chroot launch keeps failing falls back to proot. | Modules restart under proot |
 
-Battery guard also gains a **Root** control: instead of switching a smart plug, it stops and resumes
-charging through the kernel's charging control (Samsung `batt_slate_mode`, Qualcomm
-`input_suspend`/`charging_enabled`, MediaTek `current_cmd` and others). Charging is resumed whenever
-the guard, root features or the server stop normally, and the guard writes "charge" first whenever it
-starts. If Android kills Homedroid outright while charging is held (force stop, crash) and it isn't
-started again, charging stays off until Homedroid starts or the phone reboots.
-
 ## Notes
 
 - Root commands run one at a time in one `su` session, so the root manager asks once.

@@ -19,9 +19,9 @@ class Cidr(val addr: ByteArray, val prefix: Int) {
     override fun toString() = FirewallCore.format(addr) + if (prefix == addr.size * 8) "" else "/$prefix"
 }
 
-/** Address parsing and rule evaluation for [Firewall] and the Caddy config, free of Android so it can be tested. */
+/** Address parsing and rule evaluation for [Firewall], free of Android so it can be tested. */
 object FirewallCore {
-    val SCOPES = setOf("dashboard", "web", "all")
+    val SCOPES = setOf("dashboard", "all")
     const val MAX_RULES = 200
     private val LOOPBACK = listOf(parseCidr("127.0.0.0/8")!!, parseCidr("::1")!!)
 
@@ -127,7 +127,7 @@ object FirewallCore {
             val cidr = parseCidr(r.optString("cidr"))
                 ?: return Result.failure(IllegalArgumentException("Rule ${i + 1}: \"${r.optString("cidr").take(60)}\" isn't an IP address or range like 192.168.1.0/24"))
             val scope = r.optString("scope", "all").ifEmpty { "all" }
-            if (scope !in SCOPES) return Result.failure(IllegalArgumentException("Rule ${i + 1}: scope must be dashboard, web or all"))
+            if (scope !in SCOPES) return Result.failure(IllegalArgumentException("Rule ${i + 1}: scope must be dashboard or all"))
             out += Rule(action, cidr, scope, r.optString("note").filter { !it.isISOControl() }.trim().take(80))
         }
         return Result.success(out)
@@ -151,35 +151,12 @@ object FirewallCore {
 
     /** The address the dashboard judges: the socket's. Forwarding headers are attacker-controlled on loopback. */
     fun clientIp(remote: String): ByteArray? = parseIp(remote)
-
-    /**
-     * Caddy matchers for the "web" rules (a snippet body), or null with no web rules. Behind the
-     * tunnel `client_ip` is the visitor (see trusted_proxies in [DomainsCore.ensureCaddyfile]).
-     */
-    fun caddyRules(rules: List<Rule>): String? {
-        val web = rules.filter { it.applies("web") }
-        val deny = web.filter { it.action == "deny" }.map { it.cidr.toString() }.distinct()
-        val allow = web.filter { it.action == "allow" }.map { it.cidr.toString() }.distinct()
-        if (deny.isEmpty() && allow.isEmpty()) return null
-        return buildString {
-            if (deny.isNotEmpty()) {
-                append("\t@homedroid_denied {\n\t\tclient_ip ").append(deny.joinToString(" ")).append("\n")
-                append("\t\tnot client_ip 127.0.0.0/8 ::1\n\t}\n")
-                append("\trespond @homedroid_denied \"Forbidden\" 403\n")
-            }
-            if (allow.isNotEmpty()) {
-                append("\t@homedroid_unlisted not client_ip ").append((allow + listOf("127.0.0.0/8", "::1")).joinToString(" ")).append("\n")
-                append("\trespond @homedroid_unlisted \"Forbidden\" 403\n")
-            }
-        }
-    }
 }
 
 /**
- * IP allow and deny rules (firewall.json). "dashboard" rules are enforced by the dashboard's
- * own HTTP server; "web" rules go into the Homedroid-managed Caddy config via [onWebChange].
+ * IP allow and deny rules (firewall.json), enforced by the dashboard's own HTTP server.
  */
-class Firewall(ctx: Context, private val onWebChange: () -> String?) {
+class Firewall(ctx: Context) {
     private val file = File(ctx.filesDir, "firewall.json")
     @Volatile var rules: List<FirewallCore.Rule> = load()
         private set
@@ -207,17 +184,10 @@ class Firewall(ctx: Context, private val onWebChange: () -> String?) {
         if (!FirewallCore.allows(next, "dashboard", you, r.panel)) {
             return Response.error(409, "These rules would block your own address (${you?.let(FirewallCore::format) ?: r.remote}) from the dashboard")
         }
-        val webChanged = FirewallCore.caddyRules(next) != FirewallCore.caddyRules(rules)
-        val previous = rules
         if (!writeDurably(file, JSONObject().put("rules", JSONArray(next.map { it.toJson() })).toString(2).toByteArray())) {
             return Response.error(500, "Couldn't save the rules")
         }
         rules = next
-        if (webChanged) onWebChange()?.let { error ->
-            rules = previous
-            writeDurably(file, JSONObject().put("rules", JSONArray(previous.map { it.toJson() })).toString(2).toByteArray())
-            return Response.error(409, "Caddy rejected the web rules: $error")
-        }
         return Response.json(json(r))
     }
 }

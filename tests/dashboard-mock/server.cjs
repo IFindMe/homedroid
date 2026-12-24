@@ -17,8 +17,8 @@ const CSP = "default-src 'self'; img-src 'self' blob:; style-src 'self' 'unsafe-
 const MIME = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.wav': 'audio/wav', '.webm': 'video/webm'};
 // Direct links: a dashboard menu is also served on its own path (mirrors DirectLinksCore.kt).
 // "mcp" is left out because /mcp belongs to MCP clients, not to a dashboard page.
-const TAB_PATHS = ['overview', 'modules', 'deploys', 'mail', 'files', 'databases', 'documents', 'network', 'wol', 'ir',
-  'domains', 'request-logs', 'ddns', 'firewall', 'port-forwarding', 'repeater', 'camera', 'cameras', 'cluster', 'desktop', 'battery', 'backups', 'ai', 'ssh', 'settings'];
+const TAB_PATHS = ['overview', 'modules', 'deploys', 'mail', 'files', 'databases', 'documents',
+  'ddns', 'firewall', 'port-forwarding', 'repeater', 'cluster', 'desktop', 'backups', 'terminal', 'settings'];
 const isTabPath = pathname => TAB_PATHS.includes(pathname.replace(/\/$/, '').slice(1));
 const fail = (code, message) => { throw Object.assign(new Error(message), {code}); };
 const need = (value, message = 'Not found') => value || fail(404, message);
@@ -87,16 +87,12 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
     if (b.password && b.password === p.viewerPassword) fail(400, 'The dashboard password must differ from the viewer password');
     if ('autostart' in b && typeof b.autostart !== 'boolean') fail(400, 'Invalid startup preference');
     if ('memoryOnlyLogs' in b && typeof b.memoryOnlyLogs !== 'boolean') fail(400, 'Invalid log storage preference');
-    if ('sshPort' in b) {
-      if (!Number.isInteger(b.sshPort) || b.sshPort < 1024 || b.sshPort > 65535 || [8800, 8801, 8080].includes(b.sshPort)) fail(400, "Choose a port between 1024 and 65535 that Homedroid doesn't use");
-      if (p.apps.some(a => a.installed && a.enabled && a.def.port === b.sshPort)) fail(409, `Another app on the phone is already using port ${b.sshPort}`);
-    }
     if ('appsDns' in b) {
       const ips = String(b.appsDns).trim().split(/[,\s]+/).filter(Boolean);
       if (ips.length > 3 || ips.some(ip => !net.isIP(ip))) fail(400, 'Enter up to three IP addresses, like 1.1.1.1, 9.9.9.9');
       p.appsDns = ips.join(', ');
     }
-    for (const k of ['autostart', 'memoryOnlyLogs', 'sshPort']) if (k in b) p[k] = b[k];
+    for (const k of ['autostart', 'memoryOnlyLogs']) if (k in b) p[k] = b[k];
     if (b.password) {
       p.password = b.password;
       if (p === cluster.self) { p.sessions.clear(); newSession(res); return; }
@@ -124,7 +120,7 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
       return job(p, `Moving ${to.def.name}`, () => { to.installed = to.enabled = true; from.enabled = false; if (b.removeSource) from.installed = false; });
     }
     const core = F.CORE.find(c => c.id === id);
-    if (core || ['ai', 'camera', 'wol', 'ir', 'battery', 'solver', 'network'].includes(id)) {
+    if (core) {
       if (!['enable', 'disable'].includes(action)) fail(400, 'Built-in modules can only be enabled or disabled');
       const on = action === 'enable';
       if (core) {
@@ -133,13 +129,7 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
         if (wasOn && !on) F.halt(p, core.service, stopMs);
         else if (!wasOn && on) F.bump(p, core.service);
         if (id === 'tailscale') { const {appRoutes, ...safe} = b; Object.assign(p.tailscale, safe); if (appRoutes) saveTailscaleAppRoutes(p, appRoutes); }
-        if (id === 'tunnel' && b.token) p.tunnelToken = b.token;
       }
-      else if (id === 'camera') p.cameraEnabled = on;
-      else if (id === 'wol') p.wolEnabled = on;
-      else if (id === 'ir') { if (on && !p.ir.available) fail(409, 'This phone has no IR emitter'); p.ir.enabled = on; }
-      else if (id === 'battery') p.batteryGuard.enabled = on;
-      else if (id === 'solver') p.solverEnabled = on;
       else p[id].enabled = on;
       return ok;
     }
@@ -296,152 +286,6 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
       later(() => { const copy = structuredClone(source); copy.name = dest.name; dest.dir.children.push(copy); transfer.state = 'done'; transfer.done = transfer.total;
         if (b.move) { const src = parent(sourceRoot, b.path); src.dir.children = src.dir.children.filter(x => x !== source); } });
       return send(res, transfer);
-    }
-    return false;
-  }
-  function addCapture(p, ext) { const name = `${Date.now()}-${crypto.randomUUID()}.${ext}`; p.camera.files.unshift({name, bytes: ext === 'jpg' ? 412331 : ext === 'wav' ? 64044 : 18220114}); return name; }
-  async function cameraRoute(p, s, method, b, req, res, url) {
-    if (!p.cameraEnabled) fail(409, 'Enable the IPCam module first');
-    const c = p.camera, action = s.join('/');
-    if (method === 'GET' && !action) return send(res, F.cameraState(p));
-    if (method === 'GET' && s[0] === 'files') { const f = need(c.files.find(x => x.name === s[1]), 'No such capture'); return download(req, res, url, f.name, fileData(f), fileType(f.name)); }
-    if (method === 'GET' && action === 'audio') {
-      const sequence = Math.floor((Date.now() - c.mic.startedAt) / 100), after = +(url.searchParams.get('after') || sequence);
-      return send(res, {running: c.mic.running, rate: 16000, sequence, chunks: c.mic.running ? Array.from({length: Math.min(4, Math.max(0, sequence - after))}, (_, i) => ({sequence: sequence - i, pcm: F.pcm(1600, (sequence - i) * 1600).toString('base64')})).reverse() : []});
-    }
-    if (method === 'GET' && action === 'live/frame') {
-      await new Promise(resolve => later(resolve, 180));
-      if (!c.live && !c.monitor.id) return send(res, Buffer.alloc(0), 204);
-      return send(res, F.frame(++c.frame, p.variant === 'self' ? 0 : 40), 200, {'Content-Type': 'image/png', 'X-Frame': String(c.frame)});
-    }
-    if (method !== 'POST') return false;
-    if (!['photo', 'record', 'stop', 'torch', 'live/start', 'live/stop', 'microphone/start', 'microphone/stop', 'announce', 'settings', 'storage', 'monitor/start', 'monitor/stop'].includes(action)) return false;
-    if (['photo', 'record', 'torch', 'live/start', 'monitor/start', 'settings'].includes(action)) need(c.cameras.find(x => x.id === b.id), 'Unknown camera');
-    if (!c.armed && !['settings', 'storage'].includes(action)) fail(409, 'Enable IPCam access in the phone app');
-    switch (action) {
-      case 'photo': if (c.busy || c.recording || c.monitor.id) fail(409, 'Camera is busy'); c.busy = true; later(() => { c.busy = false; addCapture(p, 'jpg'); }); break;
-      case 'record': if (c.busy || c.recording || c.monitor.id) fail(409, 'Camera is busy'); c.recording = true; c.selected = b.id; break;
-      case 'stop': if (c.recording) addCapture(p, 'mp4'); c.recording = c.busy = false; c.selected = null; break;
-      case 'torch': c.torch = b.enabled ? b.id : null; break;
-      case 'live/start': c.live = b.id; break;
-      case 'live/stop': c.live = null; break;
-      case 'monitor/start': c.monitor.id = c.live = b.id; break;
-      case 'monitor/stop': c.monitor.id = null; c.monitor.recording = false; break;
-      case 'microphone/start': Object.assign(c.mic, {running: true, recording: !!b.record, startedAt: Date.now()}); break;
-      case 'microphone/stop': if (c.mic.recording) addCapture(p, 'wav'); c.mic.running = c.mic.recording = false; break;
-      case 'announce': if (!b.text?.trim() || b.text.length > 500) fail(400, 'Enter a message of up to 500 characters'); break;
-      case 'settings': { const {id, ...settings} = b; Object.assign(c.settings[id], settings); return send(res, {saved: true}); }
-      case 'storage': if (!Number.isInteger(b.quotaMb) || b.quotaMb < 128 || b.quotaMb > 102400) fail(400, 'Storage must be between 128 and 102400 MB'); c.quotaMb = b.quotaMb; return send(res, {saved: true});
-    }
-    send(res, F.cameraJson(p));
-  }
-  function aiRoute(p, s, method, b, req, res) {
-    const a = p.ai, action = s.join('/');
-    if (method === 'GET' && !action) return send(res, F.aiJson(p));
-    if (method === 'GET' && action === 'routines') return send(res, F.routinesJson(p));
-    if (method === 'GET' && action === 'briefs') return send(res, p.briefs);
-    if (method === 'DELETE' && s[0] === 'briefs') { p.briefs = s[1] ? p.briefs.filter(x => x.id !== s[1]) : []; return send(res, ok); }
-    if (method === 'DELETE' && s.length === 2) {
-      if (s[0] === 'routines') p.routines = p.routines.filter(x => x.id !== s[1]);
-      else if (s[0] === 'providers') { a.providers = a.providers.filter(x => x.id !== s[1]); if (a.fallback.startsWith(s[1] + '/')) a.fallback = ''; }
-      else if (s[0] === 'files') { a.files = a.files.filter(x => x.file !== s[1]); if (a.localModel === s[1]) a.localModel = null; }
-      else return false;
-      return send(res, ok);
-    }
-    if (method !== 'POST') return false;
-    if (action === 'chat') {
-      if (!a.enabled) fail(409, 'Turn on AI first');
-      const model = need(F.aiModels(p).find(x => x.id === b.model), 'No such model');
-      res.writeHead(200, {'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', 'X-Homedroid-Where': model.local ? 'local' : 'cloud', 'X-Homedroid-Model': model.name, 'X-Homedroid-Note': 'Simulated response for visual testing'});
-      const words = 'This is a simulated reply from your Homedroid demo. **Your server is online.** You can manage services in Modules, browse Files, or check the Cluster for other phones. No message was sent to a cloud service.'.split(' ');
-      let i = 0;
-      const tick = () => { if (res.destroyed) return; if (i === words.length) return res.end('data: [DONE]\n\n'); res.write('data: ' + JSON.stringify({choices: [{delta: {content: words[i++] + ' '}}]}) + '\n\n'); later(tick, 35); }; tick(); return;
-    }
-    if (action === 'settings') {
-      if (b.localModel && !a.files.some(x => x.file === b.localModel)) fail(400, 'Download that model first');
-      if ('contextSize' in b && (b.contextSize < 512 || b.contextSize > 32768)) fail(400, 'Context must be 512–32768 tokens');
-      for (const k of ['localModel', 'contextSize', 'threads', 'device', 'modelsDir', 'fallback']) if (k in b) a[k] = b[k];
-      a.loadingUntil = Date.now() + delayMs; return send(res, ok);
-    }
-    if (action === 'key') { a.key = 'hd-' + F.hex(40); return send(res, ok); }
-    if (action === 'providers') {
-      if (!['openai', 'gemini', 'compatible'].includes(b.type)) fail(400, 'Pick a service type');
-      if (b.type !== 'compatible' && !b.apiKey) fail(400, 'Paste an API key');
-      const provider = {id: b.id || F.hex(8), type: b.type, name: b.name || (b.type === 'gemini' ? 'Google Gemini' : 'OpenAI'), baseUrl: b.baseUrl || 'https://api.openai.com/v1', hasKey: !!b.apiKey, models: ['demo-model']};
-      a.providers = a.providers.filter(x => x.id !== provider.id).concat(provider); return send(res, provider);
-    }
-    if (s[0] === 'providers' && s[2] === 'refresh') return send(res, need(a.providers.find(x => x.id === s[1])));
-    if (action === 'download') {
-      if (a.download?.state === 'running') fail(409, 'Another model is downloading');
-      const entry = F.AI_CATALOG.find(x => x.id === b.id);
-      const file = entry?.file || String(b.url || '').split('/').pop().split('?')[0];
-      if (!entry && (!String(b.url).startsWith('https://') || !/^[\w.-]+\.gguf$/.test(file))) fail(400, 'Paste an https:// link to a .gguf file');
-      if (a.files.some(x => x.file === file)) fail(409, 'Model already downloaded');
-      const d = a.download = {name: entry?.name || file, file, state: 'running', done: 0, total: entry?.bytes || 100000000, error: null};
-      const tick = () => { if (d.state !== 'running') return; d.done = Math.min(d.total, d.done + Math.ceil(d.total / 5)); if (d.done === d.total) { d.state = 'done'; a.files.push({file, bytes: d.total}); } else later(tick); }; later(tick);
-      return send(res, d);
-    }
-    if (action === 'download/cancel') { if (a.download) a.download.state = 'cancelled'; return send(res, ok); }
-    if (action === 'runtime/install' || action === 'runtime/upload') return send(res, job(p, 'Installing llama.cpp', () => { a.runtimeInstalled = true; a.runtimeOutdated = false; }));
-    if (action === 'benchmark') {
-      const result = job(p, 'Benchmarking AI', () => { a.benchmarking = false; a.benchmark = {model: a.localModel, bytes: 1117320736, at: Date.now(), cpu: {pp: 61, tg: 12}, gpu: {pp: 142, tg: 17, name: 'Demo GPU', device: 'Vulkan0'}}; });
-      a.benchmarking = true; return send(res, result);
-    }
-    if (action === 'speak') { p.lastSpoken = b.text; return send(res, ok); }
-    if (action === 'routines') {
-      if (!b.name?.trim()) fail(400, 'Enter a name');
-      const checked = F.briefingOptions(b.options); if (checked.error) fail(400, checked.error);
-      const routine = {...b, options: checked.options, id: b.id || F.hex(8)};
-      p.routines = p.routines.filter(x => x.id !== routine.id).concat(routine); return send(res, routine);
-    }
-    if (action === 'routines/place') { if (!b.name?.trim()) fail(400, 'Enter a place'); return send(res, {place: b.name + ' (demo result)', lat: 51.50853, lon: -0.12574}); }
-    if (action === 'routines/settings') {
-      for (const k of ['email', 'ntfy', 'telegram']) if (b[k]) {
-        const {password, token, ...safe} = b[k]; Object.assign(p.routineSettings[k], safe);
-        if (password) p.routineSettings[k].hasPassword = true;
-        if (token) p.routineSettings[k].hasToken = true;
-      }
-      return send(res, ok);
-    }
-    if (s[0] === 'routines' && s[2] === 'run') {
-      const r = need(p.routines.find(x => x.id === s[1])); if (p.routineRunning) fail(409, 'A routine is running');
-      p.routineRunning = r.id;
-      later(() => { p.routineRunning = null; r.lastRun = Date.now(); r.lastError = null; p.briefs.unshift({id: F.hex(8), routine: r.id, name: r.name, time: Date.now(), seconds: 2, model: r.model, where: 'local', text: '**Demo brief:** Your phone is online. Check Modules for services that need attention.', delivery: {}}); });
-      return send(res, ok);
-    }
-    return false;
-  }
-  function networkRoute(p, s, method, b, res) {
-    const n = p.network, action = s.join('/');
-    if (method === 'GET' && action === 'enabled') return send(res, {enabled: n.enabled});
-    if (method === 'GET' && !action) {
-      if (n.serverUntil < Date.now() && n.jobs.server) n.jobs.server.running = false;
-      return send(res, F.networkJson(p));
-    }
-    if (!n.enabled) fail(409, 'Turn on Network tools in Modules first');
-    if (method !== 'POST') return false;
-    if (action === 'discover') {
-      n.discovery.running = true; n.discovery.started = Date.now();
-      later(() => { if (!n.discovery.running) return; n.discovery.running = false; n.discovery.devices = [
-        {ip: '192.168.1.1', name: 'Home router', sources: ['ssdp', 'tcp'], ports: [80, 443], lastSeen: Date.now()},
-        {ip: '192.168.1.10', name: 'Living room NAS', sources: ['mdns', 'tcp'], ports: [22, 443, 5000], lastSeen: Date.now()},
-        {ip: '192.168.1.40', name: 'Gaming PC', sources: ['tcp'], ports: [3389], lastSeen: Date.now() - 86400000}]; }); return send(res, ok);
-    }
-    if (action === 'discover/cancel') { n.discovery.running = false; return send(res, ok); }
-    if (action === 'server') { n.serverUntil = Date.now() + 15000; n.jobs.server = {kind: 'server', running: !!b.enabled, cancelled: false, output: b.enabled ? 'Server listening on 5201\nWaiting for a demo client…' : 'Server stopped', error: null}; return send(res, ok); }
-    if (s[0] === 'cancel') { const j = need(n.jobs[s[1]]); j.running = false; j.cancelled = true; return send(res, ok); }
-    if (s[0] === 'run' && ['ping', 'tcp', 'traceroute', 'dns', 'scan', 'http', 'whois', 'iperf', 'speed'].includes(s[1])) {
-      const kind = s[1]; if (n.jobs[kind]?.running) fail(409, 'Tool is already running');
-      if (kind !== 'speed' && !String(b.host || b.url || '').trim()) fail(400, 'Enter a host or URL');
-      const j = n.jobs[kind] = {kind, running: true, cancelled: false, output: `Starting ${kind} (simulated)\n`, error: null, tcpFallback: false, result: null};
-      later(() => {
-        if (j.cancelled) return; j.running = false;
-        const outputs = {ping: '4 packets transmitted, 4 received, 0% packet loss\nrtt min/avg/max = 1.2/2.1/3.4 ms', tcp: 'Connected to port ' + (b.port || 443) + ' in 2.4 ms', traceroute: '1 192.168.1.1  1.4 ms\n2 10.10.0.1  5.2 ms\n3 destination  12.1 ms', dns: 'example.com. 300 IN A 93.184.215.14', scan: '22/tcp open ssh\n80/tcp open http\n443/tcp open https', http: 'HTTP/2 200\nserver: demo\ncontent-type: text/html', whois: 'Domain Name: EXAMPLE.COM\nRegistry: IANA (simulated)', iperf: '[SUM] sender 412 Mbits/sec\n[SUM] receiver 398 Mbits/sec', speed: 'Download 92.4 Mbps; upload 24.8 Mbps; connection latency 12 ms'};
-        j.output += outputs[kind];
-        if (kind === 'http') j.result = {Status: 200, DNS: .004, Connect: .012, TLS: .024, FirstByte: .055, Total: .082, certExpiry: '2027-05-01'};
-        if (kind === 'iperf') j.result = {sentMbps: 412, receivedMbps: 398};
-        if (kind === 'ping' && b.host === 'denied') { j.error = 'Operation not permitted'; j.tcpFallback = true; j.output = 'This phone does not allow ping from apps.'; }
-      }); return send(res, ok);
     }
     return false;
   }
@@ -740,15 +584,12 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
       return send(res, {notice: F.loginNotice(a.def.id, false)}, 200, {'Cache-Control': 'no-store'});
     }
     if (method === 'POST' && s[0] === 'modules' && s.length === 3) return send(res, moduleAction(p, s[1], s[2], b));
-    if (s[0] === 'services' && s.length === 3 && s[1] === 'solver' && s[2] === 'logs' && method === 'GET') {
-      return send(res, {name: 'solver', lines: p.solverEnabled ? ['04:12:01 Listening on 127.0.0.1:8191', '04:12:09 GET example.org (up to 60s)', '04:12:09   page: challenge', '04:12:13   page: clear', '04:12:13   page ready, 2 cookies (cf_clearance included)', '04:12:13 example.org: answered in 4120 ms'] : []});
-    }
     if (s[0] === 'services' && s.length === 3) {
       if (method === 'GET' && s[2] === 'logs') return send(res, need(F.logs(p, s[1]), 'Service is not running'));
       if (method === 'POST' && s[2] === 'restart') { need(F.daemon(p, s[1]), 'Service is not running'); F.bump(p, s[1], true); return send(res, ok); }
     }
     // Console pages: databases, documents, domains, logs, DDNS, firewall, MCP, deployment settings and hooks, MacroPads, desktop.
-    if (['db', 'docs', 'domains', 'ddns', 'firewall', 'port-forwards', 'mcp', 'macropads', 'desktop', 'mail', 'repeater'].includes(s[0]) || (s[0] === 'deploys' && s.length >= 3 && ['settings', 'token', 'upload', 'pipeline', 'runs'].includes(s[2]))) {
+    if (['db', 'docs', 'ddns', 'firewall', 'port-forwards', 'macropads', 'desktop', 'mail', 'repeater'].includes(s[0]) || (s[0] === 'deploys' && s.length >= 3 && ['settings', 'token', 'upload', 'pipeline', 'runs'].includes(s[2]))) {
       const handled = await X.route(extras, p, s, method, b, raw, url, res, send, {later, stepMs: jobStepMs});
       if (handled !== false) return;
     }
@@ -756,10 +597,10 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
       if (method === 'POST' && s.length === 1) {
         const upload = b.source === 'upload';
         if (!b.name?.trim() || (!upload && !b.repo) || !(b.port >= 1024 && b.port <= 65535)) fail(400, upload ? 'Enter a name and port' : 'Enter a name, repository URL and port');
-        if (p.deploys.some(x => x.port === b.port || x.balanced?.port === b.port)) fail(400, `port ${b.port} is already used`);
+        if (p.deploys.some(x => x.port === b.port)) fail(400, `port ${b.port} is already used`);
         if (p.job.running) fail(409, 'Another job is running');
         const d = {...b, id: b.name.toLowerCase().replace(/[^\w-]/g, '-'), repo: upload ? '' : b.repo, source: b.source || 'git', branch: b.branch || 'main', env: b.env || {}, commit: null, detected: b.runtime === 'auto' ? 'node' : b.runtime, error: null,
-          token: 'hd_' + F.hex(40), webhookSecret: upload ? '' : 'whsec_' + F.hex(40), balanced: b.balanced || null, pipeline: b.pipeline || []};
+          token: 'hd_' + F.hex(40), webhookSecret: upload ? '' : 'whsec_' + F.hex(40), pipeline: b.pipeline || []};
         if (p.deploys.some(x => x.id === d.id)) fail(400, `a deployment called ${d.id} already exists`); p.deploys.push(d);
         const created = {...F.deployJson(p, d), token: d.token, webhookSecret: d.webhookSecret};
         if (!upload) job(p, `Deploying ${d.name}`, () => { d.commit = F.hex(40); });
@@ -772,14 +613,9 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
       if (method === 'POST' && s[2] === 'redeploy') { const d = need(p.deploys.find(x => x.id === s[1])); return send(res, job(p, `Deploying ${d.name}`, () => { d.commit = F.hex(40); d.error = null; F.bump(p, 'deploy-' + d.id); })); }
       if (method === 'DELETE' && s.length === 2) { need(p.deploys.find(x => x.id === s[1])); p.deploys = p.deploys.filter(x => x.id !== s[1]); return send(res, ok); }
     }
-    if (s[0] === 'ssh' && s.length === 2 && ['keys', 'sessions', 'history'].includes(s[1])) {
-      const key = s[1];
-      if (method === 'GET') return send(res, p.ssh[key]);
-      if (method === 'DELETE') { p.ssh[key] = key === 'keys' ? p.ssh.keys.filter(k => k.fingerprint !== url.searchParams.get('fingerprint')) : key === 'history' ? {phone: [], alpine: []} : []; return send(res, ok); }
-      if (method === 'POST' && key === 'keys') {
-        if (!/^ssh-(ed25519|rsa)\s+\S+/.test(b.key || '')) fail(400, 'Paste an SSH public key');
-        const entry = {type: b.key.split(' ')[0], name: b.name || '', fingerprint: 'SHA256:' + crypto.createHash('sha256').update(b.key).digest('base64')}; p.ssh.keys.push(entry); return send(res, {fingerprint: entry.fingerprint, name: entry.name}, 201);
-      }
+    if (s[0] === 'terminal' && s.length === 2 && ['sessions', 'history'].includes(s[1])) {
+      if (method === 'GET') return send(res, p.terminal[s[1]]);
+      if (method === 'DELETE') { p.terminal[s[1]] = s[1] === 'history' ? {phone: [], alpine: []} : []; return send(res, ok); }
     }
     if (s[0] === 'tailscale' && method === 'POST') {
       if (s.length === 1) {
@@ -832,68 +668,6 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
       return unknown(req, res);
     }
     if (s[0] === 'backups') return send(res, B.handle(p, method, s, b, {fail, job, query: url.searchParams}));
-    if (s[0] === 'battery-guard') {
-      // Errors carry the same codes as BatteryGuard.kt, so the page can show them in its own language.
-      const g = p.batteryGuard, urlOk = u => u.length <= 2000 && /^https?:\/\/[^\s\/?#]+\S*$/i.test(u);
-      const bad = (status, slug, error) => { throw Object.assign(new Error(error), {code: status, slug}); };
-      if (method === 'GET' && s.length === 1) return send(res, F.batteryGuardJson(p));
-      if (method === 'POST' && s.length === 1) {
-        const low = 'low' in b ? b.low : g.low, high = 'high' in b ? b.high : g.high, m = 'method' in b ? String(b.method).toUpperCase() : g.method;
-        if (!Number.isInteger(low) || low < 5 || low > 90) bad(400, 'low_range', 'Start charging between 5% and 90%');
-        if (!Number.isInteger(high) || high < 20 || high > 100) bad(400, 'high_range', 'Stop charging between 20% and 100%');
-        if (high - low < 10) bad(400, 'gap', 'Leave at least 10% between the two levels, so the plug isn\'t switched every few minutes');
-        if (!['GET', 'POST'].includes(m)) bad(400, 'method', 'The request method must be GET or POST');
-        const control = 'control' in b ? b.control : g.control;
-        if (!['plug', 'root'].includes(control)) bad(400, 'control', 'Choose "plug" or "root" as the charging control');
-        if (control === 'root' && g.control !== 'root' && !(p.root.enabled && p.root.granted)) bad(400, 'no_root', 'Turn on root features and grant root access first');
-        const urls = {};
-        for (const [k, what] of [['onUrl', 'on'], ['offUrl', 'off']]) {
-          urls[k] = k in b && b[k] !== null ? String(b[k]).trim() : g[k];
-          if (urls[k] && !urlOk(urls[k])) bad(400, what + '_url', `The "${what}" address should be a web address, like http://192.168.1.50/relay/0?turn=${what}`);
-        }
-        Object.assign(g, {low, high, method: m, control, ...urls, last: null}); if (control !== 'root' || ('enabled' in b && !b.enabled)) g.stopped = false; if ('enabled' in b) g.enabled = !!b.enabled;
-        return send(res, F.batteryGuardJson(p));
-      }
-      if (method === 'POST' && s[1] === 'test' && s.length === 2) {
-        if (!['on', 'off'].includes(b.action)) bad(400, 'action', 'Test "on" or "off"');
-        if (g.control === 'root') bad(409, 'control', 'The charging control is root, not a smart plug');
-        const url = b.action === 'on' ? g.onUrl : g.offUrl;
-        if (!url) bad(409, `no_${b.action}_url`, `Save the "${b.action}" address first`);
-        // The demo plug answers. Stand-ins for the failures: a host on .invalid can't be reached, and a path
-        // with /redirect or /denied answers 302 or 401. No result ever quotes the address.
-        const outcome = /\.invalid([:\/]|$)/i.test(url) ? {ok: false, code: 'unreachable', status: 0, text: 'Couldn\'t reach the plug'}
-          : /\/redirect/.test(url) ? {ok: false, code: 'redirect', status: 302, text: 'The plug answered with a redirect (HTTP 302), which is not followed'}
-          : /\/denied/.test(url) ? {ok: false, code: 'refused', status: 401, text: 'The plug answered HTTP 401, so it did not switch'}
-          : {ok: true, code: 'answered', status: 200};
-        g.last = {action: b.action, time: Math.floor(Date.now() / 1000), ok: outcome.ok, code: outcome.code, status: outcome.status};
-        if (outcome.ok) p.charging = b.action === 'on';
-        return outcome.ok ? send(res, F.batteryGuardJson(p)) : send(res, {...F.batteryGuardJson(p), error: outcome.text, code: outcome.code}, 502);
-      }
-      bad(404, 'not_found', 'No such battery guard endpoint');
-    }
-    if (s[0] === 'ir') {
-      // Mirrors IrBlaster.kt / IrCore.kt: status is always served, transmitting needs the module on and an emitter.
-      if (method === 'GET' && s.length === 1) return send(res, F.irJson(p));
-      if (method === 'POST' && s[1] === 'transmit' && s.length === 2) {
-        if (!p.ir.enabled) fail(409, 'Turn on the IR blaster in Modules first');
-        if (!p.ir.available) fail(409, 'This phone has no IR emitter');
-        const signal = F.irParse(b, p.ir.ranges);
-        if (signal.error) fail(400, signal.error);
-        p.ir.sent.push({frequency: signal.frequency, values: signal.pattern.length, time: Date.now()});
-        return send(res, {ok: true, frequency: signal.frequency, values: signal.pattern.length, durationUs: signal.pattern.reduce((a, c) => a + c, 0)});
-      }
-      fail(404, 'No such endpoint');
-    }
-    if (s[0] === 'wol') {
-      if (!p.wolEnabled) fail(409, 'Enable Wake on LAN first');
-      if (method === 'GET' && s.length === 1) return send(res, F.wolJson(p));
-      if (method === 'POST' && s[1] === 'devices') {
-        if (!b.name?.trim() || !/^([\da-f]{2}[:-]){5}[\da-f]{2}$/i.test(b.mac || '')) fail(400, 'Enter a name and a valid MAC address');
-        const d = {...b, id: b.id || F.hex(12)}; p.wol = p.wol.filter(x => x.id !== d.id).concat(d); return send(res, d);
-      }
-      if (method === 'DELETE' && s[1] === 'devices' && s.length === 3) { p.wol = p.wol.filter(x => x.id !== s[2]); return send(res, ok); }
-      if (method === 'POST' && s[1] === 'wake') { if (b.id) need(p.wol.find(x => x.id === b.id)); return send(res, {sent: ['192.168.1.255']}); }
-    }
     if (s[0] === 'update' && method === 'POST' && s[1] === 'settings') {
       // Mirrors Dashboard.saveUpdateSettings and AutoUpdateCore.apply: validate everything, then apply.
       for (const k of ['silentInstall', 'autoUpdate']) if (k in b && typeof b[k] !== 'boolean') fail(400, 'Invalid update preference');
@@ -925,9 +699,6 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
       }); return send(res, ok);
     }
     if (s[0] === 'files' && filesRoute(p, s.slice(1), method, b, raw, req, res, url) !== false) return;
-    if (s[0] === 'camera' && await cameraRoute(p, s.slice(1), method, b, req, res, url) !== false) return;
-    if (s[0] === 'ai' && aiRoute(p, s.slice(1), method, b, req, res) !== false) return;
-    if (s[0] === 'network' && networkRoute(p, s.slice(1), method, b, res) !== false) return;
     if (action === 'terminal' && method === 'GET') return send(res, {error: 'WebSocket upgrade required'}, 426);
     unknown(req, res);
   }
@@ -944,7 +715,7 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
     const url = new URL(req.url, 'http://localhost');
     const match = /^\/api\/(?:nodes\/([^/]+)\/)?terminal$/.exec(url.pathname);
     let p = match?.[1] ? phones().find(x => x.id === decodeURIComponent(match[1])) : cluster.self;
-    if (!match || !authorized(req) || !p?.online || !p.core.ssh) { socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n'); return; }
+    if (!match || !authorized(req) || !p?.online || !p.online) { socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n'); return; }
     const accept = crypto.createHash('sha1').update(req.headers['sec-websocket-key'] + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
     socket.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ' + accept + '\r\n\r\n');
     const frame = (data, op = 2) => { data = Buffer.from(data); const h = Buffer.alloc(data.length < 126 ? 2 : 4); h[0] = 0x80 | op; h[1] = data.length < 126 ? data.length : 126; if (h.length === 4) h.writeUInt16BE(data.length, 2); if (!socket.destroyed) socket.write(Buffer.concat([h, data])); };
@@ -967,7 +738,7 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
             frame('\r\n'); const cmd = line.trim(); line = '';
             if (cmd === 'exit') { frame(Buffer.from([3, 232]), 8); socket.end(); return; }
             if (cmd === 'clear') frame('\x1b[2J\x1b[H');
-            else if (cmd) { const out = {help: 'help  whoami  uptime  ls  clear  exit', whoami: 'u0_a312', uptime: 'up ' + Math.floor((Date.now() - p.bootAt) / 3600000) + ' hours', ls: 'www  backups  todo.md  server.log'}[cmd] || 'Demo only: no command was executed.'; frame(out + '\r\n'); p.ssh.history.phone.unshift({time: Math.floor(Date.now() / 1000), command: cmd}); }
+            else if (cmd) { const out = {help: 'help  whoami  uptime  ls  clear  exit', whoami: 'u0_a312', uptime: 'up ' + Math.floor((Date.now() - p.bootAt) / 3600000) + ' hours', ls: 'www  backups  todo.md  server.log'}[cmd] || 'Demo only: no command was executed.'; frame(out + '\r\n'); p.terminal.history.phone.unshift({time: Math.floor(Date.now() / 1000), command: cmd}); }
             frame('$ ');
           } else if (ch === '\x7f') { if (line) { line = line.slice(0, -1); frame('\b \b'); } }
           else if (ch >= ' ') { line += ch; frame(ch); }

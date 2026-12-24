@@ -83,7 +83,7 @@ test('page titles, navigation and section blurbs in the static markup all have r
   for (const m of body.matchAll(/class="sub"[^>]*>([^<>]{10,300})</g)) texts.add(m[1].replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim());
   const missing = [...texts].filter(s => /[A-Za-z]{3}/.test(s) && !base.DASH.has(s));
   // Technical names and placeholders that stay as they are.
-  const keep = new Set(['Homedroid', 'MCP', 'Tailscale', 'IPCam', 'Direct Share', 'Wake on LAN', 'Alpine', 'Shell', 'Ping', 'Whois', 'CPU', 'GPU', 'Hex']);
+  const keep = new Set(['Homedroid', 'MCP', 'Tailscale', 'IPCam', 'Direct Share', 'Alpine', 'Shell', 'Ping', 'Whois', 'CPU', 'GPU', 'Hex']);
   const real = missing.filter(s => !keep.has(s) && !/^[\w.:/@-]+$/.test(s));
   assert.ok(real.length < 40, `static copy without a row (${real.length}): ${real.slice(0, 25).join(' | ')}`);
 });
@@ -125,9 +125,8 @@ test('the render templates for user data carry translate="no"', () => {
   assert.ok(html.includes('id="fCrumbs" translate="no"')); // breadcrumbs
   has('<option translate="no" value="${esc(m.id)}">${esc(nodeLabel'); // phone selector
   has('translate="no">${esc(localized?.name || x.name)}</div>'); // module card name
-  has('translate="no">${esc(d.name)}</div>'); // deployment card
+  has('<td translate="no">${esc(d.name)}</td>'); // network device list
   has('translate="no">${esc(x.name)}</a>'); // deployment list
-  has('title="${esc(d.host)}" translate="no">${esc(d.host)}</div>'); // domain list
   assert.ok((script.match(/translate="no"/g) || []).length >= 60);
 });
 

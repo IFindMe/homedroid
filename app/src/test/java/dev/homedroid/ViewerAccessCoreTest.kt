@@ -37,10 +37,10 @@ class ViewerAccessCoreTest {
             "modules/jellyfin/export", "modules/minecraft/server", "modules/minecraft/versions", "services/web/logs", "services/web/restart",
             "server/restart", "terminal", "files", "files/storage/a.txt", "ssh/keys", "ssh/sessions", "tailscale", "tailscale/login",
             "ai", "ai/keys", "ai/routines", "mcp", "mcp/token", "mcp/settings", "db", "docs", "mail", "mail/accounts", "domains", "ddns",
-            "firewall", "network", "wol", "battery-guard", "repeater", "camera", "cluster", "cluster/pair", "cluster/leave",
+            "firewall", "network", "repeater", "camera", "cluster", "cluster/pair", "cluster/leave",
             "nodes/abc/status", "nodes/abc/terminal", "nodes/abc/files", "deploys/x/config", "deploys/x/deploy", "diagnostics",
             "ui/prefs", "desktop/computers", "macropads", "login", "unknown", "",
-            "ir", "ir/transmit", "ir/settings", "modules/ir/enable", "modules/ir/disable", "modules/tailscale/disable",
+            "modules/tailscale/disable",
         )
         paths.forEach { p ->
             assertFalse("GET $p", ok("GET", "/api/$p"))

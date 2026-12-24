@@ -13,7 +13,7 @@ import java.util.concurrent.TimeoutException
 
 /**
  * What deployments do beyond building: uploaded archives, pipelines, rolling out to the other
- * phones in the cluster, and the load balancer in front of them. Runs on the job queue of
+ * phones in the cluster. Runs on the job queue of
  * [ServerService], except [saveArtifact] which runs in the request.
  */
 class DeployOps(private val ctx: Context, private val paths: Paths) {
@@ -165,7 +165,7 @@ class DeployOps(private val ctx: Context, private val paths: Paths) {
                     cluster.peerJson(p, "POST", "/api/deploys/${d.id}/redeploy?wait=1", JSONObject(), readTimeoutMs = WAIT_MS.toInt())
                 }
                 if (status != 200) throw IOException(res.optString("error", "answered $status"))
-                if (!healthy(p.address, d.port, d.balance?.healthUri ?: "/")) throw IOException("it doesn't answer on port ${d.port}")
+                if (!healthy(p.address, d.port, "/")) throw IOException("it doesn't answer on port ${d.port}")
                 Jobs.line("${p.name} serves ${d.name}")
             } catch (e: Exception) {
                 return "rollout stopped at ${p.name}: ${e.message ?: e.javaClass.simpleName}"
@@ -189,53 +189,6 @@ class DeployOps(private val ctx: Context, private val paths: Paths) {
             Thread.sleep(2000)
         }
         return false
-    }
-
-    // --- load balancing -----------------------------------------------------------------
-
-    /**
-     * Rewrites the Caddy snippet for balanced deployments, with this phone and every other
-     * phone that has the deployment as upstreams, and restarts Caddy if it changed. Caddy's
-     * health checks take phones that stop answering out of rotation in between.
-     */
-    fun refreshBalancer() = synchronized(LOCK) {
-        val balanced = deploys.all().filter { it.balance != null }
-        val file = File(paths.caddyDir, Balancer.SNIPPET)
-        if (balanced.isEmpty() && !file.exists()) return
-        val others = peerDeploys()
-        val sites = balanced.map { d ->
-            Balancer.Site(d.id, d.balance!!, Balancer.upstreams(d.port, others.mapNotNull { (host, list) ->
-                list.firstOrNull { it.optString("id") == d.id }?.let { host to it.optInt("port") }
-            }))
-        }
-        val text = Balancer.snippet(sites)
-        var changed = false
-        if (!file.isFile || file.readText() != text) {
-            paths.caddyDir.mkdirs()
-            val tmp = File(file.path + ".tmp")
-            tmp.writeText(text)
-            changed = tmp.renameTo(file)
-        }
-        if (balanced.isNotEmpty() && paths.caddyfile.isFile) {
-            Balancer.withImport(paths.caddyfile.readText())?.let { paths.caddyfile.writeText(it); changed = true }
-        }
-        if (changed) ServerService.supervisor?.daemons?.firstOrNull { it.spec.name == "caddy" }?.restart()
-    }
-
-    /** Each reachable phone's address and its deployments. */
-    private fun peerDeploys(): List<Pair<String, List<JSONObject>>> {
-        val cluster = Cluster.instance ?: return emptyList()
-        return cluster.state.peers().filter { it.address.isNotEmpty() }.mapNotNull { p ->
-            try {
-                PeerHttp.request(cluster.identity, p.address, p.port, p.fingerprint, "GET", "/api/deploys", readTimeoutMs = 6000).use { res ->
-                    if (res.status != 200) return@mapNotNull null
-                    val arr = JSONArray(res.text())
-                    p.address to (0 until arr.length()).mapNotNull(arr::optJSONObject)
-                }
-            } catch (_: Exception) {
-                null
-            }
-        }
     }
 
     companion object {
@@ -285,7 +238,6 @@ class DeployApi(private val ctx: Context, private val paths: Paths) {
                 val next = try { deploys.update(id, r.json()) } catch (e: IllegalArgumentException) {
                     return Response.error(400, e.message ?: "invalid settings")
                 }
-                background { ops.refreshBalancer() }
                 Response.json(next.toJson(null))
             }
             r.method == "POST" && action == "pipeline" && rest.isEmpty() -> {
@@ -364,7 +316,7 @@ class DeployApi(private val ctx: Context, private val paths: Paths) {
         return Response.json(JSONObject().put("ok", true).put("commit", deploys.state(d, alpine).commit ?: JSONObject.NULL))
     }
 
-    private fun background(block: () -> Unit) = Thread({ runCatching(block) }, "deploy-balancer").apply { isDaemon = true; start() }
+    private fun background(block: () -> Unit) = Thread({ runCatching(block) }, "deploy-background").apply { isDaemon = true; start() }
 
     companion object {
         val ACTIONS = setOf("redeploy", "upload", "token", "settings", "pipeline", "runs", "replica")

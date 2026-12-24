@@ -368,8 +368,8 @@
 <article class="feature">
 <span class="eyebrow">03 / HOME & NETWORK</span>
 <h3>Keep an eye on the house</h3>
-<p>Run Home Assistant and an Eclipse Mosquitto MQTT broker, use IPCam for live video and motion recordings, send Wake on LAN packets, send infrared codes from a phone that has an IR emitter, and diagnose connections with DNS, ping and port scans.</p>
-<span class="feature-meta">Home Assistant · Mosquitto · IPCam · Wake on LAN · IR blaster</span>
+<p>Run Home Assistant and an Eclipse Mosquitto MQTT broker, use IPCam for live video and motion recordings, and diagnose connections with DNS, ping and port scans.</p>
+<span class="feature-meta">Home Assistant · Mosquitto · IPCam</span>
 </article>
 <article class="feature">
 <span class="eyebrow">04 / REMOTE ACCESS</span>
@@ -410,7 +410,7 @@
 <article class="feature">
 <span class="eyebrow">10 / VERSION 2.0</span>
 <h3>What’s new in 2.0</h3>
-<p>Optional root features (off by default): keep-alive, ports 80 and 53, repeater routing without a proxy, USB disks, CPU profile, scheduled reboot, an experimental chroot mode and root charge control for Battery guard. Homedroid never roots a phone.</p>
+<p>Optional root features (off by default): keep-alive, ports 80 and 53, repeater routing without a proxy, USB disks, CPU profile, scheduled reboot, an experimental chroot mode. Homedroid never roots a phone.</p>
 <p>Scheduled module backups to a folder or USB drive with restore, port forwarding to devices on your network, optional automatic updates for the app (Android 12+) and for modules in a daily window, and a module start order.</p>
 <p>Morning Briefing options, storage tiles in Dock mode, a login server for Headscale, and a fix for the Wi-Fi repeater’s Wi-Fi Direct group. A fix for the 32-bit clock problem is included but not yet confirmed on a 32-bit phone.</p>
 <span class="feature-meta">Backups · root (opt-in) · port forwarding · updates</span>
@@ -469,22 +469,10 @@
 <td>Grows with traffic to your sites.</td>
 </tr>
 <tr>
-<th scope="row">Cloudflare Tunnel</th>
-<td>30–60 MB</td>
-<td><span class="cpu low">low</span></td>
-<td>Grows with the traffic it carries.</td>
-</tr>
-<tr>
 <th scope="row">Tailscale</th>
 <td>40–80 MB</td>
 <td><span class="cpu medium">medium</span></td>
 <td>Encrypts traffic in software, so large transfers keep a core busy.</td>
-</tr>
-<tr>
-<th scope="row">IPCam</th>
-<td>50–120 MB</td>
-<td><span class="cpu medium">medium</span></td>
-<td>Only while streaming or recording. Uses more battery and warms the phone.</td>
 </tr>
 <tr>
 <th scope="row">Local AI (llama.cpp)</th>
@@ -493,34 +481,13 @@
 <td>Every core while it answers, nothing in between. A 1.5B model needs about 1.5 GB in all, a 3B model about 2.5 GB.</td>
 </tr>
 <tr>
-<th scope="row">Wake on LAN</th>
-<td>under 1 MB</td>
-<td><span class="cpu low">low</span></td>
-<td>Runs only while sending a wake-up packet.</td>
-</tr>
+
 <tr>
-<th scope="row">IR blaster</th>
-<td>under 1 MB</td>
-<td><span class="cpu low">low</span></td>
-<td>Runs only while sending an infrared signal.</td>
-</tr>
-<tr>
-<th scope="row">Battery guard</th>
-<td>under 1 MB</td>
-<td><span class="cpu low">low</span></td>
-<td>Checks the battery once a minute and sends one request when the plug has to switch.</td>
-</tr>
 <tr>
 <th scope="row">Wi-Fi repeater</th>
 <td>10–30 MB</td>
 <td><span class="cpu medium">medium</span></td>
 <td>Grows with the traffic of the devices on its network.</td>
-</tr>
-<tr>
-<th scope="row">Network tools</th>
-<td>about 5 MB</td>
-<td><span class="cpu low">low</span></td>
-<td>Scans and speed tests run only when you start them.</td>
 </tr>
 <tr>
 <th scope="row">Jellyfin</th>
@@ -551,12 +518,6 @@
 <td>150–200 MB</td>
 <td><span class="cpu low">low</span></td>
 <td>Busy for a few seconds during each search.</td>
-</tr>
-<tr>
-<th scope="row">Cloudflare solver</th>
-<td>20–40 MB idle, 100–250 MB while checking</td>
-<td><span class="cpu medium">medium</span></td>
-<td>Opens a page in this phone's WebView only while Prowlarr needs a Cloudflare check passed.</td>
 </tr>
 <tr>
 <th scope="row">Radarr</th>
@@ -782,7 +743,6 @@
 <div class="gallery" data-gallery>
 <div class="tablist" aria-label="Network &amp; access pages" hidden>
 <button type="button" data-tab="network" aria-controls="panel-network">Network</button>
-<button type="button" data-tab="wol" aria-controls="panel-wol">Wake on LAN</button>
 <button type="button" data-tab="domains" aria-controls="panel-domains">Domains</button>
 <button type="button" data-tab="request-logs" aria-controls="panel-request-logs">Request logs</button>
 <button type="button" data-tab="ddns" aria-controls="panel-ddns">Dynamic DNS</button>
@@ -793,11 +753,6 @@
 <picture><source media="(max-width:600px)" srcset="/media/dashboard-network-mobile.webp" width="390" height="844">
 <img src="/media/dashboard-network.webp" alt="Homedroid dashboard: Network page" width="1440" height="900" loading="lazy" decoding="async"></picture>
 <figcaption><strong>Network</strong><p>Inspect network interfaces and scan for devices on the LAN. Run connection tests or a speed test when you need to diagnose a slow link.</p></figcaption>
-</figure>
-<figure id="panel-wol" data-panel="wol">
-<picture><source media="(max-width:600px)" srcset="/media/dashboard-wol-mobile.webp" width="390" height="844">
-<img src="/media/dashboard-wol.webp" alt="Homedroid dashboard: Wake on LAN page" width="1440" height="900" loading="lazy" decoding="async"></picture>
-<figcaption><strong>Wake on LAN</strong><p>See saved computers and whether they answer on the network. Add a device’s MAC and network details, then send it a wake-up packet.</p></figcaption>
 </figure>
 <figure id="panel-domains" data-panel="domains">
 <picture><source media="(max-width:600px)" srcset="/media/dashboard-domains-mobile.webp" width="390" height="844">

@@ -49,7 +49,7 @@ still needs no root and never roots a phone.
 
 - **Root features (opt-in, off by default).** A Root page with switches for keep-alive, standard ports 80 and 53, Wi-Fi repeater
   routing without a proxy, USB disks formatted as ext4, f2fs, exFAT or NTFS, a CPU power profile, a scheduled reboot and an
-  experimental chroot mode, plus a root charge control for Battery guard. See [Root features](#root-features-optional).
+  experimental chroot mode. See [Root features](#root-features-optional).
 - **Module backups and restore.** Back up chosen modules on a daily or weekly schedule to a folder or USB drive, and restore one
   from a backup file. See [Module backups](#module-backups-and-restore).
 - **Port forwarding.** Relay a port on the phone to a device on your home network. See [Port forwarding](#port-forwarding).
@@ -224,7 +224,6 @@ On Tailscale's own server, an app's HTTPS address can also be set to **Service**
 | Service | What it does | Default port |
 |---|---|---|
 | Dashboard | Live vitals, modules, files, terminal, settings and updates | 8800 |
-| SSH & SFTP | Public-key login, file transfer and SSH port forwarding | 8022, configurable |
 | Caddy | Serves `~/www` and hosted sites | 8080 |
 | Jellyfin | Media library with phone hardware encoding through MediaCodec | 8096 |
 | Audiobookshelf | Audiobook and podcast libraries with listening progress across devices | 13378 |
@@ -232,18 +231,12 @@ On Tailscale's own server, an app's HTTPS address can also be set to **Service**
 | qBittorrent | Downloads into Jellyfin’s shared Media folder | 8081 |
 | aria2 | Lightweight torrent client for the same folder, driven by Radarr/Sonarr over RPC | 6800 |
 | Prowlarr | Torrent indexers in one place, synced to Radarr and Sonarr | 9696 |
-| Cloudflare solver | Passes Cloudflare browser checks for Prowlarr indexers with the phone's WebView (FlareSolverr-compatible); this phone only | 8191 |
 | Radarr / Sonarr | Find, download and file movies / TV shows | 7878 / 8989 |
 | Jellyseerr (Seerr) | Search and request page that feeds Radarr and Sonarr | 5055 |
 | Home Assistant | Network and cloud integrations (64-bit phones) | 8123 |
-| IPCam | Live camera, photos, motion clips, microphone and spoken announcements | 8800 |
 | Local AI | llama.cpp, chat, routines, OpenAI-compatible API at `/v1` | 8090 |
 | AdGuard Home | DNS filtering, blocklists and query logs | UI 3000, DNS 1053 |
 | Eclipse Mosquitto | Password-protected MQTT broker for Home Assistant and other smart home devices | 18830 |
-| Network tools | Discovery, ping, traceroute, DNS, nmap, HTTP checks, whois, speed tests | 8800 |
-| Wake on LAN | Magic packets for saved computers | 8800 |
-| Battery guard | Switches a smart plug so a plugged-in phone's battery stays between two levels | 8800 |
-| IR blaster | Sends infrared codes from the phone's own emitter (phones that have one; off by default; [guide](docs/guides/ir-blaster.md)) | 8800 |
 | Cluster | Paired phones, service management and file/app moves over mutual TLS | 8801 |
 | MCP server | Assistant tools, separate token, off by default | 8800, `/mcp` |
 | Mail (Stalwart) | SMTP, IMAP and JMAP for your own domain; web admin | 2525, 2587, 4650, 9930, 8825 |
@@ -267,7 +260,7 @@ On Tailscale's own server, an app's HTTPS address can also be set to **Service**
 | RunWisp | Cron jobs and long-running services with a web dashboard, terminal UI and REST API (64-bit phones) | 9477 |
 | Termix | Server manager with SSH terminals, a file manager, remote desktop and other plugin tools (64-bit phones) | 8092 |
 | Wi-Fi repeater | Wi-Fi Direct network with HTTP, SOCKS5 and PAC proxies | 8282, 8283, 8284 |
-| Tailscale / Cloudflare Tunnel | Private / public remote access | Service-dependent |
+| Tailscale | Private remote access | Service-dependent |
 
 Nothing you turn off needs to keep running. A foreground service supervises enabled processes,
 restarts failures with backoff, and keeps logs. Start-on-boot is optional.
@@ -292,23 +285,14 @@ each module card, and the phone app on each app.
 
 | Module | Memory | CPU | When it works hardest |
 |---|---|---|---|
-| SSH & SFTP | about 10 MB | low | A little more while copying files over SFTP. |
-| Web hosting (Caddy) | 40–60 MB | low | Grows with traffic to your sites. |
-| Cloudflare Tunnel | 30–60 MB | low | Grows with the traffic it carries. |
 | Tailscale | 40–80 MB | medium | Encrypts traffic in software, so large transfers keep a core busy. |
-| IPCam | 50–120 MB | medium | Only while streaming or recording. Uses more battery and warms the phone. |
 | Local AI (llama.cpp) | model size + 0.3–1 GB | high | Every core while it answers, nothing in between. A 1.5B model needs about 1.5 GB in all, a 3B model about 2.5 GB. |
-| Wake on LAN | under 1 MB | low | Runs only while sending a wake-up packet. |
-| Battery guard | under 1 MB | low | Checks the battery once a minute and sends one request when the plug has to switch. |
-| IR blaster | under 1 MB | low | Runs only while sending an infrared signal. |
 | Wi-Fi repeater | 10–30 MB | medium | Grows with the traffic of the devices on its network. |
-| Network tools | about 5 MB | low | Scans and speed tests run only when you start them. |
 | Jellyfin | 200–450 MB | high | Light when your devices play files as they are. Converting video decodes it in software and can use every core. |
 | Audiobookshelf | 115–125 MB | low | Direct playback uses little CPU. Scans and audio conversion can use more. |
 | qBittorrent | 40–150 MB | medium | Grows with the number of active torrents. Checking a finished download is busy for a moment. |
 | aria2 | 10–30 MB | low | Grows with the number of active torrents; no web page of its own to keep in memory. |
 | Prowlarr | 150–200 MB | low | Busy for a few seconds during each search. |
-| Cloudflare solver | 20–40 MB idle, 100–250 MB while checking | medium | Opens a page in this phone's WebView only while Prowlarr needs a Cloudflare check passed. |
 | Radarr | 180–300 MB | low | Busier while importing downloads or rescanning a large library. |
 | Sonarr | 200–300 MB | low | Busier while importing downloads or rescanning a large library. |
 | Jellyseerr (Seerr) | 190–300 MB | low | Mostly idle; looks up movies and shows when you browse. |
@@ -359,7 +343,7 @@ screens are also available in Brazilian Portuguese, Arabic, Traditional Chinese 
 and Russian.
 Arabic uses a right-to-left layout. Choose **Settings → Language** to switch languages or follow
 the phone. English is the source catalogue and fallback. Direct Share, module search, selected module dialogs and the
-Battery guard and IR blaster pages, the Settings Diagnostics card and the "Keep logs in memory only" setting follow the browser language in English, Brazilian Portuguese, Arabic and Russian. Most of
+the Settings Diagnostics card and the "Keep logs in memory only" setting follow the browser language in English, Brazilian Portuguese, Arabic and Russian. Most of
 the dashboard, app library, widget content and in-app help remain in English. The website has
 English, Brazilian Portuguese and Russian routes; the [Traditional Chinese README](README.zh-TW.md) covers
 the shipped phone-app translation and its current limits.
@@ -767,26 +751,6 @@ Assistant's MQTT integration or another MQTT client, use the phone's LAN or Tail
 port `18830`. The broker requires authentication and keeps retained messages across restarts.
 The default MQTT listener uses plain TCP, so use it on your trusted LAN or encrypted tailnet.
 
-### Indexers behind a Cloudflare check
-
-Some indexers show a Cloudflare "checking your browser" page. Turn on **Cloudflare solver** in Modules:
-it passes the check with the phone's own WebView and is connected to Prowlarr for you as a FlareSolverr
-proxy.
-
-- Homedroid gives every Prowlarr indexer the `flaresolverr` tag, once, because Prowlarr only uses the
-  proxy for tagged indexers, and then only when a site actually shows a check.
-- An indexer you add later is tagged within about 15 seconds. One whose tag you remove stays as it is.
-
-> [!IMPORTANT]
-> **Adding a new indexer that sits behind a Cloudflare check?** Prowlarr tests it before Homedroid can
-> tag it, so the first **Save** is refused with "blocked by CloudFlare Protection". Either:
-> 1. press **Save** a second time without changing anything (it then saves), wait about 15 seconds and
->    press **Test**; or
-> 2. type `flaresolverr` into the form's **Tags** field before the first Save, and the first test passes.
-
-Checks that need a click, and sites that block outright, still fail. More in the
-[media automation guide](docs/guides/media-automation.md#cloudflare-solver-indexers-behind-a-cloudflare-check).
-
 ## Hosting and deploying from GitHub
 
 <img src="docs/screenshots/dashboard-deploys-dark.png" width="900" alt="Homedroid deployments dashboard with a build pipeline and its recent runs">
@@ -935,38 +899,9 @@ Homedroid’s Tailscale forwards tailnet DNS port 53 to it. Set the phone as a c
 and enable Override DNS servers in Tailscale, or use a router that supports an upstream DNS
 port. AdGuard’s UI is on 3000.
 
-**Battery guard** is for a phone that never leaves its charger, which is what wears out and
-swells batteries. Android can't stop charging without root, so plug the charger into a smart
-plug and give Homedroid the two web addresses that switch it (Shelly, Tasmota, a Home Assistant
-webhook). While the server runs, the phone asks the plug to switch off at the upper level
-(80% by default) and on again at the lower one (30%). Only those two addresses are contacted,
-and redirects are not followed. The addresses can hold a token, so they stay on the phone: the
-dashboard shows only the host, and to change one you type it again. A request the plug doesn't
-answer is repeated every two minutes for as long as it takes. A plug that can't be reached
-while it is off still lets the battery run down, so prefer one on your own network. No smart plug?
-On a rooted phone, Battery guard's **Root** control stops and resumes charging directly (see the
-[root guide](docs/guides/root.md)). Without root, the community app
-[SmartPlug](https://github.com/fattymango/smartplug) (MIT, not part of Homedroid) keeps the battery between two
-levels by switching the USB-C port's power role, and it can act as Battery guard's plug. The page
-follows the browser language (English, Brazilian Portuguese, Arabic, Russian).
 
-**Wake on LAN** sends magic packets to saved computers from wherever you can reach the
-dashboard. **Network tools** run on the phone: discovery, ping, traceroute, DNS, nmap, HTTP
-checks, whois and iperf3/internet speed tests. Packet capture needs root and is not included.
 
-**IR blaster** lets a phone with an infrared emitter (many Xiaomi and some other Android phones) send
-IR codes to TVs, air conditioners and similar gear, for example from a Home Assistant automation. It is off by
-default and appears as available only when the phone reports an emitter; otherwise its card says the phone has
-no IR emitter. It uses only Android's `ConsumerIrManager` (the normal `TRANSMIT_IR` permission): no root, and no network
-calls of its own. The dashboard's **IR blaster** page shows the emitter's carrier frequencies, sends a test code and
-shows a Home Assistant snippet. From scripts and Home Assistant, `POST /api/ir/transmit` with
-`Authorization: Bearer <dashboard password>` and either `{"frequency": 38000, "pattern": [9000, 4500, 560, 560]}`
-(microseconds, alternating on and off, starting with on) or `{"pronto": "0000 006D …"}` (a learned Pronto hex code).
-`GET /api/ir` reports availability and the frequency ranges. Requests are checked strictly (frequency inside the
-emitter's ranges, or 30–60 kHz if it does not report any; 1 to 1024 values of 1 to 1,000,000 microseconds; at most 2 seconds in
-total) and sent one at a time. The page follows the browser language (English, Brazilian Portuguese, Arabic, Russian).
-This module has only been tested with unit tests and the dashboard mock; the emulator has no IR emitter, so it
-still needs a check on a phone that has one.
+
 
 **Cluster → Add a phone** pairs devices with a matching code. Switch phones in one dashboard,
 move apps with their data, copy files directly between phones and view every camera together.
@@ -977,7 +912,7 @@ every dashboard. General app failover is not automatic.
 
 On a phone rooted with Magisk, KernelSU or APatch, Homedroid can do more: keep modules from being
 killed by Android, answer on ports 80 and 53, route Wi-Fi repeater clients without a proxy, mount USB
-disks formatted as ext4, f2fs, exFAT or NTFS, stop charging directly for Battery guard, set the CPU
+disks formatted as ext4, f2fs, exFAT or NTFS, set the CPU
 governor, reboot on a schedule, and (experimental) run modules in a chroot instead of proot. All of it
 is off until you turn on **Root features** in Settings; Homedroid never roots a phone or ships `su`.
 See [docs/guides/root.md](docs/guides/root.md).
@@ -987,9 +922,7 @@ read the explanation, and switch on **Root features**; your root manager then as
 its own switch, and switching one off undoes what it changed. Limits to know: the chroot mode runs module daemons as real root, so
 a compromised module is a compromised phone, and modules that need System V IPC, container-image modules, the terminal, installs
 and deployments stay on proot; port 443 is not redirected; the scheduled reboot waits for a minimum uptime and only brings the
-server back if **Start on boot** is on; Battery guard's root charge control writes to your kernel's charging switch, which differs
-per phone, and if Android kills Homedroid while charging is held, charging stays off until Homedroid starts again or the phone
-reboots. None of this has been verified on every phone: root features depend on your kernel and root manager. Only the phone's own
+server back if **Start on boot** is on. None of this has been verified on every phone: root features depend on your kernel and root manager. Only the phone's own
 signed-in admin can change them; other phones in a cluster and the read-only viewer cannot.
 
 ## Permissions

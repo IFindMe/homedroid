@@ -20,7 +20,7 @@ mkdir -p "$work"
 fetch https://github.com/caddyserver/caddy.git "$CADDY_VERSION" "caddy-$CADDY_VERSION"
 fetch https://github.com/cloudflare/cloudflared.git "$CLOUDFLARED_VERSION" "cloudflared-$CLOUDFLARED_VERSION"
 fetch https://github.com/tailscale/tailscale.git "$TAILSCALE_VERSION" "tailscale-$TAILSCALE_VERSION"
-(cd "$here/sshd" && go mod tidy)
+(cd "$here/terminal" && go mod tidy)
 
 # Upstream release tags can lag dependency security fixes. Use the same explicit pins
 # as the Windows builder, and module mode rather than stale upstream vendor trees.
