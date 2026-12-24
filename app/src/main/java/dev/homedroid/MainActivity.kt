@@ -124,7 +124,6 @@ class MainActivity : MobileActivity() {
         design.grid(page, listOf(
             design.actionTile(Icon.Tune, getString(R.string.home_control_panel), getString(R.string.home_control_panel_body)) { DashboardActivity.open(this, "overview") },
             design.actionTile(Icon.Folder, getString(R.string.home_files), getString(R.string.home_files_body), tone = Tone.Primary) { DashboardActivity.open(this, "files") },
-            design.actionTile(Icon.Sparkle, getString(R.string.home_ai), getString(R.string.home_ai_body)) { DashboardActivity.open(this, "ai") },
             design.actionTile(Icon.Layers, getString(R.string.home_deploys), getString(R.string.home_deploys_body)) { DashboardActivity.open(this, "deploys") },
             design.actionTile(Icon.Nodes, getString(R.string.home_phones), getString(R.string.home_phones_body)) { DashboardActivity.open(this, "cluster") },
         ))
@@ -569,7 +568,6 @@ class MainActivity : MobileActivity() {
         "sshd" -> Icon.Terminal
         "caddy" -> Icon.Globe
         "tailscaled" -> Icon.Nodes
-        "ai-llama" -> Icon.Sparkle
         else -> Icon.Apps
     }
 
@@ -581,7 +579,6 @@ class MainActivity : MobileActivity() {
             "sshd" -> return getString(R.string.service_ssh)
             "caddy" -> return getString(R.string.service_web)
             "tailscaled" -> return getString(R.string.service_tailscale)
-            "ai-llama" -> return getString(R.string.service_ai)
         }
         catalog.firstOrNull { it.id == name }?.let { return it.name }
         // An app with several processes: "seerr-server" is the app itself, the rest are its helpers.

@@ -34,19 +34,6 @@ const CORE = [
   {id: 'tailscale', name: 'Tailscale', description: 'Private access from your own devices, anywhere. No VPN slot or root needed.', port: 0, service: 'tailscaled'},
 ];
 
-// AiCore.CATALOG
-const AI_CATALOG = [
-  ['qwen2.5-0.5b', 'Qwen2.5 0.5B Instruct', 'qwen2.5-0.5b-instruct-q4_k_m.gguf', 491400032, 'Fastest; fine for short summaries'],
-  ['qwen2.5-1.5b', 'Qwen2.5 1.5B Instruct', 'qwen2.5-1.5b-instruct-q4_k_m.gguf', 1117320736, 'Good balance for most phones'],
-  ['qwen2.5-3b', 'Qwen2.5 3B Instruct', 'qwen2.5-3b-instruct-q4_k_m.gguf', 2104932768, 'Better answers; needs 6 GB of RAM or more'],
-  ['llama3.2-1b', 'Llama 3.2 1B Instruct', 'Llama-3.2-1B-Instruct-Q4_K_M.gguf', 807694464, 'Small and quick'],
-  ['llama3.2-3b', 'Llama 3.2 3B Instruct', 'Llama-3.2-3B-Instruct-Q4_K_M.gguf', 2019377696, 'Good writing; needs 6 GB of RAM or more'],
-  ['gemma3-1b', 'Gemma 3 1B', 'gemma-3-1b-it-Q4_K_M.gguf', 806058240, 'Small, multilingual'],
-  ['gemma4-e2b', 'Gemma 4 E2B', 'gemma-4-E2B_q4_0-it.gguf', 3349516256, 'Newest Gemma: smart for its speed, multilingual; runs like a 2B model'],
-  ['gemma3-4b', 'Gemma 3 4B', 'gemma-3-4b-it-Q4_K_M.gguf', 2489757856, 'Best quality here; needs 8 GB of RAM'],
-].map(([id, name, file, bytes, note]) => ({id, name, file, bytes, note, ramMb: Math.round(bytes / 1048576 * 1.25 + 300)}));
-const aiAlias = file => file.replace(/\.gguf$/, '').toLowerCase();
-
 // ---- Files: an in-memory tree per location ------------------------------------------------
 const DAY = 86400000;
 // Apps whose generated login is read from files (apps.json notice.fields): template + the synthetic value.
@@ -193,37 +180,6 @@ function createPhone({id, name, model, ips, variant = 'self', online = true, and
       latest: {version: '0.9.5', published: '2026-11-20T10:12:00Z', apk: 'homedroid-0.9.5-arm64-v8a.apk', size: 18_912_331,
         notes: 'Faster file browser\nCluster: copy folders between phones\nAI: Gemma 4 E2B in the catalog\nFixes for Tailscale Funnel'}},
     version: VERSION,
-    ai: {
-      enabled: self, key: 'hd-' + hex(40), localSupported: true, localUnsupported: null, runtimeInstalled: self, runtimeOutdated: false, runtimeBytes: 17_301_504,
-      device: 'auto', devices: self ? [{id: 'Vulkan0', name: 'Adreno (TM) 740'}] : [],
-      benchmark: self ? {model: 'qwen2.5-1.5b-instruct-q4_k_m.gguf', bytes: 1117320736, at: now() - 6 * DAY,
-        cpu: {pp: 61.4, tg: 11.8}, gpu: {pp: 142.9, tg: 17.3, device: 'Vulkan0', name: 'Adreno (TM) 740'}} : null,
-      localModel: self ? 'qwen2.5-1.5b-instruct-q4_k_m.gguf' : null,
-      files: self ? [{file: 'qwen2.5-1.5b-instruct-q4_k_m.gguf', bytes: 1117320736}] : [],
-      contextSize: 4096, threads: 0, fallback: self ? 'openai/gpt-4o-mini' : '',
-      modelsDir: '/data/user/0/dev.homedroid/files/ai/models',
-      download: null, benchmarking: false,
-      providers: self ? [{id: 'openai', type: 'openai', name: 'OpenAI', baseUrl: 'https://api.openai.com/v1', hasKey: true, models: ['gpt-4o-mini', 'gpt-4.1', 'o4-mini']},
-        {id: 'ollama-desktop', type: 'compatible', name: 'Ollama desktop', baseUrl: 'http://192.168.1.23:11434/v1', hasKey: false, models: ['llama3.1:8b', 'qwen2.5-coder:14b']}] : [],
-    },
-    routines: self ? [
-      {id: 'm8k2q1', name: 'Morning brief', enabled: true, schedule: {type: 'weekdays', time: '07:00', hours: 3},
-        sources: [{type: 'weather', place: 'London, England, United Kingdom', lat: 51.50853, lon: -0.12574}, {type: 'rss', url: 'https://feeds.bbci.co.uk/news/world/rss.xml'}, {type: 'email'}, {type: 'phone'}],
-        instruction: 'Give me my morning brief: the weather and what to wear, the five most important news stories in one line each, emails that need a reply today, and anything wrong with my phone server. Keep it under 200 words so it can be read aloud.',
-        model: 'local/qwen2.5-1.5b-instruct-q4_k_m', cloudEmail: false, speak: 'self', ntfy: true, telegram: false, lastRun: now() - 26 * 3600_000, lastError: null},
-      {id: 'm8k2q2', name: 'Inbox skim', enabled: false, schedule: {type: 'interval', time: '00:00', hours: 3}, sources: [{type: 'email'}],
-        instruction: 'List the unread emails that need my attention, most important first, one line each.',
-        model: 'openai/gpt-4o-mini', cloudEmail: true, speak: '', ntfy: false, telegram: true, lastRun: now() - 3 * DAY, lastError: 'IMAP login failed: authentication failed'},
-    ] : [],
-    routineRunning: null,
-    routineSettings: {email: {host: 'imap.example.com', port: 993, user: 'me@example.com', hasPassword: true, hours: 12},
-      ntfy: {server: 'https://ntfy.sh', topic: 'homedroid-demo', hasToken: false}, telegram: {chat: '', hasToken: false}},
-    briefs: self ? [
-      {id: String(now() - 26 * 3600_000), routine: 'm8k2q1', name: 'Morning brief', time: now() - 26 * 3600_000, seconds: 38, model: 'local/qwen2.5-1.5b-instruct-q4_k_m', where: 'local',
-        text: '**Weather:** 9 °C and cloudy, light rain after 3 pm. Take a jacket and an umbrella.\n\n**News:**\n- Markets steady ahead of central bank meeting\n- New climate agreement signed by 40 countries\n- Rail strike called off\n\n**Email:** Your landlord asked about the boiler visit; reply today.\n\n**Phone:** All services running, battery 82%, 94 GB free.',
-        delivery: {speak: 'sent', ntfy: 'sent'}},
-      {id: String(now() - 3 * DAY), routine: 'm8k2q2', name: 'Inbox skim', time: now() - 3 * DAY, seconds: 4, error: 'IMAP login failed: authentication failed'},
-    ] : [],
   };
   // Something to look at in "keeps crashing" styles.
   if (self) p.svc.homeassistant = {state: 'backoff', restarts: 4};
@@ -315,7 +271,6 @@ function serviceList(p) {
   for (const c of CORE) if (p.core[c.id]) names.push(c.service);
   for (const a of p.apps) if (a.installed && a.enabled) names.push(...serviceNames(a.def));
   for (const dep of p.deploys) if (dep.commit) names.push('deploy-' + dep.id);
-  if (p.ai.enabled && p.ai.localModel && p.ai.runtimeInstalled && !p.ai.benchmarking) names.push('ai-llama');
   return names;
 }
 function daemon(p, name) {
@@ -485,8 +440,6 @@ function modules(p) {
     if (c.id === 'tailscale') o.tailscale = tailscaleJson(p);
     return d ? {...o, state: d.state, restarts: d.restarts} : {...o, state: 'stopped'};
   });
-  core.push({id: 'ai', name: 'AI', description: 'Chat and an OpenAI-compatible API for your other apps, with models on this phone or cloud services you connect.',
-    port: 8090, kind: 'core', installed: true, enabled: p.ai.enabled, state: p.ai.enabled ? 'running' : 'stopped'});
   const apps = p.apps.map(a => {
     const def = a.def;
     const shared = def.storage?.shared ? p.apps.filter(x => x !== a && x.installed && x.def.storage?.shared === def.storage.shared).map(x => x.def.name) : [];
@@ -604,7 +557,6 @@ const LOG_LINES = {
   adguard: () => `${stamp()} [info] ${pick(['dnsproxy: starting', 'blocked doubleclick.net for 192.168.1.23', 'filter list updated: 142,331 rules'])}`,
   syncthing: () => `${stamp()} INF ${pick(['GUI and API listening (address="[::]:8384")', 'TCP listener starting (address="[::]:22000")', 'Completed initial scan of sendreceive folder "Notes"'])}`,
   vaultwarden: () => `[${stamp()}][vaultwarden::api::core][INFO] ${pick(['Rocket has launched from http://127.0.0.1:8000', 'POST /identity/connect/token => 200 OK', 'GET /api/sync => 200 OK'])}`,
-  'ai-llama': () => pick(['srv  update_slots: all slots are idle', 'slot launch_slot_: id 0 | task 41 | processing task', 'prompt eval time = 812.11 ms / 211 tokens', 'eval time = 4120.07 ms / 72 tokens (17.47 tokens per second)']),
 };
 function logs(p, name) {
   if (!serviceList(p).includes(name)) return null;
@@ -614,71 +566,6 @@ function logs(p, name) {
   while (l.at < now() - 3000) { l.at += rand(2000, 6000); l.lines.push(gen()); }
   l.lines = l.lines.slice(-200);
   return {name, lines: l.lines};
-}
-
-function aiModels(p) {
-  const out = [];
-  if (p.ai.localModel && p.ai.files.some(x => x.file === p.ai.localModel)) {
-    const a = aiAlias(p.ai.localModel);
-    out.push({id: 'local/' + a, name: a, local: true, label: 'On this phone'});
-  }
-  for (const pr of p.ai.providers) for (const m of pr.models) out.push({id: `${pr.id}/${m}`, name: m, local: false, label: pr.name});
-  return out;
-}
-function aiJson(p) {
-  const a = p.ai, ram = p.ramTotalMb, free = 98_311_221_248;
-  const localState = !a.localModel ? 'none' : a.benchmarking ? 'benchmarking' : !a.enabled || !a.runtimeInstalled ? 'stopped'
-    : a.loadingUntil > now() ? 'loading' : 'ready';
-  const speed = a.benchmark ? Math.max(a.benchmark.cpu?.tg || 0, a.benchmark.gpu?.tg || 0) : null;
-  let recommended = null;
-  const cat = AI_CATALOG.map(m => {
-    const fit = m.bytes > free ? 'no-space' : m.ramMb < ram * 0.55 ? 'fits' : m.ramMb < ram * 0.75 ? 'tight' : 'too-big';
-    const wps = speed ? round1(speed * 1117320736 / m.bytes * 0.75) : null;
-    return {id: m.id, name: m.name, bytes: m.bytes, ramMb: m.ramMb, note: m.note, file: m.file, downloaded: a.files.some(x => x.file === m.file),
-      fit, recommended: false, reason: fit === 'fits' ? (wps ? `about ${wps.toFixed(1)} words/s on this phone` : 'fits in memory') : fit === 'tight' ? 'leaves little memory for other apps' : 'needs more memory than this phone has',
-      wordsPerSecond: wps};
-  });
-  recommended = cat.filter(c => c.fit === 'fits' && (c.wordsPerSecond ?? 10) >= 8).sort((x, y) => y.bytes - x.bytes)[0];
-  if (recommended) { recommended.recommended = true; recommended.reason = 'The best model this phone runs comfortably and quickly enough'; }
-  return {
-    enabled: a.enabled, running: a.enabled, port: 8090, key: a.key, ips: p.ips, ramTotalMb: ram, cores: p.metrics.cores,
-    localSupported: a.localSupported, localUnsupported: a.localUnsupported, runtimeInstalled: a.runtimeInstalled, runtimeOutdated: a.runtimeOutdated, runtimeBytes: a.runtimeBytes,
-    runtimeAbi: 'arm64-v8a', device: a.device, devices: a.runtimeInstalled ? a.devices : [], benchmark: a.benchmark,
-    localModel: a.localModel, localState, localError: localState === 'loading' ? 'Loading model' : null,
-    contextSize: a.contextSize, threads: a.threads, effectiveThreads: a.threads || 4, fallback: a.fallback,
-    modelsDir: a.modelsDir, modelsFree: free,
-    modelsDirs: [{path: null, label: 'Inside the app'}, {path: '/storage/7A1B-22F0/Android/data/dev.homedroid/files/models', label: 'SD card'}],
-    files: a.files, catalog: cat, download: a.download, providers: a.providers, models: aiModels(p),
-  };
-}
-
-// Mirrors BriefingOptions in RoutinesCore.kt: a routine without options behaves as before.
-const BRIEFING_DEFAULTS = {maxArticles: 12, maxChars: 400, skipIntermediate: false, systemPrompt: '', intermediatePrompt: '', timeoutSec: 0};
-const BRIEFING_DEFAULTS_INFO = {maxArticles: 12, maxChars: 400, maxPrompt: 4000,
-  systemPrompt: 'You write short personal briefings from the material given. Use only that material and say when something is missing. Write plain text: short paragraphs or bullet points, no tables.',
-  intermediatePrompt: 'You condense source material for a personal briefing. Keep names, numbers and dates. Use only what is given.'};
-/** Validates briefing options like BriefingOptions.from; returns {options} or {error}. */
-function briefingOptions(o) {
-  if (o == null) return {options: {...BRIEFING_DEFAULTS}};
-  const int = (k, msg, ok) => { if (o[k] == null || o[k] === '') return BRIEFING_DEFAULTS[k]; const v = typeof o[k] === 'number' ? o[k] : Number(String(o[k]).trim()); if (!Number.isInteger(v) || !ok(v)) throw new Error(msg); return v; };
-  const prompt = (k, label) => { const v = String(o[k] ?? '').trim(); if (v.length > 4000) throw new Error(`${label} can be up to 4000 characters`); if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(v)) throw new Error(`${label} has invalid characters`); return v; };
-  try {
-    return {options: {maxArticles: int('maxArticles', 'Use 1 to 50 articles per feed', v => v >= 1 && v <= 50), maxChars: int('maxChars', 'Use 200 to 20000 characters per article', v => v >= 200 && v <= 20000),
-      skipIntermediate: o.skipIntermediate === true, systemPrompt: prompt('systemPrompt', 'The prompt'), intermediatePrompt: prompt('intermediatePrompt', 'The summary prompt'),
-      timeoutSec: int('timeoutSec', 'Use a timeout of 30 seconds to 30 minutes', v => v === 0 || (v >= 30 && v <= 1800))}};
-  } catch (e) { return {error: e.message}; }
-}
-function routinesJson(p) {
-  return {routines: p.routines.map(r => ({...r, options: {...BRIEFING_DEFAULTS, ...(r.options || {})}, nextRun: nextRun(r.schedule), running: p.routineRunning === r.id})),
-    settings: p.routineSettings, defaults: BRIEFING_DEFAULTS_INFO};
-}
-function nextRun(s) {
-  if (s.type === 'interval') return now() + (s.hours || 3) * 3600_000 - (now() % ((s.hours || 3) * 3600_000));
-  const [h, m] = String(s.time || '08:00').split(':').map(Number);
-  const t = new Date(); t.setHours(h, m, 0, 0);
-  if (t.getTime() <= now()) t.setDate(t.getDate() + 1);
-  if (s.type === 'weekdays') while ([0, 6].includes(t.getDay())) t.setDate(t.getDate() + 1);
-  return t.getTime();
 }
 
 // ---- Root features (Root.kt) ----
@@ -962,11 +849,11 @@ function macroLooks() {
 
 module.exports = {
   MACRO_ASSET_IDS, macroAssets, macroLooks,
-  LOGIN_NOTICES, loginNotice, ASSETS, VERSION, CORE, AI_CATALOG, now, rand, pick, hex, clamp,
+  LOGIN_NOTICES, loginNotice, ASSETS, VERSION, CORE, now, rand, pick, hex, clamp,
   createPhone, createCluster, startJob, installLines, jobProgress, MOCK_DOWNLOAD_BYTES, bump, halt, isStopping, walk, treeSize,
   status, ALPINE_REFUSED, alpineMigration, services, serviceList, daemon, modules, job, diagnostics, deploys, deployJson, settings, logs, tailscaleJson,
   minecraftServer, minecraftState, minecraftLoad, minecraftVersions, MINECRAFT_PRESETS, PAPER_VERSIONS, paperJavaForVersion,
   tailscaleServeRoutes, tailscaleRouteConflicts, saveAppRoutes, FUNNEL_PORTS,
-  aiJson, aiModels, aiAlias, routinesJson, briefingOptions, nextRun, rootJson, ROOT_MOCK, ROOT_FEATURE_IDS, maskUrl, updateJson,
+  rootJson, ROOT_MOCK, ROOT_FEATURE_IDS, maskUrl, updateJson,
   frame, pcm, wav, crc32, serviceNames,
 };

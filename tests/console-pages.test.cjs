@@ -62,13 +62,6 @@ test('deployments: env, steps, balancing, hooks and workflow', () => {
   assert.match(H.ghActionsYaml({source: 'upload', branch: 'main', hooks: {deploy: '/d', artifact: '/a'}}, 'https://h'), /--data-binary @site\.zip/);
   assert.equal(H.fmtMs(0.2), '<1 ms'); assert.equal(H.fmtMs(1500), '1.50 s'); assert.equal(H.statusClass(404), '4xx');
 });
-test('mcp snippets and agent history', () => {
-  const s = H.mcpSnippets('http://h:8800/mcp', 'hdm_x');
-  assert.match(s.claude, /claude mcp add --transport http homedroid http:\/\/h:8800\/mcp/); assert.match(s.claude, /Bearer hdm_x/);
-  assert.equal(JSON.parse(s.cursor).mcpServers.homedroid.headers.Authorization, 'Bearer hdm_x'); assert.equal(JSON.parse(s.vscode).servers.homedroid.type, 'http'); assert.ok(JSON.parse(s.desktop).mcpServers.homedroid.args.includes('--allow-http'));
-  assert.match(H.mcpSnippets('u').claude, /hdm_…/);
-  assert.deepEqual(JSON.parse(JSON.stringify(H.agentHistory([{role: 'user', content: 'a'}, {role: 'assistant', error: 'x'}, {role: 'assistant', content: 'b', toolCalls: []}]))), [{role: 'user', content: 'a'}, {role: 'assistant', content: 'b'}]);
-});
 test('databases: cells, parameters and relation layout', () => {
   assert.equal(H.dbCell(null).kind, 'null'); assert.equal(H.dbCell(4).kind, 'num'); assert.equal(H.dbCell({blob: 9, hex: 'ff'}).kind, 'blob'); assert.equal(H.dbCell({text: 'a', size: 5000}).kind, 'long');
   assert.equal(H.hexDump('ff00ab'), 'ff 00 ab'); assert.deepEqual(JSON.parse(JSON.stringify(H.parseParams(''))), {ok: true, value: []}); assert.equal(H.parseParams('{}').ok, false); assert.equal(H.parseParams('[1').ok, false);
@@ -148,15 +141,6 @@ test('mock: domains, logs, ddns and firewall', async t => {
   assert.equal((await r('firewall', 'POST', {rules: [{action: 'allow', cidr: '192.168.1.0/24', scope: 'all'}]})).data.rules.length, 1);
   const withLoop = (await r('firewall', 'POST', {rules: [{action: 'allow', cidr: '192.168.1.0/24', scope: 'all'}, {action: 'allow', cidr: '127.0.0.1', scope: 'dashboard', note: 'Tunnels, Tailscale and this phone'}]})).data;
   assert.equal(withLoop.rules.length, 2); assert.equal(withLoop.rules[1].cidr, '127.0.0.1'); assert.equal(withLoop.panel, false);
-});
-test('mock: MCP settings, token, agent approvals', async t => {
-  const r = await mock(t), s = (await r('mcp/settings')).data; assert.ok(s.tools.some(x => x.write)); assert.ok(s.urls.length);
-  assert.equal((await r('mcp/settings', 'POST', {enabled: 'yes'})).status, 400); assert.equal((await r('mcp/settings', 'POST', {allowWrite: true})).data.allowWrite, true);
-  const t1 = (await r('mcp/token')).data.token, t2 = (await r('mcp/token', 'POST')).data.token; assert.notEqual(t1, t2);
-  const a = (await r('mcp/agent', 'POST', {message: 'Restart sshd'})).data; assert.equal(a.toolCalls[0].pending, true); assert.equal(a.pending.length, 1);
-  assert.equal((await r('mcp/agent/approve', 'POST', {id: a.toolCalls[0].id})).data.ok, true); assert.equal((await r('mcp/agent/pending')).data.pending.length, 0); assert.equal((await r('mcp/agent/approve', 'POST', {id: 'x'})).status, 404);
-  assert.ok((await r('mcp/agent', 'POST', {message: 'how much storage'})).data.toolCalls[0].result); assert.equal((await r('mcp/agent', 'POST', {message: ''})).status, 400);
-  assert.ok((await r('mcp/audit?limit=5')).data.entries.length);
 });
 test('mock: deployment settings, hooks, uploads and pipelines', async t => {
   const r = await mock(t), list = (await r('deploys')).data, blog = list.find(x => x.id === 'my-blog');

@@ -77,8 +77,6 @@
     <string name="home_control_panel_body">Все настройки и модули</string>
     <string name="home_files">Файлы</string>
     <string name="home_files_body">Просмотр и загрузка</string>
-    <string name="home_ai">ИИ и сценарии</string>
-    <string name="home_ai_body">Модели, чат, брифы</string>
     <string name="home_deploys">Развёртывания</string>
     <string name="home_deploys_body">Хостинг проектов из Git</string>
     <string name="home_phones">Ваши телефоны</string>
@@ -156,7 +154,6 @@
     <string name="service_ssh">SSH и SFTP</string>
     <string name="service_web">Веб-хостинг</string>
     <string name="service_tailscale">Tailscale</string>
-    <string name="service_ai">ИИ (llama.cpp)</string>
 
     <!-- App lock screen. -->
     <string name="lock_title">Homedroid заблокирован</string>
@@ -281,12 +278,6 @@
     <string name="settings_backups_body">Резервное копирование выбранных модулей по расписанию в папку или на USB-диск</string>
     <string name="settings_port_forwarding">Проброс портов</string>
     <string name="settings_port_forwarding_body">Перенаправляйте порт телефона на устройство в сети</string>
-    <string name="settings_mcp">Сервер MCP</string>
-    <string name="settings_mcp_body">Позвольте ИИ-ассистентам вроде Claude следить за телефоном и управлять им.</string>
-    <string name="settings_mcp_on_snackbar">Сервер MCP включён. Скопируйте токен в ассистента.</string>
-    <string name="settings_mcp_write">Разрешить изменения</string>
-    <string name="settings_mcp_token_body">Скопируйте в свой MCP-клиент</string>
-    <string name="settings_mcp_token">Токен доступа</string>
     <string name="settings_app_lock">Блокировка приложения</string>
     <string name="settings_app_lock_body">Запрашивать PIN, прежде чем кто-либо откроет Homedroid на этом телефоне.</string>
     <string name="settings_pin_lock">PIN-блокировка</string>
@@ -352,11 +343,6 @@
     <string name="settings_repeater_off_body">Раздавайте интернет телефона другим устройствам через прокси</string>
     <string name="settings_starting">Запуск…</string>
     <string name="settings_automatic">Автоматически</string>
-    <string name="settings_mcp_off_body">Выкл · инструменты для статуса, журналов и приложений</string>
-    <string name="settings_mcp_on_body">Вкл · http://%1$s:%2$d/mcp</string>
-    <string name="settings_mcp_no_ip">Вкл · подключитесь к Wi-Fi, чтобы воспользоваться</string>
-    <string name="settings_mcp_write_body">Ассистенты смогут перезапускать службы, обновлять развёртывания и будить устройства</string>
-    <string name="settings_mcp_readonly_body">Только чтение: ассистенты могут смотреть, но ничего не менять</string>
     <string name="settings_battery_ok">Оптимизация батареи отключена для Homedroid</string>
     <string name="settings_battery_action">Разрешите, чтобы сервер продолжал работать с выключенным экраном</string>
     <string name="settings_allowed">Разрешено</string>
@@ -386,15 +372,6 @@
     <string name="settings_login_server_support">Оставьте пустым, чтобы использовать Tailscale. Для собственного сервера Headscale укажите его адрес https://. После изменения этот телефон выйдет из аккаунта, и нужно будет войти снова.</string>
     <string name="settings_login_server_error">Укажите адрес https:// с хостом, например https://headscale.example.com, без имени пользователя, запроса и #.</string>
     <string name="settings_hostname_error">Используйте 1–63 буквы, цифры или дефисы; начинайте и заканчивайте буквой или цифрой</string>
-    <string name="settings_mcp_token_sheet_body">Ассистенты передают это как bearer-токен. Храните в тайне, как пароль.</string>
-    <string name="settings_token">Токен</string>
-    <string name="settings_endpoint">Эндпоинт</string>
-    <string name="settings_copy_token">Скопировать токен</string>
-    <string name="settings_copy_endpoint">Скопировать эндпоинт</string>
-    <string name="settings_new_token">Новый токен</string>
-    <string name="settings_new_token_title">Создать новый токен?</string>
-    <string name="settings_new_token_body">Ассистенты с текущим токеном перестанут работать, пока вы не выдадите им новый.</string>
-    <string name="settings_new_token_made">Новый токен создан</string>
     <string name="settings_set_pin">Задать PIN</string>
     <string name="settings_pin_sheet_body">Используйте от 4 до 8 цифр. Он понадобится, чтобы открыть Homedroid на этом телефоне.</string>
     <string name="settings_current_pin">Текущий PIN</string>

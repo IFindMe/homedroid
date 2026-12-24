@@ -29,12 +29,9 @@ class Dashboard(private val ctx: Context) {
     // Room for live views and downloads forwarded to other phones, which hold a thread each.
     private val http = Http(cfg.dashboardPort, threads = 32, handler = ::handle)
     private val cluster = Cluster(ctx) { r, peer -> route(r, peer) }
-    private val ai = Ai(ctx)
     private val mail = Mail(cfg, apps, alpine)
     private val repeater = WifiRepeater.get(ctx)
-    private val routines = Routines(ctx, ai)
     private val databases = Databases(paths, files, apps, deploys, alpine)
-    private val mcp = Mcp(ctx, cfg, files, ai) { route(it) }
     private val firewall: Firewall = Firewall(ctx) { domains.apply() }
     private val domains: Domains = Domains(ctx, paths, deploys, apps) { firewall.rules }
     private val ddns = Ddns(ctx)
@@ -46,8 +43,6 @@ class Dashboard(private val ctx: Context) {
     fun start() {
         http.start()
         phoneInstance = this
-        ai.start()
-        routines.start()
         domains.start()
         ddns.start()
         portForwards.start()
@@ -61,11 +56,9 @@ class Dashboard(private val ctx: Context) {
 
     fun stop() {
         if (phoneInstance === this) phoneInstance = null
-        routines.stop()
         repeater.suspend()
         portForwards.stop()
         ddns.stop()
-        ai.stop()
         databases.close()
         domains.stop()
         cluster.stop()
@@ -106,8 +99,6 @@ class Dashboard(private val ctx: Context) {
             return pngAsset("module-icons", r.path.removePrefix("/module-icons/"))
         }
         if (r.path.startsWith("/desktop/v1/")) return DesktopLink.get(ctx).handle(r)
-        // MCP clients use their own token, not a dashboard session.
-        if (r.path == "/mcp" || r.path.startsWith("/mcp/")) return mcp.handle(r)
         // Deploy hooks for CI: authenticated by their own token or signature, not a session.
         if (r.path.startsWith("/hooks/")) return deployApi.hook(r)
         // A dashboard menu can be bookmarked on its own: /ai, /files, … (same page, same login).
@@ -221,12 +212,9 @@ class Dashboard(private val ctx: Context) {
                 auth.logout(r.cookie(COOKIE))
                 Response.json(JSONObject().put("ok", true), headers = mapOf("Set-Cookie" to "$COOKIE=; Max-Age=0; Path=/; HttpOnly; SameSite=Strict"))
             }
-            seg.firstOrNull() == "ai" && seg.getOrNull(1) in setOf("routines", "briefs", "speak") -> routines.handle(r, seg.drop(1))
-            seg.firstOrNull() == "ai" -> ai.handle(r, seg.drop(1))
             seg.firstOrNull() == "root" -> Root.get(ctx).handle(r, seg.drop(1), peer != null)
             seg.firstOrNull() == "mail" -> mail.handle(r, seg.drop(1))
             seg.firstOrNull() == "repeater" -> repeater.handle(r, seg.drop(1))
-            seg.firstOrNull() == "mcp" -> mcp.api(r, seg.drop(1), peer != null)
             seg.firstOrNull() == "ddns" -> ddns.handle(r, seg.drop(1))
             seg.firstOrNull() == "backups" -> backups.handle(r, seg.drop(1))
             seg.firstOrNull() == "domains" -> domains.handle(r, seg.drop(1))
@@ -488,10 +476,6 @@ class Dashboard(private val ctx: Context) {
             o.put("services", jsonArray(a.serviceNames))
             appState(o, a)
         })
-        core.put(JSONObject().put("id", "ai").put("name", "AI")
-            .put("description", "Chat and an OpenAI-compatible API for your other apps, with models on this phone or cloud services you connect.")
-            .put("port", AiCore.PORT).put("kind", "core").put("installed", true).put("enabled", ai.cfg.enabled)
-            .put("state", if (ai.running) "running" else "stopped"))
         core.put(JSONObject().put("id", "repeater").put("name", "Wi-Fi repeater")
             .put("description", "Share this phone's internet over its own Wi-Fi network (Wi-Fi Direct) through built-in HTTP and SOCKS5 proxies. No root; devices set a proxy.")
             .put("port", RepeaterCore.HTTP_PORT).put("kind", "core").put("installed", true).put("enabled", cfg.repeaterEnabled)
@@ -796,14 +780,6 @@ class Dashboard(private val ctx: Context) {
         if (id == "repeater") {
             if (action !in setOf("enable", "disable")) return Response.error(400, "The Wi-Fi repeater can only be turned on or off")
             return repeater.setEnabled(action == "enable")?.let { Response.error(409, it) } ?: Response.ok()
-        }
-        if (id == "ai") {
-            if (action !in setOf("enable", "disable")) return Response.error(400, "AI can only be turned on or off")
-            ai.cfg.enabled = action == "enable"
-            if (ai.cfg.enabled) ai.start() else ai.stop()
-            // Starts or stops the on-phone model with the other services.
-            ServerService.reconcile(ctx)
-            return Response.ok()
         }
         CORE.firstOrNull { it.id == id }?.let { m ->
             val wasTailscaleEnabled = cfg.tailscaleEnabled

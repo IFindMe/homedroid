@@ -18,7 +18,7 @@ const MIME = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.c
 // Direct links: a dashboard menu is also served on its own path (mirrors DirectLinksCore.kt).
 // "mcp" is left out because /mcp belongs to MCP clients, not to a dashboard page.
 const TAB_PATHS = ['overview', 'modules', 'deploys', 'mail', 'files', 'databases', 'documents',
-  'domains', 'request-logs', 'ddns', 'firewall', 'port-forwarding', 'repeater', 'cluster', 'desktop', 'backups', 'ai', 'ssh', 'settings'];
+  'domains', 'request-logs', 'ddns', 'firewall', 'port-forwarding', 'repeater', 'cluster', 'desktop', 'backups', 'ssh', 'settings'];
 const isTabPath = pathname => TAB_PATHS.includes(pathname.replace(/\/$/, '').slice(1));
 const fail = (code, message) => { throw Object.assign(new Error(message), {code}); };
 const need = (value, message = 'Not found') => value || fail(404, message);
@@ -124,7 +124,7 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
       return job(p, `Moving ${to.def.name}`, () => { to.installed = to.enabled = true; from.enabled = false; if (b.removeSource) from.installed = false; });
     }
     const core = F.CORE.find(c => c.id === id);
-    if (core || ['ai'].includes(id)) {
+    if (core) {
       if (!['enable', 'disable'].includes(action)) fail(400, 'Built-in modules can only be enabled or disabled');
       const on = action === 'enable';
       if (core) {
@@ -290,82 +290,6 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
       later(() => { const copy = structuredClone(source); copy.name = dest.name; dest.dir.children.push(copy); transfer.state = 'done'; transfer.done = transfer.total;
         if (b.move) { const src = parent(sourceRoot, b.path); src.dir.children = src.dir.children.filter(x => x !== source); } });
       return send(res, transfer);
-    }
-    return false;
-  }
-  function aiRoute(p, s, method, b, req, res) {
-    const a = p.ai, action = s.join('/');
-    if (method === 'GET' && !action) return send(res, F.aiJson(p));
-    if (method === 'GET' && action === 'routines') return send(res, F.routinesJson(p));
-    if (method === 'GET' && action === 'briefs') return send(res, p.briefs);
-    if (method === 'DELETE' && s[0] === 'briefs') { p.briefs = s[1] ? p.briefs.filter(x => x.id !== s[1]) : []; return send(res, ok); }
-    if (method === 'DELETE' && s.length === 2) {
-      if (s[0] === 'routines') p.routines = p.routines.filter(x => x.id !== s[1]);
-      else if (s[0] === 'providers') { a.providers = a.providers.filter(x => x.id !== s[1]); if (a.fallback.startsWith(s[1] + '/')) a.fallback = ''; }
-      else if (s[0] === 'files') { a.files = a.files.filter(x => x.file !== s[1]); if (a.localModel === s[1]) a.localModel = null; }
-      else return false;
-      return send(res, ok);
-    }
-    if (method !== 'POST') return false;
-    if (action === 'chat') {
-      if (!a.enabled) fail(409, 'Turn on AI first');
-      const model = need(F.aiModels(p).find(x => x.id === b.model), 'No such model');
-      res.writeHead(200, {'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', 'X-Homedroid-Where': model.local ? 'local' : 'cloud', 'X-Homedroid-Model': model.name, 'X-Homedroid-Note': 'Simulated response for visual testing'});
-      const words = 'This is a simulated reply from your Homedroid demo. **Your server is online.** You can manage services in Modules, browse Files, or check the Cluster for other phones. No message was sent to a cloud service.'.split(' ');
-      let i = 0;
-      const tick = () => { if (res.destroyed) return; if (i === words.length) return res.end('data: [DONE]\n\n'); res.write('data: ' + JSON.stringify({choices: [{delta: {content: words[i++] + ' '}}]}) + '\n\n'); later(tick, 35); }; tick(); return;
-    }
-    if (action === 'settings') {
-      if (b.localModel && !a.files.some(x => x.file === b.localModel)) fail(400, 'Download that model first');
-      if ('contextSize' in b && (b.contextSize < 512 || b.contextSize > 32768)) fail(400, 'Context must be 512–32768 tokens');
-      for (const k of ['localModel', 'contextSize', 'threads', 'device', 'modelsDir', 'fallback']) if (k in b) a[k] = b[k];
-      a.loadingUntil = Date.now() + delayMs; return send(res, ok);
-    }
-    if (action === 'key') { a.key = 'hd-' + F.hex(40); return send(res, ok); }
-    if (action === 'providers') {
-      if (!['openai', 'gemini', 'compatible'].includes(b.type)) fail(400, 'Pick a service type');
-      if (b.type !== 'compatible' && !b.apiKey) fail(400, 'Paste an API key');
-      const provider = {id: b.id || F.hex(8), type: b.type, name: b.name || (b.type === 'gemini' ? 'Google Gemini' : 'OpenAI'), baseUrl: b.baseUrl || 'https://api.openai.com/v1', hasKey: !!b.apiKey, models: ['demo-model']};
-      a.providers = a.providers.filter(x => x.id !== provider.id).concat(provider); return send(res, provider);
-    }
-    if (s[0] === 'providers' && s[2] === 'refresh') return send(res, need(a.providers.find(x => x.id === s[1])));
-    if (action === 'download') {
-      if (a.download?.state === 'running') fail(409, 'Another model is downloading');
-      const entry = F.AI_CATALOG.find(x => x.id === b.id);
-      const file = entry?.file || String(b.url || '').split('/').pop().split('?')[0];
-      if (!entry && (!String(b.url).startsWith('https://') || !/^[\w.-]+\.gguf$/.test(file))) fail(400, 'Paste an https:// link to a .gguf file');
-      if (a.files.some(x => x.file === file)) fail(409, 'Model already downloaded');
-      const d = a.download = {name: entry?.name || file, file, state: 'running', done: 0, total: entry?.bytes || 100000000, error: null};
-      const tick = () => { if (d.state !== 'running') return; d.done = Math.min(d.total, d.done + Math.ceil(d.total / 5)); if (d.done === d.total) { d.state = 'done'; a.files.push({file, bytes: d.total}); } else later(tick); }; later(tick);
-      return send(res, d);
-    }
-    if (action === 'download/cancel') { if (a.download) a.download.state = 'cancelled'; return send(res, ok); }
-    if (action === 'runtime/install' || action === 'runtime/upload') return send(res, job(p, 'Installing llama.cpp', () => { a.runtimeInstalled = true; a.runtimeOutdated = false; }));
-    if (action === 'benchmark') {
-      const result = job(p, 'Benchmarking AI', () => { a.benchmarking = false; a.benchmark = {model: a.localModel, bytes: 1117320736, at: Date.now(), cpu: {pp: 61, tg: 12}, gpu: {pp: 142, tg: 17, name: 'Demo GPU', device: 'Vulkan0'}}; });
-      a.benchmarking = true; return send(res, result);
-    }
-    if (action === 'speak') { p.lastSpoken = b.text; return send(res, ok); }
-    if (action === 'routines') {
-      if (!b.name?.trim()) fail(400, 'Enter a name');
-      const checked = F.briefingOptions(b.options); if (checked.error) fail(400, checked.error);
-      const routine = {...b, options: checked.options, id: b.id || F.hex(8)};
-      p.routines = p.routines.filter(x => x.id !== routine.id).concat(routine); return send(res, routine);
-    }
-    if (action === 'routines/place') { if (!b.name?.trim()) fail(400, 'Enter a place'); return send(res, {place: b.name + ' (demo result)', lat: 51.50853, lon: -0.12574}); }
-    if (action === 'routines/settings') {
-      for (const k of ['email', 'ntfy', 'telegram']) if (b[k]) {
-        const {password, token, ...safe} = b[k]; Object.assign(p.routineSettings[k], safe);
-        if (password) p.routineSettings[k].hasPassword = true;
-        if (token) p.routineSettings[k].hasToken = true;
-      }
-      return send(res, ok);
-    }
-    if (s[0] === 'routines' && s[2] === 'run') {
-      const r = need(p.routines.find(x => x.id === s[1])); if (p.routineRunning) fail(409, 'A routine is running');
-      p.routineRunning = r.id;
-      later(() => { p.routineRunning = null; r.lastRun = Date.now(); r.lastError = null; p.briefs.unshift({id: F.hex(8), routine: r.id, name: r.name, time: Date.now(), seconds: 2, model: r.model, where: 'local', text: '**Demo brief:** Your phone is online. Check Modules for services that need attention.', delivery: {}}); });
-      return send(res, ok);
     }
     return false;
   }
@@ -669,7 +593,7 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
       if (method === 'POST' && s[2] === 'restart') { need(F.daemon(p, s[1]), 'Service is not running'); F.bump(p, s[1], true); return send(res, ok); }
     }
     // Console pages: databases, documents, domains, logs, DDNS, firewall, MCP, deployment settings and hooks, MacroPads, desktop.
-    if (['db', 'docs', 'domains', 'ddns', 'firewall', 'port-forwards', 'mcp', 'macropads', 'desktop', 'mail', 'repeater'].includes(s[0]) || (s[0] === 'deploys' && s.length >= 3 && ['settings', 'token', 'upload', 'pipeline', 'runs'].includes(s[2]))) {
+    if (['db', 'docs', 'domains', 'ddns', 'firewall', 'port-forwards', 'macropads', 'desktop', 'mail', 'repeater'].includes(s[0]) || (s[0] === 'deploys' && s.length >= 3 && ['settings', 'token', 'upload', 'pipeline', 'runs'].includes(s[2]))) {
       const handled = await X.route(extras, p, s, method, b, raw, url, res, send, {later, stepMs: jobStepMs});
       if (handled !== false) return;
     }
@@ -784,7 +708,6 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
       }); return send(res, ok);
     }
     if (s[0] === 'files' && filesRoute(p, s.slice(1), method, b, raw, req, res, url) !== false) return;
-    if (s[0] === 'ai' && aiRoute(p, s.slice(1), method, b, req, res) !== false) return;
     if (action === 'terminal' && method === 'GET') return send(res, {error: 'WebSocket upgrade required'}, 426);
     unknown(req, res);
   }

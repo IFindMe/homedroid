@@ -77,8 +77,6 @@
     <string name="home_control_panel_body">所有設定與模組</string>
     <string name="home_files">檔案</string>
     <string name="home_files_body">瀏覽與上傳</string>
-    <string name="home_ai">AI 與例行工作</string>
-    <string name="home_ai_body">模型、聊天與摘要</string>
     <string name="home_deploys">部署</string>
     <string name="home_deploys_body">從 Git 代管專案</string>
     <string name="home_phones">你的手機</string>
@@ -150,7 +148,6 @@
     <string name="service_ssh">SSH 與 SFTP</string>
     <string name="service_web">網站代管</string>
     <string name="service_tailscale">Tailscale</string>
-    <string name="service_ai">AI（llama.cpp）</string>
 
     <!-- App lock screen. -->
     <string name="lock_title">Homedroid 已鎖定</string>
@@ -275,12 +272,6 @@
     <string name="settings_backups_body">依排程將選定的模組備份到資料夾或 USB 磁碟</string>
     <string name="settings_port_forwarding">連接埠轉送</string>
     <string name="settings_port_forwarding_body">將手機連接埠轉送到網路上的裝置</string>
-    <string name="settings_mcp">MCP 伺服器</string>
-    <string name="settings_mcp_body">讓 Claude 等 AI 助理查看並管理這支手機。</string>
-    <string name="settings_mcp_on_snackbar">MCP 伺服器已啟動。請將權杖複製到助理中。</string>
-    <string name="settings_mcp_write">允許變更</string>
-    <string name="settings_mcp_token_body">將其複製到 MCP 用戶端</string>
-    <string name="settings_mcp_token">存取權杖</string>
     <string name="settings_app_lock">應用程式鎖定</string>
     <string name="settings_app_lock_body">開啟 Homedroid 前要求輸入 PIN 碼。</string>
     <string name="settings_pin_lock">PIN 碼鎖定</string>
@@ -343,11 +334,6 @@
     <string name="settings_repeater_off_body">透過 Proxy 將這支手機的網際網路連線分享給其他裝置</string>
     <string name="settings_starting">啟動中…</string>
     <string name="settings_automatic">自動</string>
-    <string name="settings_mcp_off_body">已關閉 · 狀態、記錄與應用程式工具</string>
-    <string name="settings_mcp_on_body">已啟動 · http://%1$s:%2$d/mcp</string>
-    <string name="settings_mcp_no_ip">已啟動 · 請連線至 Wi-Fi 才能使用</string>
-    <string name="settings_mcp_write_body">助理可以重新啟動服務、重新部署及喚醒裝置</string>
-    <string name="settings_mcp_readonly_body">唯讀：助理可以查看，但無法變更任何內容</string>
     <string name="settings_battery_ok">Homedroid 的電池最佳化已關閉</string>
     <string name="settings_battery_action">請允許在背景執行，讓螢幕關閉時伺服器仍持續運作</string>
     <string name="settings_allowed">已允許</string>
@@ -377,15 +363,6 @@
     <string name="settings_login_server_support">留空即使用 Tailscale。若使用自行架設的 Headscale 伺服器，請輸入其 https:// 位址。變更後此手機會登出，需要重新登入。</string>
     <string name="settings_login_server_error">請使用含主機的 https:// 位址，例如 https://headscale.example.com，且不含使用者名稱、查詢字串或 #。</string>
     <string name="settings_hostname_error">請使用 1–63 個英文字母、數字或連字號；開頭和結尾須為英文字母或數字</string>
-    <string name="settings_mcp_token_sheet_body">助理會將此權杖作為 Bearer 權杖傳送。請像密碼一樣妥善保管。</string>
-    <string name="settings_token">權杖</string>
-    <string name="settings_endpoint">端點</string>
-    <string name="settings_copy_token">複製權杖</string>
-    <string name="settings_copy_endpoint">複製端點</string>
-    <string name="settings_new_token">新增權杖</string>
-    <string name="settings_new_token_title">要建立新權杖嗎？</string>
-    <string name="settings_new_token_body">目前使用此權杖的助理將無法繼續運作，直到你提供新權杖。</string>
-    <string name="settings_new_token_made">已建立新權杖</string>
     <string name="settings_set_pin">設定 PIN 碼</string>
     <string name="settings_pin_sheet_body">請使用 4 到 8 位數。開啟這支手機上的 Homedroid 時需要輸入。</string>
     <string name="settings_current_pin">目前的 PIN 碼</string>

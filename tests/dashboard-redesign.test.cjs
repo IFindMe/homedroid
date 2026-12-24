@@ -780,26 +780,26 @@ function soloContext({pathname = '/', hash = '', hidden = [], language = 'en'} =
   };
 }
 test('a direct-link path opens that menu alone and pins it against hash changes', () => {
-  const t = soloContext({pathname: '/ai', hash: '#files'});
-  assert.equal(t.dataset.solo, 'ai');
-  assert.equal(t.soloTab, 'ai');
+  const t = soloContext({pathname: '/ssh', hash: '#files'});
+  assert.equal(t.dataset.solo, 'ssh');
+  assert.equal(t.soloTab, 'ssh');
   t.route();
-  assert.equal(t.tab(), 'ai', 'the hash must not win over the pinned menu');
+  assert.equal(t.tab(), 'ssh', 'the hash must not win over the pinned menu');
   assert.equal(t.refreshes(), 1);
-  assert.equal(t.views.find(v => v.dataset.view === 'ai').hidden, false);
+  assert.equal(t.views.find(v => v.dataset.view === 'ssh').hidden, false);
   assert.equal(t.views.find(v => v.dataset.view === 'files').hidden, true);
   t.location.hash = '#settings';
   t.route();
-  assert.equal(t.tab(), 'ai', 'hash changes must not leave the pinned menu');
+  assert.equal(t.tab(), 'ssh', 'hash changes must not leave the pinned menu');
 });
-test('only real menu paths go solo: /mcp, the root page and unknown paths keep hash routing', () => {
+test('only real menu paths go solo: the root page and unknown paths keep hash routing', () => {
   const root = soloContext({pathname: '/'});
   assert.equal(root.dataset.solo, undefined);
   assert.equal(root.soloTab, null);
   root.location.hash = '#files';
   root.route();
   assert.equal(root.tab(), 'files');
-  for (const pathname of ['/mcp', '/mcp/', '/index.html', '/nope', '/ai//', '/api/status']) {
+  for (const pathname of ['/index.html', '/nope', '/ssh//', '/api/status']) {
     const t = soloContext({pathname});
     assert.equal(t.dataset.solo, undefined, pathname);
     t.location.hash = '#deploys';
@@ -808,40 +808,36 @@ test('only real menu paths go solo: /mcp, the root page and unknown paths keep h
   }
   const slash = soloContext({pathname: '/files/'});
   assert.equal(slash.dataset.solo, 'files', 'one trailing slash is tolerated');
-  assert.deepEqual(NAV_TABS.filter(id => soloContext({pathname: `/${id}`}).soloTab !== id), ['mcp']);
+  assert.deepEqual(NAV_TABS.filter(id => soloContext({pathname: `/${id}`}).soloTab !== id), []);
 });
 test('right-click or long-press on a menu item copies its direct link', () => {
   const t = soloContext({pathname: '/'});
   const press = link => t.contextmenu({target: {closest: () => link}, preventDefault: () => t.prevented.push(true)});
-  press(t.link('ai'));
+  press(t.link('ssh'));
   assert.equal(t.prevented.length, 1);
   assert.equal(t.menus.length, 1);
   assert.deepEqual([...t.menus[0].items].map(i => i.label), ['Open in new tab', 'Copy direct link']);
   t.menus[0].items[1].run();
-  assert.deepEqual([...t.copied], [{text: 'http://phone.local:8800/ai', what: 'Direct link copied'}]);
+  assert.deepEqual([...t.copied], [{text: 'http://phone.local:8800/ssh', what: 'Direct link copied'}]);
   t.menus[0].items[0].run();
-  assert.deepEqual([...t.opened[0]], ['http://phone.local:8800/ai', '_blank', 'noopener,noreferrer']);
-  // /mcp is the MCP endpoint, not a dashboard page: no browser menu there.
-  press(t.link('mcp'));
-  assert.equal(t.prevented.length, 1);
-  assert.equal(t.menus.length, 1);
+  assert.deepEqual([...t.opened[0]], ['http://phone.local:8800/ssh', '_blank', 'noopener,noreferrer']);
 });
 
 test('a hidden menu drops direct-link mode so the dashboard is not left empty', () => {
-  const t = soloContext({pathname: '/ai', hidden: ['ai']});
-  assert.equal(t.dataset.solo, 'ai');
+  const t = soloContext({pathname: '/ssh', hidden: ['ssh']});
+  assert.equal(t.dataset.solo, 'ssh');
   t.route(); // first route: the module switches are not loaded yet
-  assert.equal(t.dataset.solo, 'ai');
+  assert.equal(t.dataset.solo, 'ssh');
   t.location.hash = '#modules';
   t.route();
   assert.equal(t.dataset.solo, undefined);
   assert.equal(t.tab(), 'modules', 'the redirect hash now wins');
-  const shown = soloContext({pathname: '/ai'});
+  const shown = soloContext({pathname: '/ssh'});
   shown.route(); shown.route();
-  assert.equal(shown.dataset.solo, 'ai');
+  assert.equal(shown.dataset.solo, 'ssh');
 });
 test('direct-link paths tolerate percent-encoding', () => {
-  assert.equal(soloContext({pathname: '/%61i'}).soloTab, 'ai');
+  assert.equal(soloContext({pathname: '/%73sh'}).soloTab, 'ssh');
   assert.equal(soloContext({pathname: '/files%2Fx'}).soloTab, null);
   assert.equal(soloContext({pathname: '/%E0%A4%A'}).soloTab, null, 'a malformed escape must not throw');
 });
@@ -851,7 +847,7 @@ test('direct-link copy has the same keys in English, Portuguese, Arabic and Russ
   assert.deepEqual(Object.keys(catalogue).sort(), ['ar', 'en', 'pt-BR', 'ru']);
   for (const lang of ['pt-BR', 'ar', 'ru']) assert.deepEqual(Object.keys(catalogue[lang]).sort(), keys, lang);
   const t = soloContext({pathname: '/', language: 'pt-BR'});
-  t.contextmenu({target: {closest: () => t.link('ai')}, preventDefault() {}});
+  t.contextmenu({target: {closest: () => t.link('ssh')}, preventDefault() {}});
   assert.deepEqual([...t.menus[0].items].map(i => i.label), ['Abrir em nova guia', 'Copiar link direto']);
   t.menus[0].items[1].run();
   assert.equal(t.copied[0].what, 'Link direto copiado');
@@ -861,7 +857,7 @@ test('the dashboard nav, its direct links and DirectLinksCore.kt list the same m
   const core = fs.readFileSync('app/src/main/java/dev/homedroid/DirectLinksCore.kt', 'utf8');
   const from = core.indexOf('val TABS = setOf('), to = core.indexOf(')', from);
   const tabs = [...core.slice(from, to).matchAll(/"([a-z-]+)"/g)].map(m => m[1]);
-  assert.deepEqual([...tabs].sort(), NAV_TABS.filter(id => id !== 'mcp').sort());
+  assert.deepEqual([...tabs].sort(), [...NAV_TABS].sort());
 });
 
 test('aria2 omits the Open button in Modules and Overview Services while keeping Port 6800', () => {
@@ -959,28 +955,6 @@ test('stopping module state renders warning badge styling and hides Open and Set
     assert.doesNotMatch(card, /data-act="setupAppLogin"/);
   }
 });
-test('the AI page says why models cannot run on this phone', async () => {
-  const start = script.indexOf('async function renderAi()');
-  const fn = script.slice(start, script.indexOf('function renderAiCloud(s)', start));
-  const toggle = {toggle() {}}, field = () => ({value: '', closest: () => ({classList: toggle})});
-  const notice = async localUnsupported => {
-    const html = {};
-    const s = {enabled: true, models: [], files: [], localSupported: false, localUnsupported, runtimeInstalled: false, devices: [],
-      benchmark: null, effectiveThreads: 4, cores: 4, modelsDirs: [], localState: 'stopped', download: null};
-    const ctx = vm.createContext({
-      $: sel => ({sel, dataset: {}, classList: toggle, elements: new Proxy({}, {get: field})}),
-      setHTML: (e, v) => { html[e.sel] = v; return true; },
-      api: async p => p === 'ai' ? s : {}, aiLoad() {}, aiState: {}, renderRoutines() {}, aiWhere() {}, stored() {},
-      bytes: String, esc: String, icon: () => '', renderAiCloud() {},
-    });
-    vm.runInContext(fn, ctx);
-    await vm.runInContext('renderAi()', ctx);
-    return html['#aiLocalStatus'];
-  };
-  assert.match(await notice('android'), /need Android 10 or newer/);
-  assert.match(await notice('cpu'), /can't run on this phone's CPU/);
-});
-
 test('the Tailscale card warns when another VPN app holds a tailnet address, in every dashboard language', () => {
   const start = script.indexOf('// ---- Tailscale');
   const end = script.indexOf('// ---- Setup guides', start);

@@ -77,8 +77,6 @@
     <string name="home_control_panel_body">Every setting and module</string>
     <string name="home_files">Files</string>
     <string name="home_files_body">Browse and upload</string>
-    <string name="home_ai">AI &amp; routines</string>
-    <string name="home_ai_body">Models, chat, briefs</string>
     <string name="home_deploys">Deployments</string>
     <string name="home_deploys_body">Host projects from Git</string>
     <string name="home_phones">Your phones</string>
@@ -152,7 +150,6 @@
     <string name="service_ssh">SSH &amp; SFTP</string>
     <string name="service_web">Web hosting</string>
     <string name="service_tailscale">Tailscale</string>
-    <string name="service_ai">AI (llama.cpp)</string>
 
     <!-- App lock screen. -->
     <string name="lock_title">Homedroid is locked</string>
@@ -277,12 +274,6 @@
     <string name="settings_backups_body">Back up chosen modules on a schedule to a folder or USB drive</string>
     <string name="settings_port_forwarding">Port forwarding</string>
     <string name="settings_port_forwarding_body">Relay a phone port to a device on your network</string>
-    <string name="settings_mcp">MCP server</string>
-    <string name="settings_mcp_body">Let AI assistants like Claude check on and manage this phone.</string>
-    <string name="settings_mcp_on_snackbar">MCP server on. Copy the token into your assistant.</string>
-    <string name="settings_mcp_write">Allow changes</string>
-    <string name="settings_mcp_token_body">Copy it into your MCP client</string>
-    <string name="settings_mcp_token">Access token</string>
     <string name="settings_app_lock">App lock</string>
     <string name="settings_app_lock_body">Ask for a PIN before anyone can open Homedroid on this phone.</string>
     <string name="settings_pin_lock">PIN lock</string>
@@ -346,11 +337,6 @@
     <string name="settings_repeater_off_body">Share this phone\'s internet with other devices through a proxy</string>
     <string name="settings_starting">Starting…</string>
     <string name="settings_automatic">Automatic</string>
-    <string name="settings_mcp_off_body">Off · tools for status, logs and apps</string>
-    <string name="settings_mcp_on_body">On · http://%1$s:%2$d/mcp</string>
-    <string name="settings_mcp_no_ip">On · connect to Wi-Fi to use it</string>
-    <string name="settings_mcp_write_body">Assistants can restart services, redeploy and wake devices</string>
-    <string name="settings_mcp_readonly_body">Read-only: assistants can look but not change anything</string>
     <string name="settings_battery_ok">Battery optimization is off for Homedroid</string>
     <string name="settings_battery_action">Allow it so your server keeps running with the screen off</string>
     <string name="settings_allowed">Allowed</string>
@@ -380,15 +366,6 @@
     <string name="settings_login_server_support">Leave empty to use Tailscale. For a self-hosted Headscale server enter its https:// address. Changing it signs this phone out, so you log in again.</string>
     <string name="settings_login_server_error">Use an https:// address with a host, like https://headscale.example.com, without a username, query or #.</string>
     <string name="settings_hostname_error">Use 1–63 letters, numbers or hyphens; start and end with a letter or number</string>
-    <string name="settings_mcp_token_sheet_body">Assistants send this as a bearer token. Keep it private, like a password.</string>
-    <string name="settings_token">Token</string>
-    <string name="settings_endpoint">Endpoint</string>
-    <string name="settings_copy_token">Copy token</string>
-    <string name="settings_copy_endpoint">Copy endpoint</string>
-    <string name="settings_new_token">New token</string>
-    <string name="settings_new_token_title">Make a new token?</string>
-    <string name="settings_new_token_body">Assistants using the current token stop working until you give them the new one.</string>
-    <string name="settings_new_token_made">New token made</string>
     <string name="settings_set_pin">Set a PIN</string>
     <string name="settings_pin_sheet_body">Use 4 to 8 digits. You\'ll need it to open Homedroid on this phone.</string>
     <string name="settings_current_pin">Current PIN</string>

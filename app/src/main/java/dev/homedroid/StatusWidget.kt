@@ -118,7 +118,7 @@ object WidgetModel {
     fun clockFull(widthDp: Int, heightDp: Int): Boolean = widthDp >= 180 && heightDp >= 110
 
     private val CORE = mapOf("sshd" to "SSH & SFTP", "caddy" to "Web hosting",
-        "tailscaled" to "Tailscale", Ai.SERVICE to "AI model")
+        "tailscaled" to "Tailscale")
 }
 
 /**

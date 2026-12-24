@@ -77,8 +77,6 @@
     <string name="home_control_panel_body">كل الإعدادات والوحدات</string>
     <string name="home_files">الملفات</string>
     <string name="home_files_body">تصفّح ورفع</string>
-    <string name="home_ai">الذكاء الاصطناعي والمهام المجدولة</string>
-    <string name="home_ai_body">النماذج والمحادثة والملخّصات</string>
     <string name="home_deploys">عمليات النشر</string>
     <string name="home_deploys_body">استضافة مشاريع من Git</string>
     <string name="home_phones">هواتفك</string>
@@ -161,7 +159,6 @@
     <string name="service_ssh">\u200FSSH وSFTP</string>
     <string name="service_web">استضافة الويب</string>
     <string name="service_tailscale">Tailscale</string>
-    <string name="service_ai">الذكاء الاصطناعي (llama.cpp)</string>
 
     <!-- App lock screen. -->
     <string name="lock_title">Homedroid مقفل</string>
@@ -286,12 +283,6 @@
     <string name="settings_backups_body">نسخ احتياطي مجدول لوحدات مختارة إلى مجلد أو قرص USB</string>
     <string name="settings_port_forwarding">إعادة توجيه المنافذ</string>
     <string name="settings_port_forwarding_body">مرِّر منفذًا في الهاتف إلى جهاز في شبكتك</string>
-    <string name="settings_mcp">خادم MCP</string>
-    <string name="settings_mcp_body">اسمح لمساعدات الذكاء الاصطناعي مثل Claude بمتابعة هذا الهاتف وإدارته.</string>
-    <string name="settings_mcp_on_snackbar">خادم MCP يعمل. انسخ الرمز إلى مساعدك.</string>
-    <string name="settings_mcp_write">السماح بالتغييرات</string>
-    <string name="settings_mcp_token_body">انسخه إلى عميل MCP لديك</string>
-    <string name="settings_mcp_token">رمز الوصول</string>
     <string name="settings_app_lock">قفل التطبيق</string>
     <string name="settings_app_lock_body">طلب رمز PIN قبل أن يتمكن أي شخص من فتح Homedroid على هذا الهاتف.</string>
     <string name="settings_pin_lock">القفل برمز PIN</string>
@@ -359,11 +350,6 @@
     <string name="settings_repeater_off_body">مشاركة إنترنت هذا الهاتف مع أجهزة أخرى عبر وكيل (proxy)</string>
     <string name="settings_starting">جارٍ البدء…</string>
     <string name="settings_automatic">تلقائي</string>
-    <string name="settings_mcp_off_body">متوقف · أدوات للحالة والسجلات والتطبيقات</string>
-    <string name="settings_mcp_on_body">يعمل · http://%1$s:%2$d/mcp</string>
-    <string name="settings_mcp_no_ip">يعمل · اتصل بشبكة Wi-Fi لاستخدامه</string>
-    <string name="settings_mcp_write_body">يمكن للمساعدات إعادة تشغيل الخدمات وإعادة النشر وإيقاظ الأجهزة</string>
-    <string name="settings_mcp_readonly_body">للقراءة فقط: يمكن للمساعدات الاطلاع دون تغيير أي شيء</string>
     <string name="settings_battery_ok">تحسين البطارية متوقف لتطبيق Homedroid</string>
     <string name="settings_battery_action">اسمح به ليستمر خادمك في العمل والشاشة مطفأة</string>
     <string name="settings_allowed">مسموح</string>
@@ -393,15 +379,6 @@
     <string name="settings_login_server_support">اتركه فارغًا لاستخدام Tailscale. لخادم Headscale مستضاف ذاتيًا، أدخل عنوانه https://. تغييره يسجّل خروج هذا الهاتف، لذا ستسجّل الدخول من جديد.</string>
     <string name="settings_login_server_error">استخدم عنوان https:// مع مضيف، مثل https://headscale.example.com، بدون اسم مستخدم أو استعلام أو #.</string>
     <string name="settings_hostname_error">استخدم من 1 إلى 63 حرفًا لاتينيًا أو رقمًا أو شرطة، على أن يبدأ وينتهي بحرف أو رقم</string>
-    <string name="settings_mcp_token_sheet_body">ترسله المساعدات كرمز bearer. أبقِه سرًّا مثل كلمة المرور.</string>
-    <string name="settings_token">الرمز</string>
-    <string name="settings_endpoint">نقطة الاتصال</string>
-    <string name="settings_copy_token">نسخ الرمز</string>
-    <string name="settings_copy_endpoint">نسخ نقطة الاتصال</string>
-    <string name="settings_new_token">رمز جديد</string>
-    <string name="settings_new_token_title">إنشاء رمز جديد؟</string>
-    <string name="settings_new_token_body">المساعدات التي تستخدم الرمز الحالي ستتوقف عن العمل حتى تعطيها الرمز الجديد.</string>
-    <string name="settings_new_token_made">تم إنشاء رمز جديد</string>
     <string name="settings_set_pin">تعيين رمز PIN</string>
     <string name="settings_pin_sheet_body">استخدم من 4 إلى 8 أرقام. ستحتاج إليه لفتح Homedroid على هذا الهاتف.</string>
     <string name="settings_current_pin">رمز PIN الحالي</string>

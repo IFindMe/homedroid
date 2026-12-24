@@ -332,59 +332,6 @@ function domainsRoute(x, s, method, b, url, res, send, F2, p) {
 }
 const need = (v, m = 'Not found') => v || fail(404, m);
 
-// ---- MCP -------------------------------------------------------------------------------------
-const MCP_TOOLS = [['get_status', 'Phone status', 0], ['list_services', 'List services', 0], ['get_service_logs', 'Service logs', 0], ['restart_service', 'Restart service', 1], ['list_modules', 'List modules', 0],
-  ['list_deployments', 'List deployments', 0], ['redeploy', 'Redeploy', 1], ['list_files', 'List files', 0], ['read_text_file', 'Read text file', 0], ['network_info', 'Network info', 0]];
-function mcpState() {
-  const t = Date.now();
-  return {enabled: true, allowWrite: false, token: 'hdm_' + hex(40), pending: [], audit: [
-    {time: t - 3600000, client: '192.168.1.40', via: 'mcp', tool: 'get_status', args: '{}', ok: true}, {time: t - 3000000, client: '192.168.1.40', via: 'mcp', tool: 'list_services', args: '{}', ok: true},
-    {time: t - 1800000, client: '192.168.1.40', via: 'mcp', tool: 'get_service_logs', args: '{"name":"caddy","lines":50}', ok: true}, {time: t - 900000, client: '127.0.0.1', via: 'agent', tool: 'list_deployments', args: '{}', ok: true},
-    {time: t - 300000, client: '192.168.1.40', via: 'mcp', tool: 'read_text_file', args: '{"root":"home","path":"../etc/passwd"}', ok: false, error: 'Outside this location'}]};
-}
-function mcpRoute(x, p, s, method, b, res, send) {
-  const m = x.mcp, a = s.join('/');
-  const settings = () => ({enabled: m.enabled, allowWrite: m.allowWrite, versions: ['2025-06-18', '2025-03-26', '2024-11-05'], urls: ['http://192.168.1.20:8800/mcp', 'http://100.101.102.103:8800/mcp'],
-    sseUrls: ['http://192.168.1.20:8800/mcp/sse', 'http://100.101.102.103:8800/mcp/sse'], tailscaleUrl: 'https://homedroid.<your-tailnet>.ts.net/mcp', tools: MCP_TOOLS.map(([name, title, write]) => ({name, title, write: !!write}))});
-  if (a === 'settings') {
-    if (method === 'POST') { for (const k of ['enabled', 'allowWrite']) if (k in b) { if (typeof b[k] !== 'boolean') fail(400, `${k} must be true or false`); m[k] = b[k]; } }
-    return send(res, settings());
-  }
-  if (a === 'token') { if (method === 'POST') m.token = 'hdm_' + hex(40); return send(res, {token: m.token}); }
-  if (a === 'audit') return send(res, {entries: m.audit.slice(-(+x.auditLimit || 100))});
-  if (a === 'agent/pending') return send(res, {pending: m.pending});
-  if (a === 'agent' && method === 'POST') {
-    const text = String(b.message || '').trim();
-    if (!text || text.length > 8000) fail(400, 'Write a message (up to 8000 characters)');
-    const models = F.aiModels(p); if (!models.length) fail(409, 'Set up a model in AI first: one on this phone or a cloud service');
-    const model = models.find(v => v.id === b.model) || models[0], calls = [], now = Date.now();
-    const run = (name, args, result) => { m.audit.push({time: now, client: '192.168.1.20', via: 'agent', tool: name, args: JSON.stringify(args), ok: true}); calls.push({name, args, result}); };
-    let reply;
-    const restart = /restart\s+([a-z0-9-]+)/i.exec(text);
-    if (restart) {
-      const id = hex(16), tool = MCP_TOOLS.find(t => t[0] === 'restart_service');
-      calls.push({name: 'restart_service', args: {name: restart[1]}, pending: true, id}); m.pending.push({id, name: tool[0], title: tool[1], args: {name: restart[1]}, created: now});
-      reply = `I queued a restart of ${restart[1]}. It will only run after you approve it.`;
-    } else if (/storage|disk|battery|status|temperature|memory/i.test(text)) {
-      const st = F.status(p), used = Math.round((1 - st.storageFreeMb / st.storageTotalMb) * 100);
-      run('get_status', {}, JSON.stringify({battery: st.battery, charging: st.charging, ramFreeMb: st.ramFreeMb, storageFreeMb: st.storageFreeMb, storageTotalMb: st.storageTotalMb, uptime: st.uptime}));
-      reply = `Your phone is doing fine: **${used}% of storage** is used (${(st.storageFreeMb / 1024).toFixed(0)} GB free) and the battery is at ${st.battery}%.`;
-    } else if (/service|running/i.test(text)) {
-      run('list_services', {}, F.serviceList(p).slice(0, 4).map(v => `${v.name}: ${v.state}`).join('\n'));
-      reply = 'Everything important is running: caddy, sshd and your apps. Open **Modules** to see the full list.';
-    } else reply = `I can look up your phone’s status, services, logs and files, or queue changes for your approval. You asked: “${text.slice(0, 80)}”. Try “How much storage is left?” or “Restart sshd”.`;
-    return send(res, {reply, toolCalls: calls, model: model.id, where: model.local ? 'local' : 'cloud', pending: m.pending});
-  }
-  if (a === 'agent/approve' || a === 'agent/reject') {
-    const i = m.pending.findIndex(v => v.id === b.id); if (i < 0) fail(404, 'That action is gone; ask the agent again');
-    const [q] = m.pending.splice(i, 1);
-    if (a === 'agent/reject') { m.audit.push({time: Date.now(), client: '192.168.1.20', via: 'agent', tool: q.name, args: JSON.stringify(q.args), ok: false, error: 'rejected by the user'}); return send(res, ok); }
-    m.audit.push({time: Date.now(), client: '192.168.1.20', via: 'agent (approved)', tool: q.name, args: JSON.stringify(q.args), ok: true});
-    return send(res, {ok: true, id: q.id, name: q.name, result: `Restarted ${q.args.name}`});
-  }
-  return false;
-}
-
 // ---- Deployment extras -----------------------------------------------------------------------
 function runsState() {
   const t = Date.now(), mk = (i, status, steps) => ({id: `${String(t - i * 3600000).padStart(13, '0')}-${hex(4)}`, trigger: ['push', 'manual', 'hook'][i % 3], status, started: t - i * 3600000, ms: steps.reduce((a, s) => a + s.ms, 0), steps});
@@ -770,7 +717,7 @@ function repeaterRoute(x, rest, method, b, res, send, ctx) {
 function createExtras() {
   return {portForwards: [{id: 'a1b2c3d4', name: 'NAS web', listenPort: 12345, host: '192.168.2.2', port: 224, protocol: 'tcp', bind: 'all', enabled: true}, {id: 'e5f6a7b8', name: 'Game server', listenPort: 13000, host: '192.168.2.40', port: 13000, protocol: 'both', bind: 'all', enabled: true}, {id: 'c9d0e1f2', name: 'Camera', listenPort: 14000, host: '10.0.0.7', port: 554, protocol: 'tcp', bind: 'localhost', enabled: false}],
     docs: docState(), domains: domainsState(), domainsError: null, verifyTries: {}, logs: logsState(), ddns: ddnsState(), firewall: [{action: 'allow', cidr: '192.168.0.0/16', scope: 'all', note: 'Home network'}, {action: 'deny', cidr: '203.0.113.0/24', scope: 'web', note: 'Scanner'}],
-    mcp: mcpState(), runs: {}, desktop: desktopState(), helpers: dashboardHelpers(), pageHelpers: dashboardPageHelpers(), mail: mailState(), repeater: repeaterState()};
+    runs: {}, desktop: desktopState(), helpers: dashboardHelpers(), pageHelpers: dashboardPageHelpers(), mail: mailState(), repeater: repeaterState()};
 }
 /** Handles a console-page request, or returns false. [s] is the path after /api/ (node prefix removed). */
 function route(x, p, s, method, b, raw, url, res, send, ctx) {
@@ -787,7 +734,6 @@ function route(x, p, s, method, b, raw, url, res, send, ctx) {
   }
   if (area === 'firewall') return firewallRoute(x, rest, method, b, res, send);
   if (area === 'port-forwards') return pfRoute(x, rest, method, b, res, send);
-  if (area === 'mcp') { x.auditLimit = url.searchParams.get('limit'); return mcpRoute(x, p, rest, method, b, res, send); }
   if (area === 'deploys' && s.length >= 3 && ['settings', 'token', 'upload', 'pipeline', 'runs'].includes(s[2])) return deployExtras(x, p, s, method, b, raw, url, res, send, ctx.later, ctx.stepMs);
   if (area === 'mail') return mailRoute(x, p, rest, method, b, res, send, {...ctx, url});
   if (area === 'repeater') return repeaterRoute(x, rest, method, b, res, send, ctx);

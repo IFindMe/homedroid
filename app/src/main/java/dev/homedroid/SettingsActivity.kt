@@ -31,9 +31,6 @@ class SettingsActivity : MobileActivity() {
     private lateinit var repeater: MobileUi.SwitchRow
     private lateinit var repeaterInfo: MobileUi.ListRow
     private lateinit var dns: MobileUi.ListRow
-    private lateinit var mcp: MobileUi.SwitchRow
-    private lateinit var mcpWrite: MobileUi.SwitchRow
-    private lateinit var mcpToken: MobileUi.ListRow
     private lateinit var lock: MobileUi.SwitchRow
     private lateinit var changePin: MobileUi.ListRow
     private var biometric: MobileUi.SwitchRow? = null
@@ -139,18 +136,6 @@ class SettingsActivity : MobileActivity() {
         services.item(design.listRow(Icon.Nodes, getString(R.string.settings_port_forwarding), getString(R.string.settings_port_forwarding_body), Trailing.External) {
             DashboardActivity.open(this, "port-forwarding")
         }.view)
-
-        // MCP server
-        val ai = design.group(page, getString(R.string.settings_mcp), getString(R.string.settings_mcp_body))
-        mcp = design.switchRow(Icon.Sparkle, getString(R.string.settings_mcp), "", cfg.mcpEnabled) { on ->
-            cfg.mcpEnabled = on; bind()
-            if (on) design.snackbar(getString(R.string.settings_mcp_on_snackbar), getString(R.string.settings_token)) { tokenSheet() }
-        }
-        ai.item(mcp.view)
-        mcpWrite = design.switchRow(Icon.Shield, getString(R.string.settings_mcp_write), "", cfg.mcpAllowWrite) { cfg.mcpAllowWrite = it; bind() }
-        ai.item(mcpWrite.view)
-        mcpToken = design.listRow(Icon.Key, getString(R.string.settings_mcp_token), getString(R.string.settings_mcp_token_body)) { tokenSheet() }
-        ai.item(mcpToken.view)
 
         // App lock
         val security = design.group(page, getString(R.string.settings_app_lock), getString(R.string.settings_app_lock_body))
@@ -277,14 +262,6 @@ class SettingsActivity : MobileActivity() {
         repeater.row.setSupporting(repeaterStatus(rep))
         repeaterInfo.setVisible(cfg.repeaterEnabled)
         dns.setValue(cfg.appsDns.ifEmpty { getString(R.string.settings_automatic) })
-
-        mcp.set(cfg.mcpEnabled, animate = false)
-        val ip = Device.localIps().firstOrNull()
-        mcp.row.setSupporting(if (!cfg.mcpEnabled) getString(R.string.settings_mcp_off_body) else if (ip != null) getString(R.string.settings_mcp_on_body, ip, cfg.dashboardPort) else getString(R.string.settings_mcp_no_ip))
-        mcpWrite.set(cfg.mcpAllowWrite, animate = false)
-        mcpWrite.setEnabled(cfg.mcpEnabled)
-        mcpWrite.row.setSupporting(if (cfg.mcpAllowWrite) getString(R.string.settings_mcp_write_body) else getString(R.string.settings_mcp_readonly_body))
-        mcpToken.setEnabled(cfg.mcpEnabled)
 
         val locked = AppLock.enabled(this)
         lock.set(locked, animate = false)
@@ -519,33 +496,6 @@ class SettingsActivity : MobileActivity() {
             }
         }
         save
-    }
-
-    // --- MCP --------------------------------------------------------------------------------
-
-    private fun tokenSheet() {
-        val s = design.sheet(getString(R.string.settings_mcp_token), getString(R.string.settings_mcp_token_sheet_body))
-        val token = design.field(s.body, getString(R.string.settings_token), cfg.mcpToken, secret = true, mono = true)
-        token.edit.isFocusable = false; token.edit.isLongClickable = false
-        val ip = Device.localIps().firstOrNull()
-        val endpoint = ip?.let { "http://$it:${cfg.dashboardPort}/mcp" }
-        if (endpoint != null) {
-            s.body.addView(design.text(getString(R.string.settings_endpoint), TypeStyle.LabelLarge, p.onSurfaceVariant), design.lp(top = Space.LG, start = 4))
-            s.body.addView(design.text(endpoint, TypeStyle.BodyLarge).apply { setTextIsSelectable(true) }, design.lp(top = Space.XS, start = 4))
-        }
-        val actions = FlowLayout(this, design.dp(Space.SM), 0)
-        actions.addView(design.button(getString(R.string.settings_copy_token), ButtonKind.Tonal, Icon.Copy) { design.copy(getString(R.string.settings_mcp_token), cfg.mcpToken, sensitive = true, host = s.frame) })
-        if (endpoint != null) actions.addView(design.button(getString(R.string.settings_copy_endpoint), ButtonKind.Outlined, Icon.Copy) { design.copy(getString(R.string.settings_endpoint), endpoint, host = s.frame) })
-        actions.addView(design.button(getString(R.string.settings_new_token), ButtonKind.DangerText, Icon.Refresh) {
-            design.confirm(getString(R.string.settings_new_token_title), getString(R.string.settings_new_token_body), getString(R.string.settings_new_token), destructive = true) {
-                cfg.mcpToken = McpCore.newToken()
-                token.edit.setText(cfg.mcpToken)
-                s.snackbar(getString(R.string.settings_new_token_made))
-            }
-        })
-        s.body.addView(actions, design.lp(top = Space.LG))
-        s.done()
-        s.show()
     }
 
     // --- app lock ---------------------------------------------------------------------------

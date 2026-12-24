@@ -251,22 +251,6 @@ class Config(ctx: Context) {
             }
         }
 
-    /** The built-in MCP server (see [Mcp]); off until the user turns it on. */
-    var mcpEnabled: Boolean
-        get() = prefs.getBoolean("mcp", false)
-        set(v) = prefs.edit().putBoolean("mcp", v).apply()
-
-    /** Lets MCP clients use tools that change things (restarts, redeploys). */
-    var mcpAllowWrite: Boolean
-        get() = prefs.getBoolean("mcp_write", false)
-        set(v) = prefs.edit().putBoolean("mcp_write", v).apply()
-
-    /** The MCP clients' bearer token, made on first use. */
-    var mcpToken: String
-        get() = secrets.get("mcp_token")
-            ?: if (secrets.unreadable("mcp_token")) "" else McpCore.newToken().also { secrets.put("mcp_token", it) }
-        set(v) = secrets.put("mcp_token", v)
-
     val dashboardPort: Int get() = 8800
 
     /** DNS servers for Alpine and apps, comma-separated; empty uses the network's (see [DnsConfig]). */

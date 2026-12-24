@@ -41,9 +41,9 @@ test('mock serves CSP dashboard/vendor assets, login cookies, and explicit unkno
   assert.equal((await f.request('missing')).status, 404); assert.match(f.logs[0], /Unhandled GET \/api\/missing/);
   assert.equal((await fetch(f.base + '/vendor/%2e%2e%2fDashboard.kt')).status, 404);
 });
-test('mock serves the dashboard on direct-link paths, but never on /mcp', async t => {
+test('mock serves the dashboard on direct-link paths', async t => {
   const f = await fixture(t);
-  for (const tab of ['overview', 'ai', 'files', 'request-logs']) {
+  for (const tab of ['overview', 'ssh', 'files', 'request-logs']) {
     for (const route of [`/${tab}`, `/${tab}/`]) {
       const page = await fetch(f.base + route);
       assert.equal(page.status, 200, route);
@@ -51,12 +51,10 @@ test('mock serves the dashboard on direct-link paths, but never on /mcp', async 
       assert.match(await page.text(), /How to add a page/, route);
     }
   }
-  // Reserved and unknown paths keep their old answers.
-  assert.equal((await fetch(f.base + '/mcp')).status, 404);
-  assert.equal((await fetch(f.base + '/mcp/')).status, 404);
+  // Unknown paths keep their old answers.
   assert.equal((await fetch(f.base + '/nope')).status, 404);
-  assert.equal((await fetch(f.base + '/ai//')).status, 404);
-  assert.equal((await fetch(f.base + '/AI')).status, 404);
+  assert.equal((await fetch(f.base + '/ssh//')).status, 404);
+  assert.equal((await fetch(f.base + '/SSH')).status, 404);
 });
 test('mock direct share uses one-use invites and exchanges only browser descriptions', async t => {
   const f = await fixture(t);
@@ -137,7 +135,7 @@ test('mock serves bundled module logo PNGs on the dashboard origin', async t => 
 });
 test('mock reads every dashboard page with Kotlin-shaped fixtures and independent phones', async t => {
   const f = await fixture(t);
-  for (const route of ['status', 'overview', 'settings', 'modules', 'deploys', 'services', 'job', 'files', 'files/media', 'files/transfers', 'ssh/keys', 'ssh/sessions', 'ssh/history', 'ai', 'ai/routines', 'ai/briefs', 'cluster', 'backups', 'update', 'tailscale']) {
+  for (const route of ['status', 'overview', 'settings', 'modules', 'deploys', 'services', 'job', 'files', 'files/media', 'files/transfers', 'ssh/keys', 'ssh/sessions', 'ssh/history', 'cluster', 'backups', 'update', 'tailscale']) {
     const r = await f.request(route); assert.equal(r.status, 200, route); assert.ok(r.data, route);
   }
   const overview = (await f.request('overview')).data;
@@ -730,19 +728,9 @@ test('mock file upload, collision, move, cross-phone transfer, download and dele
   assert.equal((await f.request('files/home?path=demo/renamed.txt', 'DELETE')).status, 200);
   assert.equal((await f.request('files/home?path=demo')).data.entries.length, 0);
 });
-test('mock AI streaming/downloads/routines and deployments complete', async t => {
+test('mock deployment creation completes', async t => {
   const f = await fixture(t);
   const {waitFor} = f;
-  const ai = (await f.request('ai')).data;
-  const chat = await fetch(f.base + '/api/ai/chat', {method: 'POST', headers: {Authorization: 'Bearer demo', 'Content-Type': 'application/json'}, body: JSON.stringify({model: ai.models[0].id, messages: [{role: 'user', content: 'Hello'}]})});
-  assert.equal(chat.headers.get('content-type'), 'text/event-stream'); assert.match(await chat.text(), /data: \[DONE\]/);
-  assert.equal((await f.request('ai/download', 'POST', {id: 'qwen2.5-0.5b'})).status, 200);
-  await waitFor('ai', data => data.download.state === 'done');
-  const id = (await f.request('ai/routines')).data.routines[0].id;
-  const previousBrief = (await f.request('ai/briefs')).data[0]?.id;
-  assert.equal((await f.request(`ai/routines/${id}/run`, 'POST')).status, 200);
-  const briefs = await waitFor('ai/briefs', data => data[0] && data[0].id !== previousBrief);
-  assert.match(briefs[0].text, /Demo brief/);
   assert.equal((await f.request('deploys', 'POST', {name: 'test', repo: 'https://example.com/test', port: 3300, runtime: 'node', env: {}})).status, 200);
   await waitFor('deploys', data => data.find(d => d.id === 'test')?.commit);
 });
