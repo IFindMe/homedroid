@@ -127,7 +127,6 @@ function createPhone({id, name, model, ips, variant = 'self', online = true, and
     autostart: true, memoryOnlyLogs: false, sshPort: 8022, appsDns: '',
     cameraEnabled: true, solverEnabled: false,
     root: {enabled: false, granted: null, detail: '', features: Object.fromEntries(ROOT_FEATURE_IDS.map(id => [id, {enabled: false, settings: {}, last: null}]))},
-    batteryGuard: {enabled: self, control: 'plug', stopped: false, low: 30, high: 85, method: 'GET', onUrl: self ? 'http://192.168.1.50/relay/0?turn=on' : '', offUrl: self ? 'http://192.168.1.50/relay/0?turn=off' : '', last: null},
     core: {ssh: true, web: true, tunnel: false, tailscale: self},
     tunnelToken: '',
     tailscale: {hostname: id === 'self' ? 'homedroid' : name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), hasAuthKey: false, hasApiToken: false, loginServer: '', exitNode: false,
@@ -510,8 +509,6 @@ function modules(p) {
     port: 0, kind: 'core', installed: true, enabled: p.cameraEnabled, state: p.cameraEnabled ? 'ready' : 'needs phone setup'});
   core.push({id: 'ai', name: 'AI', description: 'Chat and an OpenAI-compatible API for your other apps, with models on this phone or cloud services you connect.',
     port: 8090, kind: 'core', installed: true, enabled: p.ai.enabled, state: p.ai.enabled ? 'running' : 'stopped'});
-  core.push({id: 'battery', name: 'Battery guard', description: 'For a phone that stays plugged in: switches a smart plug so the battery stays between two levels instead of sitting at 100%.',
-    port: 0, kind: 'core', installed: true, enabled: p.batteryGuard.enabled, state: p.batteryGuard.enabled ? 'ready' : 'stopped'});
   core.push({id: 'solver', name: 'Cloudflare solver', description: "Passes Cloudflare's browser checks for Prowlarr with this phone's own WebView, so indexers behind them work. A FlareSolverr stand-in that only this phone can reach; Prowlarr and its indexers are connected to it for you.",
     port: 0, kind: 'core', installed: true, enabled: p.solverEnabled, state: p.solverEnabled ? 'running' : 'stopped'});
   core.push({id: 'network', name: 'Network tools', description: 'Phone network, device discovery, DNS, TCP scans and speed tests.',
@@ -891,22 +888,7 @@ function rootJson(p) {
 }
 // ---- End root features ----
 
-/** GET /api/battery-guard, with the state worked out as BatteryGuardCore.state does. */
-function batteryGuardJson(p) {
-  const g = p.batteryGuard, level = p.battery, charging = p.charging, root = g.control === 'root';
-  const ready = !!(p.root.enabled && p.root.granted), controlFile = root && ready ? '/sys/class/power_supply/battery/batt_slate_mode' : null;
-  let state;
-  if (root) {
-    // BatteryGuardCore.rootState: charging allowed unless the guard stopped it; a stop is due at the upper level, a resume at the lower.
-    const due = level >= g.high ? !g.stopped : level <= g.low ? g.stopped : false;
-    state = !g.enabled ? 'off' : !ready ? 'needs_root' : due ? 'waiting' : g.stopped ? 'holding' : 'charging';
-  } else {
-    const configured = !!(g.onUrl && g.offUrl), due = charging ? level >= g.high : level <= g.low;
-    state = !g.enabled ? 'off' : !configured ? 'needs_setup' : due ? 'waiting' : charging ? 'charging' : 'holding';
-  }
-  return {enabled: g.enabled, state, control: g.control, rootReady: ready, controlFile, battery: {level, charging, tempC: p.metrics.batteryTemp}, low: g.low, high: g.high, method: g.method, onUrl: maskUrl(g.onUrl), offUrl: maskUrl(g.offUrl), last: g.last};
-}
-/** BatteryGuardCore.mask: scheme, host and port; anything after them becomes "…". */
+/** URL mask: scheme, host and port; anything after them becomes "…". */
 function maskUrl(url) {
   if (!url) return '';
   let u; try { u = new URL(url); } catch { return '…'; }
@@ -1039,6 +1021,6 @@ module.exports = {
   status, ALPINE_REFUSED, alpineMigration, services, serviceList, daemon, modules, job, diagnostics, deploys, deployJson, settings, logs, tailscaleJson,
   minecraftServer, minecraftState, minecraftLoad, minecraftVersions, MINECRAFT_PRESETS, PAPER_VERSIONS, paperJavaForVersion,
   tailscaleServeRoutes, tailscaleRouteConflicts, saveAppRoutes, FUNNEL_PORTS,
-  aiJson, aiModels, aiAlias, routinesJson, briefingOptions, nextRun, batteryGuardJson, rootJson, ROOT_MOCK, ROOT_FEATURE_IDS, maskUrl, networkJson, cameraJson, cameraState, updateJson,
+  aiJson, aiModels, aiAlias, routinesJson, briefingOptions, nextRun, rootJson, ROOT_MOCK, ROOT_FEATURE_IDS, maskUrl, networkJson, cameraJson, cameraState, updateJson,
   frame, pcm, wav, crc32, serviceNames,
 };

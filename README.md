@@ -49,7 +49,7 @@ still needs no root and never roots a phone.
 
 - **Root features (opt-in, off by default).** A Root page with switches for keep-alive, standard ports 80 and 53, Wi-Fi repeater
   routing without a proxy, USB disks formatted as ext4, f2fs, exFAT or NTFS, a CPU power profile, a scheduled reboot and an
-  experimental chroot mode, plus a root charge control for Battery guard. See [Root features](#root-features-optional).
+  experimental chroot mode. See [Root features](#root-features-optional).
 - **Module backups and restore.** Back up chosen modules on a daily or weekly schedule to a folder or USB drive, and restore one
   from a backup file. See [Module backups](#module-backups-and-restore).
 - **Port forwarding.** Relay a port on the phone to a device on your home network. See [Port forwarding](#port-forwarding).
@@ -241,7 +241,6 @@ On Tailscale's own server, an app's HTTPS address can also be set to **Service**
 | AdGuard Home | DNS filtering, blocklists and query logs | UI 3000, DNS 1053 |
 | Eclipse Mosquitto | Password-protected MQTT broker for Home Assistant and other smart home devices | 18830 |
 | Network tools | Discovery, ping, traceroute, DNS, nmap, HTTP checks, whois, speed tests | 8800 |
-| Battery guard | Switches a smart plug so a plugged-in phone's battery stays between two levels | 8800 |
 | Cluster | Paired phones, service management and file/app moves over mutual TLS | 8801 |
 | MCP server | Assistant tools, separate token, off by default | 8800, `/mcp` |
 | Mail (Stalwart) | SMTP, IMAP and JMAP for your own domain; web admin | 2525, 2587, 4650, 9930, 8825 |
@@ -296,7 +295,6 @@ each module card, and the phone app on each app.
 | Tailscale | 40–80 MB | medium | Encrypts traffic in software, so large transfers keep a core busy. |
 | IPCam | 50–120 MB | medium | Only while streaming or recording. Uses more battery and warms the phone. |
 | Local AI (llama.cpp) | model size + 0.3–1 GB | high | Every core while it answers, nothing in between. A 1.5B model needs about 1.5 GB in all, a 3B model about 2.5 GB. |
-| Battery guard | under 1 MB | low | Checks the battery once a minute and sends one request when the plug has to switch. |
 | Wi-Fi repeater | 10–30 MB | medium | Grows with the traffic of the devices on its network. |
 | Network tools | about 5 MB | low | Scans and speed tests run only when you start them. |
 | Jellyfin | 200–450 MB | high | Light when your devices play files as they are. Converting video decodes it in software and can use every core. |
@@ -355,7 +353,7 @@ screens are also available in Brazilian Portuguese, Arabic, Traditional Chinese 
 and Russian.
 Arabic uses a right-to-left layout. Choose **Settings → Language** to switch languages or follow
 the phone. English is the source catalogue and fallback. Direct Share, module search, selected module dialogs and the
-Battery guard page, the Settings Diagnostics card and the "Keep logs in memory only" setting follow the browser language in English, Brazilian Portuguese, Arabic and Russian. Most of
+the Settings Diagnostics card and the "Keep logs in memory only" setting follow the browser language in English, Brazilian Portuguese, Arabic and Russian. Most of
 the dashboard, app library, widget content and in-app help remain in English. The website has
 English, Brazilian Portuguese and Russian routes; the [Traditional Chinese README](README.zh-TW.md) covers
 the shipped phone-app translation and its current limits.
@@ -931,20 +929,7 @@ Homedroid’s Tailscale forwards tailnet DNS port 53 to it. Set the phone as a c
 and enable Override DNS servers in Tailscale, or use a router that supports an upstream DNS
 port. AdGuard’s UI is on 3000.
 
-**Battery guard** is for a phone that never leaves its charger, which is what wears out and
-swells batteries. Android can't stop charging without root, so plug the charger into a smart
-plug and give Homedroid the two web addresses that switch it (Shelly, Tasmota, a Home Assistant
-webhook). While the server runs, the phone asks the plug to switch off at the upper level
-(80% by default) and on again at the lower one (30%). Only those two addresses are contacted,
-and redirects are not followed. The addresses can hold a token, so they stay on the phone: the
-dashboard shows only the host, and to change one you type it again. A request the plug doesn't
-answer is repeated every two minutes for as long as it takes. A plug that can't be reached
-while it is off still lets the battery run down, so prefer one on your own network. No smart plug?
-On a rooted phone, Battery guard's **Root** control stops and resumes charging directly (see the
-[root guide](docs/guides/root.md)). Without root, the community app
-[SmartPlug](https://github.com/fattymango/smartplug) (MIT, not part of Homedroid) keeps the battery between two
-levels by switching the USB-C port's power role, and it can act as Battery guard's plug. The page
-follows the browser language (English, Brazilian Portuguese, Arabic, Russian).
+
 
 
 
@@ -957,7 +942,7 @@ every dashboard. General app failover is not automatic.
 
 On a phone rooted with Magisk, KernelSU or APatch, Homedroid can do more: keep modules from being
 killed by Android, answer on ports 80 and 53, route Wi-Fi repeater clients without a proxy, mount USB
-disks formatted as ext4, f2fs, exFAT or NTFS, stop charging directly for Battery guard, set the CPU
+disks formatted as ext4, f2fs, exFAT or NTFS, set the CPU
 governor, reboot on a schedule, and (experimental) run modules in a chroot instead of proot. All of it
 is off until you turn on **Root features** in Settings; Homedroid never roots a phone or ships `su`.
 See [docs/guides/root.md](docs/guides/root.md).
@@ -967,9 +952,7 @@ read the explanation, and switch on **Root features**; your root manager then as
 its own switch, and switching one off undoes what it changed. Limits to know: the chroot mode runs module daemons as real root, so
 a compromised module is a compromised phone, and modules that need System V IPC, container-image modules, the terminal, installs
 and deployments stay on proot; port 443 is not redirected; the scheduled reboot waits for a minimum uptime and only brings the
-server back if **Start on boot** is on; Battery guard's root charge control writes to your kernel's charging switch, which differs
-per phone, and if Android kills Homedroid while charging is held, charging stays off until Homedroid starts again or the phone
-reboots. None of this has been verified on every phone: root features depend on your kernel and root manager. Only the phone's own
+server back if **Start on boot** is on. None of this has been verified on every phone: root features depend on your kernel and root manager. Only the phone's own
 signed-in admin can change them; other phones in a cluster and the read-only viewer cannot.
 
 ## Permissions

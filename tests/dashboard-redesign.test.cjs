@@ -832,10 +832,10 @@ test('right-click or long-press on a menu item copies its direct link', () => {
 });
 
 test('a hidden menu drops direct-link mode so the dashboard is not left empty', () => {
-  const t = soloContext({pathname: '/battery', hidden: ['battery']});
-  assert.equal(t.dataset.solo, 'battery');
+  const t = soloContext({pathname: '/camera', hidden: ['camera']});
+  assert.equal(t.dataset.solo, 'camera');
   t.route(); // first route: the module switches are not loaded yet
-  assert.equal(t.dataset.solo, 'battery');
+  assert.equal(t.dataset.solo, 'camera');
   t.location.hash = '#modules';
   t.route();
   assert.equal(t.dataset.solo, undefined);

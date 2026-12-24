@@ -32,7 +32,6 @@ class Dashboard(private val ctx: Context) {
     private val network = NetworkTools(ctx, paths)
     private val ai = Ai(ctx)
     private val solver = Solver(ctx, cfg)
-    private val batteryGuard = BatteryGuard(ctx, cfg)
     private val mail = Mail(cfg, apps, alpine)
     private val repeater = WifiRepeater.get(ctx)
     private val routines = Routines(ctx, ai)
@@ -52,7 +51,6 @@ class Dashboard(private val ctx: Context) {
         ai.start()
         solver.start()
         routines.start()
-        batteryGuard.start()
         domains.start()
         ddns.start()
         portForwards.start()
@@ -67,7 +65,6 @@ class Dashboard(private val ctx: Context) {
     fun stop() {
         if (phoneInstance === this) phoneInstance = null
         routines.stop()
-        batteryGuard.stop()
         repeater.suspend()
         portForwards.stop()
         ddns.stop()
@@ -232,7 +229,6 @@ class Dashboard(private val ctx: Context) {
             seg.firstOrNull() == "camera" -> cameraRoute(r, seg.drop(1))
             seg.firstOrNull() == "ai" && seg.getOrNull(1) in setOf("routines", "briefs", "speak") -> routines.handle(r, seg.drop(1))
             seg.firstOrNull() == "ai" -> ai.handle(r, seg.drop(1))
-            seg.firstOrNull() == "battery-guard" -> batteryGuard.handle(r, seg.drop(1), peer != null)
             seg.firstOrNull() == "root" -> Root.get(ctx).handle(r, seg.drop(1), peer != null)
             seg.firstOrNull() == "mail" -> mail.handle(r, seg.drop(1))
             seg.firstOrNull() == "repeater" -> repeater.handle(r, seg.drop(1))
@@ -507,10 +503,6 @@ class Dashboard(private val ctx: Context) {
             .put("description", "Chat and an OpenAI-compatible API for your other apps, with models on this phone or cloud services you connect.")
             .put("port", AiCore.PORT).put("kind", "core").put("installed", true).put("enabled", ai.cfg.enabled)
             .put("state", if (ai.running) "running" else "stopped"))
-        core.put(JSONObject().put("id", "battery").put("name", "Battery guard")
-            .put("description", "For a phone that stays plugged in: switches a smart plug so the battery stays between two levels instead of sitting at 100%.")
-            .put("port", 0).put("kind", "core").put("installed", true).put("enabled", cfg.batteryGuardEnabled)
-            .put("state", if (cfg.batteryGuardEnabled) "ready" else "stopped"))
         core.put(JSONObject().put("id", "solver").put("name", "Cloudflare solver")
             .put("description", "Passes Cloudflare's browser checks for Prowlarr with this phone's own WebView, so indexers behind them work. A FlareSolverr stand-in that only this phone can reach; Prowlarr and its indexers are connected to it for you.")
             .put("port", 0).put("kind", "core").put("installed", true).put("enabled", cfg.solverEnabled)
@@ -831,11 +823,6 @@ class Dashboard(private val ctx: Context) {
                 cfg.cameraArmed = false
                 CameraService.stop(ctx)
             }
-            return Response.ok()
-        }
-        if (id == "battery") {
-            if (action !in setOf("enable", "disable")) return Response.error(400, "Battery guard can only be turned on or off")
-            batteryGuard.setEnabled(action == "enable")
             return Response.ok()
         }
         if (id == "repeater") {

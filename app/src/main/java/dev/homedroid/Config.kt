@@ -50,11 +50,6 @@ class Config(ctx: Context) {
         get() = prefs.getBoolean("camera_armed", false)
         set(v) = prefs.edit().putBoolean("camera_armed", v).apply()
 
-    /** Battery guard (see [BatteryGuard]): switches a smart plug to keep the battery between two levels. */
-    var batteryGuardEnabled: Boolean
-        get() = prefs.getBoolean("battery_guard", false)
-        set(v) = prefs.edit().putBoolean("battery_guard", v).apply()
-
     /** The master switch for root features ([Root]). Off by default: `su` is never called until it's on. */
     var rootEnabled: Boolean
         get() = prefs.getBoolean("root_enabled", false)
@@ -67,32 +62,6 @@ class Config(ctx: Context) {
     /** The saved settings of root feature [id] as JSON text; "{}" when none were saved. Never holds secrets. */
     fun rootFeatureSettings(id: String): String = prefs.getString("root_settings_$id", null) ?: "{}"
     fun setRootFeatureSettings(id: String, json: String) = prefs.edit().putString("root_settings_$id", json).apply()
-
-    var batteryGuardLow: Int
-        get() = prefs.getInt("battery_guard_low", BatteryGuardCore.DEFAULT_LOW)
-        set(v) = prefs.edit().putInt("battery_guard_low", v).apply()
-
-    var batteryGuardHigh: Int
-        get() = prefs.getInt("battery_guard_high", BatteryGuardCore.DEFAULT_HIGH)
-        set(v) = prefs.edit().putInt("battery_guard_high", v).apply()
-
-    var batteryGuardMethod: String
-        get() = prefs.getString("battery_guard_method", "GET")!!
-        set(v) = prefs.edit().putString("battery_guard_method", v).apply()
-
-    /** The plug's addresses can carry a token (a Home Assistant webhook id), so they are kept with the secrets. */
-    var batteryGuardOnUrl: String
-        get() = secrets.get("battery_guard_on").orEmpty()
-        set(v) = secrets.put("battery_guard_on", v)
-
-    var batteryGuardOffUrl: String
-        get() = secrets.get("battery_guard_off").orEmpty()
-        set(v) = secrets.put("battery_guard_off", v)
-
-    /** "plug" (the smart plug, default) or "root" (stop charging through the kernel, see [BatteryGuardCore.CHARGE_CONTROLS]). */
-    var batteryGuardControl: String
-        get() = prefs.getString("battery_guard_control", BatteryGuardCore.CONTROL_PLUG)!!
-        set(v) = prefs.edit().putString("battery_guard_control", v).apply()
 
     /** The Cloudflare solver (see [Solver]): a FlareSolverr-compatible service for Prowlarr, on this phone only. */
     var solverEnabled: Boolean

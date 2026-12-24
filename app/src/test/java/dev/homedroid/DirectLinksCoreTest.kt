@@ -10,7 +10,7 @@ class DirectLinksCoreTest {
     private val navTabs = setOf(
         "overview", "modules", "deploys", "mail", "files", "databases", "documents", "network",
         "domains", "request-logs", "ddns", "firewall", "port-forwarding", "repeater", "camera", "cameras",
-        "cluster", "desktop", "battery", "backups", "ai", "ssh", "root", "settings",
+        "cluster", "desktop", "backups", "ai", "ssh", "root", "settings",
     )
 
     @Test fun everyDashboardMenuHasAPath() {
