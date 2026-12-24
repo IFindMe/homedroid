@@ -139,7 +139,7 @@
     <string name="state_starting">Iniciando</string>
     <string name="state_stopped">Parado</string>
     <string name="state_retrying">Tentando de novo</string>
-    <string name="service_ssh">SSH e SFTP</string>
+    <string name="service_terminal">Terminal</string>
     <string name="service_tailscale">Tailscale</string>
 
     <string name="lock_title">O Homedroid está bloqueado</string>
@@ -247,8 +247,6 @@
     <!-- end root feature: charge-limit -->
     <string name="settings_services">Serviços e conexões</string>
     <string name="settings_services_body">As mudanças reiniciam os serviços em execução.</string>
-    <string name="settings_ssh_port">Porta SSH</string>
-    <string name="settings_ssh_port_body">Altere se outro app já usa esta porta</string>
     <string name="settings_tailscale_body">Acesso privado aos seus dispositivos, de qualquer lugar</string>
     <string name="settings_tailscale_setup">Configurar Tailscale</string>
     <string name="settings_tailscale_setup_body">Nome do dispositivo e chave de autenticação opcional</string>
@@ -282,8 +280,6 @@
     <string name="settings_access">Acesso</string>
     <string name="settings_dashboard_password">Senha do painel</string>
     <string name="settings_dashboard_password_body">Altere e encerre a sessão dos navegadores</string>
-    <string name="settings_ssh_keys">Chaves públicas SSH</string>
-    <string name="settings_ssh_keys_body">Escolha quem pode se conectar a este celular</string>
     <string name="settings_terminal">Terminal e histórico de acesso</string>
     <string name="settings_terminal_body">Abra um shell e revise as conexões</string>
     <string name="settings_phone">Celular e permissões</string>
@@ -321,7 +317,6 @@
     <string name="settings_burn_in_on_body">Uma Visão geral sem toques vira um relógio apagado que se move a cada minuto</string>
     <string name="settings_burn_in_off_body">Desligado: a Visão geral fica como está enquanto a tela está ligada</string>
     <string name="settings_minutes_short">%1$d min</string>
-    <string name="settings_ssh_support">Shell seguro e transferência de arquivos · porta %1$d</string>
     <string name="settings_repeater_on">Ativado · %1$s · %2$d conectados</string>
     <string name="settings_repeater_off_body">Compartilhe a internet deste celular com outros dispositivos por um proxy</string>
     <string name="settings_starting">Iniciando…</string>
@@ -335,12 +330,10 @@
     <string name="settings_repeater_permission">O repetidor precisa de permissão para criar uma rede Wi-Fi</string>
     <string name="settings_repeater_join">Entre nesta rede por outro dispositivo e depois configure um proxy nele.</string>
     <string name="settings_repeater_details">Rede: %1$s\nSenha: %2$s\nProxy: %3$s\nSOCKS5: %4$s\nConfiguração automática: %5$s\n\nO painel da web (Módulos, Repetidor Wi-Fi) tem um QR code e instruções passo a passo para cada dispositivo.</string>
-    <string name="settings_ssh_port_sheet_body">Outro servidor SSH no celular (o do Termux, por exemplo) pode já usar a porta %1$d.</string>
     <string name="settings_port">Porta</string>
     <string name="settings_port_support">1024–65535. O Homedroid usa 8080, 8800 e 8801.</string>
     <string name="settings_port_error">Escolha uma porta entre 1024 e 65535 que o Homedroid não use</string>
     <string name="settings_port_taken">Outro app no celular já usa a porta %1$d</string>
-    <string name="settings_ssh_port_changed">O SSH agora usa a porta %1$d</string>
     <string name="settings_restarting_suffix">. Reiniciando os serviços.</string>
     <string name="settings_dns_sheet_body">Se instalar apps falhar com erros de DNS (\"não foi possível resolver o host\", \"erro temporário\"), o DNS da sua rede pode não funcionar dentro dos apps. Defina servidores públicos aqui.</string>
     <string name="settings_dns_servers">Servidores DNS</string>
@@ -389,12 +382,6 @@
     <string name="settings_viewer_password_remove_sheet_body">As sessões dos visualizadores são encerradas e a senha de visualização deixa de funcionar.</string>
     <string name="settings_viewer_password_removed">Senha de visualização removida</string>
     <string name="settings_password_viewer_clash">Ela deve ser diferente da senha de visualização</string>
-    <string name="settings_ssh_keys_sheet_body">Uma entrada authorized_keys por linha. As mudanças valem para novas conexões imediatamente.</string>
-    <string name="settings_authorized_keys">Chaves autorizadas</string>
-    <string name="settings_keys_support">Cole apenas chaves públicas (o arquivo .pub).</string>
-    <string name="settings_keys_private">Essa é uma chave privada. Cole a chave pública (.pub).</string>
-    <string name="settings_keys_error">Não foi possível salvar as chaves SSH</string>
-    <string name="settings_keys_saved">Chaves SSH salvas</string>
     <string name="apps_search">Buscar apps</string>
     <string name="apps_no_matches">Nenhum app encontrado</string>
     <string name="apps_mosquitto_description">Broker MQTT para Home Assistant, Zigbee2MQTT e outros dispositivos de automação residencial.</string>

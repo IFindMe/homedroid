@@ -18,7 +18,7 @@ const MIME = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.c
 // Direct links: a dashboard menu is also served on its own path (mirrors DirectLinksCore.kt).
 // "mcp" is left out because /mcp belongs to MCP clients, not to a dashboard page.
 const TAB_PATHS = ['overview', 'modules', 'deploys', 'mail', 'files', 'databases', 'documents',
-  'ddns', 'firewall', 'port-forwarding', 'repeater', 'cluster', 'desktop', 'backups', 'ssh', 'settings'];
+  'ddns', 'firewall', 'port-forwarding', 'repeater', 'cluster', 'desktop', 'backups', 'terminal', 'settings'];
 const isTabPath = pathname => TAB_PATHS.includes(pathname.replace(/\/$/, '').slice(1));
 const fail = (code, message) => { throw Object.assign(new Error(message), {code}); };
 const need = (value, message = 'Not found') => value || fail(404, message);
@@ -87,16 +87,12 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
     if (b.password && b.password === p.viewerPassword) fail(400, 'The dashboard password must differ from the viewer password');
     if ('autostart' in b && typeof b.autostart !== 'boolean') fail(400, 'Invalid startup preference');
     if ('memoryOnlyLogs' in b && typeof b.memoryOnlyLogs !== 'boolean') fail(400, 'Invalid log storage preference');
-    if ('sshPort' in b) {
-      if (!Number.isInteger(b.sshPort) || b.sshPort < 1024 || b.sshPort > 65535 || [8800, 8801, 8080].includes(b.sshPort)) fail(400, "Choose a port between 1024 and 65535 that Homedroid doesn't use");
-      if (p.apps.some(a => a.installed && a.enabled && a.def.port === b.sshPort)) fail(409, `Another app on the phone is already using port ${b.sshPort}`);
-    }
     if ('appsDns' in b) {
       const ips = String(b.appsDns).trim().split(/[,\s]+/).filter(Boolean);
       if (ips.length > 3 || ips.some(ip => !net.isIP(ip))) fail(400, 'Enter up to three IP addresses, like 1.1.1.1, 9.9.9.9');
       p.appsDns = ips.join(', ');
     }
-    for (const k of ['autostart', 'memoryOnlyLogs', 'sshPort']) if (k in b) p[k] = b[k];
+    for (const k of ['autostart', 'memoryOnlyLogs']) if (k in b) p[k] = b[k];
     if (b.password) {
       p.password = b.password;
       if (p === cluster.self) { p.sessions.clear(); newSession(res); return; }
@@ -617,14 +613,9 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
       if (method === 'POST' && s[2] === 'redeploy') { const d = need(p.deploys.find(x => x.id === s[1])); return send(res, job(p, `Deploying ${d.name}`, () => { d.commit = F.hex(40); d.error = null; F.bump(p, 'deploy-' + d.id); })); }
       if (method === 'DELETE' && s.length === 2) { need(p.deploys.find(x => x.id === s[1])); p.deploys = p.deploys.filter(x => x.id !== s[1]); return send(res, ok); }
     }
-    if (s[0] === 'ssh' && s.length === 2 && ['keys', 'sessions', 'history'].includes(s[1])) {
-      const key = s[1];
-      if (method === 'GET') return send(res, p.ssh[key]);
-      if (method === 'DELETE') { p.ssh[key] = key === 'keys' ? p.ssh.keys.filter(k => k.fingerprint !== url.searchParams.get('fingerprint')) : key === 'history' ? {phone: [], alpine: []} : []; return send(res, ok); }
-      if (method === 'POST' && key === 'keys') {
-        if (!/^ssh-(ed25519|rsa)\s+\S+/.test(b.key || '')) fail(400, 'Paste an SSH public key');
-        const entry = {type: b.key.split(' ')[0], name: b.name || '', fingerprint: 'SHA256:' + crypto.createHash('sha256').update(b.key).digest('base64')}; p.ssh.keys.push(entry); return send(res, {fingerprint: entry.fingerprint, name: entry.name}, 201);
-      }
+    if (s[0] === 'terminal' && s.length === 2 && ['sessions', 'history'].includes(s[1])) {
+      if (method === 'GET') return send(res, p.terminal[s[1]]);
+      if (method === 'DELETE') { p.terminal[s[1]] = s[1] === 'history' ? {phone: [], alpine: []} : []; return send(res, ok); }
     }
     if (s[0] === 'tailscale' && method === 'POST') {
       if (s.length === 1) {
@@ -724,7 +715,7 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
     const url = new URL(req.url, 'http://localhost');
     const match = /^\/api\/(?:nodes\/([^/]+)\/)?terminal$/.exec(url.pathname);
     let p = match?.[1] ? phones().find(x => x.id === decodeURIComponent(match[1])) : cluster.self;
-    if (!match || !authorized(req) || !p?.online || !p.core.ssh) { socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n'); return; }
+    if (!match || !authorized(req) || !p?.online || !p.online) { socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n'); return; }
     const accept = crypto.createHash('sha1').update(req.headers['sec-websocket-key'] + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
     socket.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ' + accept + '\r\n\r\n');
     const frame = (data, op = 2) => { data = Buffer.from(data); const h = Buffer.alloc(data.length < 126 ? 2 : 4); h[0] = 0x80 | op; h[1] = data.length < 126 ? data.length : 126; if (h.length === 4) h.writeUInt16BE(data.length, 2); if (!socket.destroyed) socket.write(Buffer.concat([h, data])); };
@@ -747,7 +738,7 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
             frame('\r\n'); const cmd = line.trim(); line = '';
             if (cmd === 'exit') { frame(Buffer.from([3, 232]), 8); socket.end(); return; }
             if (cmd === 'clear') frame('\x1b[2J\x1b[H');
-            else if (cmd) { const out = {help: 'help  whoami  uptime  ls  clear  exit', whoami: 'u0_a312', uptime: 'up ' + Math.floor((Date.now() - p.bootAt) / 3600000) + ' hours', ls: 'www  backups  todo.md  server.log'}[cmd] || 'Demo only: no command was executed.'; frame(out + '\r\n'); p.ssh.history.phone.unshift({time: Math.floor(Date.now() / 1000), command: cmd}); }
+            else if (cmd) { const out = {help: 'help  whoami  uptime  ls  clear  exit', whoami: 'u0_a312', uptime: 'up ' + Math.floor((Date.now() - p.bootAt) / 3600000) + ' hours', ls: 'www  backups  todo.md  server.log'}[cmd] || 'Demo only: no command was executed.'; frame(out + '\r\n'); p.terminal.history.phone.unshift({time: Math.floor(Date.now() / 1000), command: cmd}); }
             frame('$ ');
           } else if (ch === '\x7f') { if (line) { line = line.slice(0, -1); frame('\b \b'); } }
           else if (ch >= ' ') { line += ch; frame(ch); }

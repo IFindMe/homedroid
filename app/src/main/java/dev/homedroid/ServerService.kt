@@ -89,7 +89,7 @@ class ServerService : Service() {
         /**
          * Saves the "keep logs in memory only" setting and applies it without a full restart:
          * service and job logs follow [LogStore] at once, the shell startup file is rewritten
-         * (new shells only), and a reconcile restarts just sshd (its session-log argument changes).
+         * (new shells only), and a reconcile restarts just the terminal daemon (its session-log argument changes).
          */
         fun applyLogStorage(ctx: Context, memoryOnly: Boolean) {
             val cfg = Config(ctx)

@@ -151,7 +151,7 @@
     <string name="state_starting">Запускается</string>
     <string name="state_stopped">Остановлен</string>
     <string name="state_retrying">Повтор</string>
-    <string name="service_ssh">SSH и SFTP</string>
+    <string name="service_terminal">Терминал</string>
     <string name="service_tailscale">Tailscale</string>
 
     <!-- App lock screen. -->
@@ -260,8 +260,6 @@
     <!-- end root feature: charge-limit -->
     <string name="settings_services">Службы и подключения</string>
     <string name="settings_services_body">Изменения перезапускают работающие службы.</string>
-    <string name="settings_ssh_port">Порт SSH</string>
-    <string name="settings_ssh_port_body">Смените, если этот порт занят другим приложением</string>
     <string name="settings_tailscale_body">Личный доступ с ваших устройств откуда угодно</string>
     <string name="settings_tailscale_setup">Настройка Tailscale</string>
     <string name="settings_tailscale_setup_body">Имя устройства и необязательный ключ авторизации</string>
@@ -297,8 +295,6 @@
     <string name="settings_access">Доступ</string>
     <string name="settings_dashboard_password">Пароль панели управления</string>
     <string name="settings_dashboard_password_body">Смените его и выйдите из браузеров</string>
-    <string name="settings_ssh_keys">Открытые ключи SSH</string>
-    <string name="settings_ssh_keys_body">Решите, кто может подключаться к этому телефону</string>
     <string name="settings_terminal">Терминал и история доступа</string>
     <string name="settings_terminal_body">Открыть оболочку и посмотреть подключения</string>
     <string name="settings_phone">Телефон и разрешения</string>
@@ -336,7 +332,6 @@
     <string name="settings_burn_in_on_body">Нетронутый Обзор превращается в тусклые часы, сдвигающиеся каждую минуту</string>
     <string name="settings_burn_in_off_body">Выключено: Обзор остаётся как есть, пока экран включён</string>
     <string name="settings_minutes_short">%1$d мин</string>
-    <string name="settings_ssh_support">Оболочка SSH и передача файлов · порт %1$d</string>
     <string name="settings_repeater_on">Вкл · %1$s · подключено: %2$d</string>
     <string name="settings_repeater_off_body">Раздавайте интернет телефона другим устройствам через прокси</string>
     <string name="settings_starting">Запуск…</string>
@@ -350,12 +345,10 @@
     <string name="settings_repeater_permission">Ретранслятору нужно разрешение на создание сети Wi-Fi</string>
     <string name="settings_repeater_join">Подключитесь к этой сети с другого устройства и задайте там прокси.</string>
     <string name="settings_repeater_details">Сеть: %1$s\nПароль: %2$s\nПрокси: %3$s\nSOCKS5: %4$s\nАвтонастройка: %5$s\n\nНа веб-панели (Модули, Wi-Fi-ретранслятор) есть QR-код и пошаговая справка для каждого устройства.</string>
-    <string name="settings_ssh_port_sheet_body">Другой SSH-сервер на телефоне (например, Termux) уже может занимать порт %1$d.</string>
     <string name="settings_port">Порт</string>
     <string name="settings_port_support">1024–65535. Homedroid использует 8080, 8800 и 8801.</string>
     <string name="settings_port_error">Выберите порт от 1024 до 65535, не занятый Homedroid</string>
     <string name="settings_port_taken">Порт %1$d уже занят другим приложением на телефоне</string>
-    <string name="settings_ssh_port_changed">SSH теперь использует порт %1$d</string>
     <string name="settings_restarting_suffix">. Службы перезапускаются.</string>
     <string name="settings_dns_sheet_body">Если установка приложений падает с ошибками DNS (\"could not resolve host\", \"temporary error\"), DNS вашей сети может не работать внутри приложений. Укажите здесь публичные серверы.</string>
     <string name="settings_dns_servers">DNS-серверы</string>
@@ -404,12 +397,6 @@
     <string name="settings_viewer_password_remove_sheet_body">Наблюдатели выйдут из аккаунта, а пароль для просмотра перестанет работать.</string>
     <string name="settings_viewer_password_removed">Пароль для просмотра удалён</string>
     <string name="settings_password_viewer_clash">Он должен отличаться от пароля для просмотра</string>
-    <string name="settings_ssh_keys_sheet_body">Одна запись authorized_keys на строку. Изменения сразу применяются к новым подключениям.</string>
-    <string name="settings_authorized_keys">Авторизованные ключи</string>
-    <string name="settings_keys_support">Вставляйте только открытые ключи (файл .pub).</string>
-    <string name="settings_keys_private">Это закрытый ключ. Вставьте вместо него открытый (.pub).</string>
-    <string name="settings_keys_error">Не удалось сохранить ключи SSH</string>
-    <string name="settings_keys_saved">Ключи SSH сохранены</string>
     <string name="apps_search">Поиск приложений</string>
     <string name="apps_no_matches">Нет подходящих приложений</string>
     <string name="apps_mosquitto_description">Брокер MQTT для Home Assistant, Zigbee2MQTT и других устройств умного дома.</string>

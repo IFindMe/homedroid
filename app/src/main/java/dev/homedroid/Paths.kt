@@ -21,10 +21,8 @@ class Paths(ctx: Context) {
     val home = File(root, "home")
     val www = File(home, "www")
     val tmp: File = ctx.cacheDir
-    val hostKey = File(etc, "ssh_host_ed25519_key")
-    val authorizedKeys = File(home, ".ssh/authorized_keys")
-    /** One JSON line per SSH or web terminal session, written by sshd. */
-    val sessionLog = File(logs, "ssh-sessions.jsonl")
+    /** One JSON line per web terminal session, written by the terminal daemon. */
+    val sessionLog = File(logs, "terminal-sessions.jsonl")
     /** Commands typed in the phone's shell ("<unix time> <command>"), see [writeShellRc]. */
     val shellHistory = File(home, ".shell_history")
     private val shellRc = File(etc, "mkshrc")
@@ -32,7 +30,7 @@ class Paths(ctx: Context) {
     fun exe(name: String) = File(libDir, "lib$name.so").path
 
     fun ensure() {
-        for (dir in listOf(bin, etc, logs, www, authorizedKeys.parentFile!!)) dir.mkdirs()
+        for (dir in listOf(bin, etc, logs, www)) dir.mkdirs()
         // nativeLibraryDir changes on app updates; leave matching symlinks untouched and swap changed ones atomically.
         for ((name, lib) in TOOLS) {
             val link = File(bin, name)
@@ -47,7 +45,6 @@ class Paths(ctx: Context) {
             } catch (_: ErrnoException) {
             }
         }
-        if (!authorizedKeys.exists()) authorizedKeys.writeText("")
     }
 
     /**
@@ -106,7 +103,7 @@ class Paths(ctx: Context) {
         """.trimIndent() + "\n"
 
         /** Command name to bundled binary; tailscaled is also the CLI when run as "tailscale". */
-        val TOOLS = listOf("sshd", "proot", "tailscaled").associateWith { it } +
+        val TOOLS = listOf("terminal", "proot", "tailscaled").associateWith { it } +
             ("tailscale" to "tailscaled")
 
     }

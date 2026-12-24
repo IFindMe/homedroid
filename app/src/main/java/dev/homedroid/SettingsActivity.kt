@@ -24,8 +24,6 @@ class SettingsActivity : MobileActivity() {
     private lateinit var standbyAfter: MobileUi.ListRow
     private lateinit var autostart: MobileUi.SwitchRow
     private lateinit var memoryLogs: MobileUi.SwitchRow
-    private lateinit var ssh: MobileUi.SwitchRow
-    private lateinit var sshPort: MobileUi.ListRow
     private lateinit var tailscale: MobileUi.SwitchRow
     private lateinit var repeater: MobileUi.SwitchRow
     private lateinit var repeaterInfo: MobileUi.ListRow
@@ -111,10 +109,6 @@ class SettingsActivity : MobileActivity() {
 
         // Services & connections
         val services = design.group(page, getString(R.string.settings_services), getString(R.string.settings_services_body))
-        ssh = design.switchRow(Icon.Terminal, getString(R.string.service_ssh), "", cfg.sshEnabled) { cfg.sshEnabled = it; applyServices() }
-        services.item(ssh.view)
-        sshPort = design.listRow(Icon.Plug, getString(R.string.settings_ssh_port), getString(R.string.settings_ssh_port_body)) { editSshPort() }
-        services.item(sshPort.view)
         tailscale = design.switchRow(Icon.Nodes, getString(R.string.service_tailscale), getString(R.string.settings_tailscale_body), cfg.tailscaleEnabled) { cfg.tailscaleEnabled = it; applyServices() }
         services.item(tailscale.view)
         services.item(design.listRow(Icon.Key, getString(R.string.settings_tailscale_setup), getString(R.string.settings_tailscale_setup_body)) { editTailscale() }.view)
@@ -158,9 +152,8 @@ class SettingsActivity : MobileActivity() {
         access.item(design.listRow(Icon.Key, getString(R.string.settings_dashboard_password), getString(R.string.settings_dashboard_password_body)) { editPassword() }.view)
         access.item(design.listRow(Icon.Eye, getString(R.string.settings_viewer_password), getString(R.string.settings_viewer_password_body)) { editViewerPassword() }.view)
         access.item(design.listRow(Icon.Trash, getString(R.string.settings_viewer_password_remove), getString(R.string.settings_viewer_password_remove_body)) { removeViewerPassword() }.view)
-        access.item(design.listRow(Icon.Shield, getString(R.string.settings_ssh_keys), getString(R.string.settings_ssh_keys_body)) { editKeys() }.view)
         access.item(design.listRow(Icon.Terminal, getString(R.string.settings_terminal), getString(R.string.settings_terminal_body), Trailing.External) {
-            DashboardActivity.open(this, "ssh")
+            DashboardActivity.open(this, "terminal")
         }.view)
 
         // Phone & permissions
@@ -249,9 +242,6 @@ class SettingsActivity : MobileActivity() {
         modulesDays.setValue(daysLabel(window.days))
         modulesWindow.setVisible(window.enabled)
         modulesDays.setVisible(window.enabled)
-        ssh.set(cfg.sshEnabled, animate = false)
-        ssh.row.setSupporting(getString(R.string.settings_ssh_support, cfg.sshPort))
-        sshPort.setValue(cfg.sshPort.toString())
         tailscale.set(cfg.tailscaleEnabled, animate = false)
         val rep = WifiRepeater.get(this).json()
         repeater.set(cfg.repeaterEnabled, animate = false)
@@ -394,23 +384,6 @@ class SettingsActivity : MobileActivity() {
     }
 
     // --- services ---------------------------------------------------------------------------
-
-    private fun editSshPort() = editor(getString(R.string.settings_ssh_port), getString(R.string.settings_ssh_port_sheet_body, DEFAULT_SSH)) { s ->
-        val port = design.field(s.body, getString(R.string.settings_port), cfg.sshPort.toString(), numeric = true, supporting = getString(R.string.settings_port_support))
-        val save: () -> Boolean = save@{
-            port.error(null)
-            val value = port.value.trim().toIntOrNull()
-            if (value == null || !Config.validPort(value)) { port.error(getString(R.string.settings_port_error)); return@save false }
-            if (value != cfg.sshPort) {
-                if (!portFree(value) || Deploys(this, Paths(this)).usesPort(value)) { port.error(getString(R.string.settings_port_taken, value)); return@save false }
-                cfg.sshPort = value
-                if (cfg.sshEnabled && ServerService.active) ServerService.reconcile(this)
-                design.snackbar(getString(R.string.settings_ssh_port_changed, value) + if (cfg.sshEnabled && ServerService.active) getString(R.string.settings_restarting_suffix) else ".")
-            }
-            bind(); true
-        }
-        save
-    }
 
     private val dayPresets get() = listOf(
         AutoUpdateCore.ALL_DAYS to getString(R.string.settings_days_every),
@@ -583,26 +556,7 @@ class SettingsActivity : MobileActivity() {
         s.show()
     }
 
-    private fun editKeys() = editor(getString(R.string.settings_ssh_keys), getString(R.string.settings_ssh_keys_sheet_body)) { s ->
-        val paths = Paths(this)
-        val keys = design.field(s.body, getString(R.string.settings_authorized_keys), paths.authorizedKeys.takeIf { it.exists() }?.readText().orEmpty(),
-            multiline = true, mono = true, hint = "ssh-ed25519 AAAA… you@laptop", supporting = getString(R.string.settings_keys_support))
-        val save: () -> Boolean = save@{
-            keys.error(null)
-            val value = keys.value.trim()
-            if (value.contains("PRIVATE KEY")) { keys.error(getString(R.string.settings_keys_private)); return@save false }
-            paths.authorizedKeys.parentFile!!.mkdirs()
-            val tmp = File(paths.authorizedKeys.path + ".phone.tmp")
-            tmp.writeText(if (value.isEmpty()) "" else "$value\n")
-            check(tmp.renameTo(paths.authorizedKeys)) { getString(R.string.settings_keys_error) }
-            design.snackbar(getString(R.string.settings_keys_saved))
-            true
-        }
-        save
-    }
-
     private companion object {
-        const val DEFAULT_SSH = Config.DEFAULT_SSH_PORT
         const val REQUEST_REPEATER = 77
     }
 

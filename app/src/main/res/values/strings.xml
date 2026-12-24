@@ -147,7 +147,7 @@
     <string name="state_starting">Starting</string>
     <string name="state_stopped">Stopped</string>
     <string name="state_retrying">Retrying</string>
-    <string name="service_ssh">SSH &amp; SFTP</string>
+    <string name="service_terminal">Terminal</string>
     <string name="service_tailscale">Tailscale</string>
 
     <!-- App lock screen. -->
@@ -256,8 +256,6 @@
     <!-- end root feature: charge-limit -->
     <string name="settings_services">Services &amp; connections</string>
     <string name="settings_services_body">Changes restart services that are running.</string>
-    <string name="settings_ssh_port">SSH port</string>
-    <string name="settings_ssh_port_body">Change it if another app already uses this port</string>
     <string name="settings_tailscale_body">Private access from your own devices, anywhere</string>
     <string name="settings_tailscale_setup">Tailscale setup</string>
     <string name="settings_tailscale_setup_body">Device name and optional auth key</string>
@@ -291,8 +289,6 @@
     <string name="settings_access">Access</string>
     <string name="settings_dashboard_password">Dashboard password</string>
     <string name="settings_dashboard_password_body">Change it and sign out browsers</string>
-    <string name="settings_ssh_keys">SSH public keys</string>
-    <string name="settings_ssh_keys_body">Choose who can connect to this phone</string>
     <string name="settings_terminal">Terminal &amp; access history</string>
     <string name="settings_terminal_body">Open a shell and review connections</string>
     <string name="settings_phone">Phone &amp; permissions</string>
@@ -330,7 +326,6 @@
     <string name="settings_burn_in_on_body">An untouched Overview turns into a dim clock that moves every minute</string>
     <string name="settings_burn_in_off_body">Off: the Overview stays as it is while the screen is on</string>
     <string name="settings_minutes_short">%1$d min</string>
-    <string name="settings_ssh_support">Secure shell and file transfers · port %1$d</string>
     <string name="settings_repeater_on">On · %1$s · %2$d connected</string>
     <string name="settings_repeater_off_body">Share this phone\'s internet with other devices through a proxy</string>
     <string name="settings_starting">Starting…</string>
@@ -344,12 +339,10 @@
     <string name="settings_repeater_permission">The repeater needs permission to create a Wi-Fi network</string>
     <string name="settings_repeater_join">Join this network from another device, then set a proxy there.</string>
     <string name="settings_repeater_details">Network: %1$s\nPassphrase: %2$s\nProxy: %3$s\nSOCKS5: %4$s\nAuto-config: %5$s\n\nThe web dashboard (Modules, Wi-Fi repeater) has a QR code and step-by-step help for each device.</string>
-    <string name="settings_ssh_port_sheet_body">Another SSH server on the phone (Termux\'s, for one) may already use %1$d.</string>
     <string name="settings_port">Port</string>
     <string name="settings_port_support">1024–65535. Homedroid uses 8080, 8800 and 8801.</string>
     <string name="settings_port_error">Choose a port between 1024 and 65535 that Homedroid doesn\'t use</string>
     <string name="settings_port_taken">Another app on the phone is already using port %1$d</string>
-    <string name="settings_ssh_port_changed">SSH now uses port %1$d</string>
     <string name="settings_restarting_suffix">. Restarting services.</string>
     <string name="settings_dns_sheet_body">If installing apps fails with DNS errors (\"could not resolve host\", \"temporary error\"), your network\'s DNS may not work inside apps. Set public servers here.</string>
     <string name="settings_dns_servers">DNS servers</string>
@@ -398,12 +391,6 @@
     <string name="settings_viewer_password_remove_sheet_body">Viewers are signed out and the viewer password stops working.</string>
     <string name="settings_viewer_password_removed">Viewer password removed</string>
     <string name="settings_password_viewer_clash">It must differ from the viewer password</string>
-    <string name="settings_ssh_keys_sheet_body">One authorized_keys entry per line. Changes apply to new connections right away.</string>
-    <string name="settings_authorized_keys">Authorized keys</string>
-    <string name="settings_keys_support">Paste public keys only (the .pub file).</string>
-    <string name="settings_keys_private">That\'s a private key. Paste the public key (.pub) instead.</string>
-    <string name="settings_keys_error">Couldn\'t save the SSH keys</string>
-    <string name="settings_keys_saved">SSH keys saved</string>
     <string name="apps_search">Search apps</string>
     <string name="apps_no_matches">No matching apps</string>
     <string name="apps_mosquitto_description">MQTT broker for Home Assistant, Zigbee2MQTT and other smart home devices.</string>

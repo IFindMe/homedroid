@@ -565,7 +565,7 @@ class MainActivity : MobileActivity() {
     }
 
     private fun iconFor(name: String) = when (name) {
-        "sshd" -> Icon.Terminal
+        "terminal" -> Icon.Terminal
         "tailscaled" -> Icon.Nodes
         else -> Icon.Apps
     }
@@ -575,7 +575,7 @@ class MainActivity : MobileActivity() {
     /** What people call a service: app names from the catalog, not supervisor ids like "qbittorrent". */
     private fun serviceName(name: String): String {
         when (name) {
-            "sshd" -> return getString(R.string.service_ssh)
+            "terminal" -> return getString(R.string.service_terminal)
             "tailscaled" -> return getString(R.string.service_tailscale)
         }
         catalog.firstOrNull { it.id == name }?.let { return it.name }

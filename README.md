@@ -224,7 +224,6 @@ On Tailscale's own server, an app's HTTPS address can also be set to **Service**
 | Service | What it does | Default port |
 |---|---|---|
 | Dashboard | Live vitals, modules, files, terminal, settings and updates | 8800 |
-| SSH & SFTP | Public-key login, file transfer and SSH port forwarding | 8022, configurable |
 | Caddy | Serves `~/www` and hosted sites | 8080 |
 | Jellyfin | Media library with phone hardware encoding through MediaCodec | 8096 |
 | Audiobookshelf | Audiobook and podcast libraries with listening progress across devices | 13378 |
@@ -286,7 +285,6 @@ each module card, and the phone app on each app.
 
 | Module | Memory | CPU | When it works hardest |
 |---|---|---|---|
-| SSH & SFTP | about 10 MB | low | A little more while copying files over SFTP. |
 | Tailscale | 40–80 MB | medium | Encrypts traffic in software, so large transfers keep a core busy. |
 | Local AI (llama.cpp) | model size + 0.3–1 GB | high | Every core while it answers, nothing in between. A 1.5B model needs about 1.5 GB in all, a 3B model about 2.5 GB. |
 | Wi-Fi repeater | 10–30 MB | medium | Grows with the traffic of the devices on its network. |

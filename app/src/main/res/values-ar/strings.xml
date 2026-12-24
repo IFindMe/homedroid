@@ -156,7 +156,7 @@
     <string name="state_stopped">متوقف</string>
     <string name="state_retrying">يعيد المحاولة</string>
     <!-- \u200F (right-to-left mark) makes the pair read "SSH and SFTP" from the right. -->
-    <string name="service_ssh">\u200FSSH وSFTP</string>
+    <string name="service_terminal">الطرفية</string>
     <string name="service_tailscale">Tailscale</string>
 
     <!-- App lock screen. -->
@@ -265,8 +265,6 @@
     <!-- end root feature: charge-limit -->
     <string name="settings_services">الخدمات والاتصالات</string>
     <string name="settings_services_body">التغييرات تعيد تشغيل الخدمات العاملة.</string>
-    <string name="settings_ssh_port">منفذ SSH</string>
-    <string name="settings_ssh_port_body">غيّره إذا كان تطبيق آخر يستخدم هذا المنفذ</string>
     <string name="settings_tailscale_body">وصول خاص من أجهزتك أينما كنت</string>
     <string name="settings_tailscale_setup">إعداد Tailscale</string>
     <string name="settings_tailscale_setup_body">اسم الجهاز ومفتاح مصادقة اختياري</string>
@@ -304,8 +302,6 @@
     <string name="settings_access">الوصول</string>
     <string name="settings_dashboard_password">كلمة مرور لوحة التحكم</string>
     <string name="settings_dashboard_password_body">تغييرها وتسجيل خروج المتصفحات</string>
-    <string name="settings_ssh_keys">مفاتيح SSH العامة</string>
-    <string name="settings_ssh_keys_body">اختر من يمكنه الاتصال بهذا الهاتف</string>
     <string name="settings_terminal">الطرفية وسجل الوصول</string>
     <string name="settings_terminal_body">فتح سطر الأوامر ومراجعة الاتصالات</string>
     <string name="settings_phone">الهاتف والأذونات</string>
@@ -343,7 +339,6 @@
     <string name="settings_burn_in_on_body">صفحة «نظرة عامة» غير الملموسة تتحول إلى ساعة خافتة تتحرك كل دقيقة</string>
     <string name="settings_burn_in_off_body">متوقفة: تبقى صفحة «نظرة عامة» كما هي ما دامت الشاشة مضاءة</string>
     <string name="settings_minutes_short">%1$d د</string>
-    <string name="settings_ssh_support">الطرفية الآمنة ونقل الملفات · المنفذ %1$d</string>
     <string name="settings_repeater_on">يعمل · %1$s · المتصلون: %2$d</string>
     <string name="settings_repeater_off_body">مشاركة إنترنت هذا الهاتف مع أجهزة أخرى عبر وكيل (proxy)</string>
     <string name="settings_starting">جارٍ البدء…</string>
@@ -357,12 +352,10 @@
     <string name="settings_repeater_permission">يحتاج المكرّر إلى إذن لإنشاء شبكة Wi-Fi</string>
     <string name="settings_repeater_join">انضم إلى هذه الشبكة من جهاز آخر، ثم اضبط الوكيل (proxy) هناك.</string>
     <string name="settings_repeater_details">الشبكة: %1$s\nعبارة المرور: %2$s\nالوكيل: %3$s\nSOCKS5: %4$s\nالإعداد التلقائي: %5$s\n\nفي لوحة التحكم على الويب (Modules ثم Wi-Fi repeater) رمز QR وتعليمات مفصّلة لكل جهاز.</string>
-    <string name="settings_ssh_port_sheet_body">قد يكون خادم SSH آخر على الهاتف (مثل خادم Termux) يستخدم المنفذ %1$d.</string>
     <string name="settings_port">المنفذ</string>
     <string name="settings_port_support">من 1024 إلى 65535. يستخدم Homedroid المنافذ 8080 و8800 و8801.</string>
     <string name="settings_port_error">اختر منفذًا بين 1024 و65535 لا يستخدمه Homedroid</string>
     <string name="settings_port_taken">تطبيق آخر على الهاتف يستخدم المنفذ %1$d</string>
-    <string name="settings_ssh_port_changed">SSH يستخدم الآن المنفذ %1$d</string>
     <string name="settings_restarting_suffix">. جارٍ إعادة تشغيل الخدمات.</string>
     <string name="settings_dns_sheet_body">إذا فشل تثبيت التطبيقات بأخطاء DNS (\"could not resolve host\" أو \"temporary error\")، فقد لا يعمل DNS شبكتك داخل التطبيقات. اضبط خوادم عامة هنا.</string>
     <string name="settings_dns_servers">خوادم DNS</string>
@@ -411,12 +404,6 @@
     <string name="settings_viewer_password_remove_sheet_body">يُسجَّل خروج المشاهدين وتتوقف كلمة مرور المشاهدة عن العمل.</string>
     <string name="settings_viewer_password_removed">تمت إزالة كلمة مرور المشاهدة</string>
     <string name="settings_password_viewer_clash">يجب أن تختلف عن كلمة مرور المشاهدة</string>
-    <string name="settings_ssh_keys_sheet_body">مدخل authorized_keys واحد في كل سطر. تُطبَّق التغييرات فورًا على الاتصالات الجديدة.</string>
-    <string name="settings_authorized_keys">المفاتيح المصرّح لها</string>
-    <string name="settings_keys_support">الصق المفاتيح العامة فقط (ملف pub).</string>
-    <string name="settings_keys_private">هذا مفتاح خاص. الصق المفتاح العام (ملف pub) بدلًا منه.</string>
-    <string name="settings_keys_error">تعذّر حفظ مفاتيح SSH</string>
-    <string name="settings_keys_saved">تم حفظ مفاتيح SSH</string>
     <string name="apps_search">البحث في التطبيقات</string>
     <string name="apps_no_matches">لا توجد تطبيقات مطابقة</string>
     <string name="apps_mosquitto_description">وسيط MQTT لأنظمة Home Assistant وZigbee2MQTT وأجهزة المنزل الذكي الأخرى.</string>

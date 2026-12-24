@@ -10,7 +10,7 @@ class DirectLinksCoreTest {
     private val navTabs = setOf(
         "overview", "modules", "deploys", "mail", "files", "databases", "documents",
          "ddns", "firewall", "port-forwarding", "repeater",
-        "cluster", "desktop", "backups", "ssh", "root", "settings",
+        "cluster", "desktop", "backups", "terminal", "root", "settings",
     )
 
     @Test fun everyDashboardMenuHasAPath() {
@@ -25,13 +25,13 @@ class DirectLinksCoreTest {
 
     @Test fun oneTrailingSlashIsTolerated() {
         for (tab in navTabs) assertEquals(tab, DirectLinksCore.tabForPath("/$tab/"))
-        assertNull(DirectLinksCore.tabForPath("/ssh//"))
-        assertNull(DirectLinksCore.tabForPath("//ssh"))
+        assertNull(DirectLinksCore.tabForPath("/terminal//"))
+        assertNull(DirectLinksCore.tabForPath("//terminal"))
     }
 
     @Test fun otherPathsOpenNothing() {
         for (path in listOf("", "/", "//", "/index.html", "/dashboard.html", "/nope", "/share",
-            "/API", "/SSH", "/ssh%20", "/api/status", "/desktop/v1/session", "/hooks/deploy")) {
+            "/API", "/TERMINAL", "/terminal%20", "/api/status", "/desktop/v1/session", "/hooks/deploy")) {
             assertNull(path, DirectLinksCore.tabForPath(path))
         }
     }

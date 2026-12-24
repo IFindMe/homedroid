@@ -145,7 +145,7 @@
     <string name="state_starting">啟動中</string>
     <string name="state_stopped">已停止</string>
     <string name="state_retrying">重試中</string>
-    <string name="service_ssh">SSH 與 SFTP</string>
+    <string name="service_terminal">終端機</string>
     <string name="service_tailscale">Tailscale</string>
 
     <!-- App lock screen. -->
@@ -254,8 +254,6 @@
     <!-- end root feature: charge-limit -->
     <string name="settings_services">服務與連線</string>
     <string name="settings_services_body">變更會重新啟動正在執行的服務。</string>
-    <string name="settings_ssh_port">SSH 連接埠</string>
-    <string name="settings_ssh_port_body">若此連接埠已被其他應用程式使用，請變更連接埠</string>
     <string name="settings_tailscale_body">隨時隨地從自己的裝置安全連線</string>
     <string name="settings_tailscale_setup">Tailscale 設定</string>
     <string name="settings_tailscale_setup_body">裝置名稱與選填的驗證金鑰</string>
@@ -288,8 +286,6 @@
     <string name="settings_access">存取權</string>
     <string name="settings_dashboard_password">控制台密碼</string>
     <string name="settings_dashboard_password_body">變更密碼會讓所有瀏覽器登出</string>
-    <string name="settings_ssh_keys">SSH 公開金鑰</string>
-    <string name="settings_ssh_keys_body">選擇可以連線至這支手機的人</string>
     <string name="settings_terminal">終端機與存取記錄</string>
     <string name="settings_terminal_body">開啟 Shell 並檢視連線記錄</string>
     <string name="settings_phone">手機與權限</string>
@@ -327,7 +323,6 @@
     <string name="settings_burn_in_on_body">總覽畫面閒置時會變成暗色時鐘，每分鐘移動一次</string>
     <string name="settings_burn_in_off_body">關閉：螢幕開啟時，總覽畫面保持原樣</string>
     <string name="settings_minutes_short">%1$d 分鐘</string>
-    <string name="settings_ssh_support">安全 Shell 與檔案傳輸 · 連接埠 %1$d</string>
     <string name="settings_repeater_on">已啟用 · %1$s · %2$d 台裝置已連線</string>
     <string name="settings_repeater_off_body">透過 Proxy 將這支手機的網際網路連線分享給其他裝置</string>
     <string name="settings_starting">啟動中…</string>
@@ -341,12 +336,10 @@
     <string name="settings_repeater_permission">訊號延伸器需要建立 Wi-Fi 網路的權限</string>
     <string name="settings_repeater_join">在其他裝置加入此網路，然後在該裝置設定 Proxy。</string>
     <string name="settings_repeater_details">網路：%1$s\n密碼片語：%2$s\nProxy：%3$s\nSOCKS5：%4$s\n自動設定：%5$s\n\n網頁控制台（Modules → Wi-Fi repeater）提供 QR code，以及各裝置的逐步說明。</string>
-    <string name="settings_ssh_port_sheet_body">手機上的其他 SSH 伺服器（例如 Termux）可能已使用 %1$d。</string>
     <string name="settings_port">連接埠</string>
     <string name="settings_port_support">1024–65535。Homedroid 使用 8080、8800 和 8801。</string>
     <string name="settings_port_error">請選擇 1024 到 65535 之間且未被 Homedroid 使用的連接埠</string>
     <string name="settings_port_taken">手機上的其他應用程式已在使用連接埠 %1$d</string>
-    <string name="settings_ssh_port_changed">SSH 現在使用連接埠 %1$d</string>
     <string name="settings_restarting_suffix">。正在重新啟動服務。</string>
     <string name="settings_dns_sheet_body">如果安裝應用程式時出現 DNS 錯誤（「could not resolve host」、「temporary error」），表示網路的 DNS 可能無法在應用程式中使用。請在此設定公用 DNS 伺服器。</string>
     <string name="settings_dns_servers">DNS 伺服器</string>
@@ -395,12 +388,6 @@
     <string name="settings_viewer_password_remove_sheet_body">檢視者會登出，且檢視密碼將失效。</string>
     <string name="settings_viewer_password_removed">檢視密碼已移除</string>
     <string name="settings_password_viewer_clash">必須與檢視密碼不同</string>
-    <string name="settings_ssh_keys_sheet_body">每行輸入一組 authorized_keys 項目。變更會立即套用至新連線。</string>
-    <string name="settings_authorized_keys">授權金鑰</string>
-    <string name="settings_keys_support">請只貼上公開金鑰（.pub 檔案）。</string>
-    <string name="settings_keys_private">這是私密金鑰。請改貼上公開金鑰（.pub 檔案）。</string>
-    <string name="settings_keys_error">無法儲存 SSH 金鑰</string>
-    <string name="settings_keys_saved">SSH 金鑰已儲存</string>
     <string name="apps_search">搜尋應用程式</string>
     <string name="apps_no_matches">找不到相符的應用程式</string>
     <string name="apps_mosquitto_description">供 Home Assistant、Zigbee2MQTT 和其他智慧家庭裝置使用的 MQTT Broker。</string>

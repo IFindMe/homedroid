@@ -29,7 +29,6 @@ const serviceNames = a => a.services?.length ? a.services.map(s => `${a.id}-${s.
 
 // The core modules from Dashboard.CORE, with their supervisor service names.
 const CORE = [
-  {id: 'ssh', name: 'SSH & SFTP', description: 'Shell and file transfer, public-key login only.', port: 8022, service: 'sshd'},
   {id: 'tailscale', name: 'Tailscale', description: 'Private access from your own devices, anywhere. No VPN slot or root needed.', port: 0, service: 'tailscaled'},
 ];
 
@@ -109,9 +108,9 @@ function createPhone({id, name, model, ips, variant = 'self', online = true, and
     battery: self ? 82 : 64, charging: self,
     storageTotalMb: 228_000, storageFreeMb: self ? 93_760 : 140_200,
     metrics: {cpu: 6, cpuTemp: 41, batteryTemp: 33.5, rx: 42_000, tx: 9_000, cores: 8},
-    autostart: true, memoryOnlyLogs: false, sshPort: 8022, appsDns: '',
+    autostart: true, memoryOnlyLogs: false, appsDns: '',
     root: {enabled: false, granted: null, detail: '', features: Object.fromEntries(ROOT_FEATURE_IDS.map(id => [id, {enabled: false, settings: {}, last: null}]))},
-    core: {ssh: true, web: true, tailscale: self},
+    core: {tailscale: self},
     tailscale: {hostname: id === 'self' ? 'homedroid' : name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), hasAuthKey: false, hasApiToken: false, loginServer: '', exitNode: false,
       routes: '', tags: '', serve: 'tailnet', proxy: false,
       // One saved app route on the phone serving the dashboard, so the card and dialog show one.
@@ -156,16 +155,10 @@ function createPhone({id, name, model, ips, variant = 'self', online = true, and
     ] : [],
     files: fileRoots(variant),
     transfers: [], nextTransfer: 1,
-    ssh: {
-      keys: self ? [
-        {type: 'ssh-ed25519', fingerprint: 'SHA256:3v1q8Tz0ZJm7dXk2b5Wl0yQyM4cY8oKfN1rUeP6sHgA', name: 'laptop'},
-        {type: 'ssh-rsa', fingerprint: 'SHA256:Qk8r0Lz2bN6vT1yM5xW3cJ7hF9dS4aP0eR2uI8oK6gY', name: 'work-desktop'},
-      ] : [],
+    terminal: {
       sessions: self ? [
-        {start: Math.floor(now() / 1000) - 600, end: 0, ip: '192.168.1.23', key: 'laptop', user: 'u0_a312', via: 'ssh', shells: 1, sftp: false, forwards: [], commands: ['htop', 'ls -la www']},
-        {start: Math.floor(now() / 1000) - 7200, end: Math.floor(now() / 1000) - 5400, ip: '192.168.1.23', key: 'laptop', user: 'u0_a312', via: 'ssh', shells: 0, sftp: true, forwards: ['localhost:8096'], commands: []},
-        {start: Math.floor(now() / 1000) - 86400, end: Math.floor(now() / 1000) - 86000, ip: '127.0.0.1', via: 'web', shells: 1, sftp: false, forwards: [], commands: ['df -h', 'top -n 1']},
-        {start: Math.floor(now() / 1000) - 90000, end: Math.floor(now() / 1000) - 90000, ip: '203.0.113.77', user: 'root', failed: 'no matching key'},
+        {start: Math.floor(now() / 1000) - 600, end: 0, ip: '192.168.1.23', via: 'web', shells: 1, commands: ['htop', 'ls -la']},
+        {start: Math.floor(now() / 1000) - 86400, end: Math.floor(now() / 1000) - 86000, ip: '127.0.0.1', via: 'web', shells: 1, commands: ['df -h', 'top -n 1']},
       ] : [],
       history: {
         phone: self ? [[3600, 'htop'], [3700, 'ls -la www'], [86400, 'df -h'], [86500, 'top -n 1'], [90000, 'cat /proc/cpuinfo']]
@@ -266,7 +259,7 @@ function status(p) {
 
 /** Supervisor daemons that would run with the current configuration. */
 function serviceList(p) {
-  const names = [];
+  const names = ['terminal'];
   for (const c of CORE) if (p.core[c.id]) names.push(c.service);
   for (const a of p.apps) if (a.installed && a.enabled) names.push(...serviceNames(a.def));
   for (const dep of p.deploys) if (dep.commit) names.push('deploy-' + dep.id);
@@ -435,7 +428,7 @@ function allocateServiceName(app, taken) {
 function modules(p) {
   const core = CORE.map(c => {
     const d = daemon(p, c.service);
-    const o = {id: c.id, name: c.name, description: c.description, port: c.id === 'ssh' ? p.sshPort : c.port, kind: 'core', installed: true, enabled: p.core[c.id]};
+    const o = {id: c.id, name: c.name, description: c.description, port: c.port, kind: 'core', installed: true, enabled: p.core[c.id]};
     if (c.id === 'tailscale') o.tailscale = tailscaleJson(p);
     return d ? {...o, state: d.state, restarts: d.restarts} : {...o, state: 'stopped'};
   });
@@ -544,10 +537,10 @@ function deployJson(p, x, withState = true) {
 }
 const deploys = p => p.deploys.map(x => deployJson(p, x));
 
-const settings = p => ({autostart: p.autostart, memoryOnlyLogs: p.memoryOnlyLogs, dashboardPort: 8800, sshPort: p.sshPort, appsDns: p.appsDns, viewerPasswordSet: Boolean(p.viewerPassword)});
+const settings = p => ({autostart: p.autostart, memoryOnlyLogs: p.memoryOnlyLogs, dashboardPort: 8800, appsDns: p.appsDns, viewerPasswordSet: Boolean(p.viewerPassword)});
 
 const LOG_LINES = {
-  sshd: () => pick(['Accepted publickey for u0_a312 from 192.168.1.23', 'session opened', 'sftp subsystem started', 'Connection closed by 192.168.1.23']),
+  terminal: () => pick(['session started', 'shell exited', 'session ended']),
   caddy: () => `{"level":"info","ts":${(now() / 1000).toFixed(3)},"logger":"http.log.access","msg":"handled request","request":{"method":"GET","uri":"${pick(['/', '/style.css', '/img/logo.svg'])}"},"status":200}`,
   tailscaled: () => pick(['magicsock: endpoints changed', 'wgengine: Reconfig: configuring router', 'netmap: peers=5', 'health(warnable=network-status): ok']),
   jellyfin: () => `[${stamp()}] [INF] ${pick(['Playback started: Sintel (2010)', 'Library scan finished in 00:00:04', 'Transcoding with h264_mediacodec'])}`,

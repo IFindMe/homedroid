@@ -14,8 +14,8 @@ class WidgetModelTest {
 
     @Test fun crashingServicesComeFirst() {
         val rows = WidgetModel.services(listOf(Triple("Web hosting", "running", 0), Triple("Jellyfin", "backoff", 4),
-            Triple("AI model", "starting", 0), Triple("SSH & SFTP", "running", 2)))
-        assertEquals(listOf("Jellyfin", "AI model", "SSH & SFTP", "Web hosting"), rows.map { it.name })
+            Triple("AI model", "starting", 0), Triple("Terminal", "running", 2)))
+        assertEquals(listOf("Jellyfin", "AI model", "Terminal", "Web hosting"), rows.map { it.name })
         assertEquals("crashing", rows[0].detail)
         assertEquals("running · 2 restarts", rows[2].detail)
     }
@@ -26,7 +26,7 @@ class WidgetModelTest {
         val single = AppDef("jellyfin", "Jellyfin", "", 8096, "", "", "", emptyList(), emptyList(), emptyMap(), null, null, null, null, null,
             emptyMap(), emptyList(), emptyList())
         val deploy = Deploy("blog", "My blog", "https://x", "main", 3000, "auto", "", "", emptyMap(), false)
-        assertEquals("SSH & SFTP", WidgetModel.label("sshd", emptyList(), emptyList()))
+        assertEquals("Terminal", WidgetModel.label("terminal", emptyList(), emptyList()))
         assertEquals("Jellyfin", WidgetModel.label("jellyfin", listOf(single, app), emptyList()))
         assertEquals("Immich · server", WidgetModel.label("immich-server", listOf(single, app), emptyList()))
         assertEquals("My blog", WidgetModel.label("deploy-blog", emptyList(), listOf(deploy)))

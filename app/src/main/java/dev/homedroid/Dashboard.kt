@@ -24,7 +24,7 @@ class Dashboard(private val ctx: Context) {
     private val deployApi = DeployApi(ctx, paths)
     private val alpine = Alpine(ctx, paths)
     private val files = FileBrowser(ctx, paths)
-    private val ssh = SshAdmin(paths, alpine)
+    private val terminalAdmin = TerminalAdmin(paths, alpine)
     private val auth = AuthSecurity(cfg.dashboardAuth, persist = { cfg.dashboardAuth = it })
     // Room for live views and downloads forwarded to other phones, which hold a thread each.
     private val http = Http(cfg.dashboardPort, threads = 32, handler = ::handle)
@@ -35,7 +35,7 @@ class Dashboard(private val ctx: Context) {
     private val firewall = Firewall(ctx)
     private val ddns = Ddns(ctx)
     private val backups = Backups(ctx)
-    private val portForwards = PortForwards(ctx, { apps.catalog.map { it.port }.toSet() + cfg.sshPort + cfg.dashboardPort }, { firewall.rules })
+    private val portForwards = PortForwards(ctx, { apps.catalog.map { it.port }.toSet() + cfg.dashboardPort }, { firewall.rules })
     private val uiPrefs = UiPrefs(java.io.File(paths.root, "ui-prefs.json"))
     private val directShare = DirectShare(lanNetworks = ::shareNetworks)
 
@@ -269,7 +269,7 @@ class Dashboard(private val ctx: Context) {
             r.method == "GET" && seg == listOf("terminal") ->
                 if (peer != null) Terminal.open(r, ServerService.running, fromPeer = true) { cluster.state.byFingerprint(r.peer) != null }
                 else Terminal.open(r, ServerService.running) { sessionValid(r) }
-            seg[0] == "ssh" -> ssh.handle(r, seg.drop(1))
+            seg[0] == "terminal" -> terminalAdmin.handle(r, seg.drop(1))
             seg[0] == "tailscale" -> tailscaleRoute(r, seg.drop(1))
             r.method == "GET" && seg == listOf("update") -> Response.json(Updater.json(ctx, r.query["refresh"] == "1"))
             r.method == "POST" && seg == listOf("update", "allow-installs") -> {
@@ -418,7 +418,7 @@ class Dashboard(private val ctx: Context) {
                     .put("id", m.id)
                     .put("name", m.name)
                     .put("description", m.description)
-                    .put("port", if (m.id == "ssh") cfg.sshPort else m.port)
+                    .put("port", m.port)
                     .put("kind", "core")
                     .put("installed", true)
                     .put("enabled", coreEnabled(m.id))
@@ -923,7 +923,6 @@ class Dashboard(private val ctx: Context) {
     }
 
     private fun coreEnabled(id: String) = when (id) {
-        "ssh" -> cfg.sshEnabled
         "tailscale" -> cfg.tailscaleEnabled
         else -> false
     }
@@ -931,7 +930,6 @@ class Dashboard(private val ctx: Context) {
     /** Returns an error response, or null on success. */
     private fun setCoreEnabled(id: String, on: Boolean, r: Request): Response? {
         when (id) {
-            "ssh" -> cfg.sshEnabled = on
             "tailscale" -> {
                 if (on) saveTailscale(r.json())?.let { return it }
                 cfg.tailscaleEnabled = on
@@ -1096,7 +1094,7 @@ class Dashboard(private val ctx: Context) {
     }
 
     private fun settings() = JSONObject().put("autostart", cfg.autostart)
-        .put("dashboardPort", cfg.dashboardPort).put("sshPort", cfg.sshPort)
+        .put("dashboardPort", cfg.dashboardPort)
         .put("appsDns", cfg.appsDns).put("memoryOnlyLogs", cfg.memoryOnlyLogs)
         .put("viewerPasswordSet", cfg.viewerPasswordHash.isNotEmpty())
 
@@ -1123,15 +1121,6 @@ class Dashboard(private val ctx: Context) {
                 ?: return Response.error(400, "Enter up to three IP addresses, like 1.1.1.1, 9.9.9.9")
             cfg.appsDns = dns.joinToString(", ")
             Thread({ runCatching { Alpine(ctx, paths).refresh() } }, "dns").start()
-        }
-        if (body.has("sshPort")) {
-            val port = body.optInt("sshPort", -1)
-            if (!Config.validPort(port)) return Response.error(400, "Choose a port between 1024 and 65535 that Homedroid doesn't use")
-            if (port != cfg.sshPort) {
-                if (!portFree(port) || deploys.usesPort(port)) return Response.error(409, "Another app on the phone is already using port $port")
-                cfg.sshPort = port
-                if (cfg.sshEnabled) ServerService.reconcile(ctx)
-            }
         }
         if (password.isNotEmpty()) {
             synchronized(auth) {
@@ -1243,7 +1232,6 @@ class Dashboard(private val ctx: Context) {
         )
 
         private val CORE = listOf(
-            Core("ssh", "SSH & SFTP", "Shell and file transfer, public-key login only.", Config.DEFAULT_SSH_PORT, "sshd"),
             Core("tailscale", "Tailscale", "Private access from your own devices, anywhere. No VPN slot or root needed.", 0, "tailscaled"),
         )
     }

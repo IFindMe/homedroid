@@ -1293,7 +1293,7 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
         <a title="Backups" href="#backups" data-tab="backups"><svg class="i"><use href="#i-archive"/></svg><span class="nav-label">Backups</span></a>
       </div></div>
       <div class="ng" data-group="system"><div class="nav-group" id="ng-system">System</div><div class="ng-items" role="group" aria-labelledby="ng-system">
-        <a title="Terminal &amp; SSH" href="#ssh" data-tab="ssh"><svg class="i"><use href="#i-terminal"/></svg><span class="nav-label">Terminal &amp; SSH</span></a>
+        <a title="Terminal" href="#terminal" data-tab="terminal"><svg class="i"><use href="#i-terminal"/></svg><span class="nav-label">Terminal</span></a>
         <a title="Root" href="#root" data-tab="root"><svg class="i"><use href="#i-shield"/></svg><span class="nav-label">Root</span></a>
         <a title="Settings" href="#settings" data-tab="settings"><svg class="i"><use href="#i-settings"/></svg><span class="nav-label">Settings</span></a>
       </div></div>
@@ -1380,10 +1380,9 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
       <form class="card pad ipcam-stack" id="settingsForm">
         <label class="check"><input id="settingsAutostart" type="checkbox" style="width:auto"> Start server when the phone boots</label>
         <label class="check"><input id="settingsMemoryLogs" type="checkbox" style="width:auto" aria-describedby="memoryLogsHelp"> <span id="memoryLogsLabel">Keep logs in memory only</span></label>
-        <div class="hint" id="memoryLogsHelp">Spares the phone's storage. Service, install, SSH and web access logs are lost when the server restarts. Changing this restarts SSH.</div>
+        <div class="hint" id="memoryLogsHelp">Spares the phone's storage. Service, install and terminal logs are lost when the server restarts.</div>
         <h2>Connections</h2>
         <div class="ai-row">
-          <label class="field">SSH port<input id="settingsSshPort" type="number" min="1024" max="65535" step="1" required aria-describedby="sshPortHelp"><span class="hint" id="sshPortHelp">1024–65535. Changing this restarts SSH; reconnect with the new port.</span></label>
           <label class="field">App DNS servers<input id="settingsAppsDns" placeholder="Automatic" spellcheck="false" autocomplete="off" aria-describedby="appsDnsHelp"><span class="hint" id="appsDnsHelp">If app installs fail with DNS errors, try 1.1.1.1, 9.9.9.9. Up to three IP addresses, separated by commas. Leave empty for automatic DNS.</span></label>
         </div>
         <h2>Dashboard password</h2>
@@ -1460,8 +1459,8 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
       <div class="hint" style="margin-top:10px">Drop files or folders on the list to upload them into the open folder. Folders download as zip files.</div>
     </section>
 
-    <section data-view="ssh" class="hidden">
-      <div class="page-head"><div><h1>Terminal &amp; SSH</h1><div class="sub">A shell on the phone in your browser, the keys that may log in over SSH, and who did.</div></div></div>
+    <section data-view="terminal" class="hidden">
+      <div class="page-head"><div><h1>Terminal</h1><div class="sub">A shell on the phone in your browser, and who used it.</div></div></div>
       <div class="card" style="overflow:hidden">
         <div class="job-head" style="flex-wrap:wrap">
           <div class="seg" role="group" aria-label="Shell">
@@ -1475,21 +1474,7 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
         </div>
         <div class="term-wrap" id="termBox"><div class="term-idle"><div>Connect to open a shell on the phone.<br><span style="opacity:.75">Type <span class="mono">alpine</span> in the phone shell for Linux, or pick Alpine above.</span></div></div></div>
       </div>
-      <div class="two" style="margin-top:12px">
-        <div>
-          <h2>SSH keys</h2>
-          <div class="card">
-            <div id="keyList"></div>
-            <form id="keyForm" class="pad" style="border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px">
-              <label class="field">Add a public key<textarea name="key" rows="3" class="mono" required spellcheck="false" placeholder="ssh-ed25519 AAAA… you@laptop"></textarea></label>
-              <div class="row">
-                <input name="name" aria-label="Key name" placeholder="Name (optional), e.g. Work laptop" autocomplete="off" style="flex:1">
-                <button class="btn primary" type="submit"><svg class="i"><use href="#i-key"/></svg>Add key</button>
-              </div>
-              <div class="hint">On your computer: <span class="mono">cat ~/.ssh/id_ed25519.pub</span> (or create one with <span class="mono">ssh-keygen -t ed25519</span>). Then connect with <span class="mono" id="sshCmd">Loading SSH connection…</span>.</div>
-            </form>
-          </div>
-        </div>
+      <div style="margin-top:12px">
         <div>
           <div class="row"><h2 class="grow">Sessions</h2><button class="btn ghost sm" data-act="clearSessions" style="margin-top:14px">Clear</button></div>
           <div class="card hist" id="sessList"></div>
@@ -2868,7 +2853,6 @@ const join = (...p) => p.filter(Boolean).join('/');
 // through this phone, which forwards the request (see Cluster.kt).
 let node = null, cluster = null;
 let connectionSettings = {};
-const sshPort = () => connectionSettings.sshPort || 8022;
 const apiBase = () => node ? `/api/nodes/${encodeURIComponent(node)}/` : '/api/';
 /** Where the managed phone's own apps are reached from this browser. */
 // The in-app panel is opened as localhost so its cookies stay out of modules, which are linked on 127.0.0.1.
@@ -3394,7 +3378,7 @@ function leaveSoloIfHidden() {
   soloTab = null;
   delete document.documentElement.dataset.solo;
 }
-const POLL = {overview: 5000, modules: 5000, deploys: 6000, files: 0, ssh: 10000, settings: 0, cluster: 4000};
+const POLL = {overview: 5000, modules: 5000, deploys: 6000, files: 0, terminal: 10000, settings: 0, cluster: 4000};
 const pageLoaders = {};
 function registerPage(id, loader, interval = 0) { pageLoaders[id] = loader; POLL[id] = interval; }
 let tab = 'overview', authed = false, pollTimer = 0, seq = 0, busyJob = false, routed = false;
@@ -3446,7 +3430,7 @@ async function refresh() {
       else if (tab === 'modules') await renderModules();
       else if (tab === 'deploys') await renderDeploys();
       else if (tab === 'files') await renderFiles();
-      else await renderSsh();
+      else await renderTerminal();
     }
     if (my === seq) noteNodeError(null);
   } catch (e) { if (my === seq) noteNodeError(e); /* polling stays quiet otherwise; actions report their own errors */ }
@@ -3585,7 +3569,7 @@ const MODULE_LOGOS = new Set([
 ]);
 const MODULE_GLYPHS = new Map([
   ['aria2', 'download'], ['camera', 'camera'], ['n8n', 'flow'], ['network', 'net'],
-  ['repeater', 'wifi'], ['ssh', 'terminal'], ['tunnel', 'cloud'],
+  ['repeater', 'wifi'], ['terminal', 'terminal'], ['tunnel', 'cloud'],
 ]);
 const VIDEO_GUIDES = {tailscale: 'remote-access', adguard: 'adguard', mail: 'mail', stalwart: 'mail', prowlarr: 'media-automation', radarr: 'media-automation', sonarr: 'media-automation', seerr: 'media-automation', repeater: 'wifi-repeater', desktop: 'desktop'};
 const videoGuideLink = id => VIDEO_GUIDES[id] ? `<a class="btn ghost sm" href="https://homedroid.seltiv.com/guides/${VIDEO_GUIDES[id]}/" target="_blank" rel="noopener">Video guide</a>` : '';
@@ -4796,7 +4780,7 @@ function modCard(x) {
   if (waitsFor.length) chips.push(`<span class="chip" title="Waits for these modules to accept connections before it starts">${icon('port')}Starts after: <span class="ellipsis" translate="no">${esc(waitsFor.join(', '))}</span></span>`);
   if (x.storageLabel) chips.push(`<span class="chip" title="${esc(x.storageDir || 'Inside the app')}">${icon('disk')}<span class="ellipsis">${esc(x.storageLabel)}: ${esc(x.storageDir || 'inside the app')}</span></span>`);
   const needsLogin = x.installed && x.enabled && x.state === 'running' && !!x.loginSetup?.pending;
-  const openable = x.installed && x.enabled && x.state === 'running' && x.port && x.id !== 'ssh' && x.id !== 'ai' && x.openable !== false && !needsLogin;
+  const openable = x.installed && x.enabled && x.state === 'running' && x.port && x.id !== 'ai' && x.openable !== false && !needsLogin;
   return `<div class="card mod">
     <div class="mod-head">
       ${moduleAvatar(x.id)}
@@ -5209,7 +5193,7 @@ async function tsSettings() {
 const ext = (href, text) => `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
 /** Ports of what's installed, for "point the hostname at localhost:<port>". */
 function portTable() {
-  const rows = (modules ? [...modules.core, ...modules.apps] : []).filter(x => x.port && x.installed && x.id !== 'ssh')
+  const rows = (modules ? [...modules.core, ...modules.apps] : []).filter(x => x.port && x.installed && x.id !== 'ai')
     .map(x => `<tr><td translate="no">${esc(x.name)}</td><td class="mono">http://localhost:${x.port}</td></tr>`);
   rows.push(`<tr><td>Dashboard</td><td class="mono">http://localhost:8800</td></tr>`);
   return `<table class="ports">${rows.join('')}</table>`;
@@ -5240,7 +5224,7 @@ const GUIDES = {
       <p>On any device signed in to Tailscale:</p>
       <ul><li>Dashboard: <span class="mono">http://homedroid:8800</span></li>
       <li>Apps: <span class="mono">http://homedroid:&lt;port&gt;</span>, for example Jellyfin on 8096</li>
-      <li>SSH and SFTP: <span class="mono">ssh -p ${sshPort()} homedroid</span></li></ul>
+      <li>SSH and SFTP: <span class="mono">ssh homedroid</span></li></ul>
       <p>Tailscale logs devices out after 180 days by default. In ${ext('https://login.tailscale.com/admin/machines', 'Machines')}, open the phone's <b>…</b> menu and choose <b>Disable key expiry</b> so it stays connected.</p>`},
     {title: 'Optional extras', html: () => `
       <ul><li><b>HTTPS dashboard:</b> choose <i>Tailnet only</i> under Settings for an <span class="mono">https://homedroid.&lt;tailnet&gt;.ts.net</span> address. Turn on <b>MagicDNS</b> and <b>HTTPS Certificates</b> on the ${ext('https://login.tailscale.com/admin/dns', 'DNS page')} first.</li>
@@ -5283,7 +5267,7 @@ const GUIDES = {
       <p>Vaultwarden listens on loopback (<span class="mono">127.0.0.1:8000</span>) so passwords and admin logins never travel over unencrypted LAN HTTP. Bitwarden Web Vault (<span class="mono">2026.10.1</span>) and all Bitwarden apps strictly require <span class="mono">https://</span> — even <span class="mono">http://localhost:8000</span> is rejected with <i>Insecure URL not allowed</i>.</p>
       <ul><li><b>Option A — Cloudflare Tunnel (recommended):</b> persistent, trusted <span class="mono">https://vault.example.com</span> for Bitwarden mobile, desktop, browser extensions and web vault anywhere.</li>
       <li><b>Option B — Tailscale Serve (private, no domain needed):</b> private tailnet <span class="mono">https://</span> address.</li>
-      <li><b>Option C — Loopback HTTPS test with Homedroid’s Caddy (disposable test credentials only):</b> over SSH or ADB (not the default HTTP web terminal), run:<pre class="mono">caddy reverse-proxy --from https://127.0.0.1:8443 --to http://127.0.0.1:8000 --internal-certs --disable-redirects</pre>then forward via SSH (<span class="mono">ssh -L 8443:127.0.0.1:8443 -p ${sshPort()} ${esc(lanIp())}</span>) or <span class="mono">adb forward tcp:8443 tcp:8443</span> and open <span class="mono">https://127.0.0.1:8443</span>. Never accept an unverified LAN certificate warning for real passwords (verify Caddy’s root CA first or use Option A / B; mobile apps need Option A or B).</li></ul>`},
+      <li><b>Option C — Loopback HTTPS test with Homedroid’s Caddy (disposable test credentials only):</b> over SSH or ADB (not the default HTTP web terminal), run:<pre class="mono">caddy reverse-proxy --from https://127.0.0.1:8443 --to http://127.0.0.1:8000 --internal-certs --disable-redirects</pre>then forward via SSH (<span class="mono">ssh -L 8443:127.0.0.1:8443 ${esc(lanIp())}</span>) or <span class="mono">adb forward tcp:8443 tcp:8443</span> and open <span class="mono">https://127.0.0.1:8443</span>. Never accept an unverified LAN certificate warning for real passwords (verify Caddy’s root CA first or use Option A / B; mobile apps need Option A or B).</li></ul>`},
     {title: 'Option A: HTTPS with Cloudflare Tunnel', html: () => `
       <p>This gives official Bitwarden apps on iOS, Android, desktop and browsers a trusted certificate without self-signed warnings:</p>
       <ol><li>Set up and turn on <b>Cloudflare Tunnel</b> in <b>Modules</b> (see its setup guide).</li>
@@ -5299,7 +5283,7 @@ const GUIDES = {
       <p class="hint">Homedroid saves that route and re-applies it after every restart, update and settings change, so there is nothing to re-run. Tailnet keeps the app private to your tailnet; Public publishes it on port <span class="mono">8443</span> or <span class="mono">10000</span>. Cloudflare Tunnel (Option A) stays the way to reach the vault at your own domain.</p>`},
     {title: 'Create your account and lock down signups', html: () => `
       <ol><li>New installs have open sign-up turned off, so nobody who finds the address can register. To create your own account, do steps 2 and 3 first, then in <span class="mono">/admin</span> open <b>Users</b>, invite your own email address (no mail server needed), and click <b>Create account</b> on your private (or Access-protected) <span class="mono">https://...</span> Vaultwarden URL with that address and a strong master password. Installs from before this change keep their sign-up setting: uncheck <b>Allow new signups</b> there once your accounts exist.</li>
-      <li>Connect over <b>SSH</b> (<span class="mono">ssh -p ${sshPort()} ${esc(lanIp())}</span>, then <span class="mono">alpine</span>), <b>ADB</b>, or an <b>HTTPS dashboard</b> — avoid the default <span class="mono">http://</span> web terminal, because <span class="mono">ws://</span> sends terminal output over the LAN unencrypted — and read your initial admin token:<pre class="mono">cat /var/lib/vaultwarden/.admin-token</pre></li>
+      <li>Connect over <b>SSH</b> (<span class="mono">ssh ${esc(lanIp())}</span>, then <span class="mono">alpine</span>), <b>ADB</b>, or an <b>HTTPS dashboard</b> — avoid the default <span class="mono">http://</span> web terminal, because <span class="mono">ws://</span> sends terminal output over the LAN unencrypted — and read your initial admin token:<pre class="mono">cat /var/lib/vaultwarden/.admin-token</pre></li>
       <li>Open <span class="mono">&lt;your-https-url&gt;/admin</span> and sign in with that token.</li>
       <li>Under <b>General settings</b>, set <b>Domain URL</b> to your real <span class="mono">https://...</span> address, uncheck <b>Allow new signups</b>, verify <b>Users</b> contains only your accounts, and save before opening any public hostname.</li></ol>`},
     {title: 'Connect Bitwarden apps', html: () => `
@@ -5877,34 +5861,26 @@ async function termStart() {
   ws.onclose = e => {
     if (term.ws !== ws) return;
     term.ws = null;
-    termState(e.code === 1000 || e.wasClean ? 'Disconnected' : 'Disconnected (is SSH & SFTP turned on?)', false);
+    termState('Disconnected', false);
     term.xterm.write('\r\n\x1b[2m[session ended]\x1b[0m\r\n');
-    if (tab === 'ssh') refresh();
+    if (tab === 'terminal') refresh();
   };
 }
 function termStop() { const ws = term.ws; term.ws = null; ws?.close(); termState('Disconnected', false); }
 function setSeg(b) { $$('button', b.parentElement).forEach(x => x.setAttribute('aria-pressed', x === b)); }
 
-async function renderSsh() {
-  const [keys, sessions, history] = await Promise.all([api('ssh/keys'), api('ssh/sessions'), api('ssh/history')]);
-  $('#sshCmd').textContent = `ssh -p ${sshPort()} ${hostFor()}`;
-  setHTML($('#keyList'), keys.map(k => `<div class="item">
-      <span class="ficon">${icon('key')}</span>
-      <div class="grow"><div class="name ellipsis" translate="no">${esc(k.name || 'Unnamed key')}</div><div class="hint mono ellipsis" title="${esc(k.fingerprint)}">${esc(k.type)} · ${esc(k.fingerprint)}</div></div>
-      <div class="acts"><button class="btn ghost sm icon danger" data-act="removeKey" data-fp="${esc(k.fingerprint)}" data-name="${esc(k.name || 'this key')}" title="Remove" aria-label="Remove">${icon('trash')}</button></div>
-    </div>`).join('') || `<div class="empty">${icon('key')}<div>No keys yet: nobody can log in over SSH.</div></div>`);
+async function renderTerminal() {
+  const [sessions, history] = await Promise.all([api('terminal/sessions'), api('terminal/history')]);
   const when = new Intl.DateTimeFormat(undefined, {dateStyle: 'medium', timeStyle: 'short'});
   const short = new Intl.DateTimeFormat(undefined, {month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'});
   const dur = sec => sec < 60 ? sec + ' s' : sec < 3600 ? Math.round(sec / 60) + ' min' : ago(sec);
   setHTML($('#sessList'), sessions.map(x => {
-    const what = x.failed ? `<span style="color:var(--bad)">Rejected: ${esc(x.failed)}</span>` : [
-      x.shells ? `${x.shells} shell${x.shells > 1 ? 's' : ''}` : '', x.sftp ? 'file transfer' : '',
-      x.forwards?.length ? 'forwarded ' + esc(x.forwards.join(', ')) : ''].filter(Boolean).join(' · ');
+    const what = x.shells ? `${x.shells} shell${x.shells > 1 ? 's' : ''}` : '';
     return `<div class="item" style="align-items:flex-start">
-      <span class="dot ${x.failed ? 'backoff' : 'running'}" style="margin-top:7px"></span>
+      <span class="dot running" style="margin-top:7px"></span>
       <div class="grow">
-        <div class="row" style="gap:6px;flex-wrap:wrap"><span class="name" translate="no">${esc(x.via === 'web' ? 'Web terminal' : x.key || x.user || 'SSH')}</span><span class="hint">from ${esc(x.ip)}</span></div>
-        <div class="hint">${when.format(x.start * 1000)}${x.end && !x.failed ? ' · ' + dur(x.end - x.start) : ''}${what ? ' · ' + what : ''}</div>
+        <div class="row" style="gap:6px;flex-wrap:wrap"><span class="name" translate="no">Web terminal</span><span class="hint">from ${esc(x.ip)}</span></div>
+        <div class="hint">${when.format(x.start * 1000)}${x.end ? ' · ' + dur(x.end - x.start) : ''}${what ? ' · ' + what : ''}</div>
         ${x.commands?.length ? `<div class="mono" style="margin-top:2px;color:var(--text-2)">${x.commands.map(c => '$ ' + esc(c)).join('<br>')}</div>` : ''}
       </div></div>`;
   }).join('') || `<div class="empty">${icon('history')}<div>No sessions yet.</div></div>`);
@@ -5912,12 +5888,6 @@ async function renderSsh() {
   setHTML($('#histList'), h.map(x => `<div class="item"><span class="hint" style="width:110px;flex:none">${x.time ? short.format(x.time * 1000) : ''}</span><span class="mono grow">${esc(x.command)}</span></div>`).join('')
     || `<div class="empty">${icon('history')}<div>No commands yet.</div></div>`);
 }
-$('#keyForm').onsubmit = async e => {
-  e.preventDefault();
-  const f = e.target;
-  if (await run(api('ssh/keys', {method: 'POST', body: {key: f.elements.key.value, name: f.elements.name.value}}), 'Key added')) f.reset();
-};
-
 // ---- Cluster ---------------------------------------------------------------------------
 /** Who is in the cluster, with each phone's live status; also fills the phone switcher. */
 async function loadCluster() {
@@ -6239,10 +6209,6 @@ const ACT = {
   termStart, termStop,
   termKind(b) { setSeg(b); term.kind = b.dataset.kind; if (term.ws) { termStop(); termStart(); } },
   histKind(b) { setSeg(b); term.histKind = b.dataset.kind; $('#histList')._html = null; refresh(); },
-  async removeKey(b) {
-    const r = await ask({title: `Remove ${b.dataset.name}?`, text: 'It can no longer log in over SSH. Sessions already open stay open.', confirm: 'Remove', danger: true});
-    if (r) run(api(`ssh/keys?fingerprint=${encodeURIComponent(b.dataset.fp)}`, {method: 'DELETE'}), 'Key removed');
-  },
   addPhone,
   pairFound: b => pairWith(b.dataset.address),
   pairCancel: () => run(api('cluster/pair/cancel', {method: 'POST', local: true})),
@@ -6264,8 +6230,8 @@ const ACT = {
     const r = await ask({title: 'Leave the cluster?', text: 'This phone forgets the others and they forget it. Modules keep running on every phone.', confirm: 'Leave', danger: true});
     if (r) { setNode(null); run(api('cluster/leave', {method: 'POST', local: true}), 'Left the cluster'); }
   },
-  async clearSessions() { if (await ask({title: 'Clear the session log?', confirm: 'Clear', danger: true})) run(api('ssh/sessions', {method: 'DELETE'}), 'Cleared'); },
-  async clearHistory() { if (await ask({title: 'Clear the command history?', text: 'Of both the phone shell and Alpine.', confirm: 'Clear', danger: true})) run(api('ssh/history', {method: 'DELETE'}), 'Cleared'); },
+  async clearSessions() { if (await ask({title: 'Clear the session log?', confirm: 'Clear', danger: true})) run(api('terminal/sessions', {method: 'DELETE'}), 'Cleared'); },
+  async clearHistory() { if (await ask({title: 'Clear the command history?', text: 'Of both the phone shell and Alpine.', confirm: 'Clear', danger: true})) run(api('terminal/history', {method: 'DELETE'}), 'Cleared'); },
 };
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-act]');
@@ -6726,7 +6692,7 @@ function paintReach(el, d) {
   setHTML($('#ovReach', el), s.ips.length || tsAddrs.length
     ? s.ips.map(ip => `<span class="mono">${esc(ip.includes(':') ? `[${ip}]` : ip)}</span>`).join('')
       + tsAddrs.map(a => `<span class="mono" title="Tailscale">${esc(a)}</span>`).join('')
-      + `<span class="hint" style="margin-left:4px">Dashboard on port 8800, SSH and SFTP on ${sshPort()}${tsAddrs.length ? ' · Tailscale names work from your tailnet' : ''}</span>`
+      + `<span class="hint" style="margin-left:4px">Dashboard on port 8800${tsAddrs.length ? ' · Tailscale names work from your tailnet' : ''}</span>`
     : '<span class="muted">No network connection</span>');
 }
 function paintServices(el, d) {
@@ -6734,13 +6700,12 @@ function paintServices(el, d) {
   setHTML($('#ovSvcHead', el), `Services · ${running} of ${services.length} running${crashing ? ' · <span style="color:var(--bad)">some keep crashing</span>' : ''}`);
   // Name each process after the module or deployment it belongs to.
   const owner = {};
-  m.core.forEach(x => owner[{ssh: 'sshd', web: 'caddy', tailscale: 'tailscaled'}[x.id]] = {name: x.name, port: x.id === 'web' ? x.port : 0});
+  m.core.forEach(x => owner[{tailscale: 'tailscaled'}[x.id]] = {name: x.name, port: 0});
   m.apps.forEach(x => (x.services || [x.id]).forEach((svc, i, all) => {
     const locked = !!x.loginSetup?.pending;
     owner[svc] = {name: all.length > 1 ? `${x.name} · ${svc.slice(x.id.length + 1)}` : x.name, port: i === all.length - 1 && x.openable !== false && !locked ? x.port : 0};
   }));
   deploys.forEach(x => owner['deploy-' + x.id] = {name: x.name, port: x.port});
-  owner['ai-llama'] = {name: 'AI · model on this phone', port: 0};
   setHTML($('#ovServices', el), services.map(v => {
     const o = owner[v.name] || {name: v.name, port: 0};
     return `<div class="item">
@@ -6789,7 +6754,7 @@ const PAINT = {
   }},
   network: {shell: () => skel(3), async paint(el, w) {
     const d = await ovFor(w); if (!d) return;
-    setHTML(el, `<div class="reach">${d.status.ips.map(ip => `<span class="mono" translate="no">${esc(ip)}</span>`).join('') || '<span class="muted">No network connection</span>'}</div><div class="wnote">Dashboard on 8800 · SSH on ${sshPort()}</div>`);
+    setHTML(el, `<div class="reach">${d.status.ips.map(ip => `<span class="mono" translate="no">${esc(ip)}</span>`).join('') || '<span class="muted">No network connection</span>'}</div><div class="wnote">Dashboard on 8800</div>`);
   }},
   clock: {shell: w => `<div class="wclock" data-wclock="${w.cfg.seconds ? 1 : 0}">--:--</div><div class="hint"></div>`, paint() { tickClocks(); },
     settings: w => `<label class="check"><input type="checkbox" name="seconds" style="width:auto"${w.cfg.seconds ? ' checked' : ''}> Show seconds</label>`, read: f => ({seconds: f.seconds.checked})},
@@ -10038,7 +10003,7 @@ async function diagnosticsDownload() {
 // The "Keep logs in memory only" checkbox in Settings (memoryOnlyLogs in /api/settings, issue #146).
 // The copy follows the browser language, like Diagnostics.
 const logStorageCopy = {
-  en: {label: 'Keep logs in memory only', hint: "Spares the phone's storage. Service, install, SSH and web access logs are lost when the server restarts. Changing this restarts SSH."},
+  en: {label: 'Keep logs in memory only', hint: "Spares the phone's storage. Service, install and terminal logs are lost when the server restarts."},
   'pt-BR': {label: 'Manter logs só na memória', hint: 'Poupa o armazenamento do celular. Logs de serviços, instalações, SSH e acessos web se perdem quando o servidor reinicia. Alterar isto reinicia o SSH.'},
   ar: {label: 'الاحتفاظ بالسجلات في الذاكرة فقط', hint: 'يقلّل الكتابة على تخزين الهاتف. تُفقد سجلات الخدمات والتثبيت وSSH والوصول إلى الويب عند إعادة تشغيل الخادم. يؤدي تغيير هذا الخيار إلى إعادة تشغيل SSH.'},
   ru: {label: 'Хранить журналы только в памяти', hint: 'Бережёт память телефона. Журналы служб, установок, SSH и веб-доступа теряются при перезапуске сервера. Изменение этой настройки перезапускает SSH.'},
@@ -10063,9 +10028,8 @@ async function renderSettings() {
     connectionSettings = data;
     if (!settingsDirty.has('settingsAutostart')) $('#settingsAutostart').checked = data.autostart;
     if (!settingsDirty.has('settingsMemoryLogs')) $('#settingsMemoryLogs').checked = !!data.memoryOnlyLogs;
-    if (!settingsDirty.has('settingsSshPort')) $('#settingsSshPort').value = data.sshPort || 8022;
     if (!settingsDirty.has('settingsAppsDns')) $('#settingsAppsDns').value = data.appsDns || '';
-    $('#settingsConnections').textContent = `Dashboard: ${data.dashboardPort} · SSH: ${data.sshPort}`;
+    $('#settingsConnections').textContent = `Dashboard: ${data.dashboardPort}`;
     globalThis.renderViewerStatus?.(data); // defined by the Viewer access section below
     settingsLoaded = true;
   } catch (e) { $('#settingsMessage').textContent = e.message; }
@@ -10079,7 +10043,7 @@ $('#settingsForm').onsubmit = async e => {
   }
   $('#saveSettings').disabled = true;
   try {
-    await api('settings', {method: 'POST', body: {autostart: $('#settingsAutostart').checked, memoryOnlyLogs: $('#settingsMemoryLogs').checked, sshPort: Number($('#settingsSshPort').value), appsDns: $('#settingsAppsDns').value.trim(), password, currentPassword: $('#currentPassword').value}});
+    await api('settings', {method: 'POST', body: {autostart: $('#settingsAutostart').checked, memoryOnlyLogs: $('#settingsMemoryLogs').checked, appsDns: $('#settingsAppsDns').value.trim(), password, currentPassword: $('#currentPassword').value}});
     $('#currentPassword').value = ''; $('#newPassword').value = ''; $('#confirmPassword').value = '';
     settingsDirty.clear(); settingsLoaded = false; await renderSettings();
     $('#settingsMessage').textContent = password ? 'Settings saved. Other sessions have been signed out. The phone now shows the new password.' : 'Settings saved';

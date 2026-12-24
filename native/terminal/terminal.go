@@ -10,6 +10,7 @@ import (
 	"net"
 	"os"
 	"os/exec"
+	"syscall"
 	"time"
 
 	"github.com/creack/pty"
@@ -117,4 +118,19 @@ func terminal(c net.Conn, token string) {
 		}
 	}()
 	cmd.Wait()
+}
+
+// hangup sends SIGHUP to cmd's process group (its session, as the PTY made it a session
+// leader) and, if something is still running a few seconds later, SIGKILL.
+func hangup(cmd *exec.Cmd) {
+	if cmd.Process == nil {
+		return
+	}
+	pid := cmd.Process.Pid
+	syscall.Kill(-pid, syscall.SIGHUP)
+	time.AfterFunc(3*time.Second, func() {
+		if cmd.ProcessState == nil {
+			syscall.Kill(-pid, syscall.SIGKILL)
+		}
+	})
 }

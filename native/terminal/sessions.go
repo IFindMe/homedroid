@@ -4,15 +4,14 @@ import (
 	"bufio"
 	"bytes"
 	"encoding/json"
-	"net"
 	"os"
 	"sync"
 	"time"
 )
 
-// A session log entry: one JSON line per connection, written when it ends, so the dashboard
-// can show who logged in, from where, for how long and what they ran. Kept short on purpose:
-// commands are cut, and only the first few of each kind are kept.
+// A session log entry: one JSON line per web terminal session, written when it ends, so the
+// dashboard can show when a session ran, from where and what it did. Kept short on purpose:
+// commands are cut, and only the first few are kept.
 type session struct {
 	mu       sync.Mutex
 	Via      string   `json:"via"` // "ssh" or "web"
@@ -38,17 +37,6 @@ const (
 
 var logMu sync.Mutex
 
-func newSession(via string, start time.Time, addr net.Addr, user, key string) *session {
-	return &session{Via: via, Start: start.Unix(), IP: host(addr), User: user, Key: key}
-}
-
-func host(addr net.Addr) string {
-	if h, _, err := net.SplitHostPort(addr.String()); err == nil {
-		return h
-	}
-	return addr.String()
-}
-
 func (s *session) shell() {
 	s.mu.Lock()
 	s.Shells++
@@ -66,19 +54,7 @@ func (s *session) command(c string) {
 	s.mu.Unlock()
 }
 
-func (s *session) sftp() {
-	s.mu.Lock()
-	s.SFTP = true
-	s.mu.Unlock()
-}
 
-func (s *session) forward(target string) {
-	s.mu.Lock()
-	if len(s.Forwards) < maxItems && !contains(s.Forwards, target) {
-		s.Forwards = append(s.Forwards, target)
-	}
-	s.mu.Unlock()
-}
 
 func (s *session) finish() {
 	s.mu.Lock()
@@ -88,10 +64,6 @@ func (s *session) finish() {
 	appendLog(line)
 }
 
-func recordFailure(start time.Time, addr net.Addr, reason string) {
-	line, _ := json.Marshal(&session{Via: "ssh", Start: start.Unix(), End: time.Now().Unix(), IP: host(addr), Failed: reason})
-	appendLog(line)
-}
 
 func appendLog(line []byte) {
 	if *logPath == "" {
@@ -131,11 +103,3 @@ func trimLog() {
 	}
 }
 
-func contains(list []string, s string) bool {
-	for _, x := range list {
-		if x == s {
-			return true
-		}
-	}
-	return false
-}

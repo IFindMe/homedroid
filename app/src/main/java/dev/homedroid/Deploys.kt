@@ -156,8 +156,7 @@ class Deploys(private val ctx: Context, private val paths: Paths) {
         if (source == "git") require(repo.startsWith("https://") || repo.startsWith("git@")) { "repo must be an https:// or git@ URL" }
         val port = o.optInt("port", 0)
         require(port in 1024..65535) { "port must be between 1024 and 65535" }
-        // sshd's port is the user's choice (see Config.sshPort), so the fixed 8022 above isn't the whole story.
-        val taken = all().filter { it.id != id }.map { it.port }.toSet() + RESERVED_PORTS + Config(ctx).sshPort
+        val taken = all().filter { it.id != id }.map { it.port }.toSet() + RESERVED_PORTS
         require(port !in taken) { "port $port is already used" }
         val runtime = o.optString("runtime", "auto").ifEmpty { "auto" }
         require(runtime in Runtimes.CHOICES) { "unknown runtime $runtime" }
