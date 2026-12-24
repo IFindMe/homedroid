@@ -260,6 +260,7 @@ To use a self-hosted Headscale server instead of Tailscale's own, enter its `htt
 | AFFiNE | Workspace for docs, whiteboards, databases and tables, with PostgreSQL and Valkey alongside (64-bit phones) | 3010 |
 | ByteStash | Code snippet library with tags, search, sharing and an MCP endpoint for AI assistants | 5000 |
 | Frigate | NVR for IP cameras: live views, object detection, recording and review (64-bit phones) | 8971 |
+| Gitea | Git hosting for your own repositories, with issues, pull requests and webhooks (64-bit phones) | 8094 |
 | Wi-Fi repeater | Wi-Fi Direct network with HTTP, SOCKS5 and PAC proxies | 8282, 8283, 8284 |
 | Tailscale / Cloudflare Tunnel | Private / public remote access | Service-dependent |
 
@@ -326,6 +327,7 @@ each module card, and the phone app on each app.
 | AFFiNE | 350–600 MB | medium | About 370 MB idle with the database and cache; editing and importing content use more CPU. |
 | ByteStash | 100–250 MB | low | A single Node process with SQLite. Light while browsing; saving or searching many snippets adds a little CPU. |
 | Frigate | 1–3 GB | high | Several ffmpeg processes per camera plus the CPU detector. A few low-resolution cameras fit a modern phone; more cameras raise CPU and memory fast. |
+| Gitea | 80–250 MB | medium | About 100 MB idle; cloning, packing or serving large repositories keeps a core busy for a while. |
 
 Homedroid itself takes about 75 MB. As a rule of thumb, a phone with 3 GB of RAM runs the file
 server, Jellyfin, qBittorrent and a few small services comfortably. Add the whole media
@@ -661,6 +663,18 @@ database stay in the module data folder. There is no Coral or GPU inside Homedro
 detection runs on the CPU: use a low-resolution detect stream and start with one or two
 cameras. The authenticated UI on 8971 is reachable on your network (and through Tailscale);
 the internal unauthenticated port and the RTSP/WebRTC ports are bound to 127.0.0.1 only.
+## Git hosting (Gitea)
+
+Install **Gitea** on a 64-bit phone to host your own Git repositories with issues, pull requests
+and webhooks. Open port **8094** and finish the install page on the first visit: it creates the
+administrator account and writes the configuration; the card shows a notice until you dismiss
+it. Gitea runs as a single service with SQLite (no separate database), keeps its database,
+configuration and attachments in the module's data, and stores repositories and LFS objects in
+the card's **Git repositories** folder (`/data/git`), which you can move to another volume.
+Clone and push over HTTP using an access token; there is no separate SSH port, and Homedroid's
+own SSH server stays on 8022. Self registration is off; the administrator adds users from Site
+Administration. Keep it on a trusted network or reach it over HTTPS through **Domains** or a
+tunnel, and leave about 200 MB free for the image.
 
 ## Jellyfin, Immich and home automation
 

@@ -594,6 +594,8 @@
     <string name="apps_bytestash_resource_note">A single Node process with SQLite. Light while browsing; saving or searching many snippets adds a little CPU.</string>
     <string name="apps_frigate_description">NVR for your IP cameras with live views, object detection, recording and review in a web UI. Add cameras in its config; recordings go to a storage folder you can move. No Coral or GPU inside Homedroid, so detection runs on the CPU: keep the detect stream small and use few cameras.</string>
     <string name="apps_frigate_resource_note">Several ffmpeg processes per camera plus the CPU detector. A few low-resolution cameras fit a modern phone; more cameras raise CPU and memory fast.</string>
+    <string name="apps_gitea_description">Self-hosted Git service for your own repositories, issues and pull requests. Clone and push over HTTP with an access token. The first visit creates the administrator account.</string>
+    <string name="apps_gitea_resource_note">About 100 MB idle; cloning, packing or serving large repositories keeps a core busy for a while.</string>
     <string name="settings_repeater_unsupported">This phone does not support the Wi-Fi Direct feature the repeater needs</string>
     <string name="settings_repeater_error">Could not create the Wi-Fi network. See the service log for details.</string>
     <string name="module_audiobookshelf_description">Stream audiobooks and podcasts and sync your listening progress across devices.</string>

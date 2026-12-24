@@ -591,6 +591,8 @@
     <string name="apps_bytestash_resource_note">單一 Node 程序搭配 SQLite。瀏覽時很輕量；儲存或搜尋大量片段時會多一點 CPU 用量。</string>
     <string name="apps_frigate_description">IP 攝影機的網路錄影主機（NVR），提供即時畫面、物件偵測、錄影與網頁介面的回顧功能。在設定中加入攝影機；錄影會存放在可移動的儲存資料夾。Homedroid 無法使用 Coral 或 GPU，因此偵測在 CPU 上執行：請保持偵測串流解析度較低並少用幾台攝影機。</string>
     <string name="apps_frigate_resource_note">每台攝影機有多個 ffmpeg 程序，再加上 CPU 偵測器。幾台低解析度攝影機還可應付現代手機；攝影機一多，CPU 與記憶體用量會快速上升。</string>
+    <string name="apps_gitea_description">自架的 Git 服務，用於你自己的儲存庫、議題與拉取請求。使用存取權杖透過 HTTP 複製與推送。第一次造訪時會建立管理員帳號。</string>
+    <string name="apps_gitea_resource_note">閒置時約 100 MB；複製、打包或提供大型儲存庫時會占用一個核心一段時間。</string>
     <string name="settings_repeater_unsupported">這支手機不支援訊號延伸器所需的 Wi-Fi Direct 功能</string>
     <string name="settings_repeater_error">無法建立 Wi-Fi 網路。請查看服務記錄以瞭解詳細資訊。</string>
     <string name="module_audiobookshelf_description">串流播放有聲書與 Podcast，並在各裝置間同步收聽進度。</string>

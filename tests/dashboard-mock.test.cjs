@@ -581,6 +581,20 @@ test('affine runs as one card over PostgreSQL, Valkey and its server, with a fir
   assert.equal(mod.setupNotice, true);
   assert.equal(mod.openable, true);
   assert.equal(mod.storageLabel, 'Workspace files');
+test('gitea installs as one card with a first-run notice and a movable repository library', async t => {
+  const f = await fixture(t);
+  const before = (await f.request('modules')).data.apps.find(a => a.id === 'gitea');
+  assert.equal(before.installed, false);
+  assert.equal(before.port, 8094);
+  assert.equal((await f.request('modules/gitea/install', 'POST')).status, 200);
+  await f.waitFor('job', data => !data.running);
+  await f.waitFor('modules', data => data.apps.find(a => a.id === 'gitea')?.state === 'running');
+  const mod = (await f.request('modules')).data.apps.find(a => a.id === 'gitea');
+  assert.deepEqual(mod.services, ['gitea-server']);
+  assert.equal(mod.state, 'running');
+  assert.equal(mod.setupNotice, true);
+  assert.equal(mod.openable, true);
+  assert.equal(mod.storageLabel, 'Git repositories');
   assert.equal(mod.resources.cpu, 'medium');
 });
 test('mock serves a redacted plain-text diagnostics report as a download, for this phone and others', async t => {

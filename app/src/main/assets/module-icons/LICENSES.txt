@@ -2152,3 +2152,11 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+Gitea
+=====
+
+MIT License
+
+The Gitea logo (public/assets/img/logo.png) belongs to the Gitea project and
+its contributors, and is used under the MIT License. The full license text is
+reproduced above.

@@ -332,6 +332,23 @@ class AppsTest {
         assertEquals("3010", affineServer.env["AFFINE_SERVER_PORT"])
         assertEquals("0.0.0.0", affineServer.env["LISTEN_ADDR"])
         assertEquals(listOf("@data/config" to "/root/.affine/config", "@storage" to "/root/.affine/storage"), affineServer.binds)
+        val gitea = byId.getValue("gitea")
+        assertEquals(8094, gitea.port)
+        assertTrue(gitea.setupNotice)
+        assertEquals(listOf("arm64", "amd64"), gitea.arches)
+        assertEquals("oci", gitea.update.kind)
+        assertEquals("gitea/gitea:28.5.0", gitea.images["server"])
+        assertEquals("/data/git", gitea.storagePath)
+        assertEquals("Git repositories", gitea.storageLabel)
+        assertEquals(listOf("server"), gitea.services.map { it.name })
+        assertEquals(listOf("gitea-server"), gitea.serviceNames)
+        val giteaServer = gitea.services.single()
+        assertEquals("{{secret}}", giteaServer.env["SECRET_KEY"])
+        assertEquals("8094", giteaServer.env["HTTP_PORT"])
+        assertEquals("true", giteaServer.env["DISABLE_SSH"])
+        assertEquals("/usr/bin/entrypoint", giteaServer.run!!.first())
+        assertTrue(giteaServer.run!!.joinToString(" ").contains("exec /app/gitea/gitea web"))
+        assertEquals(listOf("@data/gitea" to "/data/gitea", "@storage" to "/data/git"), giteaServer.binds)
     }
 
     @Test fun omitsUpdateFallsBackToOciOrManual() {

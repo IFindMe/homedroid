@@ -585,6 +585,8 @@
     <string name="apps_bytestash_resource_note">Um único processo Node com SQLite. Leve durante a navegação; salvar ou pesquisar muitos snippets usa um pouco mais de CPU.</string>
     <string name="apps_frigate_description">NVR para suas câmeras IP com visualização ao vivo, detecção de objetos, gravação e revisão em uma interface web. Adicione câmeras na configuração; as gravações vão para uma pasta de armazenamento que você pode mover. Sem Coral ou GPU no Homedroid, a detecção roda na CPU: mantenha o stream de detecção pequeno e use poucas câmeras.</string>
     <string name="apps_frigate_resource_note">Vários processos ffmpeg por câmera mais o detector na CPU. Poucas câmeras em baixa resolução cabem em um celular moderno; mais câmeras elevam rápido o uso de CPU e memória.</string>
+    <string name="apps_gitea_description">Serviço Git auto-hospedado para seus próprios repositórios, issues e pull requests. Clone e envie por HTTP com um token de acesso. A primeira visita cria a conta de administrador.</string>
+    <string name="apps_gitea_resource_note">Cerca de 100 MB ocioso; clonar, empacotar ou servir repositórios grandes usa um núcleo por um tempo.</string>
     <string name="settings_repeater_unsupported">Este celular não oferece o Wi-Fi Direct necessário para o repetidor</string>
     <string name="settings_repeater_error">Não foi possível criar a rede Wi-Fi. Consulte o log do serviço para ver os detalhes.</string>
     <string name="module_audiobookshelf_description">Ouça audiolivros e podcasts e sincronize o progresso da reprodução entre dispositivos.</string>

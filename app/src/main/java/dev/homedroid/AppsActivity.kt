@@ -189,6 +189,7 @@ class AppsActivity : MobileActivity() {
             "opencode" -> getString(R.string.apps_opencode_description)
             "brightbean" -> getString(R.string.apps_brightbean_description)
             "affine" -> getString(R.string.apps_affine_description)
+            "gitea" -> getString(R.string.apps_gitea_description)
             else -> appDescription(app).substringBefore(". ").let { if (it.endsWith('.')) it else "$it." }
         }
         box.addView(design.text(description, TypeStyle.BodyMedium, p.onSurfaceVariant),
@@ -649,6 +650,7 @@ class AppsActivity : MobileActivity() {
                 "opencode" -> getString(R.string.apps_opencode_resource_note)
                 "brightbean" -> getString(R.string.apps_brightbean_resource_note)
                 "affine" -> getString(R.string.apps_affine_resource_note)
+                "gitea" -> getString(R.string.apps_gitea_resource_note)
                 else -> resources.note
             }
             if (note.isNotBlank()) s.body.addView(design.text(note, TypeStyle.BodySmall, p.onSurfaceVariant),
