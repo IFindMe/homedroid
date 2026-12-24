@@ -125,7 +125,7 @@ function createPhone({id, name, model, ips, variant = 'self', online = true, and
     storageTotalMb: 228_000, storageFreeMb: self ? 93_760 : 140_200,
     metrics: {cpu: 6, cpuTemp: 41, batteryTemp: 33.5, rx: 42_000, tx: 9_000, cores: 8},
     autostart: true, memoryOnlyLogs: false, sshPort: 8022, appsDns: '',
-    cameraEnabled: true, solverEnabled: false,
+    cameraEnabled: true,
     root: {enabled: false, granted: null, detail: '', features: Object.fromEntries(ROOT_FEATURE_IDS.map(id => [id, {enabled: false, settings: {}, last: null}]))},
     core: {ssh: true, web: true, tunnel: false, tailscale: self},
     tunnelToken: '',
@@ -509,8 +509,6 @@ function modules(p) {
     port: 0, kind: 'core', installed: true, enabled: p.cameraEnabled, state: p.cameraEnabled ? 'ready' : 'needs phone setup'});
   core.push({id: 'ai', name: 'AI', description: 'Chat and an OpenAI-compatible API for your other apps, with models on this phone or cloud services you connect.',
     port: 8090, kind: 'core', installed: true, enabled: p.ai.enabled, state: p.ai.enabled ? 'running' : 'stopped'});
-  core.push({id: 'solver', name: 'Cloudflare solver', description: "Passes Cloudflare's browser checks for Prowlarr with this phone's own WebView, so indexers behind them work. A FlareSolverr stand-in that only this phone can reach; Prowlarr and its indexers are connected to it for you.",
-    port: 0, kind: 'core', installed: true, enabled: p.solverEnabled, state: p.solverEnabled ? 'running' : 'stopped'});
   core.push({id: 'network', name: 'Network tools', description: 'Phone network, device discovery, DNS, TCP scans and speed tests.',
     port: 0, kind: 'core', installed: true, enabled: p.network.enabled, state: p.network.installing ? 'installing' : p.network.enabled ? 'ready' : 'stopped'});
   const apps = p.apps.map(a => {
@@ -603,7 +601,6 @@ function diagnostics(p, stamp = new Date()) {
     lines.push(`-- ${n}: ${dm.state}, ${dm.restarts} restarts --`);
     (logs(p, n)?.lines.slice(-60) || ['(no output)']).forEach(l => lines.push('  ' + l));
   }
-  lines.push('', '== Cloudflare solver log ==', '  (no output)');
   return lines.join('\n') + '\n';
 }
 

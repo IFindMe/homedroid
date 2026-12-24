@@ -232,7 +232,6 @@ On Tailscale's own server, an app's HTTPS address can also be set to **Service**
 | qBittorrent | Downloads into Jellyfin’s shared Media folder | 8081 |
 | aria2 | Lightweight torrent client for the same folder, driven by Radarr/Sonarr over RPC | 6800 |
 | Prowlarr | Torrent indexers in one place, synced to Radarr and Sonarr | 9696 |
-| Cloudflare solver | Passes Cloudflare browser checks for Prowlarr indexers with the phone's WebView (FlareSolverr-compatible); this phone only | 8191 |
 | Radarr / Sonarr | Find, download and file movies / TV shows | 7878 / 8989 |
 | Jellyseerr (Seerr) | Search and request page that feeds Radarr and Sonarr | 5055 |
 | Home Assistant | Network and cloud integrations (64-bit phones) | 8123 |
@@ -302,7 +301,6 @@ each module card, and the phone app on each app.
 | qBittorrent | 40–150 MB | medium | Grows with the number of active torrents. Checking a finished download is busy for a moment. |
 | aria2 | 10–30 MB | low | Grows with the number of active torrents; no web page of its own to keep in memory. |
 | Prowlarr | 150–200 MB | low | Busy for a few seconds during each search. |
-| Cloudflare solver | 20–40 MB idle, 100–250 MB while checking | medium | Opens a page in this phone's WebView only while Prowlarr needs a Cloudflare check passed. |
 | Radarr | 180–300 MB | low | Busier while importing downloads or rescanning a large library. |
 | Sonarr | 200–300 MB | low | Busier while importing downloads or rescanning a large library. |
 | Jellyseerr (Seerr) | 190–300 MB | low | Mostly idle; looks up movies and shows when you browse. |
@@ -760,26 +758,6 @@ on its card or **Manage** in the phone app to get the username and generated pas
 Assistant's MQTT integration or another MQTT client, use the phone's LAN or Tailscale address and
 port `18830`. The broker requires authentication and keeps retained messages across restarts.
 The default MQTT listener uses plain TCP, so use it on your trusted LAN or encrypted tailnet.
-
-### Indexers behind a Cloudflare check
-
-Some indexers show a Cloudflare "checking your browser" page. Turn on **Cloudflare solver** in Modules:
-it passes the check with the phone's own WebView and is connected to Prowlarr for you as a FlareSolverr
-proxy.
-
-- Homedroid gives every Prowlarr indexer the `flaresolverr` tag, once, because Prowlarr only uses the
-  proxy for tagged indexers, and then only when a site actually shows a check.
-- An indexer you add later is tagged within about 15 seconds. One whose tag you remove stays as it is.
-
-> [!IMPORTANT]
-> **Adding a new indexer that sits behind a Cloudflare check?** Prowlarr tests it before Homedroid can
-> tag it, so the first **Save** is refused with "blocked by CloudFlare Protection". Either:
-> 1. press **Save** a second time without changing anything (it then saves), wait about 15 seconds and
->    press **Test**; or
-> 2. type `flaresolverr` into the form's **Tags** field before the first Save, and the first test passes.
-
-Checks that need a click, and sites that block outright, still fail. More in the
-[media automation guide](docs/guides/media-automation.md#cloudflare-solver-indexers-behind-a-cloudflare-check).
 
 ## Hosting and deploying from GitHub
 

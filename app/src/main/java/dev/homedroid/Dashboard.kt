@@ -31,7 +31,6 @@ class Dashboard(private val ctx: Context) {
     private val cluster = Cluster(ctx) { r, peer -> route(r, peer) }
     private val network = NetworkTools(ctx, paths)
     private val ai = Ai(ctx)
-    private val solver = Solver(ctx, cfg)
     private val mail = Mail(cfg, apps, alpine)
     private val repeater = WifiRepeater.get(ctx)
     private val routines = Routines(ctx, ai)
@@ -49,7 +48,6 @@ class Dashboard(private val ctx: Context) {
         http.start()
         phoneInstance = this
         ai.start()
-        solver.start()
         routines.start()
         domains.start()
         ddns.start()
@@ -69,7 +67,6 @@ class Dashboard(private val ctx: Context) {
         portForwards.stop()
         ddns.stop()
         ai.stop()
-        solver.stop()
         network.stop()
         databases.close()
         domains.stop()
@@ -503,11 +500,6 @@ class Dashboard(private val ctx: Context) {
             .put("description", "Chat and an OpenAI-compatible API for your other apps, with models on this phone or cloud services you connect.")
             .put("port", AiCore.PORT).put("kind", "core").put("installed", true).put("enabled", ai.cfg.enabled)
             .put("state", if (ai.running) "running" else "stopped"))
-        core.put(JSONObject().put("id", "solver").put("name", "Cloudflare solver")
-            .put("description", "Passes Cloudflare's browser checks for Prowlarr with this phone's own WebView, so indexers behind them work. A FlareSolverr stand-in that only this phone can reach; Prowlarr and its indexers are connected to it for you.")
-            .put("port", 0).put("kind", "core").put("installed", true).put("enabled", cfg.solverEnabled)
-            .put("state", if (solver.running) "running" else "stopped")
-            .put("notice", solver.lastError?.let { "The last check failed: $it" }))
         core.put(JSONObject().put("id", "repeater").put("name", "Wi-Fi repeater")
             .put("description", "Share this phone's internet over its own Wi-Fi network (Wi-Fi Direct) through built-in HTTP and SOCKS5 proxies. No root; devices set a proxy.")
             .put("port", RepeaterCore.HTTP_PORT).put("kind", "core").put("installed", true).put("enabled", cfg.repeaterEnabled)
@@ -586,7 +578,6 @@ class Dashboard(private val ctx: Context) {
             modules = apps.catalog.filter(apps::isInstalled).map { a ->
                 DiagnosticsCore.Module(a.id, appState(JSONObject(), a).getString("state"), AppUpdates.statusFor(ctx, apps, alpine, a)?.status)
             },
-            solverLog = solver.log.tail(DiagnosticsCore.MAX_SERVICE_LINES + 1),
             memoryOnlyLogs = LogStore.memoryOnly,
         )
         return Response(
@@ -599,7 +590,6 @@ class Dashboard(private val ctx: Context) {
     }
 
     private fun logs(name: String): Response {
-        if (name == "solver") return Response.json(JSONObject().put("name", name).put("lines", jsonArray(solver.log.tail(200))))
         val d = daemon(name) ?: return Response.error(404, "$name is not running")
         return Response.json(JSONObject().put("name", name).put("lines", jsonArray(d.log.tail(200))))
     }
@@ -828,12 +818,6 @@ class Dashboard(private val ctx: Context) {
         if (id == "repeater") {
             if (action !in setOf("enable", "disable")) return Response.error(400, "The Wi-Fi repeater can only be turned on or off")
             return repeater.setEnabled(action == "enable")?.let { Response.error(409, it) } ?: Response.ok()
-        }
-        if (id == "solver") {
-            if (action !in setOf("enable", "disable")) return Response.error(400, "The Cloudflare solver can only be turned on or off")
-            cfg.solverEnabled = action == "enable"
-            if (cfg.solverEnabled) solver.start() else solver.stop()
-            return Response.ok()
         }
         if (id == "ai") {
             if (action !in setOf("enable", "disable")) return Response.error(400, "AI can only be turned on or off")

@@ -18,8 +18,8 @@ object PortForwardCore {
     /** all interfaces; this phone only (also what Tailscale's userspace mode and tunnels reach); a Tailscale interface address. */
     val BINDS = setOf("all", "localhost", "tailscale")
 
-    /** Ports Homedroid itself listens on: dashboard, cluster, web, AI, solver, repeater proxies, Tailscale, SSH default. */
-    val BUILTIN_PORTS = setOf(8800, 8801, 8080, 8090, 8091, 8191, 8282, 8283, 8284, 1053, 1055, 8022)
+    /** Ports Homedroid itself listens on: dashboard, cluster, web, AI, repeater proxies, Tailscale, SSH default. */
+    val BUILTIN_PORTS = setOf(8800, 8801, 8080, 8090, 8091, 8282, 8283, 8284, 1053, 1055, 8022)
 
     /** The Firewall scope clients are judged by: rules for web sites and for everything (not the dashboard-only ones). */
     const val FIREWALL_SCOPE = "web"

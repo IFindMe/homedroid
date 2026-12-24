@@ -257,7 +257,7 @@ function firewallRoute(x, s, method, b, res, send) {
 
 // ---- Port forwarding -------------------------------------------------------------------------
 // Mirrors PortForwardCore.kt: ports, private destinations, no duplicates per protocol, at most 32 rules.
-const PF_RESERVED = [8800, 8801, 8080, 8090, 8091, 8191, 8282, 8283, 8284, 1053, 1055, 8022, 8096, 8081];
+const PF_RESERVED = [8800, 8801, 8080, 8090, 8091, 8282, 8283, 8284, 1053, 1055, 8022, 8096, 8081];
 const pfPrivate = ip => {
   const v4 = net.isIPv4(ip) ? ip.split('.').map(Number) : null;
   if (v4) return v4[0] === 10 || (v4[0] === 172 && v4[1] >= 16 && v4[1] <= 31) || (v4[0] === 192 && v4[1] === 168) || (v4[0] === 169 && v4[1] === 254) || (v4[0] === 100 && v4[1] >= 64 && v4[1] <= 127);

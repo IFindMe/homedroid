@@ -641,7 +641,7 @@ test('mock serves a redacted plain-text diagnostics report as a download, for th
   assert.match(res.headers.get('content-disposition'), /^attachment; filename="homedroid-diagnostics-\d{8}-\d{6}\.txt"$/);
   assert.equal(res.headers.get('cache-control'), 'no-store');
   const text = await res.text();
-  for (const heading of ['== App ==', '== Device ==', '== Server ==', '== Modules ==', '== Job ==', '== Services ==', '== Cloudflare solver log ==']) assert.ok(text.includes(heading), heading);
+  for (const heading of ['== App ==', '== Device ==', '== Server ==', '== Modules ==', '== Job ==', '== Services ==']) assert.ok(text.includes(heading), heading);
   assert.match(text, /^Homedroid diagnostics\nGenerated: \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z\n/);
   assert.match(text, /-- sshd: running, 0 restarts --\n {2}\S/);
   assert.doesNotMatch(text, /Bearer demo|password=|rpc-secret/i);
@@ -877,33 +877,6 @@ test('mock marks aria2 as not openable before and after install', async t => {
   assert.equal(after.installed, true);
   assert.equal(after.openable, false);
   assert.ok(['starting', 'running'].includes(after.state));
-});
-
-test('the Cloudflare solver module can be turned on and off like the other built-in modules', async t => {
-  const f = await fixture(t);
-  const find = async () => (await f.request('modules')).data.core.find(m => m.id === 'solver');
-  const before = await find();
-  assert.ok(before, 'the module is listed');
-  assert.equal(before.kind, 'core');
-  assert.equal(before.port, 0, 'nothing to open: it only listens on the phone');
-  assert.equal(before.enabled, false);
-  assert.equal(before.state, 'stopped');
-  assert.equal((await f.request('modules/solver/enable', 'POST', {})).status, 200);
-  const on = await find();
-  assert.equal(on.enabled, true);
-  assert.equal(on.state, 'running');
-  assert.equal((await f.request('modules/solver/disable', 'POST', {})).status, 200);
-  assert.equal((await find()).state, 'stopped');
-  assert.equal((await f.request('modules/solver/install', 'POST', {})).status, 400, 'a built-in module can only be turned on or off');
-});
-
-test('the Cloudflare solver has its own log for the Logs button', async t => {
-  const f = await fixture(t);
-  assert.deepEqual((await f.request('services/solver/logs')).data.lines, [], 'nothing while it is off');
-  await f.request('modules/solver/enable', 'POST', {});
-  const lines = (await f.request('services/solver/logs')).data.lines;
-  assert.ok(lines.some(l => /Listening on 127\.0\.0\.1:8191/.test(l)));
-  assert.ok(lines.some(l => /answered in \d+ ms/.test(l)));
 });
 
 test('Tailscale login server: empty by default, saved normalized, bad values rejected', async t => {

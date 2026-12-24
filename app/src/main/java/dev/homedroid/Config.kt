@@ -63,11 +63,6 @@ class Config(ctx: Context) {
     fun rootFeatureSettings(id: String): String = prefs.getString("root_settings_$id", null) ?: "{}"
     fun setRootFeatureSettings(id: String, json: String) = prefs.edit().putString("root_settings_$id", json).apply()
 
-    /** The Cloudflare solver (see [Solver]): a FlareSolverr-compatible service for Prowlarr, on this phone only. */
-    var solverEnabled: Boolean
-        get() = prefs.getBoolean("solver", false)
-        set(v) = prefs.edit().putBoolean("solver", v).apply()
-
     /** The Wi-Fi repeater (see [WifiRepeater]); it starts and stops with the server while this is on. */
     var repeaterEnabled: Boolean
         get() = prefs.getBoolean("repeater", false)
