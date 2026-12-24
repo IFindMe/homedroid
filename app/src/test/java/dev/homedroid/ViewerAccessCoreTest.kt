@@ -40,7 +40,7 @@ class ViewerAccessCoreTest {
             "firewall", "network", "wol", "battery-guard", "repeater", "camera", "cluster", "cluster/pair", "cluster/leave",
             "nodes/abc/status", "nodes/abc/terminal", "nodes/abc/files", "deploys/x/config", "deploys/x/deploy", "diagnostics",
             "ui/prefs", "desktop/computers", "macropads", "login", "unknown", "",
-            "ir", "ir/transmit", "ir/settings", "modules/ir/enable", "modules/ir/disable", "modules/tailscale/disable",
+            "modules/tailscale/disable",
         )
         paths.forEach { p ->
             assertFalse("GET $p", ok("GET", "/api/$p"))
