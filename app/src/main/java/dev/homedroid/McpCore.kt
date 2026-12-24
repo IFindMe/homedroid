@@ -103,8 +103,6 @@ object McpCore {
             "path" to string("File inside the location", maxLength = 1024),
             "maxBytes" to integer("Most bytes to return", 1, 262144, 65536),
             required = listOf("root", "path"))),
-        Tool("wake_on_lan", "Wake on LAN", "Wakes a saved Wake on LAN device by its name or id.", schema(
-            "device" to string("Device name or id, as saved in Wake on LAN", maxLength = 64), required = listOf("device")), write = true),
         Tool("network_info", "Network info", "The phone's network interfaces and addresses, and how the dashboard is reachable (Tailscale, Cloudflare Tunnel).", schema()),
     )
 

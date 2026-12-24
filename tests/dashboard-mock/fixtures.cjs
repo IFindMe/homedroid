@@ -125,7 +125,7 @@ function createPhone({id, name, model, ips, variant = 'self', online = true, and
     storageTotalMb: 228_000, storageFreeMb: self ? 93_760 : 140_200,
     metrics: {cpu: 6, cpuTemp: 41, batteryTemp: 33.5, rx: 42_000, tx: 9_000, cores: 8},
     autostart: true, memoryOnlyLogs: false, sshPort: 8022, appsDns: '',
-    cameraEnabled: true, wolEnabled: self, solverEnabled: false,
+    cameraEnabled: true, solverEnabled: false,
     root: {enabled: false, granted: null, detail: '', features: Object.fromEntries(ROOT_FEATURE_IDS.map(id => [id, {enabled: false, settings: {}, last: null}]))},
     batteryGuard: {enabled: self, control: 'plug', stopped: false, low: 30, high: 85, method: 'GET', onUrl: self ? 'http://192.168.1.50/relay/0?turn=on' : '', offUrl: self ? 'http://192.168.1.50/relay/0?turn=off' : '', last: null},
     core: {ssh: true, web: true, tunnel: false, tailscale: self},
@@ -227,11 +227,6 @@ function createPhone({id, name, model, ips, variant = 'self', online = true, and
         text: '**Weather:** 9 °C and cloudy, light rain after 3 pm. Take a jacket and an umbrella.\n\n**News:**\n- Markets steady ahead of central bank meeting\n- New climate agreement signed by 40 countries\n- Rail strike called off\n\n**Email:** Your landlord asked about the boiler visit; reply today.\n\n**Phone:** All services running, battery 82%, 94 GB free.',
         delivery: {speak: 'sent', ntfy: 'sent'}},
       {id: String(now() - 3 * DAY), routine: 'm8k2q2', name: 'Inbox skim', time: now() - 3 * DAY, seconds: 4, error: 'IMAP login failed: authentication failed'},
-    ] : [],
-    wol: self ? [
-      {id: 'a1b2c3d4e5f6', name: 'Gaming PC', mac: '3c:7c:3f:12:34:56', host: '192.168.1.40', broadcast: ''},
-      {id: 'b2c3d4e5f6a1', name: 'NAS', mac: '00:11:32:aa:bb:cc', host: '192.168.1.10', broadcast: '192.168.1.255'},
-      {id: 'c3d4e5f6a1b2', name: 'Office workstation', mac: 'd8:bb:c1:01:02:03', host: '', broadcast: ''},
     ] : [],
     network: {enabled: self, installing: false, jobs: {}, discovery: {running: false, devices: [], started: 0}, serverUntil: 0},
     camera: {
@@ -515,8 +510,6 @@ function modules(p) {
     port: 0, kind: 'core', installed: true, enabled: p.cameraEnabled, state: p.cameraEnabled ? 'ready' : 'needs phone setup'});
   core.push({id: 'ai', name: 'AI', description: 'Chat and an OpenAI-compatible API for your other apps, with models on this phone or cloud services you connect.',
     port: 8090, kind: 'core', installed: true, enabled: p.ai.enabled, state: p.ai.enabled ? 'running' : 'stopped'});
-  core.push({id: 'wol', name: 'Wake on LAN', description: 'Wake computers at home from anywhere: the phone sends the magic packet on your network.',
-    port: 0, kind: 'core', installed: true, enabled: p.wolEnabled, state: p.wolEnabled ? 'ready' : 'stopped'});
   core.push({id: 'battery', name: 'Battery guard', description: 'For a phone that stays plugged in: switches a smart plug so the battery stays between two levels instead of sitting at 100%.',
     port: 0, kind: 'core', installed: true, enabled: p.batteryGuard.enabled, state: p.batteryGuard.enabled ? 'ready' : 'stopped'});
   core.push({id: 'solver', name: 'Cloudflare solver', description: "Passes Cloudflare's browser checks for Prowlarr with this phone's own WebView, so indexers behind them work. A FlareSolverr stand-in that only this phone can reach; Prowlarr and its indexers are connected to it for you.",
@@ -629,7 +622,7 @@ function deployJson(p, x, withState = true) {
 }
 const deploys = p => p.deploys.map(x => deployJson(p, x));
 
-const settings = p => ({autostart: p.autostart, memoryOnlyLogs: p.memoryOnlyLogs, cameraEnabled: p.cameraEnabled, wolEnabled: p.wolEnabled, dashboardPort: 8800, sshPort: p.sshPort, appsDns: p.appsDns, webPort: 8080, viewerPasswordSet: Boolean(p.viewerPassword)});
+const settings = p => ({autostart: p.autostart, memoryOnlyLogs: p.memoryOnlyLogs, cameraEnabled: p.cameraEnabled, dashboardPort: 8800, sshPort: p.sshPort, appsDns: p.appsDns, webPort: 8080, viewerPasswordSet: Boolean(p.viewerPassword)});
 
 const LOG_LINES = {
   sshd: () => pick(['Accepted publickey for u0_a312 from 192.168.1.23', 'session opened', 'sftp subsystem started', 'Connection closed by 192.168.1.23']),
@@ -920,11 +913,6 @@ function maskUrl(url) {
   const rest = (u.pathname && u.pathname !== '/') || u.search || u.hash || u.username || u.password;
   return u.protocol + '//' + u.host + (rest ? '/…' : '');
 }
-function wolJson(p) {
-  return {devices: p.wol.map(x => ({...x, ...(x.host ? {online: x.host.endsWith('.40') ? Math.random() < 0.9 : x.host.endsWith('.10')} : {})})),
-    broadcasts: ['192.168.1.255']};
-}
-
 function networkJson(p) {
   const n = p.network;
   return {
@@ -1051,6 +1039,6 @@ module.exports = {
   status, ALPINE_REFUSED, alpineMigration, services, serviceList, daemon, modules, job, diagnostics, deploys, deployJson, settings, logs, tailscaleJson,
   minecraftServer, minecraftState, minecraftLoad, minecraftVersions, MINECRAFT_PRESETS, PAPER_VERSIONS, paperJavaForVersion,
   tailscaleServeRoutes, tailscaleRouteConflicts, saveAppRoutes, FUNNEL_PORTS,
-  aiJson, aiModels, aiAlias, routinesJson, briefingOptions, nextRun, wolJson, batteryGuardJson, rootJson, ROOT_MOCK, ROOT_FEATURE_IDS, maskUrl, networkJson, cameraJson, cameraState, updateJson,
+  aiJson, aiModels, aiAlias, routinesJson, briefingOptions, nextRun, batteryGuardJson, rootJson, ROOT_MOCK, ROOT_FEATURE_IDS, maskUrl, networkJson, cameraJson, cameraState, updateJson,
   frame, pcm, wav, crc32, serviceNames,
 };

@@ -5,7 +5,6 @@
 Homedroid has a built-in [Model Context Protocol](https://modelcontextprotocol.io) server, so
 assistants such as Claude, Cursor and VS Code can check on the phone and, if you allow it,
 manage it: status, services and their logs, modules, deployments, files, the network, and
-Wake on LAN.
 
 It is off by default.
 
@@ -110,7 +109,6 @@ with the same `Authorization` header; the stream tells them where to post messag
 | `read_text_file` | Start of a text file (`root`, `path`, `maxBytes` up to 256 KB) | |
 | `restart_service` | Restarts a service (`name`) | yes |
 | `redeploy` | Pulls and rebuilds a deployment (`id`) | yes |
-| `wake_on_lan` | Wakes a saved device (`device`: its name or id) | yes |
 
 Tools that change things are only offered after you turn on **Allow write** in the MCP
 settings. Files are limited to the file browser's locations, with the same rules: nothing

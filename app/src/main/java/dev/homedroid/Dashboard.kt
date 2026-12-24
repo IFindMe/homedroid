@@ -32,7 +32,6 @@ class Dashboard(private val ctx: Context) {
     private val network = NetworkTools(ctx, paths)
     private val ai = Ai(ctx)
     private val solver = Solver(ctx, cfg)
-    private val wol = WakeOnLan(ctx, cfg)
     private val batteryGuard = BatteryGuard(ctx, cfg)
     private val mail = Mail(cfg, apps, alpine)
     private val repeater = WifiRepeater.get(ctx)
@@ -233,7 +232,6 @@ class Dashboard(private val ctx: Context) {
             seg.firstOrNull() == "camera" -> cameraRoute(r, seg.drop(1))
             seg.firstOrNull() == "ai" && seg.getOrNull(1) in setOf("routines", "briefs", "speak") -> routines.handle(r, seg.drop(1))
             seg.firstOrNull() == "ai" -> ai.handle(r, seg.drop(1))
-            seg.firstOrNull() == "wol" -> wol.handle(r, seg.drop(1))
             seg.firstOrNull() == "battery-guard" -> batteryGuard.handle(r, seg.drop(1), peer != null)
             seg.firstOrNull() == "root" -> Root.get(ctx).handle(r, seg.drop(1), peer != null)
             seg.firstOrNull() == "mail" -> mail.handle(r, seg.drop(1))
@@ -509,10 +507,6 @@ class Dashboard(private val ctx: Context) {
             .put("description", "Chat and an OpenAI-compatible API for your other apps, with models on this phone or cloud services you connect.")
             .put("port", AiCore.PORT).put("kind", "core").put("installed", true).put("enabled", ai.cfg.enabled)
             .put("state", if (ai.running) "running" else "stopped"))
-        core.put(JSONObject().put("id", "wol").put("name", "Wake on LAN")
-            .put("description", "Wake computers at home from anywhere: the phone sends the magic packet on your network.")
-            .put("port", 0).put("kind", "core").put("installed", true).put("enabled", cfg.wolEnabled)
-            .put("state", if (cfg.wolEnabled) "ready" else "stopped"))
         core.put(JSONObject().put("id", "battery").put("name", "Battery guard")
             .put("description", "For a phone that stays plugged in: switches a smart plug so the battery stays between two levels instead of sitting at 100%.")
             .put("port", 0).put("kind", "core").put("installed", true).put("enabled", cfg.batteryGuardEnabled)
@@ -842,11 +836,6 @@ class Dashboard(private val ctx: Context) {
         if (id == "battery") {
             if (action !in setOf("enable", "disable")) return Response.error(400, "Battery guard can only be turned on or off")
             batteryGuard.setEnabled(action == "enable")
-            return Response.ok()
-        }
-        if (id == "wol") {
-            if (action !in setOf("enable", "disable")) return Response.error(400, "Wake on LAN can only be turned on or off")
-            cfg.wolEnabled = action == "enable"
             return Response.ok()
         }
         if (id == "repeater") {
@@ -1195,7 +1184,7 @@ class Dashboard(private val ctx: Context) {
         return Response.ok()
     }
 
-    private fun settings() = JSONObject().put("autostart", cfg.autostart).put("cameraEnabled", cfg.cameraEnabled).put("wolEnabled", cfg.wolEnabled)
+    private fun settings() = JSONObject().put("autostart", cfg.autostart).put("cameraEnabled", cfg.cameraEnabled)
         .put("dashboardPort", cfg.dashboardPort).put("sshPort", cfg.sshPort).put("webPort", cfg.webPort)
         .put("appsDns", cfg.appsDns).put("memoryOnlyLogs", cfg.memoryOnlyLogs)
         .put("viewerPasswordSet", cfg.viewerPasswordHash.isNotEmpty())

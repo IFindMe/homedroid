@@ -17,7 +17,7 @@ const CSP = "default-src 'self'; img-src 'self' blob:; style-src 'self' 'unsafe-
 const MIME = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.wav': 'audio/wav', '.webm': 'video/webm'};
 // Direct links: a dashboard menu is also served on its own path (mirrors DirectLinksCore.kt).
 // "mcp" is left out because /mcp belongs to MCP clients, not to a dashboard page.
-const TAB_PATHS = ['overview', 'modules', 'deploys', 'mail', 'files', 'databases', 'documents', 'network', 'wol',
+const TAB_PATHS = ['overview', 'modules', 'deploys', 'mail', 'files', 'databases', 'documents', 'network',
   'domains', 'request-logs', 'ddns', 'firewall', 'port-forwarding', 'repeater', 'camera', 'cameras', 'cluster', 'desktop', 'battery', 'backups', 'ai', 'ssh', 'settings'];
 const isTabPath = pathname => TAB_PATHS.includes(pathname.replace(/\/$/, '').slice(1));
 const fail = (code, message) => { throw Object.assign(new Error(message), {code}); };
@@ -124,7 +124,7 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
       return job(p, `Moving ${to.def.name}`, () => { to.installed = to.enabled = true; from.enabled = false; if (b.removeSource) from.installed = false; });
     }
     const core = F.CORE.find(c => c.id === id);
-    if (core || ['ai', 'camera', 'wol', 'battery', 'solver', 'network'].includes(id)) {
+    if (core || ['ai', 'camera', 'battery', 'solver', 'network'].includes(id)) {
       if (!['enable', 'disable'].includes(action)) fail(400, 'Built-in modules can only be enabled or disabled');
       const on = action === 'enable';
       if (core) {
@@ -136,7 +136,6 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
         if (id === 'tunnel' && b.token) p.tunnelToken = b.token;
       }
       else if (id === 'camera') p.cameraEnabled = on;
-      else if (id === 'wol') p.wolEnabled = on;
       else if (id === 'battery') p.batteryGuard.enabled = on;
       else if (id === 'solver') p.solverEnabled = on;
       else p[id].enabled = on;
@@ -869,16 +868,6 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
         return outcome.ok ? send(res, F.batteryGuardJson(p)) : send(res, {...F.batteryGuardJson(p), error: outcome.text, code: outcome.code}, 502);
       }
       bad(404, 'not_found', 'No such battery guard endpoint');
-    }
-    if (s[0] === 'wol') {
-      if (!p.wolEnabled) fail(409, 'Enable Wake on LAN first');
-      if (method === 'GET' && s.length === 1) return send(res, F.wolJson(p));
-      if (method === 'POST' && s[1] === 'devices') {
-        if (!b.name?.trim() || !/^([\da-f]{2}[:-]){5}[\da-f]{2}$/i.test(b.mac || '')) fail(400, 'Enter a name and a valid MAC address');
-        const d = {...b, id: b.id || F.hex(12)}; p.wol = p.wol.filter(x => x.id !== d.id).concat(d); return send(res, d);
-      }
-      if (method === 'DELETE' && s[1] === 'devices' && s.length === 3) { p.wol = p.wol.filter(x => x.id !== s[2]); return send(res, ok); }
-      if (method === 'POST' && s[1] === 'wake') { if (b.id) need(p.wol.find(x => x.id === b.id)); return send(res, {sent: ['192.168.1.255']}); }
     }
     if (s[0] === 'update' && method === 'POST' && s[1] === 'settings') {
       // Mirrors Dashboard.saveUpdateSettings and AutoUpdateCore.apply: validate everything, then apply.

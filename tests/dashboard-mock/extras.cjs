@@ -334,7 +334,7 @@ const need = (v, m = 'Not found') => v || fail(404, m);
 
 // ---- MCP -------------------------------------------------------------------------------------
 const MCP_TOOLS = [['get_status', 'Phone status', 0], ['list_services', 'List services', 0], ['get_service_logs', 'Service logs', 0], ['restart_service', 'Restart service', 1], ['list_modules', 'List modules', 0],
-  ['list_deployments', 'List deployments', 0], ['redeploy', 'Redeploy', 1], ['list_files', 'List files', 0], ['read_text_file', 'Read text file', 0], ['wake_on_lan', 'Wake on LAN', 1], ['network_info', 'Network info', 0]];
+  ['list_deployments', 'List deployments', 0], ['redeploy', 'Redeploy', 1], ['list_files', 'List files', 0], ['read_text_file', 'Read text file', 0], ['network_info', 'Network info', 0]];
 function mcpState() {
   const t = Date.now();
   return {enabled: true, allowWrite: false, token: 'hdm_' + hex(40), pending: [], audit: [

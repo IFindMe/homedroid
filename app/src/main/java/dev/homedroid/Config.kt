@@ -50,10 +50,6 @@ class Config(ctx: Context) {
         get() = prefs.getBoolean("camera_armed", false)
         set(v) = prefs.edit().putBoolean("camera_armed", v).apply()
 
-    var wolEnabled: Boolean
-        get() = prefs.getBoolean("wol", false)
-        set(v) = prefs.edit().putBoolean("wol", v).apply()
-
     /** Battery guard (see [BatteryGuard]): switches a smart plug to keep the battery between two levels. */
     var batteryGuardEnabled: Boolean
         get() = prefs.getBoolean("battery_guard", false)
@@ -309,7 +305,7 @@ class Config(ctx: Context) {
         get() = prefs.getBoolean("mcp", false)
         set(v) = prefs.edit().putBoolean("mcp", v).apply()
 
-    /** Lets MCP clients use tools that change things (restarts, redeploys, wake on LAN). */
+    /** Lets MCP clients use tools that change things (restarts, redeploys). */
     var mcpAllowWrite: Boolean
         get() = prefs.getBoolean("mcp_write", false)
         set(v) = prefs.edit().putBoolean("mcp_write", v).apply()

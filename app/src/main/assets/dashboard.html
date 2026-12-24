@@ -1284,7 +1284,6 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
       </div></div>
       <div class="ng" data-group="network" ><div class="nav-group" id="ng-network">Network &amp; Access</div><div class="ng-items" role="group" aria-labelledby="ng-network">
         <a title="Network" href="#network" data-tab="network" data-network-nav class="hidden"><svg class="i"><use href="#i-net"/></svg><span class="nav-label">Network</span></a>
-        <a title="Wake on LAN" href="#wol" data-tab="wol" data-wol-nav class="hidden"><svg class="i"><use href="#i-power"/></svg><span class="nav-label">Wake on LAN</span></a>
         <a title="Domains" href="#domains" data-tab="domains"><svg class="i"><use href="#i-globe"/></svg><span class="nav-label">Domains</span></a>
         <a title="Request logs" href="#request-logs" data-tab="request-logs"><svg class="i"><use href="#i-logs"/></svg><span class="nav-label">Request logs</span></a>
         <a title="Dynamic DNS" href="#ddns" data-tab="ddns"><svg class="i"><use href="#i-cloud"/></svg><span class="nav-label">Dynamic DNS</span></a>
@@ -1364,23 +1363,6 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
       </div>
       <div class="row" style="margin-top:20px"><div class="grow hint">Phones find each other on the same Wi-Fi network. Traffic between them is encrypted, and each phone only trusts the others it was paired with.</div>
         <button class="btn ghost sm danger hidden" data-act="leaveCluster" id="clLeave">Leave the cluster</button></div>
-    </section>
-
-    <section data-view="wol" class="hidden">
-      <div class="page-head">
-        <div class="grow"><h1>Wake on LAN</h1><div class="sub">Wake computers at home from anywhere: the phone sends the magic packet on your network.</div></div>
-        <button class="btn primary" data-act="wolEdit"><svg class="i"><use href="#i-plus"/></svg>Add a device</button>
-      </div>
-      <div class="grid" id="wolList"></div>
-      <details class="card pad" style="margin-top:16px"><summary style="cursor:pointer;font-weight:600">Getting a computer ready for Wake on LAN</summary>
-        <ul class="hint" style="margin:10px 0 0;padding-left:18px;display:grid;gap:6px">
-          <li>Turn on <b>Wake on LAN</b> (sometimes <i>Power on by PCI-E</i>) in the computer's BIOS or UEFI settings.</li>
-          <li>Windows: in Device Manager, open the network adapter's <b>Power Management</b> and <b>Advanced</b> tabs and allow <i>Wake on Magic Packet</i>. Turning off <i>Fast startup</i> helps a shut-down PC wake.</li>
-          <li>Linux: <span class="mono">ethtool -s &lt;interface&gt; wol g</span>. Mac: <i>Wake for network access</i> in Energy settings.</li>
-          <li>Use a network cable if you can; few computers wake over Wi-Fi. The MAC address is the wired adapter's (<span class="mono">ipconfig /all</span>, <span class="mono">ip link</span>).</li>
-          <li>From scripts and phone shortcuts: <span class="mono">POST /api/wol/wake</span> with <span class="mono">{"id": "…"}</span> or <span class="mono">{"mac": "…"}</span> and the dashboard password as a Bearer token.</li>
-        </ul>
-      </details>
     </section>
 
     <section data-view="ai" class="hidden">
@@ -1921,7 +1903,6 @@ const DASH_ROWS = [
   ['Documents', 'Documentos', 'المستندات', 'Документы'],
   ['Network & Access', 'Rede e acesso', 'الشبكة والوصول', 'Сеть и доступ'],
   ['Network', 'Rede', 'الشبكة', 'Сеть'],
-  ['Wake on LAN', 'Wake on LAN', 'Wake on LAN', 'Wake on LAN'],
   ['Domains', 'Domínios', 'النطاقات', 'Домены'],
   ['Request logs', 'Logs de requisições', 'سجل الطلبات', 'Журнал запросов'],
   ['Dynamic DNS', 'DNS dinâmico', 'DNS الديناميكي', 'Динамический DNS'],
@@ -1969,14 +1950,6 @@ const DASH_ROWS = [
   ['Move an app to run it on another phone: its settings and database go with it, and its library if you choose. Deployments are rebuilt from Git on the new phone.', 'Mova um app para rodar em outro celular: as configurações e o banco de dados vão junto, e a biblioteca também, se você quiser. Os deploys são recriados a partir do Git no novo celular.', 'انقل تطبيقًا ليعمل على هاتف آخر: تنتقل إعداداته وقاعدة بياناته معه، ومكتبته أيضًا إن اخترت ذلك. تُعاد عمليات النشر من Git على الهاتف الجديد.', 'Перенесите приложение, чтобы оно работало на другом телефоне: его настройки и база данных переедут вместе с ним, а медиатека — по вашему выбору. Развёртывания пересобираются из Git на новом телефоне.'],
   ['Phones find each other on the same Wi-Fi network. Traffic between them is encrypted, and each phone only trusts the others it was paired with.', 'Os celulares se encontram na mesma rede Wi-Fi. O tráfego entre eles é criptografado, e cada celular só confia nos outros com os quais foi pareado.', 'تعثر الهواتف على بعضها في شبكة Wi-Fi نفسها. الاتصال بينها مشفّر، ولا يثق كل هاتف إلا بالهواتف التي اقترن بها.', 'Телефоны находят друг друга в одной сети Wi-Fi. Трафик между ними шифруется, и каждый телефон доверяет только тем, с которыми он сопряжён.'],
   ['Leave the cluster', 'Sair do cluster', 'مغادرة المجموعة', 'Покинуть кластер'],
-  ['Wake computers at home from anywhere: the phone sends the magic packet on your network.', 'Ligue computadores em casa de qualquer lugar: o celular envia o pacote mágico na sua rede.', 'شغّل أجهزة الكمبيوتر في المنزل من أي مكان: يرسل الهاتف حزمة التنبيه عبر شبكتك.', 'Включайте домашние компьютеры откуда угодно: телефон отправляет «магический пакет» в вашу сеть.'],
-  ['Add a device', 'Adicionar um dispositivo', 'إضافة جهاز', 'Добавить устройство'],
-  ['Getting a computer ready for Wake on LAN', 'Preparando um computador para o Wake on LAN', 'تجهيز جهاز كمبيوتر لـ Wake on LAN', 'Подготовка компьютера к Wake on LAN'],
-  ['Turn on <b>Wake on LAN</b> (sometimes <i>Power on by PCI-E</i>) in the computer\'s BIOS or UEFI settings.', 'Ative <b>Wake on LAN</b> (às vezes <i>Power on by PCI-E</i>) nas configurações da BIOS ou UEFI do computador.', 'فعّل <b>Wake on LAN</b> (وأحيانًا <i>Power on by PCI-E</i>) في إعدادات BIOS أو UEFI للكمبيوتر.', 'Включите <b>Wake on LAN</b> (иногда <i>Power on by PCI-E</i>) в настройках BIOS или UEFI компьютера.'],
-  ['Windows: in Device Manager, open the network adapter\'s <b>Power Management</b> and <b>Advanced</b> tabs and allow <i>Wake on Magic Packet</i>. Turning off <i>Fast startup</i> helps a shut-down PC wake.', 'Windows: no Gerenciador de Dispositivos, abra as guias <b>Gerenciamento de Energia</b> e <b>Avançado</b> do adaptador de rede e permita <i>Wake on Magic Packet</i>. Desativar a <i>Inicialização rápida</i> ajuda um PC desligado a acordar.', 'Windows: في إدارة الأجهزة افتح تبويبي <b>إدارة الطاقة</b> و<b>خيارات متقدمة</b> لمحوّل الشبكة واسمح بـ <i>Wake on Magic Packet</i>. يساعد إيقاف <i>التشغيل السريع</i> على إيقاظ جهاز مُطفأ.', 'Windows: в диспетчере устройств откройте вкладки <b>Управление электропитанием</b> и <b>Дополнительно</b> сетевого адаптера и разрешите <i>Wake on Magic Packet</i>. Отключение <i>быстрого запуска</i> помогает включить выключенный ПК.'],
-  ['Linux: <span>ethtool -s &lt;interface&gt; wol g</span>. Mac: <i>Wake for network access</i> in Energy settings.', 'Linux: <span>ethtool -s &lt;interface&gt; wol g</span>. Mac: <i>Wake for network access</i> nas configurações de Energia.', 'Linux: <span>ethtool -s &lt;interface&gt; wol g</span>. Mac: <i>Wake for network access</i> في إعدادات الطاقة.', 'Linux: <span>ethtool -s &lt;interface&gt; wol g</span>. Mac: <i>Wake for network access</i> в настройках энергопотребления.'],
-  ['Use a network cable if you can; few computers wake over Wi-Fi. The MAC address is the wired adapter\'s (<span>ipconfig /all</span>, <span>ip link</span>).', 'Use um cabo de rede, se puder; poucos computadores acordam por Wi-Fi. O endereço MAC é o do adaptador com fio (<span>ipconfig /all</span>, <span>ip link</span>).', 'استخدم كبل شبكة إن أمكن، فقليل من الأجهزة تستيقظ عبر Wi-Fi. عنوان MAC هو عنوان المحوّل السلكي (<span>ipconfig /all</span> و<span>ip link</span>).', 'По возможности используйте сетевой кабель: мало какие компьютеры включаются по Wi-Fi. MAC-адрес берётся у проводного адаптера (<span>ipconfig /all</span>, <span>ip link</span>).'],
-  ['From scripts and phone shortcuts: <span>POST /api/wol/wake</span> with <span>{"id": "…"}</span> or <span>{"mac": "…"}</span> and the dashboard password as a Bearer token.', 'Por scripts e atalhos do celular: <span>POST /api/wol/wake</span> com <span>{"id": "…"}</span> ou <span>{"mac": "…"}</span> e a senha do painel como token Bearer.', 'من السكربتات واختصارات الهاتف: <span>POST /api/wol/wake</span> مع <span>{"id": "…"}</span> أو <span>{"mac": "…"}</span> وكلمة مرور لوحة التحكم كرمز Bearer.', 'Из скриптов и ярлыков телефона: <span>POST /api/wol/wake</span> с <span>{"id": "…"}</span> или <span>{"mac": "…"}</span> и паролем панели в качестве Bearer-токена.'],
   ['Chat with a model on this phone or a cloud service you connect, and use them from your other apps.', 'Converse com um modelo neste celular ou com um serviço na nuvem que você conectar, e use-os nos seus outros apps.', 'تحدّث مع نموذج على هذا الهاتف أو مع خدمة سحابية تربطها، واستخدمها في تطبيقاتك الأخرى.', 'Общайтесь с моделью на этом телефоне или с подключённым облачным сервисом и используйте их в других приложениях.'],
   ['Model', 'Modelo', 'النموذج', 'Модель'],
   ['New chat', 'Nova conversa', 'محادثة جديدة', 'Новый чат'],
@@ -2858,7 +2831,6 @@ const DASH_ROWS = [
   ['Installing %1', 'Instalando %1', 'جارٍ تثبيت %1', 'Установка %1'],
   ['Updating %1', 'Atualizando %1', 'جارٍ تحديث %1', 'Обновление %1'],
   ['Updated to %1', 'Atualizado para %1', 'تم التحديث إلى %1', 'Обновлено до %1'],
-  ['Magic packet sent to %1', 'Pacote mágico enviado para %1', 'أُرسلت حزمة التنبيه إلى %1', '«Магический пакет» отправлен на %1'],
   ['Disconnect %1?', 'Desconectar %1?', 'قطع اتصال %1؟', 'Отключить %1?'],
   ['Remove %1 from the cluster?', 'Remover %1 do cluster?', 'إزالة %1 من المجموعة؟', 'Удалить %1 из кластера?'],
   ['Delete “%1”?', 'Excluir “%1”?', 'حذف «%1»؟', 'Удалить «%1»?'],
@@ -3291,13 +3263,13 @@ const WIDGET_TYPES = {
   cluster: {name: 'Cluster phones', desc: 'Your other phones at a glance', icon: 'cluster', size: 'M'},
   ai: {name: 'Ask AI', desc: 'Start a chat from here', icon: 'sparkle', size: 'M'},
   ipcam: {name: 'IPCam snapshot', desc: 'The newest photo from the camera', icon: 'camera', size: 'M'},
-  wol: {name: 'Wake on LAN', desc: 'Quick-wake your computers', icon: 'power', size: 'M'},
   network: {name: 'Network info', desc: 'Addresses of this phone', icon: 'net', size: 'M'},
   clock: {name: 'Clock and date', desc: 'Local time', icon: 'history', size: 'S'},
   notes: {name: 'Notes', desc: 'Simple text, saved with your layout', icon: 'edit', size: 'M'},
   links: {name: 'Link group', desc: 'Your bookmarks', icon: 'external', size: 'M'},
   embed: {name: 'Embedded app', desc: 'A local web app in a frame', icon: 'port', size: 'L'},
-  actions: {name: 'Quick actions', desc: 'Restart, redeploy or wake with one tap', icon: 'restart', size: 'M'},
+  actions: {name: 'Quick actions', desc: 'Restart or redeploy with one tap', icon: 'restart', size: 'M'},
+  
 };
 const METRICS = {cpu: 'CPU load', temp: 'Temperature', ram: 'Memory in use', disk: 'Storage in use', battery: 'Battery', rx: 'Download', tx: 'Upload'};
 
@@ -3349,9 +3321,9 @@ function sanitizeCfg(type, cfg) {
     case 'notes': return {text: strOf(c.text, 8000)};
     case 'links': return {links: (Array.isArray(c.links) ? c.links : []).slice(0, 30).map(l => ({label: strOf(l?.label, 40), url: safeUrl(l?.url)})).filter(l => l.url)};
     case 'embed': return {url: safeUrl(c.url), height: clampInt(c.height, 160, 900, 360)};
-    case 'actions': return {items: (Array.isArray(c.items) ? c.items : []).slice(0, 12).map(i => ({kind: pickOf(i?.kind, ['restart', 'redeploy', 'wake'], 'restart'), id: strOf(i?.id, 80), label: strOf(i?.label, 60)})).filter(i => i.id)};
+    case 'actions': return {items: (Array.isArray(c.items) ? c.items : []).slice(0, 12).map(i => ({kind: pickOf(i?.kind, ['restart', 'redeploy'], 'restart'), id: strOf(i?.id, 80), label: strOf(i?.label, 60)})).filter(i => i.id)};
     case 'clock': return {seconds: !!c.seconds};
-    case 'wol': case 'ipcam': case 'ai': case 'cluster': case 'modules': case 'deploys': case 'network': return {};
+
     default: return {};
   }
 }
@@ -3634,14 +3606,14 @@ $$('[data-dl]').forEach(el => { const text = directLinkText()[el.dataset.dl]; el
 $$('[data-dl-text]').forEach(el => { el.textContent = directLinkText()[el.dataset.dlText]; });
 let soloTab = tabForPath(location.pathname);
 if (soloTab) document.documentElement.dataset.solo = soloTab;
-// If the pinned menu is switched off (Wake on LAN, IPCam, Network), fall back to the whole dashboard.
+// If the pinned menu is switched off (IPCam, Network), fall back to the whole dashboard.
 function leaveSoloIfHidden() {
   const link = soloTab && $$('.nav a[data-tab]').find(a => a.dataset.tab === soloTab);
   if (!link?.classList.contains('hidden')) return;
   soloTab = null;
   delete document.documentElement.dataset.solo;
 }
-const POLL = {overview: 5000, modules: 5000, deploys: 6000, files: 0, ssh: 10000, camera: 3000, settings: 0, cluster: 4000, cameras: 5000, ai: 4000, wol: 5000};
+const POLL = {overview: 5000, modules: 5000, deploys: 6000, files: 0, ssh: 10000, camera: 3000, settings: 0, cluster: 4000, cameras: 5000, ai: 4000};
 const pageLoaders = {};
 function registerPage(id, loader, interval = 0) { pageLoaders[id] = loader; POLL[id] = interval; }
 let tab = 'overview', authed = false, pollTimer = 0, seq = 0, busyJob = false, routed = false;
@@ -3694,7 +3666,6 @@ async function refresh() {
       if (!syncCameraNavigation(settings)) return;
       if (pageLoaders[tab]) await pageLoaders[tab]();
       else if (tab === 'camera') await renderCamera();
-      else if (tab === 'wol') await renderWol();
       else if (tab === 'settings') await renderSettings();
       else if (tab === 'overview') await renderOverview();
       else if (tab === 'modules') await renderModules();
@@ -3840,7 +3811,6 @@ const MODULE_LOGOS = new Set([
 const MODULE_GLYPHS = new Map([
   ['ai', 'sparkle'], ['aria2', 'download'], ['camera', 'camera'], ['n8n', 'flow'], ['network', 'net'],
   ['repeater', 'wifi'], ['solver', 'shield'], ['ssh', 'terminal'], ['tunnel', 'cloud'],
-  ['web', 'globe'], ['wol', 'power'],
 ]);
 const VIDEO_GUIDES = {tailscale: 'remote-access', tunnel: 'remote-access', adguard: 'adguard', mail: 'mail', stalwart: 'mail', prowlarr: 'media-automation', radarr: 'media-automation', sonarr: 'media-automation', seerr: 'media-automation', ai: 'ai', repeater: 'wifi-repeater', mcp: 'mcp', desktop: 'desktop'};
 const videoGuideLink = id => VIDEO_GUIDES[id] ? `<a class="btn ghost sm" href="https://homedroid.seltiv.com/guides/${VIDEO_GUIDES[id]}/" target="_blank" rel="noopener">Video guide</a>` : '';
@@ -5075,7 +5045,6 @@ function modCard(x) {
       ${!x.installed ? `<button class="btn primary sm" data-act="install" data-id="${esc(x.id)}" ${busy ? 'disabled' : ''}>${icon('download')}Install</button>` : ''}
       ${x.id === 'camera' && x.enabled ? `<a class="btn sm" href="#camera">${icon('camera')}Open IPCam</a>` : ''}
       ${x.id === 'ai' && x.enabled ? `<a class="btn sm" href="#ai">${icon('sparkle')}Open AI</a>` : ''}
-      ${x.id === 'wol' && x.enabled ? `<a class="btn sm" href="#wol">${icon('power')}Open</a>` : ''}
       ${x.id === 'battery' ? `<a class="btn sm" lang="${locale}" href="#battery">${icon('battery')}${esc(x.enabled ? localized.open : localized.setUp)}</a>` : ''}
       ${x.id === 'solver' && x.enabled ? `<button class="btn ghost sm" data-act="logs" data-svc="solver" data-name="${esc(x.name)}">${icon('logs')}Logs</button>` : ''}
       ${needsLogin ? `<button class="btn primary sm" lang="${locale}" data-act="setupAppLogin" data-id="${esc(x.id)}" ${busy ? 'disabled' : ''}>${icon('key')}${esc(loginCopy.button)}</button>` : ''}
@@ -5634,47 +5603,6 @@ function showGuide(id, i = 0) {
   $('#guideNext').textContent = guide.i === g.steps.length - 1 ? 'Done' : 'Next';
   if (!dlg.open) dlg.showModal();
   $('#guideBody').scrollTop = 0;
-}
-
-// ---- Wake on LAN -----------------------------------------------------------------------
-let wolDevices = [];
-async function renderWol() {
-  const w = await api('wol');
-  wolDevices = w.devices;
-  setHTML($('#wolList'), w.devices.map(d => {
-    const state = d.online === true ? '<span class="badge running">On</span>'
-      : d.online === false ? '<span class="badge">Not answering</span>' : '<span class="badge plain">Status unknown</span>';
-    const chips = [`<span class="chip mono" translate="no">${esc(d.mac)}</span>`];
-    if (d.host) chips.push(`<span class="chip">${icon('net')}<span class="mono" translate="no">${esc(d.host)}</span></span>`);
-    if (d.broadcast) chips.push(`<span class="chip">Broadcast <span class="mono">${esc(d.broadcast)}</span></span>`);
-    return `<div class="card mod">
-      <div class="mod-head"><div class="avatar" style="background:#1f6f4a">${icon('power')}</div>
-        <div class="grow"><div class="title ellipsis" translate="no">${esc(d.name)}</div>${state}</div></div>
-      <div class="chips">${chips.join('')}</div>
-      <div class="mod-foot">
-        <button class="btn primary sm" data-act="wolWake" data-id="${esc(d.id)}" data-name="${esc(d.name)}">${icon('power')}Wake</button>
-        <div class="grow"></div>
-        <button class="btn ghost sm icon" data-act="wolEdit" data-id="${esc(d.id)}" title="Edit" aria-label="Edit">${icon('edit')}</button>
-        <button class="btn ghost sm icon danger" data-act="wolDelete" data-id="${esc(d.id)}" data-name="${esc(d.name)}" title="Remove" aria-label="Remove">${icon('trash')}</button>
-      </div></div>`;
-  }).join('') || `<div class="card empty" style="grid-column:1/-1">${icon('power')}<div>No devices yet. Add a computer with its MAC address to wake it from anywhere.</div>
-      <div style="margin-top:12px"><button class="btn primary" data-act="wolEdit">${icon('plus')}Add a device</button></div></div>`);
-}
-function wolForm(d = {}) {
-  const dlg = $('#modal'), form = $('#modalForm');
-  form.innerHTML = `<div class="dlg-head"><h3 id="modalTitle">${d.id ? 'Edit device' : 'Add a device'}</h3></div><div class="dlg-body">
-    <label class="field">Name<input name="name" required maxlength="40" placeholder="Gaming PC" autocomplete="off"></label>
-    <label class="field">MAC address<input name="mac" required placeholder="3c:7c:3f:12:34:56" autocomplete="off" spellcheck="false" class="mono"></label>
-    <label class="field">Address <span class="hint">(optional, shows whether it's on)</span><input name="host" placeholder="192.168.1.20" autocomplete="off" spellcheck="false"></label>
-    <label class="field">Broadcast address <span class="hint">(optional; the phone uses all its networks otherwise)</span><input name="broadcast" placeholder="192.168.1.255" autocomplete="off" spellcheck="false"></label>
-  </div><div class="dlg-foot"><button class="btn primary" value="ok">Save</button><button class="btn" value="cancel" formnovalidate>Cancel</button></div>`;
-  for (const k of ['name', 'mac', 'host', 'broadcast']) form.elements[k].value = d[k] || '';
-  dlg.onclose = async () => {
-    if (dlg.returnValue !== 'ok') return;
-    const body = {...Object.fromEntries(new FormData(form)), id: d.id || ''};
-    if (!await run(api('wol/devices', {method: 'POST', body}), 'Saved ' + body.name)) wolForm({...d, ...body});
-  };
-  dlg.showModal();
 }
 
 // ---- Deployments -----------------------------------------------------------------------
@@ -6927,11 +6855,6 @@ const ACT = {
   mcSettings: () => minecraftSettings(),
   newDeploy: () => newDeploy(),
   redeploy: b => run(api(`deploys/${b.dataset.id}/redeploy`, {method: 'POST'}), 'Redeploying ' + b.dataset.name),
-  wolEdit: b => wolForm(wolDevices.find(d => d.id === b.dataset.id)),
-  wolWake: b => run(api('wol/wake', {method: 'POST', body: {id: b.dataset.id}}), `Magic packet sent to ${b.dataset.name}`),
-  async wolDelete(b) {
-    if (await ask({title: `Remove ${b.dataset.name}?`, confirm: 'Remove', danger: true})) run(api(`wol/devices/${b.dataset.id}`, {method: 'DELETE'}), 'Removed ' + b.dataset.name);
-  },
   async undeploy(b) {
     const r = await ask({title: `Delete ${b.dataset.name}?`, text: 'The deployment is stopped and its files are deleted.', confirm: 'Delete', danger: true});
     if (r) run(api(`deploys/${b.dataset.id}`, {method: 'DELETE'}), 'Deleting ' + b.dataset.name);
@@ -7568,10 +7491,6 @@ const PAINT = {
     const pic = s.files?.find(f => f.name.endsWith('.jpg'));
     setHTML(el, pic ? `<img class="wcam" src="${captureUrl(pic.name, true, base)}" alt="Newest photo from the camera"><div class="wnote" translate="no">${esc(captureTime(pic.name))}</div>` : wEmpty('camera', s.armed ? 'No photos yet.' : 'IPCam is not enabled on the phone.', '#camera', 'Open IPCam'));
   }},
-  wol: {shell: () => skel(3), async paint(el, w) {
-    const r = await wFetch(w, () => api('wol', {at: wAt(w)}), 15000), at = w.node ?? '';
-    setHTML(el, r.devices.length ? `<div class="wlist">${r.devices.map(x => `<div><span class="dot ${x.online ? 'running' : ''}"></span><span class="grow ellipsis" translate="no">${esc(x.name)}</span><button class="btn sm" data-act="wAct" data-kind="wake" data-id="${esc(x.id)}" data-name="${esc(x.name)}" data-node="${esc(at)}">${icon('power')}Wake</button></div>`).join('')}</div>` : wEmpty('power', 'No computers added yet.', '#wol', 'Add a device'));
-  }},
   network: {shell: () => skel(3), async paint(el, w) {
     const d = await ovFor(w); if (!d) return;
     setHTML(el, `<div class="reach">${d.status.ips.map(ip => `<span class="mono" translate="no">${esc(ip)}</span>`).join('') || '<span class="muted">No network connection</span>'}</div><div class="wnote">Dashboard on 8800 · SSH on ${sshPort()}</div><a class="btn ghost sm" href="#network">Network tools</a>`);
@@ -7586,8 +7505,8 @@ const PAINT = {
   embed: {shell: w => w.cfg.url ? `<iframe class="wembed" data-wembed src="${esc(w.cfg.url)}" title="${esc(wTitle(w))}" style="height:${w.cfg.height}px" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" referrerpolicy="no-referrer" loading="lazy"></iframe><div class="wnote" data-embednote><a href="${esc(w.cfg.url)}" target="_blank" rel="noopener noreferrer">Open in a new tab ${icon('external')}</a></div>` : '<div class="hint">Enter the address of a local web app (for example a Home Assistant or AdGuard page) in the settings.</div>', paint() {},
     settings: w => `<label class="field">Address (http or https)<input name="url" value="${esc(w.cfg.url)}" placeholder="http://192.168.1.5:8123" inputmode="url" spellcheck="false"></label><label class="field">Height in pixels<input name="height" type="number" min="160" max="900" value="${w.cfg.height}"></label><div class="hint">The phone's security policy may block frames from other ports. If the frame stays empty, use the link under it.</div>`,
     read: f => ({url: f.url.value.trim(), height: +f.height.value})},
-  actions: {shell: w => w.cfg.items.length ? `<div class="wactions">${w.cfg.items.map(i => `<button class="btn sm" data-act="wAct" data-kind="${i.kind}" data-id="${esc(i.id)}" data-name="${esc(i.label || i.id)}" data-node="${esc(w.node ?? '')}">${icon(i.kind === 'wake' ? 'power' : i.kind === 'redeploy' ? 'sync' : 'restart')}${esc(i.label || i.id)}</button>`).join('')}</div>` : '<div class="hint">No actions yet. Choose some in the settings.</div>', paint() {},
-    settings: w => { const list = [...actionsAvail(ovData), ...(wolDevices || []).map(x => ({kind: 'wake', id: x.id, label: 'Wake ' + x.name}))]; return `<fieldset style="border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:6px"><legend class="hint">Buttons to show</legend>${list.map(i => `<label class="check"><input type="checkbox" name="act" value="${i.kind}:${esc(i.id)}" data-label="${esc(i.label)}" style="width:auto"${w.cfg.items.some(x => x.kind === i.kind && x.id === i.id) ? ' checked' : ''}>${esc(i.label)}</label>`).join('') || '<div class="hint">Open Overview and Wake on LAN once so the lists can load.</div>'}</fieldset>`; },
+  actions: {shell: w => w.cfg.items.length ? `<div class="wactions">${w.cfg.items.map(i => `<button class="btn sm" data-act="wAct" data-kind="${i.kind}" data-id="${esc(i.id)}" data-name="${esc(i.label || i.id)}" data-node="${esc(w.node ?? '')}">${icon(i.kind === 'redeploy' ? 'sync' : 'restart')}${esc(i.label || i.id)}</button>`).join('')}</div>` : '<div class="hint">No actions yet. Choose some in the settings.</div>', paint() {},
+    settings: w => { const list = actionsAvail(ovData); return `<fieldset style="border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:6px"><legend class="hint">Buttons to show</legend>${list.map(i => `<label class="check"><input type="checkbox" name="act" value="${i.kind}:${esc(i.id)}" data-label="${esc(i.label)}" style="width:auto"${w.cfg.items.some(x => x.kind === i.kind && x.id === i.id) ? ' checked' : ''}>${esc(i.label)}</label>`).join('') || '<div class="hint">Open Overview once so the list can load.</div>'}</fieldset>`; },
     read: (f, form) => ({items: [...form.querySelectorAll('input[name=act]:checked')].map(x => ({kind: x.value.split(':')[0], id: x.value.slice(x.value.indexOf(':') + 1), label: x.dataset.label}))})},
 };
 document.addEventListener('securitypolicyviolation', e => { if (/frame/.test(e.effectiveDirective)) $$('[data-embednote]').forEach(n => { if (!n.dataset.blocked) { n.dataset.blocked = '1'; n.prepend('The phone blocked this frame (security policy). '); } }); });
@@ -7755,8 +7674,8 @@ Object.assign(ACT, {
   wAsk() { const t = $('[data-wai]').value.trim(); location.hash = '#ai'; setTimeout(() => { const f = $('#aiText'); if (f && t) { f.value = t; f.focus(); } }, 400); },
   wAct(b) {
     const at = b.dataset.node === '' ? undefined : b.dataset.node === 'self' ? null : b.dataset.node, id = b.dataset.id, name = b.dataset.name;
-    const call = {wake: () => api('wol/wake', {method: 'POST', at, body: {id}}), restart: () => api(`services/${encodeURIComponent(id)}/restart`, {method: 'POST', at}), redeploy: () => api(`deploys/${encodeURIComponent(id)}/redeploy`, {method: 'POST', at})}[b.dataset.kind];
-    return run(call(), {wake: `Magic packet sent to ${name}`, restart: `Restarting ${id}`, redeploy: `Redeploying ${name}`}[b.dataset.kind]);
+    const call = {restart: () => api(`services/${encodeURIComponent(id)}/restart`, {method: 'POST', at}), redeploy: () => api(`deploys/${encodeURIComponent(id)}/redeploy`, {method: 'POST', at})}[b.dataset.kind];
+    return run(call(), {restart: `Restarting ${id}`, redeploy: `Redeploying ${name}`}[b.dataset.kind]);
   },
   dashSwitch: b => { prefs.dash.active = b.dataset.id; savePrefs(); renderDash(true); },
   async dashNew() { const r = await ask({title: 'New dashboard', input: {label: 'Name', placeholder: 'Media'}, confirm: 'Create'}); if (!r?.value) return; prefs.dash.list.push({id: newId(r.value), name: r.value.slice(0, 30), widgets: defaultWidgets()}); prefs.dash.active = prefs.dash.list.at(-1).id; savePrefs(); renderDash(true); },
@@ -11644,8 +11563,6 @@ function syncCameraNavigation(settings) {
   connectionSettings = settings;
   const enabled = !!settings.cameraEnabled;
   $$('[data-camera-nav]').forEach(a => a.classList.toggle('hidden', !enabled));
-  $$('[data-wol-nav]').forEach(a => a.classList.toggle('hidden', !settings.wolEnabled));
-  if (!settings.wolEnabled && tab === 'wol') { location.hash = '#modules'; return false; }
   if (!enabled && tab === 'camera') { stopListening(); location.hash = '#overview'; return false; }
   return true;
 }

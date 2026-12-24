@@ -368,8 +368,8 @@
 <article class="feature">
 <span class="eyebrow">03 / HOME & NETWORK</span>
 <h3>Keep an eye on the house</h3>
-<p>Run Home Assistant and an Eclipse Mosquitto MQTT broker, use IPCam for live video and motion recordings, send Wake on LAN packets, and diagnose connections with DNS, ping and port scans.</p>
-<span class="feature-meta">Home Assistant · Mosquitto · IPCam · Wake on LAN</span>
+<p>Run Home Assistant and an Eclipse Mosquitto MQTT broker, use IPCam for live video and motion recordings, and diagnose connections with DNS, ping and port scans.</p>
+<span class="feature-meta">Home Assistant · Mosquitto · IPCam</span>
 </article>
 <article class="feature">
 <span class="eyebrow">04 / REMOTE ACCESS</span>
@@ -493,11 +493,6 @@
 <td>Every core while it answers, nothing in between. A 1.5B model needs about 1.5 GB in all, a 3B model about 2.5 GB.</td>
 </tr>
 <tr>
-<th scope="row">Wake on LAN</th>
-<td>under 1 MB</td>
-<td><span class="cpu low">low</span></td>
-<td>Runs only while sending a wake-up packet.</td>
-</tr>
 
 <tr>
 <th scope="row">Battery guard</th>
@@ -777,7 +772,6 @@
 <div class="gallery" data-gallery>
 <div class="tablist" aria-label="Network &amp; access pages" hidden>
 <button type="button" data-tab="network" aria-controls="panel-network">Network</button>
-<button type="button" data-tab="wol" aria-controls="panel-wol">Wake on LAN</button>
 <button type="button" data-tab="domains" aria-controls="panel-domains">Domains</button>
 <button type="button" data-tab="request-logs" aria-controls="panel-request-logs">Request logs</button>
 <button type="button" data-tab="ddns" aria-controls="panel-ddns">Dynamic DNS</button>
@@ -788,11 +782,6 @@
 <picture><source media="(max-width:600px)" srcset="/media/dashboard-network-mobile.webp" width="390" height="844">
 <img src="/media/dashboard-network.webp" alt="Homedroid dashboard: Network page" width="1440" height="900" loading="lazy" decoding="async"></picture>
 <figcaption><strong>Network</strong><p>Inspect network interfaces and scan for devices on the LAN. Run connection tests or a speed test when you need to diagnose a slow link.</p></figcaption>
-</figure>
-<figure id="panel-wol" data-panel="wol">
-<picture><source media="(max-width:600px)" srcset="/media/dashboard-wol-mobile.webp" width="390" height="844">
-<img src="/media/dashboard-wol.webp" alt="Homedroid dashboard: Wake on LAN page" width="1440" height="900" loading="lazy" decoding="async"></picture>
-<figcaption><strong>Wake on LAN</strong><p>See saved computers and whether they answer on the network. Add a device’s MAC and network details, then send it a wake-up packet.</p></figcaption>
 </figure>
 <figure id="panel-domains" data-panel="domains">
 <picture><source media="(max-width:600px)" srcset="/media/dashboard-domains-mobile.webp" width="390" height="844">

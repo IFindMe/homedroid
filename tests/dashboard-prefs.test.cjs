@@ -59,7 +59,7 @@ test('widget settings are sanitized per type: links, embeds, notes, actions', ()
     {id: 'l', type: 'links', cfg: {links: [{label: 'ok', url: 'http://192.168.1.1'}, {label: 'bad', url: 'javascript:alert(1)'}, {label: 'file', url: 'file:///etc/passwd'}]}},
     {id: 'e', type: 'embed', cfg: {url: 'ftp://x', height: 99999}}, {id: 'e2', type: 'embed', cfg: {url: 'http://pc:8123', height: 10}},
     {id: 'n', type: 'notes', cfg: {text: 'x'.repeat(20000)}}, {id: 'm', type: 'metric', cfg: {metric: 'nope'}},
-    {id: 'a', type: 'actions', cfg: {items: [{kind: 'hack', id: 'x'}, {kind: 'wake', id: ''}]}}]}]}});
+    {id: 'a', type: 'actions', cfg: {items: [{kind: 'hack', id: 'x'}, {kind: 'redeploy', id: ''}]}}]}]}});
   const by = Object.fromEntries(p.dash.list[0].widgets.map(w => [w.id, w.cfg]));
   assert.deepEqual(by.l.links.map(x => x.url), ['http://192.168.1.1/']);
   assert.equal(by.e.url, ''); assert.equal(by.e.height, 900); assert.equal(by.e2.url, 'http://pc:8123/'); assert.equal(by.e2.height, 160);

@@ -241,7 +241,6 @@ On Tailscale's own server, an app's HTTPS address can also be set to **Service**
 | AdGuard Home | DNS filtering, blocklists and query logs | UI 3000, DNS 1053 |
 | Eclipse Mosquitto | Password-protected MQTT broker for Home Assistant and other smart home devices | 18830 |
 | Network tools | Discovery, ping, traceroute, DNS, nmap, HTTP checks, whois, speed tests | 8800 |
-| Wake on LAN | Magic packets for saved computers | 8800 |
 | Battery guard | Switches a smart plug so a plugged-in phone's battery stays between two levels | 8800 |
 | Cluster | Paired phones, service management and file/app moves over mutual TLS | 8801 |
 | MCP server | Assistant tools, separate token, off by default | 8800, `/mcp` |
@@ -297,7 +296,6 @@ each module card, and the phone app on each app.
 | Tailscale | 40–80 MB | medium | Encrypts traffic in software, so large transfers keep a core busy. |
 | IPCam | 50–120 MB | medium | Only while streaming or recording. Uses more battery and warms the phone. |
 | Local AI (llama.cpp) | model size + 0.3–1 GB | high | Every core while it answers, nothing in between. A 1.5B model needs about 1.5 GB in all, a 3B model about 2.5 GB. |
-| Wake on LAN | under 1 MB | low | Runs only while sending a wake-up packet. |
 | Battery guard | under 1 MB | low | Checks the battery once a minute and sends one request when the plug has to switch. |
 | Wi-Fi repeater | 10–30 MB | medium | Grows with the traffic of the devices on its network. |
 | Network tools | about 5 MB | low | Scans and speed tests run only when you start them. |
@@ -948,9 +946,6 @@ On a rooted phone, Battery guard's **Root** control stops and resumes charging d
 levels by switching the USB-C port's power role, and it can act as Battery guard's plug. The page
 follows the browser language (English, Brazilian Portuguese, Arabic, Russian).
 
-**Wake on LAN** sends magic packets to saved computers from wherever you can reach the
-dashboard. **Network tools** run on the phone: discovery, ping, traceroute, DNS, nmap, HTTP
-checks, whois and iperf3/internet speed tests. Packet capture needs root and is not included.
 
 
 **Cluster → Add a phone** pairs devices with a matching code. Switch phones in one dashboard,

@@ -217,7 +217,6 @@ class Mcp(
             else McpCore.filterListing(root, call("GET", "/api/files/$root", mapOf("path" to a.optString("path"))))
         }
         "read_text_file" -> readText(a.getString("root"), a.getString("path"), a.optInt("maxBytes", 65536))
-        "wake_on_lan" -> wake(a.getString("device"))
         "network_info" -> networkInfo().toString()
         else -> throw McpCore.ToolError("Unknown tool ${tool.name}")
     }
@@ -248,16 +247,6 @@ class Mcp(
         if (bytes.contains(0)) throw McpCore.ToolError("$path looks like a binary file")
         val text = String(bytes, Charsets.UTF_8)
         return if (f.length() > bytes.size) "$text\n[showing the first ${bytes.size} of ${f.length()} bytes]" else text
-    }
-
-    private fun wake(device: String): String {
-        if (!cfg.wolEnabled) throw McpCore.ToolError("Wake on LAN is off; turn it on in Modules")
-        val list = try { JSONArray(File(ctx.filesDir, "wol.json").readText()) } catch (_: Exception) { JSONArray() }
-        val d = (0 until list.length()).map { list.getJSONObject(it) }
-            .firstOrNull { it.optString("id") == device || it.optString("name").equals(device.trim(), ignoreCase = true) }
-            ?: throw McpCore.ToolError("No saved device called $device")
-        call("POST", "/api/wol/wake", body = JSONObject().put("id", d.getString("id")))
-        return "Sent the wake packet to ${d.optString("name")} (${d.optString("mac")})"
     }
 
     private fun networkInfo(): JSONObject {
@@ -362,6 +351,6 @@ class Mcp(
         private const val AUDIT_BYTES = 512 * 1024L
         private const val AGENT_PROMPT = "You are the assistant of Homedroid, a home server running on an Android phone. " +
             "Use the tools to look things up instead of guessing, and keep answers short. Tools that change something " +
-            "(restarts, redeploys, wake on LAN) only run after the user approves them in the dashboard: say what you queued."
+            "(restarts, redeploys) only run after the user approves them in the dashboard: say what you queued."
     }
 }
