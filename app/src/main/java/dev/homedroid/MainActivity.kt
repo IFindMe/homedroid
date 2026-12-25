@@ -121,7 +121,6 @@ class MainActivity : MobileActivity() {
             design.actionTile(Icon.Tune, getString(R.string.home_service_manager), getString(R.string.home_service_manager_body)) { DashboardActivity.open(this, "services") },
             design.actionTile(Icon.Folder, getString(R.string.home_files), getString(R.string.home_files_body), tone = Tone.Primary) { DashboardActivity.open(this, "files") },
             design.actionTile(Icon.Nodes, getString(R.string.home_phones), getString(R.string.home_phones_body)) { DashboardActivity.open(this, "cluster") },
-            design.actionTile(Icon.Tune, getString(R.string.home_modules_connections), getString(R.string.home_modules_connections_body)) { DashboardActivity.open(this, "services") },
         ))
         page.addView(design.header(getString(R.string.home_tools), getString(R.string.home_tools_body)))
         design.grid(page, listOf(

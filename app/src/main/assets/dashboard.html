@@ -1350,11 +1350,11 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
     </section>
 
     <section data-view="services" class="hidden">
-      <div class="page-head"><div><h1>Service Manager</h1><div class="sub">Start, stop and restart every service. Expand a card for logs, ports and module controls.</div></div></div>
+      <div class="page-head"><div><h1>Service Manager</h1><div class="sub">Start, stop and restart services. Expand a card for logs, ports and app controls.</div></div></div>
       <div id="jobBox"></div>
       <input id="modSearch" type="search" data-input="modSearch" style="max-width:18rem">
       <p id="modNoMatches" class="hint hidden" role="status"></p>
-      <h2 id="modCoreHeading">Built-in</h2>
+      <h2 id="modCoreHeading">Built-in services</h2>
       <div class="grid" id="modCore"></div>
       <h2 id="modStandaloneHeading" class="hidden">System services</h2>
       <div class="grid" id="modStandalone"></div>
@@ -1644,7 +1644,8 @@ const DASH_ROWS = [
   ['Overview', 'Visão geral', 'نظرة عامة', 'Обзор'],
   ['Pinned', 'Fixados', 'المثبّتة', 'Закреплённые'],
   ['Apps & Services', 'Apps e serviços', 'التطبيقات والخدمات', 'Приложения и службы'],
-  ['Modules', 'Módulos', 'الوحدات', 'Модули'],
+  ['Service Manager', 'Gerenciador de serviços', 'مدير الخدمات', 'Диспетчер служб'],
+  ['Services', 'Serviços', 'الخدمات', 'Службы'],
   ['A job is running', 'Há uma tarefa em andamento', 'توجد مهمة قيد التنفيذ', 'Выполняется задача'],
   ['Mail', 'E-mail', 'البريد', 'Почта'],
   ['Files & Data', 'Arquivos e dados', 'الملفات والبيانات', 'Файлы и данные'],
@@ -1690,8 +1691,7 @@ const DASH_ROWS = [
   ['Update available', 'Atualização disponível', 'تحديث متاح', 'Доступно обновление'],
   ['Live inspector', 'Inspetor ao vivo', 'المراقب المباشر', 'Живой инспектор'],
   ['Live status', 'Status ao vivo', 'الحالة المباشرة', 'Состояние в реальном времени'],
-  ['Services', 'Serviços', 'الخدمات', 'Службы'],
-  ['Manage modules', 'Gerenciar módulos', 'إدارة الوحدات', 'Управление модулями'],
+  ['Built-in services', 'Serviços integrados', 'الخدمات المدمجة', 'Встроенные службы'],
   ['Several phones, one dashboard. Each phone runs its own modules; manage any of them from here.', 'Vários celulares, um só painel. Cada celular executa seus próprios módulos; gerencie qualquer um deles aqui.', 'عدة هواتف في لوحة واحدة. يشغّل كل هاتف وحداته الخاصة، ويمكنك إدارة أي منها من هنا.', 'Несколько телефонов, одна панель. Каждый телефон запускает свои модули; управлять любым из них можно отсюда.'],
   ['Add a phone', 'Adicionar um celular', 'إضافة هاتف', 'Добавить телефон'],
   ['This phone', 'Este celular', 'هذا الهاتف', 'Этот телефон'],
@@ -1810,8 +1810,8 @@ const DASH_ROWS = [
   ['Run iperf3 server', 'Executar servidor iperf3', 'تشغيل خادم iperf3', 'Запустить сервер iperf3'],
   ['Runs while this page is open and asks for it. Other devices can connect to this phone on port 5201.', 'Funciona enquanto esta página estiver aberta e o solicitar. Outros dispositivos podem se conectar a este celular na porta 5201.', 'يعمل ما دامت هذه الصفحة مفتوحة وتطلبه. يمكن للأجهزة الأخرى الاتصال بهذا الهاتف على المنفذ 5201.', 'Работает, пока эта страница открыта и запрашивает его. Другие устройства могут подключаться к этому телефону по порту 5201.'],
   ['Your server, built around you. Enable services and install apps as you need them.', 'Seu servidor, feito para você. Ative serviços e instale apps conforme precisar.', 'خادمك المصمَّم لك. فعّل الخدمات وثبّت التطبيقات حسب حاجتك.', 'Ваш сервер, созданный под вас. Включайте службы и устанавливайте приложения по мере необходимости.'],
-  ['Search modules', 'Buscar módulos', 'البحث في الوحدات', 'Поиск модулей'],
-  ['No matching modules', 'Nenhum módulo encontrado', 'لا توجد وحدات مطابقة', 'Подходящих модулей нет'],
+  ['Search services', 'Buscar serviços', 'البحث في الخدمات', 'Поиск служб'],
+  ['No matching services', 'Nenhum serviço encontrado', 'لا توجد خدمات مطابقة', 'Подходящих служб нет'],
   ['Built-in', 'Integrados', 'مدمجة', 'Встроенные'],
   ['Apps', 'Apps', 'التطبيقات', 'Приложения'],
   ['Connection preferences, startup and dashboard access.', 'Preferências de conexão, inicialização e acesso ao painel.', 'تفضيلات الاتصال والتشغيل والوصول إلى لوحة التحكم.', 'Параметры подключения, запуска и доступа к панели.'],
@@ -2983,7 +2983,7 @@ const WIDGET_TYPES = {
   vitals: {name: 'Vitals', desc: 'CPU, temperature, network, battery, memory, storage', icon: 'cpu', size: 'XL', single: true},
   reach: {name: 'Reach this phone', desc: 'Addresses and ports', icon: 'port', size: 'XL', single: true},
   metric: {name: 'Metric', desc: 'One number with a sparkline', icon: 'pulse', size: 'S'},
-  modules: {name: 'Modules', desc: 'Installed modules and their state', icon: 'modules', size: 'M'},
+  modules: {name: 'Services', desc: 'Running services and their state', icon: 'modules', size: 'M'},
   cluster: {name: 'Cluster phones', desc: 'Your other phones at a glance', icon: 'cluster', size: 'M'},
   network: {name: 'Network info', desc: 'Addresses of this phone', icon: 'net', size: 'M'},
   clock: {name: 'Clock and date', desc: 'Local time', icon: 'history', size: 'S'},
@@ -3333,7 +3333,7 @@ function leaveSoloIfHidden() {
   soloTab = null;
   delete document.documentElement.dataset.solo;
 }
-const POLL = {dashboard: 5000, modules: 5000, files: 0, terminal: 10000, settings: 0, cluster: 4000};
+const POLL = {dashboard: 5000, services: 5000, files: 0, terminal: 10000, settings: 0, cluster: 4000};
 const pageLoaders = {};
 function registerPage(id, loader, interval = 0) { pageLoaders[id] = loader; POLL[id] = interval; }
 let tab = 'dashboard', authed = false, pollTimer = 0, seq = 0, busyJob = false, routed = false;
@@ -4819,7 +4819,7 @@ function drawModuleList() {
   let count = 0;
   for (const [selector, group] of [['#modCore', modules.core], ['#modApps', modules.apps]]) {
     const matches = group.filter(x => [x.name, x.id].some(value => value.toLowerCase().includes(query)))
-      .sort((a, b) => a.name.localeCompare(b.name, 'en', {sensitivity: 'base'}));
+      .sort((a, b) => (b.installed - a.installed) || a.name.localeCompare(b.name, 'en', {sensitivity: 'base'}));
     setHTML($(selector), matches.map(modCard).join(''));
     $(selector + 'Heading').classList.toggle('hidden', !!query && !matches.length);
     count += matches.length;
@@ -7087,10 +7087,10 @@ function mpLookCss(r, url = id => id, fontName = id => 'mpfont-' + id) {
 // tabs, switches and delegated change/input handlers. Each page keeps its own state and registers with registerPage().
 const CHG = {}, INP = {};
 const moduleSearchCopy = {
-  en: {label: 'Search modules', empty: 'No matching modules'},
-  'pt-BR': {label: 'Buscar módulos', empty: 'Nenhum módulo encontrado'},
-  ar: {label: 'البحث في الوحدات', empty: 'لا توجد وحدات مطابقة'},
-  ru: {label: 'Поиск модулей', empty: 'Подходящих модулей нет'},
+  en: {label: 'Search services', empty: 'No matching services'},
+  'pt-BR': {label: 'Buscar serviços', empty: 'Nenhum serviço encontrado'},
+  ar: {label: 'البحث في الخدمات', empty: 'لا توجد خدمات مطابقة'},
+  ru: {label: 'Поиск служб', empty: 'Подходящих служб нет'},
 };
 const moduleSearchLocale = moduleConnectionLocale();
 const moduleSearchText = moduleSearchCopy[moduleSearchLocale];
@@ -8975,7 +8975,7 @@ function bkFormHtml(s) {
   return `<div class="card pad stack"><h3 style="margin:0">Schedule</h3>
     <form id="bkSettings" class="stack" autocomplete="off" data-change="bkEdit" data-input="bkEdit">
       <label class="check"><input type="checkbox" name="enabled" ${st.enabled ? 'checked' : ''}><span>Back up on a schedule</span></label>
-      <div class="stack" style="gap:6px"><div class="hint">Modules</div>${s.modules.length ? s.modules.map(m => `<label class="check"><input type="checkbox" name="mod" value="${esc(m.id)}" ${st.modules.includes(m.id) ? 'checked' : ''}><span translate="no">${esc(m.name)}</span></label>`).join('') : '<div class="hint">Install a module first to back it up.</div>'}</div>
+      <div class="stack" style="gap:6px"><div class="hint">Services</div>${s.modules.length ? s.modules.map(m => `<label class="check"><input type="checkbox" name="mod" value="${esc(m.id)}" ${st.modules.includes(m.id) ? 'checked' : ''}><span translate="no">${esc(m.name)}</span></label>`).join('') : '<div class="hint">Install a module first to back it up.</div>'}</div>
       <label class="field">Drive<select name="volume">${parts.unknown ? `<option value="${esc(parts.volume)}" selected translate="no">${esc(parts.volume)}</option>` : ''}${s.volumes.map(opt).join('')}</select></label>
       <label class="field">Folder on the drive (optional)<input name="folder" class="mono" dir="ltr" maxlength="200" spellcheck="false" value="${esc(parts.folder)}" translate="no"></label>
       <label class="field">Repeat<select name="kind"><option value="daily" ${weekly ? '' : 'selected'}>Every day</option><option value="weekly" ${weekly ? 'selected' : ''}>On chosen days</option></select></label>

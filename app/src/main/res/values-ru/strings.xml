@@ -52,7 +52,7 @@
     <!-- Activity labels in the launcher, recents and the share sheet. -->
     <string name="label_apps">Приложения</string>
     <string name="label_settings">Настройки</string>
-    <string name="label_dashboard">Панель управления</string>
+    <string name="label_dashboard">Панель</string>
     <string name="label_lock">Homedroid</string>
     <string name="label_dock">Dock</string>
 
@@ -75,8 +75,6 @@
     <string name="home_service_logs">Журналы служб</string>
     <string name="home_service_logs_body">Недавняя активность всех служб</string>
     <string name="home_quick_actions">Быстрые действия</string>
-    <string name="home_modules_connections">Modules &amp; connections</string>
-    <string name="home_modules_connections_body">Tailscale, терминал, Wi-Fi репитер и все модули.</string>
     <string name="home_service_manager">Диспетчер служб</string>
     <string name="home_service_manager_body">Запуск, остановка и перезапуск служб</string>
     <string name="home_files">Файлы</string>
@@ -324,7 +322,7 @@
     <string name="settings_repeater_on_snackbar">Включено. Запускается вместе с сервером.</string>
     <string name="settings_repeater_permission">Ретранслятору нужно разрешение на создание сети Wi-Fi</string>
     <string name="settings_repeater_join">Подключитесь к этой сети с другого устройства и задайте там прокси.</string>
-    <string name="settings_repeater_details">Сеть: %1$s\nПароль: %2$s\nПрокси: %3$s\nSOCKS5: %4$s\nАвтонастройка: %5$s\n\nНа веб-панели (Модули, Wi-Fi-ретранслятор) есть QR-код и пошаговая справка для каждого устройства.</string>
+    <string name="settings_repeater_details">Сеть: %1$s\nПароль: %2$s\nПрокси: %3$s\nSOCKS5: %4$s\nАвтонастройка: %5$s\n\nНа веб-панели (Диспетчер служб, Wi-Fi-ретранслятор) есть QR-код и пошаговая справка для каждого устройства.</string>
     <string name="settings_port">Порт</string>
     <string name="settings_port_support">1024–65535. Homedroid использует 8080, 8800 и 8801.</string>
     <string name="settings_port_error">Выберите порт от 1024 до 65535, не занятый Homedroid</string>
@@ -336,7 +334,7 @@
     <string name="settings_dns_error">Введите до трёх IP-адресов, например 1.1.1.1, 9.9.9.9</string>
     <string name="settings_dns_auto_saved">Используются DNS-серверы вашей сети</string>
     <string name="settings_dns_saved">Приложения теперь используют %1$s</string>
-    <string name="settings_tailscale_sheet_body">Без ключа авторизации используйте ссылку входа в Панели управления → Модули → Tailscale.</string>
+    <string name="settings_tailscale_sheet_body">Без ключа авторизации используйте ссылку входа в Dashboard → Диспетчер служб → Tailscale.</string>
     <string name="settings_device_name">Имя устройства</string>
     <string name="settings_auth_key">Ключ авторизации (необязательно)</string>
     <string name="settings_login_server">Сервер входа (необязательно)</string>

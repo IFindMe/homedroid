@@ -805,10 +805,10 @@ test('a hidden menu drops direct-link mode so the dashboard is not left empty', 
   assert.equal(t.dataset.solo, 'terminal');
   t.route(); // first route: the module switches are not loaded yet
   assert.equal(t.dataset.solo, 'terminal');
-  t.location.hash = '#modules';
+  t.location.hash = '#services';
   t.route();
   assert.equal(t.dataset.solo, undefined);
-  assert.equal(t.tab(), 'modules', 'the redirect hash now wins');
+  assert.equal(t.tab(), 'services', 'the redirect hash now wins');
   const shown = soloContext({pathname: '/terminal'});
   shown.route(); shown.route();
   assert.equal(shown.dataset.solo, 'terminal');
