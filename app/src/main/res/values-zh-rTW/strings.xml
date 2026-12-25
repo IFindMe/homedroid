@@ -79,8 +79,6 @@
     <string name="home_control_panel_body">所有設定與模組</string>
     <string name="home_files">檔案</string>
     <string name="home_files_body">瀏覽與上傳</string>
-    <string name="home_deploys">部署</string>
-    <string name="home_deploys_body">從 Git 代管專案</string>
     <string name="home_phones">你的手機</string>
     <string name="home_phones_body">配對並管理叢集</string>
     <string name="home_tools">工具</string>
@@ -133,7 +131,6 @@
     <string name="home_summary_none">沒有啟用任何服務</string>
     <string name="home_summary_preparing">正在準備服務…</string>
     <string name="home_summary_off">應用程式與連線都已關閉</string>
-    <string name="home_service_site">網站 · %1$s</string>
     <plurals name="home_restarts_short">
         <item quantity="other">重新啟動 %1$d 次</item>
     </plurals>

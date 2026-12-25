@@ -8,7 +8,7 @@ import org.junit.Test
 class DirectLinksCoreTest {
     // The nav's data-tab values in dashboard.html.
     private val navTabs = setOf(
-        "dashboard", "modules", "deploys", "mail", "files", "databases", "documents",
+        "dashboard", "modules", "mail", "files", "databases", "documents",
          "ddns", "firewall", "port-forwarding", "repeater",
         "cluster", "desktop", "backups", "terminal", "root", "settings",
     )
@@ -31,7 +31,7 @@ class DirectLinksCoreTest {
 
     @Test fun otherPathsOpenNothing() {
         for (path in listOf("", "/", "//", "/index.html", "/dashboard.html", "/nope", "/share",
-            "/API", "/TERMINAL", "/terminal%20", "/api/status", "/desktop/v1/session", "/hooks/deploy")) {
+            "/API", "/TERMINAL", "/terminal%20", "/api/status", "/desktop/v1/session")) {
             assertNull(path, DirectLinksCore.tabForPath(path))
         }
     }

@@ -7,7 +7,7 @@ package dev.homedroid
  * of through proot (whose ptrace makes I/O slow). The daemons then run as real root: that is the
  * trade-off, which is why the switch is opt-in and labelled experimental. proot stays the default
  * and the fallback, and everything that is not a supervised module daemon (the user's shell and
- * terminal, installs and `apk` runs, deployments, network tools, images) stays on proot.
+ * terminal, installs and `apk` runs, network tools, images) stays on proot.
  *
  * The launcher is `assets/chroot-launcher.sh`; this file builds the command that runs it.
  */
@@ -21,7 +21,7 @@ object RootChrootCore {
 
     /**
      * Root runs the launcher from here, not from the app's files: anything running as the app (proot modules,
-     * deployments, the SSH user) can write the app's files, and must never be able to change what root executes.
+     * the terminal user) can write the app's files, and must never be able to change what root executes.
      * /data/adb is root-only on Magisk, KernelSU and APatch. The pid files live beside the launcher.
      */
     const val ROOT_HOME = "/data/adb/homedroid"

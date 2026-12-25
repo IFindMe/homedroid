@@ -79,8 +79,6 @@
     <string name="home_control_panel_body">Все настройки и модули</string>
     <string name="home_files">Файлы</string>
     <string name="home_files_body">Просмотр и загрузка</string>
-    <string name="home_deploys">Развёртывания</string>
-    <string name="home_deploys_body">Хостинг проектов из Git</string>
     <string name="home_phones">Ваши телефоны</string>
     <string name="home_phones_body">Сопряжение и управление кластером</string>
     <string name="home_tools">Инструменты</string>
@@ -133,7 +131,6 @@
     <string name="home_summary_none">Службы не включены</string>
     <string name="home_summary_preparing">Готовим службы…</string>
     <string name="home_summary_off">Приложения и подключения выключены</string>
-    <string name="home_service_site">Сайт · %1$s</string>
     <plurals name="home_restarts_short">
         <item quantity="one">%1$d перезапуск</item>
         <item quantity="few">%1$d перезапуска</item>

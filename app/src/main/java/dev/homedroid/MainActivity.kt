@@ -120,7 +120,6 @@ class MainActivity : MobileActivity() {
         design.grid(page, listOf(
             design.actionTile(Icon.Tune, getString(R.string.home_control_panel), getString(R.string.home_control_panel_body)) { DashboardActivity.open(this, "dashboard") },
             design.actionTile(Icon.Folder, getString(R.string.home_files), getString(R.string.home_files_body), tone = Tone.Primary) { DashboardActivity.open(this, "files") },
-            design.actionTile(Icon.Layers, getString(R.string.home_deploys), getString(R.string.home_deploys_body)) { DashboardActivity.open(this, "deploys") },
             design.actionTile(Icon.Nodes, getString(R.string.home_phones), getString(R.string.home_phones_body)) { DashboardActivity.open(this, "cluster") },
             design.actionTile(Icon.Tune, getString(R.string.home_modules_connections), getString(R.string.home_modules_connections_body)) { DashboardActivity.open(this, "modules") },
         ))
@@ -573,7 +572,6 @@ class MainActivity : MobileActivity() {
             val part = name.removePrefix("${a.id}-")
             return if (part == "server") a.name else "${a.name} · $part"
         }
-        if (name.startsWith("deploy-")) return getString(R.string.home_service_site, name.removePrefix("deploy-"))
         return name.replaceFirstChar { it.uppercase() }
     }
 }

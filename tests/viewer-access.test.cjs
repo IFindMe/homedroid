@@ -41,18 +41,18 @@ test('the password decides the role, and a wrong one is refused', async t => {
 
 test('a viewer may read the dashboard and nothing else', async t => {
   const f = await fixture(t), {cookie} = await f.login('viewer-demo-1');
-  for (const route of ['status', 'overview', 'modules', 'job', 'services', 'deploys', 'settings', 'update']) {
+  for (const route of ['status', 'overview', 'modules', 'job', 'services', 'settings', 'update']) {
     assert.equal((await f.call(route, {cookie})).status, 200, route);
   }
   const denied = [
     ['modules?check=1'], ['update?refresh=1'], ['terminal'], ['files'], ['files/storage/x'], ['ssh/sessions'], ['ai'], ['mcp/token'], ['tailscale'],
     ['cluster'], ['nodes/q3f8d2c6e1a7/status'], ['nodes/q3f8d2c6e1a7/terminal'], ['diagnostics'], ['services/web/logs'], ['modules/mosquitto/connection'],
-    ['modules/mosquitto/export'], ['ui/prefs'], ['modules/'], ['deploys/x/config'], ['unknown'],
+    ['modules/mosquitto/export'], ['ui/prefs'], ['modules/'], ['unknown'],
     ['settings', {method: 'POST', body: {password: 'a-brand-new-password', currentPassword: 'viewer-demo-1'}}],
     ['settings/viewer-password', {method: 'POST', body: {currentPassword: 'viewer-demo-1', clear: true}}],
     ['modules/update-all', {method: 'POST', body: {}}], ['modules/jellyfin/install', {method: 'POST', body: {}}],
-    ['services/web/restart', {method: 'POST'}], ['server/restart', {method: 'POST'}], ['deploys', {method: 'POST', body: {}}],
-    ['deploys/x', {method: 'DELETE'}], ['ui/prefs', {method: 'PUT', body: {}}], ['cluster/leave', {method: 'POST'}], ['login', {method: 'PUT', body: {}}],
+    ['services/web/restart', {method: 'POST'}], ['server/restart', {method: 'POST'}],
+    ['ui/prefs', {method: 'PUT', body: {}}], ['cluster/leave', {method: 'POST'}], ['login', {method: 'PUT', body: {}}],
   ];
   for (const [route, options = {}] of denied) assert.equal((await f.call(route, {...options, cookie})).status, 403, `${options.method || 'GET'} ${route}`);
   // The refused write really did nothing: the admin password still works and the viewer password is unchanged.
@@ -69,8 +69,8 @@ test('answers for a viewer carry no secrets', async t => {
   const everyKey = value => value && typeof value === 'object' ? Object.entries(value).flatMap(([k, v]) => [k, ...everyKey(v)]) : [];
   const secretKeys = /pass(word|phrase)?|secret|token|api_?key|auth_?key|private_?key|credential/i;
   const hasNotice = list => list.some(m => m.notice || m.setupNotice || m.loginSetup);
-  assert.ok(hasNotice(adminOverview.modules.apps) || hasNotice(adminOverview.modules.core) || adminOverview.deploys.some(d => d.env), 'the fixtures contain something to hide');
-  for (const route of ['overview', 'modules', 'deploys', 'job', 'settings', 'status', 'services', 'update']) {
+  assert.ok(hasNotice(adminOverview.modules.apps) || hasNotice(adminOverview.modules.core), 'the fixtures contain something to hide');
+  for (const route of ['overview', 'modules', 'job', 'settings', 'status', 'services', 'update']) {
     const {data} = await f.call(route, {cookie: viewer.cookie});
     assert.deepEqual(everyKey(data).filter(k => secretKeys.test(k) && !['hasConnection', 'hasAuthKey'].includes(k)), [], route);
     const text = JSON.stringify(data);
@@ -78,7 +78,6 @@ test('answers for a viewer carry no secrets', async t => {
   }
   const overview = (await f.call('overview', {cookie: viewer.cookie})).data;
   for (const m of [...overview.modules.apps, ...overview.modules.core]) for (const k of ['notice', 'setupNotice', 'loginSetup', 'tailscale']) assert.ok(!(k in m), `${m.id} ${k}`);
-  for (const d of overview.deploys) for (const k of ['env', 'repo', 'build', 'start', 'hooks', 'hasToken', 'hasWebhookSecret']) assert.ok(!(k in d), `${d.id} ${k}`);
   assert.ok(!JSON.stringify(overview).includes('vpnConflict'));
   assert.deepEqual(overview.modules.job.log, []);
   assert.ok(!('viewerPasswordSet' in (await f.call('settings', {cookie: viewer.cookie})).data));

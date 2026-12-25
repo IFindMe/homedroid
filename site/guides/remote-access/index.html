@@ -143,7 +143,7 @@
 <ul><li>Use Tailscale for private admin tools. A Cloudflare hostname is public unless you add access restrictions.</li><li>Keep tunnel tokens and auth keys private. If the Tailscale phone is waiting for approval, check the admin console before changing Homedroid settings.</li><li>For private HTTPS, Tailscale settings offer Tailnet only (Tailscale Serve). Enable MagicDNS and HTTPS certificates in Tailscale first. Public internet (Tailscale Funnel) makes the address public.</li><li>ZeroTier is not an option on an unrooted phone. Tailscale works here because its daemon runs in userspace; ZeroTier’s service presents a network as a TUN/TAP interface, and Android hands a TUN device only to an app that takes the phone’s VPN slot through <code>VpnService</code>, which Homedroid does not do. Alpine also stopped packaging <code>zerotier-one</code> after 3.17. Use Tailscale for private access, or Cloudflare Tunnel for a public address.</li></ul>
 <aside class="article-cta"><h2>Related guides</h2><ul><li><a href="/guides/domains/">Use your own domain</a></li>
 <li><a href="/guides/adguard/">Block ads on every device with AdGuard Home</a></li>
-<li><a href="/guides/deploy/">Deploy a website or app from GitHub</a></li></ul><a href="/guides/">All video guides</a></aside>
+</ul><a href="/guides/">All video guides</a></aside>
 </article>
 </main>
 <footer class="wrap">

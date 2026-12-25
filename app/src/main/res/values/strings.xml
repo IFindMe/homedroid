@@ -79,8 +79,6 @@
     <string name="home_control_panel_body">Every setting and module</string>
     <string name="home_files">Files</string>
     <string name="home_files_body">Browse and upload</string>
-    <string name="home_deploys">Deployments</string>
-    <string name="home_deploys_body">Host projects from Git</string>
     <string name="home_phones">Your phones</string>
     <string name="home_phones_body">Pair and manage a cluster</string>
     <string name="home_tools">Tools</string>
@@ -133,7 +131,6 @@
     <string name="home_summary_none">No services enabled</string>
     <string name="home_summary_preparing">Preparing services…</string>
     <string name="home_summary_off">Apps and connections are off</string>
-    <string name="home_service_site">Site · %1$s</string>
     <plurals name="home_restarts_short">
         <item quantity="one">%1$d restart</item>
         <item quantity="other">%1$d restarts</item>

@@ -34,8 +34,6 @@ class ServerService : Service() {
         private const val ACTION_CLEAR = "dev.homedroid.CLEAR"
         private const val ACTION_UPDATE = "dev.homedroid.UPDATE"
         private const val ACTION_UPDATE_ALL = "dev.homedroid.UPDATE_ALL"
-        private const val ACTION_DEPLOY = "dev.homedroid.DEPLOY"
-        private const val ACTION_UNDEPLOY = "dev.homedroid.UNDEPLOY"
         private const val ACTION_MINECRAFT_VERSION = "dev.homedroid.MINECRAFT_VERSION"
         private const val ACTION_BACKUP = "dev.homedroid.BACKUP"
         private const val ACTION_RESTORE_BACKUP = "dev.homedroid.RESTORE_BACKUP"
@@ -48,11 +46,8 @@ class ServerService : Service() {
         private const val EXTRA_VERSION = "version"
         private const val EXTRA_DELETE_DATA = "deleteData"
         private const val EXTRA_DELETE_LIBRARY = "deleteLibrary"
-        private const val EXTRA_DEPLOY = "deploy"
         private const val ACTION_MOVE = "dev.homedroid.MOVE"
-        private const val EXTRA_KIND = "kind"
         private const val EXTRA_FROM = "from"
-        private const val AUTO_DEPLOY_MINUTES = 5L
         private const val CHANNEL = "server"
         private const val NOTIFICATION_ID = 1
         // Keep stop/start ordered even if Android creates a new service while the old one stops.
@@ -149,10 +144,10 @@ class ServerService : Service() {
             )
         }
 
-        /** Takes over app or deployment [id] ([kind] "app" or "deploy") from cluster member [from]. */
-        fun move(ctx: Context, kind: String, id: String, from: String, library: Boolean, removeSource: Boolean) {
+        /** Takes over app [id] from cluster member [from]. */
+        fun move(ctx: Context, id: String, from: String, library: Boolean, removeSource: Boolean) {
             ctx.startForegroundService(
-                Intent(ctx, ServerService::class.java).setAction(ACTION_MOVE).putExtra(EXTRA_KIND, kind)
+                Intent(ctx, ServerService::class.java).setAction(ACTION_MOVE)
                     .putExtra(EXTRA_APP, id).putExtra(EXTRA_FROM, from)
                     .putExtra(EXTRA_DELETE_LIBRARY, library).putExtra(EXTRA_DELETE_DATA, removeSource)
             )
@@ -160,29 +155,14 @@ class ServerService : Service() {
 
         @Volatile private var current: ServerService? = null
 
-        /** Runs [block] on the job queue, after any install or deploy already queued; null if the service is off. */
+        /** Runs [block] on the job queue, after any install already queued; null if the service is off. */
         fun submitJob(block: () -> Unit): java.util.concurrent.Future<*>? =
             current?.installer?.let { try { it.submit(block) } catch (_: java.util.concurrent.RejectedExecutionException) { null } }
-
-        /** Queues a deploy of [id] whose error (or null) can be waited for; null if the service is off. */
-        fun deployJob(id: String): java.util.concurrent.Future<String?>? = current?.let { s ->
-            try { s.installer.submit<String?> { s.runDeployJob(id, true) } } catch (_: java.util.concurrent.RejectedExecutionException) { null }
-        }
-
-        fun deploy(ctx: Context, id: String) = startDeployJob(ctx, ACTION_DEPLOY, id)
-
-        fun undeploy(ctx: Context, id: String) = startDeployJob(ctx, ACTION_UNDEPLOY, id)
 
         /** Installs Paper [version] with its required Java runtime and restarts Minecraft if enabled. */
         fun switchMinecraftVersion(ctx: Context, version: String) {
             ctx.startForegroundService(
                 Intent(ctx, ServerService::class.java).setAction(ACTION_MINECRAFT_VERSION).putExtra(EXTRA_VERSION, version)
-            )
-        }
-
-        private fun startDeployJob(ctx: Context, action: String, id: String) {
-            ctx.startForegroundService(
-                Intent(ctx, ServerService::class.java).setAction(action).putExtra(EXTRA_DEPLOY, id)
             )
         }
 
@@ -243,7 +223,6 @@ class ServerService : Service() {
         }
         current = this
         worker.execute(::launch)
-        scheduler.scheduleWithFixedDelay(::checkAutoDeploys, AUTO_DEPLOY_MINUTES, AUTO_DEPLOY_MINUTES, TimeUnit.MINUTES)
         // Home-screen widgets, if any are placed. A failure must not cancel the schedule.
         scheduler.scheduleWithFixedDelay({ runCatching { StatusWidget.refresh(this) } }, 5, 60, TimeUnit.SECONDS)
         // Scheduled module backups: only queues the job; it runs behind installs and updates. Stops with the server.
@@ -276,13 +255,7 @@ class ServerService : Service() {
                 // Reusing the extras: library to copy, and whether to remove it from the source.
                 val library = intent.getBooleanExtra(EXTRA_DELETE_LIBRARY, false)
                 val removeSource = intent.getBooleanExtra(EXTRA_DELETE_DATA, false)
-                if (intent.getStringExtra(EXTRA_KIND) == "deploy") installer.execute { runMoveDeploy(id, from, removeSource) }
-                else installer.execute { runMoveApp(id, from, library, removeSource) }
-            }
-            ACTION_DEPLOY, ACTION_UNDEPLOY -> {
-                val id = intent.getStringExtra(EXTRA_DEPLOY)
-                val deploy = intent.action == ACTION_DEPLOY
-                installer.execute { runDeployJob(id, deploy) }
+                installer.execute { runMoveApp(id, from, library, removeSource) }
             }
             ACTION_BACKUP -> {
                 val ids = intent.getStringArrayListExtra(EXTRA_APPS).orEmpty()
@@ -458,42 +431,6 @@ class ServerService : Service() {
         }
     }
 
-    /** Builds (and pipelines, and rolls out) or deletes deployment [id]; returns the error, or null. */
-    private fun runDeployJob(id: String?, deploy: Boolean): String? {
-        val paths = Paths(this)
-        val deploys = Deploys(this, paths)
-        val d = deploys.all().firstOrNull { it.id == id } ?: return "no deployment $id"
-        val alpine = Alpine(this, paths)
-        val ops = DeployOps(this, paths)
-        Jobs.begin((if (deploy) "Deploying " else "Deleting ") + d.name)
-        var error = try {
-            if (deploy) {
-                alpine.ensure(Jobs::line)
-                val rev = if (d.source == "upload") ops.stageUpload(d) else ""
-                val rc = alpine.run(deploys.buildScript(d), Jobs::line, deploys.buildEnv(d, rev))
-                if (rc == 0) ops.runPipeline(d, "deploy") else "build exited with $rc"
-            } else {
-                deploys.remove(d.id)
-                reconcileSync()
-                deploys.removeFiles(d, alpine)
-                null
-            }
-        } catch (e: Exception) {
-            e.message ?: e.toString()
-        }
-        // A failed build or pipeline keeps the previous version running.
-        if (deploy && error == null) {
-            error = try {
-                reconcileSync(forceRestart = setOf(d.service))
-                if (d.replicated) ops.rollout(d) else null
-            } catch (e: Exception) {
-                e.message ?: e.toString()
-            }
-        }
-        Jobs.finish(error)
-        return error
-    }
-
     /** True from starting the module update check for a due window until its result is used (scheduler thread only). */
     private var autoModulesChecking = false
 
@@ -535,43 +472,6 @@ class ServerService : Service() {
         } else {
             Jobs.line("Module auto-update: updating ${ids.size} module${if (ids.size == 1) "" else "s"}")
             updateAll(this, ids)
-        }
-    }
-
-    /** Last reason an auto-deploy check failed per deployment, so a persistent failure is logged once. */
-    private val autoDeployFailures = HashMap<String, String>()
-
-    /** Redeploys auto-deploy apps whose branch has new commits. Never throws, so the schedule keeps running. */
-    private fun checkAutoDeploys() {
-        try {
-            if (Jobs.running) return
-            val paths = Paths(this)
-            val alpine = Alpine(this, paths)
-            if (!alpine.installed) return
-            val deploys = Deploys(this, paths)
-            val auto = deploys.all().filter { it.autoDeploy }
-            autoDeployFailures.keys.retainAll(auto.map { it.id }.toSet())
-            // The phone's DNS servers change with the network (Wi-Fi switch); a stale resolv.conf made every check fail.
-            if (auto.isNotEmpty()) runCatching { alpine.prepareRootfs(alpine.root) }
-            for (d in auto) {
-                val result = try {
-                    val lines = ArrayList<String>()
-                    val rc = alpine.run(deploys.remoteHeadScript(), { lines.add(it) }, deploys.buildEnv(d))
-                    GitDeploy.poll(rc, lines, d.branch, deploys.state(d, alpine).commit)
-                } catch (e: Exception) {
-                    GitDeploy.Poll.Failed(e.message ?: e.toString())
-                }
-                if (result is GitDeploy.Poll.Failed) {
-                    if (autoDeployFailures.put(d.id, result.reason) != result.reason) {
-                        Jobs.line("Auto-deploy check for ${d.name} failed: ${result.reason}")
-                    }
-                } else {
-                    autoDeployFailures.remove(d.id)
-                    if (result is GitDeploy.Poll.Redeploy) installer.execute { runDeployJob(d.id, true) }
-                }
-            }
-        } catch (e: Exception) {
-            Jobs.line("Auto-deploy check failed: ${e.message ?: e}")
         }
     }
 
@@ -985,31 +885,6 @@ class ServerService : Service() {
             e.message ?: e.toString()
         }
         Jobs.finish(error)
-    }
-
-    /** Re-creates deployment [id] from cluster member [from] here (built from Git), then deletes it there. */
-    private fun runMoveDeploy(id: String, from: String, removeSource: Boolean) {
-        val paths = Paths(this)
-        val cluster = Cluster.instance
-        val src = cluster?.state?.peer(from)
-        val created = try {
-            if (cluster == null || src == null) throw java.io.IOException("That phone left the cluster")
-            val (status, o) = cluster.peerJson(src, "GET", "/api/deploys/$id/config")
-            if (status != 200) throw java.io.IOException(o.optString("error", "${src.name} answered $status"))
-            if (o.optString("source") == "upload") throw java.io.IOException("Uploaded deployments can't be moved yet: create it here and upload the project")
-            Deploys(this, paths).create(o, imported = true)
-        } catch (e: Exception) {
-            Jobs.begin("Moving deployment $id")
-            Jobs.finish(e.message ?: e.toString())
-            return
-        }
-        runDeployJob(created.id, true)
-        if (Jobs.error == null && removeSource) {
-            try { cluster!!.peerJson(src!!, "DELETE", "/api/deploys/$id") } catch (e: Exception) {
-                Jobs.line("Couldn't delete it on ${src!!.name}: ${e.message}")
-            }
-            Jobs.line("${created.name} moved from ${src.name}")
-        }
     }
 
     private fun mb(bytes: Long) = if (bytes >= 1L shl 30) "%.1f GB".format(bytes / 1073741824.0) else "${(bytes shr 20).coerceAtLeast(if (bytes > 0) 1 else 0)} MB"

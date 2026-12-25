@@ -79,8 +79,7 @@
     "MCP server for AI assistants",
     "SQLite browser, SQL console and JSON document store",
     "Domains, dynamic DNS, firewall and request logs",
-    "Build pipelines for deployments",
-    "Mail server (Stalwart) with guided setup",
+        "Mail server (Stalwart) with guided setup",
     "Wi-Fi repeater through a built-in proxy",
     "Phone clusters"
   ]
@@ -378,15 +377,9 @@
 <span class="feature-meta">Tailscale · Cloudflare Tunnel · AdGuard</span>
 </article>
 <article class="feature">
-<span class="eyebrow">05 / HOSTING</span>
-<h3>Deploy a real project</h3>
-<p>Pull from GitHub or upload an archive. Run Node.js, Python, Go, PHP, Bun, Deno or static sites. Add your own domain, keep DDNS updated, set firewall rules, read request logs and run build pipelines.</p>
-<span class="feature-meta">GitHub · deploy hooks · rolling deploys</span>
-</article>
-<article class="feature">
 <span class="eyebrow">06 / COMPUTE & CONTROL</span>
 <h3>Local AI, data and phone clusters</h3>
-<p>Run llama.cpp with an OpenAI-compatible API on :8090/v1. Pair phones, move apps, or load-balance deployments. Browse SQLite databases with a schema diagram and SQL console, and let AI assistants manage the server over MCP.</p>
+<p>Run llama.cpp with an OpenAI-compatible API on :8090/v1. Pair phones and move apps. Browse SQLite databases with a schema diagram and SQL console, and let AI assistants manage the server over MCP.</p>
 <span class="feature-meta">llama.cpp · SQLite · MCP · clusters</span>
 </article>
 <article class="feature">
@@ -416,7 +409,7 @@
 <span class="feature-meta">Backups · root (opt-in) · port forwarding · updates</span>
 </article>
 </div>
-<p class="fine">Guides: <a href="https://github.com/sudiptacmd/homedroid/blob/main/docs/guides/deploy-hooks.md">deploy hooks and pipelines</a>, <a href="https://github.com/sudiptacmd/homedroid/blob/main/docs/guides/mcp.md">MCP setup</a>, <a href="https://github.com/sudiptacmd/homedroid/blob/main/docs/guides/mail.md">mail server</a> and <a href="https://github.com/sudiptacmd/homedroid/blob/main/docs/guides/wifi-repeater.md">Wi-Fi repeater</a>.</p>
+<p class="fine">Guides: <a href="https://github.com/sudiptacmd/homedroid/blob/main/docs/guides/mcp.md">MCP setup</a>, <a href="https://github.com/sudiptacmd/homedroid/blob/main/docs/guides/mail.md">mail server</a> and <a href="https://github.com/sudiptacmd/homedroid/blob/main/docs/guides/wifi-repeater.md">Wi-Fi repeater</a>.</p>
 </section>
 <section class="wrap section" id="packages">
 <div class="section-head">
@@ -695,18 +688,12 @@
 <div class="gallery" data-gallery>
 <div class="tablist" aria-label="Apps &amp; services pages" hidden>
 <button type="button" data-tab="modules" aria-controls="panel-modules">Modules</button>
-<button type="button" data-tab="deploys" aria-controls="panel-deploys">Deployments</button>
 <button type="button" data-tab="mail" aria-controls="panel-mail">Mail</button>
 </div>
 <figure id="panel-modules" data-panel="modules">
 <picture><source media="(max-width:600px)" srcset="/media/dashboard-modules-mobile.webp" width="390" height="844">
 <img src="/media/dashboard-modules.webp" alt="Homedroid dashboard: Modules page" width="1440" height="900" loading="lazy" decoding="async"></picture>
 <figcaption><strong>Modules</strong><p>See installed apps, running states, ports and typical memory and CPU use. Install or update apps, switch services on or off, and open their interfaces.</p><a href="/guides/apps/">Video guide: Modules</a></figcaption>
-</figure>
-<figure id="panel-deploys" data-panel="deploys">
-<picture><source media="(max-width:600px)" srcset="/media/dashboard-deploys-mobile.webp" width="390" height="844">
-<img src="/media/dashboard-deploys.webp" alt="Homedroid dashboard: Deployments page" width="1440" height="900" loading="lazy" decoding="async"></picture>
-<figcaption><strong>Deployments</strong><p>Create a deployment from Git or an uploaded archive and set its runtime, commands and environment. Open a deployment’s Pipelines tab for step output, or Deploy hooks for CI and webhook settings.</p><a href="/guides/deploy/">Video guide: Deployments</a></figcaption>
 </figure>
 <figure id="panel-mail" data-panel="mail">
 <picture><source media="(max-width:600px)" srcset="/media/dashboard-mail-mobile.webp" width="390" height="844">
@@ -757,7 +744,7 @@
 <figure id="panel-domains" data-panel="domains">
 <picture><source media="(max-width:600px)" srcset="/media/dashboard-domains-mobile.webp" width="390" height="844">
 <img src="/media/dashboard-domains.webp" alt="Homedroid dashboard: Domains page" width="1440" height="900" loading="lazy" decoding="async"></picture>
-<figcaption><strong>Domains</strong><p>See which custom hostnames are verified and where they send visitors. Add a name, select its app, deployment, folder or port, and edit path routes or headers.</p><a href="/guides/domains/">Video guide: Domains</a></figcaption>
+<figcaption><strong>Domains</strong><p>See which custom hostnames are verified and where they send visitors. Add a name, select its app, folder or port, and edit path routes or headers.</p><a href="/guides/domains/">Video guide: Domains</a></figcaption>
 </figure>
 <figure id="panel-request-logs" data-panel="request-logs">
 <picture><source media="(max-width:600px)" srcset="/media/dashboard-request-logs-mobile.webp" width="390" height="844">
@@ -843,7 +830,7 @@
 </section>
 <div class="clip-grid">
 <figure>
-<video controls playsinline preload="none" poster="/media/dashboard-overview.webp" width="1280" height="800" aria-label="Dashboard walkthrough: overview, apps, deployments, files and terminal">
+<video controls playsinline preload="none" poster="/media/dashboard-overview.webp" width="1280" height="800" aria-label="Dashboard walkthrough: overview, apps, files and terminal">
 <source src="/media/dashboard-tour.webm" type="video/webm">
 </video>
 <figcaption>Dashboard tour · demo data · silent screen recording</figcaption>

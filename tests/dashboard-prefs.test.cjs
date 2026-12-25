@@ -203,7 +203,7 @@ test('font choices, layouts and appearance attributes all have CSS behind them',
 test('navigation groups and reserved slots are in place for new pages', () => {
   const nav = html.match(/<nav class="nav"[\s\S]*?<\/nav>/)[0];
   assert.deepEqual([...nav.matchAll(/class="ng(?: solo)?" data-group="(\w+)"/g)].map(m => m[1]), ['dashboard', 'apps', 'data', 'network', 'devices', 'system']);
-  for (const slot of ['pipelines', 'Databases', 'Documents', 'Dynamic DNS', 'Firewall', 'Desktop']) assert.ok(nav.includes(slot), 'slot ' + slot);
+  for (const slot of ['Databases', 'Documents', 'Dynamic DNS', 'Firewall', 'Desktop']) assert.ok(nav.includes(slot), 'slot ' + slot);
   assert.match(script, /How to add a page/); assert.match(html, /id="ovGrid"/);
   for (const id of ['ovHealth', 'ovStats', 'ovReach', 'ovSvcHead', 'ovServices', 'ovSub']) assert.ok(html.includes(`id="${id}"`), id);
   assert.match(html, /id="customize"/); assert.match(html, /id="saver"/); assert.match(html, /id="inspector"/);

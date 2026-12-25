@@ -751,25 +751,6 @@ Assistant's MQTT integration or another MQTT client, use the phone's LAN or Tail
 port `18830`. The broker requires authentication and keeps retained messages across restarts.
 The default MQTT listener uses plain TCP, so use it on your trusted LAN or encrypted tailnet.
 
-## Hosting and deploying from GitHub
-
-<img src="docs/screenshots/dashboard-deploys-dark.png" width="900" alt="Homedroid deployments dashboard with a build pipeline and its recent runs">
-
-Give Homedroid a repository URL, branch and port. Set build/start commands and environment
-variables as needed; apps receive `$PORT`. A failed build keeps the previous version running.
-Auto-deploy checks the branch every five minutes. The runtime backend supports Node.js,
-Python, Go, PHP, Bun, Deno and static sites.
-
-The dashboard also has pages for verified domains and path routes, DuckDNS/Cloudflare dynamic
-DNS, firewall rules and request logs. Deploy from ZIP/tar archives or CI with per-deployment tokens. Hooks
-work with GitHub Actions, GitLab and CircleCI; GitHub push webhooks use signature verification.
-A `.homedroid/pipeline.json` lists steps after the build and before startup. A failed step
-stops the deploy. Rolling deployment and load balancing target paired cluster phones. Each
-deployment has a Pipelines tab with run history and per-step timings.
-
-[Deploy hooks, archive uploads and pipeline examples](docs/guides/deploy-hooks.md).
-Load balancing has emulator verification, not verification across two physical phones.
-
 ## Local AI, MCP and databases
 
 **Local AI:** install llama.cpp and a GGUF model on a 64-bit phone with Android 10 or newer. Benchmark CPU and GPU to
@@ -778,7 +759,7 @@ OpenAI-compatible API at `http://<phone-ip>:8090/v1`. Optional cloud providers a
 routines can summarize feeds, email and server health. Local inference stays on the phone;
 cloud requests go to the provider you choose.
 
-**MCP:** assistants such as Claude, Cursor and VS Code can read status, logs, deployments and
+**MCP:** assistants such as Claude, Cursor and VS Code can read status, logs and
 files. A separate token protects `/mcp`; it is off by default. Write tools require Allow write.
 The dashboard-agent backend uses the same tools and holds changes for approval.
 The dashboard's **MCP** page has the switches, server addresses, token and an audit log. The
@@ -920,8 +901,8 @@ See [docs/guides/root.md](docs/guides/root.md).
 To turn it on, open **Settings → Root** on the phone (it opens the dashboard's Root page) or **System → Root** in the dashboard,
 read the explanation, and switch on **Root features**; your root manager then asks whether Homedroid may use root. Each feature has
 its own switch, and switching one off undoes what it changed. Limits to know: the chroot mode runs module daemons as real root, so
-a compromised module is a compromised phone, and modules that need System V IPC, container-image modules, the terminal, installs
-and deployments stay on proot; port 443 is not redirected; the scheduled reboot waits for a minimum uptime and only brings the
+a compromised module is a compromised phone, and modules that need System V IPC, container-image modules, the terminal and installs
+stay on proot; port 443 is not redirected; the scheduled reboot waits for a minimum uptime and only brings the
 server back if **Start on boot** is on. None of this has been verified on every phone: root features depend on your kernel and root manager. Only the phone's own
 signed-in admin can change them; other phones in a cluster and the read-only viewer cannot.
 

@@ -39,10 +39,9 @@ object WidgetModel {
         }
         .sortedWith(compareBy({ listOf(BAD, WARN, OK, OFF).indexOf(it.color) }, { it.name.lowercase() }))
 
-    /** A readable name for a supervised process (terminal, jellyfin, immich-server, deploy-blog…). */
-    fun label(name: String, apps: List<AppDef>, deploys: List<Deploy>): String {
+    /** A readable name for a supervised process (terminal, jellyfin, immich-server…). */
+    fun label(name: String, apps: List<AppDef>): String {
         CORE[name]?.let { return it }
-        if (name.startsWith("deploy-")) deploys.firstOrNull { it.service == name }?.let { return it.name }
         for (a in apps) {
             if (a.services.isEmpty() && name == a.id) return a.name
             a.services.firstOrNull { "${a.id}-${it.name}" == name }?.let { return "${a.name} · ${it.name}" }
@@ -154,9 +153,8 @@ class StatusWidget : AppWidgetProvider() {
             }
             val paths = Paths(ctx)
             val apps = Apps(ctx, paths).catalog
-            val deploys = try { Deploys(ctx, paths).all() } catch (_: Exception) { emptyList() }
             services = WidgetModel.services(ServerService.supervisor?.daemons.orEmpty()
-                .map { Triple(WidgetModel.label(it.spec.name, apps, deploys), it.state.name.lowercase(), it.restarts) })
+                .map { Triple(WidgetModel.label(it.spec.name, apps), it.state.name.lowercase(), it.restarts) })
             status = WidgetModel.status(running, ServerService.active, services)
             url = dev.ips.firstOrNull()?.let { "http://$it:${Config(ctx).dashboardPort}" }
         }

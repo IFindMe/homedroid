@@ -10,7 +10,7 @@ import java.security.MessageDigest
 
 /**
  * The web dashboard: a single-page UI (assets/dashboard.html) plus a JSON API to manage
- * modules, apps and deployments. Runs inside [ServerService], beside the supervisor, so
+ * modules and apps. Runs inside [ServerService], beside the supervisor, so
  * restarting services doesn't take it down.
  *
  * Auth: log in with the dashboard password (shown in the app) for a session cookie, or send
@@ -20,8 +20,6 @@ class Dashboard(private val ctx: Context) {
     private val cfg = Config(ctx)
     private val paths = Paths(ctx)
     private val apps = Apps(ctx, paths)
-    private val deploys = Deploys(ctx, paths)
-    private val deployApi = DeployApi(ctx, paths)
     private val alpine = Alpine(ctx, paths)
     private val files = FileBrowser(ctx, paths)
     private val terminalAdmin = TerminalAdmin(paths, alpine)
@@ -31,7 +29,7 @@ class Dashboard(private val ctx: Context) {
     private val cluster = Cluster(ctx) { r, peer -> route(r, peer) }
     private val mail = Mail(cfg, apps, alpine)
     private val repeater = WifiRepeater.get(ctx)
-    private val databases = Databases(paths, files, apps, deploys, alpine)
+    private val databases = Databases(paths, files, apps, alpine)
     private val firewall = Firewall(ctx)
     private val ddns = Ddns(ctx)
     private val backups = Backups(ctx)
@@ -96,8 +94,6 @@ class Dashboard(private val ctx: Context) {
             return pngAsset("module-icons", r.path.removePrefix("/module-icons/"))
         }
         if (r.path.startsWith("/desktop/v1/")) return DesktopLink.get(ctx).handle(r)
-        // Deploy hooks for CI: authenticated by their own token or signature, not a session.
-        if (r.path.startsWith("/hooks/")) return deployApi.hook(r)
         // A dashboard menu can be bookmarked on its own: /ai, /files, … (same page, same login).
         if (r.method == "GET") DirectLinksCore.tabForPath(r.path)?.let { return page(r) }
         if (!r.path.startsWith("/api/")) return Response.error(404, "not found")
@@ -220,7 +216,7 @@ class Dashboard(private val ctx: Context) {
             r.method == "GET" && seg == listOf("status") -> Response.json(status())
             // Everything the overview shows, in one request instead of four.
             r.method == "GET" && seg == listOf("overview") -> Response.json(
-                JSONObject().put("status", status()).put("modules", modules()).put("deploys", deploysJson()).put("services", servicesJson())
+                JSONObject().put("status", status()).put("modules", modules()).put("services", servicesJson())
             )
             r.method == "GET" && seg == listOf("diagnostics") -> diagnostics()
             r.method == "GET" && seg == listOf("settings") -> Response.json(settings())
@@ -243,13 +239,7 @@ class Dashboard(private val ctx: Context) {
             r.method == "POST" && seg == listOf("modules", "minecraft", "plugin") -> minecraftPlugin(r)
             r.method == "POST" && seg == listOf("modules", "minecraft", "plugin", "upload") -> minecraftPluginUpload(r)
             r.method == "POST" && seg == listOf("modules", "minecraft", "plugin", "delete") -> minecraftPluginDelete(r)
-            r.method == "POST" && seg.size == 3 && seg[0] in setOf("modules", "deploys") && seg[2] == "move" -> startMove(seg[0], seg[1], r)
-            seg[0] == "deploys" && seg.size >= 3 && seg[2] in DeployApi.ACTIONS -> deployApi.handle(r, seg[1], seg[2], seg.drop(3), peer)
-            r.method == "GET" && seg.size == 3 && seg[0] == "deploys" && seg[2] == "config" -> {
-                // The full config includes secrets (env, repo token): only for a phone taking it over.
-                if (peer == null) return Response.error(403, "Only other phones in the cluster can read this")
-                deploys.get(seg[1])?.let { Response.json(it.toStored()) } ?: Response.error(404, "no deployment ${seg[1]}")
-            }
+            r.method == "POST" && seg.size == 3 && seg[0] == "modules" && seg[2] == "move" -> startMove(seg[1], r)
             r.method == "POST" && seg.size == 3 && seg[0] == "modules" -> moduleAction(seg[1], seg[2], r)
             r.method == "GET" && seg.size == 3 && seg[0] == "services" && seg[2] == "logs" -> logs(seg[1])
             r.method == "POST" && seg.size == 3 && seg[0] == "services" && seg[2] == "restart" -> restart(seg[1])
@@ -259,10 +249,6 @@ class Dashboard(private val ctx: Context) {
             }
             r.method == "GET" && seg == listOf("job") -> Response.json(job())
             r.method == "GET" && seg == listOf("services") -> Response.json(servicesJson())
-            r.method == "GET" && seg == listOf("deploys") -> Response.json(deploysJson())
-            r.method == "POST" && seg == listOf("deploys") -> createDeploy(r)
-            r.method == "POST" && seg.size == 3 && seg[0] == "deploys" -> deployAction(seg[1], seg[2])
-            r.method == "DELETE" && seg.size == 2 && seg[0] == "deploys" -> deleteDeploy(seg[1])
             seg.firstOrNull() == "db" -> databases.handle(r, seg.drop(1).filter { it.isNotEmpty() })
             seg.firstOrNull() == "docs" -> databases.handleDocs(r, seg.drop(1).filter { it.isNotEmpty() })
             seg[0] == "files" -> files.handle(r, seg.drop(1).filter { it.isNotEmpty() })
@@ -390,8 +376,6 @@ class Dashboard(private val ctx: Context) {
             JSONObject().put("name", d.spec.name).put("state", d.state.name.lowercase()).put("restarts", d.restarts)
         }
     )
-
-    private fun deploysJson() = jsonArray(deploys.all().map { it.toJson(daemon(it.service), deploys.state(it, alpine)) })
 
     private fun daemon(name: String) = ServerService.supervisor?.daemons?.firstOrNull { it.spec.name == name }
 
@@ -905,20 +889,15 @@ class Dashboard(private val ctx: Context) {
         return Response(200, ByteArray(0), "application/octet-stream", stream = { AppArchive.write(roots, it) })
     }
 
-    /** Takes over app or deployment [id] from another phone; runs as a job on this phone. */
-    private fun startMove(kind: String, id: String, r: Request): Response {
+    /** Takes over app [id] from another phone; runs as a job on this phone. */
+    private fun startMove(id: String, r: Request): Response {
         val body = r.json()
         val from = cluster.state.peer(body.optString("from")) ?: return Response.error(404, "Pick a phone in the cluster to move it from")
         if (Jobs.running) return Response.error(409, "Another job is running on ${cluster.name}; wait for it to finish")
-        if (kind == "modules") {
-            val app = apps.catalog.firstOrNull { it.id == id } ?: return Response.error(404, "no module $id")
-            val arch = Oci.archFor(paths.libDir)
-            if (app.arches.isNotEmpty() && arch !in app.arches) return Response.error(409, "${app.name} isn't available for ${cluster.name}'s CPU ($arch)")
-        } else {
-            if (!Regex("[a-z0-9-]{1,64}").matches(id)) return Response.error(400, "invalid deployment")
-            if (deploys.get(id) != null) return Response.error(409, "${cluster.name} already has a deployment called $id")
-        }
-        ServerService.move(ctx, if (kind == "modules") "app" else "deploy", id, from.id, body.optBoolean("library"), body.optBoolean("removeSource"))
+        val app = apps.catalog.firstOrNull { it.id == id } ?: return Response.error(404, "no module $id")
+        val arch = Oci.archFor(paths.libDir)
+        if (app.arches.isNotEmpty() && arch !in app.arches) return Response.error(409, "${app.name} isn't available for ${cluster.name}'s CPU ($arch)")
+        ServerService.move(ctx, id, from.id, body.optBoolean("library"), body.optBoolean("removeSource"))
         return Response.ok()
     }
 
@@ -1137,34 +1116,6 @@ class Dashboard(private val ctx: Context) {
         true
     } catch (_: java.io.IOException) {
         false
-    }
-
-    private fun createDeploy(r: Request): Response {
-        val d = try {
-            deploys.create(r.json())
-        } catch (e: IllegalArgumentException) {
-            return Response.error(400, e.message ?: "invalid deployment")
-        }
-        // An uploaded project deploys once its archive arrives.
-        if (d.source == "git") ServerService.deploy(ctx, d.id)
-        // The hook secrets are shown this once; only the token's hash is kept.
-        return Response.json(d.toJson(null).put("token", deploys.issueToken(d.id)).put("webhookSecret", d.webhookSecret))
-    }
-
-    private fun deployAction(id: String, action: String): Response {
-        deploys.get(id) ?: return Response.error(404, "no deployment $id")
-        when (action) {
-            "redeploy" -> ServerService.deploy(ctx, id)
-            "restart" -> return restart(Deploys.serviceName(id))
-            else -> return Response.error(400, "unknown action $action")
-        }
-        return Response.ok()
-    }
-
-    private fun deleteDeploy(id: String): Response {
-        deploys.get(id) ?: return Response.error(404, "no deployment $id")
-        ServerService.undeploy(ctx, id)
-        return Response.ok()
     }
 
     private class Core(val id: String, val name: String, val description: String, val port: Int, val service: String)

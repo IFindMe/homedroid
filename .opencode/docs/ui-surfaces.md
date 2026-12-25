@@ -12,7 +12,7 @@ Single file, no build step. CSS + HTML + JS in one asset.
   (`<section data-view="...">`, first is `overview`, default visible).
 - **Routing**: `route()` toggles `.hidden` on `[data-view]` and sets
   `document.title`; per-page loaders live in `// ---- ...` sections
-  (Overview, Modules, Tailscale, Deployments, Files, Terminal & SSH, …).
+  (Overview, Modules, Tailscale, Files, Terminal, …).
 - **Design tokens**: `:root` scale/spacing/type (`--space-*`, `--text-*`,
   `--r`, `--fs`), 15 skins via `[data-skin]` (homedroid-light/dark, oled,
   midnight, …). Layout/theme/font/density prefs are `data-*` attributes on
@@ -39,7 +39,7 @@ Single file, no build step. CSS + HTML + JS in one asset.
 | Overview | `MainActivity.kt` | Hero card (server on/off, dashboard URL), vitals grid, services list, standby clock (`BurnIn`). |
 | Apps | `AppsActivity.kt` | Catalog apps only (`apps.json`); search, install/update states, Manage sheet, Minecraft settings. |
 | Settings | `SettingsActivity.kt` | Grouped rows/sheets: language, SSH, DNS, tunnels, passwords, root, repeater. |
-| Control panel | `DashboardActivity.kt` | Slim app bar + `WebView` into the local dashboard (no JS bridge); `pages` allowlist gates deep links (`overview`, `modules`, `files`, `ai`, `deploys`, `cluster`, `camera`, `ssh`, `settings`, `backups`, `root`, `port-forwarding`). |
+| Control panel | `DashboardActivity.kt` | Slim app bar + `WebView` into the local dashboard (no JS bridge); `pages` allowlist gates deep links (`dashboard`, `modules`, `files`, `cluster`, `terminal`, `settings`, `backups`, `root`, `port-forwarding`). |
 | Shared chrome | `MobileUi.kt`, `Views.kt`, `MobileActivity` | `page()` top bar + bottom nav, sheets, snackbar, `setTextIfChanged` idle refresh. |
 
 Design system: `UiTokens.kt` (`TypeStyle`, `Shape` 8/12/16/28/full, `Space`

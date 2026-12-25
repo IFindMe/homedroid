@@ -36,7 +36,7 @@ test('markers are present and the page is wired into the dashboard', () => {
   for (const act of ['bkSave', 'bkRevert', 'bkRun', 'bkFiles', 'bkRestore']) { assert.ok(html.includes(`data-act="${act}"`), act); assert.match(pageCode, new RegExp(`\\b${act}\\b`), act); }
   assert.ok(html.includes("registerPage('backups', renderBackups, 4000);"));
   assert.ok(html.includes('<symbol id="i-archive"'));
-  assert.ok(html.includes("'#jobBox, #depJob, #bkJob'"), 'the job log can be folded here');
+  assert.ok(html.includes("'#jobBox, #bkJob'"), 'the job log can be folded here');
 });
 
 test('the destination splits into a drive and a folder, and is put back together', () => {

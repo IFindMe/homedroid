@@ -27,7 +27,7 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
      * a pulled container image. Pair with [processEnv]. [binds] maps host folders onto guest
      * paths; [sysvipc] emulates System V IPC, which Android kernels lack (PostgreSQL needs it).
      * [bindHome] mounts the SSH home at /mnt/homedroid: only for the user's own interactive shell,
-     * never for modules, images or deployments (a compromised app could add an SSH key there).
+     * never for modules or images (a compromised app could add an SSH key there).
      */
     fun command(
         argv: List<String>,
@@ -81,7 +81,7 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
      * [command] for a supervised module daemon. With the experimental chroot root feature on (see [RootChroot]) and the
      * daemon eligible (Alpine rootfs, no System V IPC), this is the launcher that runs it in a real chroot as root;
      * otherwise, and whenever root isn't ready, it is exactly [command]. The decision uses cached flags only.
-     * [name] is the daemon's name in the Supervisor. Everything else (shell, installs, deployments) uses [command].
+     * [name] is the daemon's name in the Supervisor. Everything else (shell, installs) uses [command].
      */
     fun daemonCommand(
         name: String,
@@ -378,7 +378,7 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
         val etc = File(dir, "etc").also { it.mkdirs() }
         File(etc, "resolv.conf").let {
             val conf = DnsConfig.resolvConf(dnsServers())
-            // Unchanged: leave it, so running programs never see it missing (auto-deploy checks call this every few minutes).
+            // Unchanged: leave it, so running programs never see it missing.
             if (!java.nio.file.Files.isSymbolicLink(it.toPath()) && it.isFile && runCatching { it.readText() }.getOrNull() == conf) return@let
             it.delete() // images often ship it as a symlink into /run
             it.writeText(conf)

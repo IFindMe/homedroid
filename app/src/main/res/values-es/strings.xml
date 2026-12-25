@@ -79,8 +79,6 @@
     <string name="home_control_panel_body">Todos los ajustes y módulos</string>
     <string name="home_files">Archivos</string>
     <string name="home_files_body">Explorar y subir</string>
-    <string name="home_deploys">Despliegues</string>
-    <string name="home_deploys_body">Aloja proyectos desde Git</string>
     <string name="home_phones">Tus teléfonos</string>
     <string name="home_phones_body">Emparejar y gestionar un clúster</string>
     <string name="home_tools">Herramientas</string>
@@ -133,7 +131,6 @@
     <string name="home_summary_none">No hay servicios activados</string>
     <string name="home_summary_preparing">Preparando servicios…</string>
     <string name="home_summary_off">Las apps y las conexiones están desactivadas</string>
-    <string name="home_service_site">Sitio · %1$s</string>
     <plurals name="home_restarts_short">
         <item quantity="one">%1$d reinicio</item>
         <item quantity="other">%1$d reinicios</item>

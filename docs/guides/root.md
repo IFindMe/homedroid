@@ -17,7 +17,7 @@ its own dashboard, never by another phone in a cluster, and the read-only viewer
 | USB disks | Scans USB mass storage (never internal storage) and mounts ext4, f2fs, vfat, exFAT and NTFS partitions inside Homedroid's storage, where they appear as storage volumes for modules. | Syncs and unmounts the disks it mounted |
 | CPU power profile | Sets a CPU governor the phone offers. | Restores the previous governors |
 | Scheduled reboot | Restarts the phone at a set time and days, only after a minimum uptime (never a reboot loop). Turn on **Start on boot** so the server comes back. | Stops the schedule |
-| Run modules with chroot (experimental) | Runs module daemons in a real chroot instead of proot: faster, but **modules then run as real root on the phone**. Modules that need System V IPC, container-image modules, the terminal, installs and deployments stay on proot. A daemon whose chroot launch keeps failing falls back to proot. | Modules restart under proot |
+| Run modules with chroot (experimental) | Runs module daemons in a real chroot instead of proot: faster, but **modules then run as real root on the phone**. Modules that need System V IPC, container-image modules, the terminal and installs stay on proot. A daemon whose chroot launch keeps failing falls back to proot. | Modules restart under proot |
 
 ## Notes
 
@@ -26,7 +26,7 @@ its own dashboard, never by another phone in a cluster, and the read-only viewer
 - On phones whose root manager runs `su` in a separate mount namespace, disks are mounted inside
   Homedroid's namespace with `nsenter`.
 - Chroot mode trades isolation for speed. While it is on, root runs programs from Homedroid's Alpine
-  files, and anything that runs as Homedroid (any module, including ones still on proot, a deployment,
+  files, and anything that runs as Homedroid (any module, including ones still on proot,
   or the SSH user) can change those files. So with chroot mode on, **any compromised module or
-  deployment can take over the whole phone**. Leave it off unless you trust everything you run and
+  module can take over the whole phone**. Leave it off unless you trust everything you run and
   need the performance.

@@ -42,9 +42,7 @@ const DB = 'databases/alpine/srv/my-blog/data/app.sqlite';
 const consolePages = [
   {n: 'databases', hash: 'databases'}, {n: 'databases-schema', hash: DB}, {n: 'databases-data', hash: DB, steps: [`ACT.dbTab({dataset:{t:'data'}})`], wait: 900}, {n: 'databases-sql', hash: DB, steps: [`ACT.dbTab({dataset:{t:'sql'}})`, `ACT.dbQuick({dataset:{sql:'SELECT * FROM posts LIMIT 20;'}})`, `ACT.dbRun()`], wait: 900},
   {n: 'documents', hash: 'documents/notes'}, {n: 'domains', hash: 'domains'}, {n: 'request-logs', hash: 'request-logs'}, {n: 'ddns', hash: 'ddns'}, {n: 'firewall', hash: 'firewall'},
-  {n: 'mcp', hash: 'mcp', steps: [`mcpAsk('Restart sshd')`], wait: 900}, {n: 'deploys', hash: 'deploys'}, {n: 'deploy-overview', hash: 'deploys/my-blog'}, {n: 'deploy-settings', hash: 'deploys/my-blog/settings'},
-  {n: 'deploy-hooks', hash: 'deploys/my-blog/hooks', steps: [`dep.secrets['my-blog'] = {token: 'hd_demo_token_shown_once'}; dep.force = true; refresh()`], wait: 600}, {n: 'deploy-upload', hash: 'deploys/docs-site/upload'},
-  {n: 'deploy-pipelines', hash: 'deploys/my-blog/pipelines'}, {n: 'deploy-run', hash: 'deploys/my-blog/pipelines/__RUN__'}, {n: 'desktop', hash: 'desktop', steps: [`ACT.dkPair()`, `ACT.mpSelect({dataset:{id:'b-4'}})`], wait: 900},
+  {n: 'mcp', hash: 'mcp', steps: [`mcpAsk('Restart sshd')`], wait: 900}, {n: 'desktop', hash: 'desktop', steps: [`ACT.dkPair()`, `ACT.mpSelect({dataset:{id:'b-4'}})`], wait: 900},
 ];
 // Mail and Wi-Fi repeater: `pre` puts the mock in a state first (mock-only routes, see extras.cjs); `steps` walk the wizard and tabs.
 const MAIL_READY = [['mail/_mock', {phase: 'ready'}]];
@@ -95,7 +93,6 @@ for (const pg of [...consolePages, ...mailPages.map(x => ({...x, hash: 'mail'}))
       await page.addInitScript(p => { try { if (!localStorage.getItem('hd.seeded')) { localStorage.setItem('hd.prefs', JSON.stringify(p)); localStorage.setItem('hd.seeded', '1'); } } catch (e) {} }, merged);
       await page.route('**/api/ui/prefs', r => r.request().method() === 'GET' ? r.fulfill({status: 200, contentType: 'application/json', body: '{}'}) : r.fulfill({status: 200, contentType: 'application/json', body: JSON.stringify({updated: 2})}));
       let hash = job.hash;
-      if (hash.includes('__RUN__')) hash = hash.replace('__RUN__', (await (await context.request.get(base + '/api/deploys/my-blog/runs')).json()).runs[1].id);
       await page.goto(base + '/#' + hash);
       await page.locator('#appView:not(.hidden)').waitFor({timeout: 8000});
       await page.waitForTimeout(job.hash === 'dashboard' ? 1400 : 900);

@@ -17,7 +17,7 @@ const CSP = "default-src 'self'; img-src 'self' blob:; style-src 'self' 'unsafe-
 const MIME = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.wav': 'audio/wav', '.webm': 'video/webm'};
 // Direct links: a dashboard menu is also served on its own path (mirrors DirectLinksCore.kt).
 // "mcp" is left out because /mcp belongs to MCP clients, not to a dashboard page.
-const TAB_PATHS = ['dashboard', 'modules', 'deploys', 'mail', 'files', 'databases', 'documents',
+const TAB_PATHS = ['dashboard', 'modules', 'mail', 'files', 'databases', 'documents',
   'ddns', 'firewall', 'port-forwarding', 'repeater', 'cluster', 'desktop', 'backups', 'terminal', 'settings'];
 const isTabPath = pathname => TAB_PATHS.includes(pathname.replace(/\/$/, '').slice(1));
 const fail = (code, message) => { throw Object.assign(new Error(message), {code}); };
@@ -335,7 +335,7 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
       if (method === 'POST') { cluster.self.viewerSessions.delete(session(req)); return send(res, ok, 200, {'Set-Cookie': cookie('')}); }
       const view = url.pathname.slice(5);
       if (view === 'session') return send(res, {role: 'viewer'});
-      const p = cluster.self, views = {status: F.status, overview: p => ({status: F.status(p), modules: F.modules(p), deploys: F.deploys(p), services: F.services(p)}), settings: F.settings, modules: F.modules, job: F.job, services: F.services, deploys: F.deploys, update: F.updateJson};
+      const p = cluster.self, views = {status: F.status, overview: p => ({status: F.status(p), modules: F.modules(p), services: F.services(p)}), settings: F.settings, modules: F.modules, job: F.job, services: F.services, update: F.updateJson};
       return send(res, V.redact(view, views[view](p)));
     }
     if (!authorized(req)) fail(401, 'Log in first');
@@ -382,7 +382,7 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
       return res.end(body);
     }
     if (method === 'GET') {
-      const views = {status: F.status, overview: p => ({status: F.status(p), modules: F.modules(p), deploys: F.deploys(p), services: F.services(p)}), settings: F.settings, modules: F.modules, job: F.job, services: F.services, deploys: F.deploys, update: F.updateJson, tailscale: F.tailscaleJson};
+      const views = {status: F.status, overview: p => ({status: F.status(p), modules: F.modules(p), services: F.services(p)}), settings: F.settings, modules: F.modules, job: F.job, services: F.services, update: F.updateJson, tailscale: F.tailscaleJson};
       if (views[action]) { if (action === 'update' && url.searchParams.has('refresh')) p.update.checkedAt = Math.floor(Date.now() / 1000); return send(res, views[action](p)); }
     }
     if (method === 'GET' && action === 'session') return send(res, {role: 'admin'});
@@ -588,30 +588,10 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
       if (method === 'GET' && s[2] === 'logs') return send(res, need(F.logs(p, s[1]), 'Service is not running'));
       if (method === 'POST' && s[2] === 'restart') { need(F.daemon(p, s[1]), 'Service is not running'); F.bump(p, s[1], true); return send(res, ok); }
     }
-    // Console pages: databases, documents, domains, logs, DDNS, firewall, MCP, deployment settings and hooks, MacroPads, desktop.
-    if (['db', 'docs', 'ddns', 'firewall', 'port-forwards', 'macropads', 'desktop', 'mail', 'repeater'].includes(s[0]) || (s[0] === 'deploys' && s.length >= 3 && ['settings', 'token', 'upload', 'pipeline', 'runs'].includes(s[2]))) {
+    // Console pages: databases, documents, domains, logs, DDNS, firewall, MacroPads, desktop.
+    if (['db', 'docs', 'ddns', 'firewall', 'port-forwards', 'macropads', 'desktop', 'mail', 'repeater'].includes(s[0])) {
       const handled = await X.route(extras, p, s, method, b, raw, url, res, send, {later, stepMs: jobStepMs});
       if (handled !== false) return;
-    }
-    if (s[0] === 'deploys') {
-      if (method === 'POST' && s.length === 1) {
-        const upload = b.source === 'upload';
-        if (!b.name?.trim() || (!upload && !b.repo) || !(b.port >= 1024 && b.port <= 65535)) fail(400, upload ? 'Enter a name and port' : 'Enter a name, repository URL and port');
-        if (p.deploys.some(x => x.port === b.port)) fail(400, `port ${b.port} is already used`);
-        if (p.job.running) fail(409, 'Another job is running');
-        const d = {...b, id: b.name.toLowerCase().replace(/[^\w-]/g, '-'), repo: upload ? '' : b.repo, source: b.source || 'git', branch: b.branch || 'main', env: b.env || {}, commit: null, detected: b.runtime === 'auto' ? 'node' : b.runtime, error: null,
-          token: 'hd_' + F.hex(40), webhookSecret: upload ? '' : 'whsec_' + F.hex(40), pipeline: b.pipeline || []};
-        if (p.deploys.some(x => x.id === d.id)) fail(400, `a deployment called ${d.id} already exists`); p.deploys.push(d);
-        const created = {...F.deployJson(p, d), token: d.token, webhookSecret: d.webhookSecret};
-        if (!upload) job(p, `Deploying ${d.name}`, () => { d.commit = F.hex(40); });
-        return send(res, created);
-      }
-      if (method === 'POST' && s[2] === 'move') {
-        const from = phoneById(b.from), d = need(from.deploys.find(x => x.id === s[1]));
-        return send(res, job(p, `Moving ${d.name}`, () => { p.deploys.push(structuredClone(d)); if (b.removeSource) from.deploys = from.deploys.filter(x => x !== d); }));
-      }
-      if (method === 'POST' && s[2] === 'redeploy') { const d = need(p.deploys.find(x => x.id === s[1])); return send(res, job(p, `Deploying ${d.name}`, () => { d.commit = F.hex(40); d.error = null; F.bump(p, 'deploy-' + d.id); })); }
-      if (method === 'DELETE' && s.length === 2) { need(p.deploys.find(x => x.id === s[1])); p.deploys = p.deploys.filter(x => x.id !== s[1]); return send(res, ok); }
     }
     if (s[0] === 'terminal' && s.length === 2 && ['sessions', 'history'].includes(s[1])) {
       if (method === 'GET') return send(res, p.terminal[s[1]]);

@@ -79,8 +79,6 @@
     <string name="home_control_panel_body">كل الإعدادات والوحدات</string>
     <string name="home_files">الملفات</string>
     <string name="home_files_body">تصفّح ورفع</string>
-    <string name="home_deploys">عمليات النشر</string>
-    <string name="home_deploys_body">استضافة مشاريع من Git</string>
     <string name="home_phones">هواتفك</string>
     <string name="home_phones_body">إقران وإدارة مجموعة هواتف</string>
     <string name="home_tools">الأدوات</string>
@@ -133,7 +131,6 @@
     <string name="home_summary_none">لا توجد خدمات مفعّلة</string>
     <string name="home_summary_preparing">جارٍ تجهيز الخدمات…</string>
     <string name="home_summary_off">التطبيقات والاتصالات متوقفة</string>
-    <string name="home_service_site">الموقع · %1$s</string>
     <plurals name="home_restarts_short">
         <item quantity="zero">%1$d إعادة تشغيل</item>
         <item quantity="one">%1$d إعادة تشغيل</item>

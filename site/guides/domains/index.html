@@ -134,7 +134,7 @@
 <div class="table-scroll"><table class="needs"><caption>Typical running resources, not download or disk sizes</caption><thead><tr><th scope="col">Module</th><th scope="col">Memory</th><th scope="col">CPU</th><th scope="col">What affects it</th></tr></thead><tbody><tr><th scope="row">Web hosting</th><td>40–60 MB</td><td><span class="cpu low">low</span></td><td>Grows with traffic to your sites.</td></tr><tr><th scope="row">Cloudflare Tunnel</th><td>30–60 MB</td><td><span class="cpu low">low</span></td><td>Grows with the traffic it carries.</td></tr></tbody></table></div>
 <h2>Good to know and troubleshooting</h2>
 <ul><li>Direct forwarding to port 8080 reaches the phone over HTTP. Use a tunnel or a separate TLS endpoint for HTTPS.</li><li>Dynamic DNS does not remove CGNAT or open a blocked port. A tunnel is the alternative when inbound connections cannot reach home.</li><li>Firewall rules cover the dashboard and Caddy web sites, not all Android traffic. A tunnel running on the phone is always allowed, so use Cloudflare Access to restrict visitors coming through that tunnel. Verify checks that the domain reaches the phone.</li></ul>
-<aside class="article-cta"><h2>Related guides</h2><ul><li><a href="/guides/deploy/">Deploy a website or app from GitHub</a></li>
+<aside class="article-cta"><h2>Related guides</h2><ul>
 <li><a href="/guides/remote-access/">Reach your server from anywhere</a></li>
 <li><a href="/guides/mail/">Run your own mail server</a></li></ul><a href="/guides/">All video guides</a></aside>
 </article>
