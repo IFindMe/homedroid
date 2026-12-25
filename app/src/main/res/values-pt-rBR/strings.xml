@@ -30,6 +30,8 @@
     <string name="common_close">Fechar</string>
     <string name="common_change">Alterar</string>
     <string name="common_restart">Reiniciar</string>
+    <string name="common_start">Iniciar</string>
+    <string name="common_stop">Parar</string>
     <string name="common_password">Senha</string>
     <string name="common_settings">Configurações</string>
     <string name="common_close_sheet">Fechar painel</string>
@@ -69,8 +71,8 @@
     <string name="home_quick_actions">Ações rápidas</string>
     <string name="home_modules_connections">Modules &amp; connections</string>
     <string name="home_modules_connections_body">Tailscale, o terminal, o repetidor Wi-Fi e todos os módulos.</string>
-    <string name="home_control_panel">Painel de controle</string>
-    <string name="home_control_panel_body">Todas as configurações e módulos</string>
+    <string name="home_service_manager">Gerenciador de serviços</string>
+    <string name="home_service_manager_body">Iniciar, parar e reiniciar serviços</string>
     <string name="home_files">Arquivos</string>
     <string name="home_files_body">Navegar e enviar</string>
     <string name="home_phones">Seus celulares</string>
@@ -104,6 +106,8 @@
     <string name="home_no_output">Ainda sem saída.</string>
     <string name="home_recent_output">Saída recente</string>
     <string name="home_restarting">Reiniciando %1$s…</string>
+    <string name="home_starting">Iniciando %1$s</string>
+    <string name="home_stopping">Parando %1$s</string>
     <string name="home_standby_description">Tela de espera. Toque para voltar ao Homedroid.</string>
     <string name="home_server_online">Servidor online · %1$d em execução</string>
     <string name="home_server_starting">Servidor iniciando</string>
@@ -254,7 +258,7 @@
     <string name="settings_repeater_network_body">Nome, senha e endereço do proxy</string>
     <string name="settings_dns">Servidores DNS dos apps</string>
     <string name="settings_dns_body">Corrige instalações de apps que falham com erros de DNS</string>
-    <string name="settings_all_modules">Todos os módulos</string>
+    <string name="settings_service_manager">Gerenciador de serviços</string>
     <string name="settings_all_modules_body">IA, câmera e opções avançadas de rede</string>
     <string name="settings_backups">Backups de módulos</string>
     <string name="settings_backups_body">Fazer backup de módulos escolhidos em um horário, para uma pasta ou unidade USB</string>

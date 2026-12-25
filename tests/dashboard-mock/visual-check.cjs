@@ -30,7 +30,7 @@ const output = path.resolve(__dirname, '../../docs/design/screens');
         recorder.stop(); const data = await done; stream.getTracks().forEach(t => t.stop()); return data;
       }); fs.writeFileSync(sample, Buffer.from(data));
     }
-    const pages = ['dashboard', 'modules', 'files', 'cluster', 'terminal', 'settings'];
+    const pages = ['dashboard', 'services', 'files', 'cluster', 'terminal', 'settings'];
     for (const mobile of [false, true]) {
       await page.setViewportSize(mobile ? {width: 390, height: 844} : {width: 1440, height: 1000});
       for (const theme of ['dark', 'light']) {
@@ -43,7 +43,7 @@ const output = path.resolve(__dirname, '../../docs/design/screens');
           measurements.push({tab, mobile, theme, ...measure});
           if (measure.scrollWidth > measure.width || measure.error) issues.push(JSON.stringify({tab, mobile, theme, ...measure}));
           // Representative screens; all pages still receive overflow/runtime checks above.
-          if (['dashboard', 'modules', 'files', 'cluster', 'settings', 'terminal'].includes(tab)) await page.screenshot({path: path.join(output, `${tab}-${mobile ? 'mobile' : 'desktop'}-${theme}.png`)});
+          if (['dashboard', 'services', 'files', 'cluster', 'settings', 'terminal'].includes(tab)) await page.screenshot({path: path.join(output, `${tab}-${mobile ? 'mobile' : 'desktop'}-${theme}.png`)});
         }
       }
     }
@@ -59,7 +59,7 @@ const output = path.resolve(__dirname, '../../docs/design/screens');
     await page.evaluate(() => { location.hash = 'ssh'; }); await page.locator('#sshCmd').filter({hasText: '2222'}).waitFor();
     await page.locator('#termStart').click(); await page.locator('#termState').filter({hasText: 'Connected to the phone shell'}).waitFor(); await page.keyboard.type('whoami'); await page.keyboard.press('Enter');
     await page.screenshot({path: path.join(output, 'terminal-connected-dark.png')}); await page.locator('#termStop').click();
-    await page.evaluate(() => { location.hash = 'modules'; }); await page.locator('[data-act=updateMod]').first().click(); await page.locator('#jobBox').filter({hasText: 'Updating'}).waitFor();
+    await page.evaluate(() => { location.hash = 'services'; }); await page.locator('[data-act=updateMod]').first().click(); await page.locator('#jobBox').filter({hasText: 'Updating'}).waitFor();
     await page.screenshot({path: path.join(output, 'module-update-dark.png')});
     // Reset settings after the interaction checks.
     await context.request.post(base + '/api/settings', {data: {sshPort: 8022, appsDns: ''}});

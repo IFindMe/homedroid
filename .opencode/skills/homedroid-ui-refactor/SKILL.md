@@ -12,8 +12,8 @@ Full surface map: `.opencode/docs/ui-surfaces.md`.
 
 | Surface | Files | Pages |
 |---|---|---|
-| Web dashboard (browser / Control panel) | `app/src/main/assets/dashboard.html` (single file, no build step) | 27 `data-view` sections: overview, modules, settings, network, files, … |
-| Phone (native, code-built Views) | `MainActivity.kt` (Overview), `AppsActivity.kt` (Apps), `SettingsActivity.kt`, `DashboardActivity.kt` (Control panel = WebView into the dashboard) | Bottom nav via `MobileUi.page()` |
+| Web dashboard (browser) | `app/src/main/assets/dashboard.html` (single file, no build step) | 16 `data-view` sections: dashboard, services (Service Manager), settings, network, files, … |
+| Phone (native, code-built Views) | `MainActivity.kt` (Overview), `AppsActivity.kt` (Apps), `SettingsActivity.kt`, `DashboardActivity.kt` (WebView host into the dashboard) | Bottom nav via `MobileUi.page()` |
 
 Phone design system: `MobileUi.kt` (palette, `ButtonKind`, `CardKind`,
 `GroupLayout`, sheets, snackbar) + `UiTokens.kt` (`TypeStyle`, `Shape`, `Space`,
@@ -24,7 +24,7 @@ Phone design system: `MobileUi.kt` (palette, `ButtonKind`, `CardKind`,
 There is no `system` flag. `Dashboard.modules()` (`Dashboard.kt`) returns
 `{core, apps}`:
 
-- **Core / "Built-in"**: hard-coded `CORE` list (ssh, web, tunnel, tailscale)
+- **Core / "Built-in"**: hard-coded `CORE` list (tailscale only, plus the non-daemon `repeater`)
   plus appended camera, ai, wol, ir, battery, solver, repeater, network —
   `kind: "core"`, `installed: true`, toggled by `enabled`. Rendered in
   `#modCore`.

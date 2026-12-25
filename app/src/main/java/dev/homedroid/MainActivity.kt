@@ -118,10 +118,10 @@ class MainActivity : MobileActivity() {
         page.addView(servicesEmpty)
         page.addView(design.header(getString(R.string.home_quick_actions)))
         design.grid(page, listOf(
-            design.actionTile(Icon.Tune, getString(R.string.home_control_panel), getString(R.string.home_control_panel_body)) { DashboardActivity.open(this, "dashboard") },
+            design.actionTile(Icon.Tune, getString(R.string.home_service_manager), getString(R.string.home_service_manager_body)) { DashboardActivity.open(this, "services") },
             design.actionTile(Icon.Folder, getString(R.string.home_files), getString(R.string.home_files_body), tone = Tone.Primary) { DashboardActivity.open(this, "files") },
             design.actionTile(Icon.Nodes, getString(R.string.home_phones), getString(R.string.home_phones_body)) { DashboardActivity.open(this, "cluster") },
-            design.actionTile(Icon.Tune, getString(R.string.home_modules_connections), getString(R.string.home_modules_connections_body)) { DashboardActivity.open(this, "modules") },
+            design.actionTile(Icon.Tune, getString(R.string.home_modules_connections), getString(R.string.home_modules_connections_body)) { DashboardActivity.open(this, "services") },
         ))
         page.addView(design.header(getString(R.string.home_tools), getString(R.string.home_tools_body)))
         design.grid(page, listOf(
@@ -268,11 +268,29 @@ class MainActivity : MobileActivity() {
             TypeStyle.BodyMedium, p.onSurfaceVariant), design.lp(top = Space.MD))
         s.body.addView(design.text(getString(R.string.home_recent_output), TypeStyle.TitleSmall), design.lp(top = Space.LG, bottom = Space.SM))
         s.body.addView(logBox(d.log.tail(60).joinToString("\n").ifEmpty { getString(R.string.home_no_output) }))
-        s.actions(getString(R.string.common_restart), ButtonKind.Tonal, getString(R.string.common_close)) {
+        val controls = design.row()
+        if (d.held) {
+            controls.addView(design.button(getString(R.string.common_start), ButtonKind.Filled, Icon.Power, compact = true) {
+                ServerService.supervisor?.startDaemon(name)
+                design.snackbar(getString(R.string.home_starting, serviceName(name)))
+                ui.postDelayed(::refresh, 300)
+            })
+        } else {
+            controls.addView(design.button(getString(R.string.common_stop), ButtonKind.Tonal, Icon.Power, compact = true) {
+                ServerService.supervisor?.stopDaemon(name)
+                design.snackbar(getString(R.string.home_stopping, serviceName(name)))
+                ui.postDelayed(::refresh, 300)
+            }.apply { isEnabled = name != "terminal" })
+        }
+        controls.addView(design.button(getString(R.string.home_service_manager), ButtonKind.Text, compact = true) {
+            DashboardActivity.open(this@MainActivity, "services")
+        })
+        s.body.addView(controls, design.lp(top = Space.MD))
+        if (!d.held) s.actions(getString(R.string.common_restart), ButtonKind.Tonal, getString(R.string.common_close)) {
             ServerService.supervisor?.daemons?.firstOrNull { it.spec.name == name }?.restart()
             design.snackbar(getString(R.string.home_restarting, serviceName(name)))
             true
-        }
+        } else s.done()
         s.show()
     }
 

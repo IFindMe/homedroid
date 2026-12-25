@@ -366,6 +366,46 @@ class SupervisorTest {
         assertTrue(isAlive(pidA))
     }
 
+    @Test fun stopDaemonHoldsAndStartDaemonResumes() {
+        val specA = helperSpec("alpha")
+        val specB = helperSpec("beta")
+        val sv = newSupervisor(listOf(specA, specB)).also { it.start() }
+        val dA = daemon(sv, "alpha")
+        val pidA = awaitReadyPid(dA)
+        awaitReadyPid(daemon(sv, "beta"))
+
+        assertFalse(sv.startDaemon("alpha"))
+        assertFalse(sv.stopDaemon("missing"))
+        assertTrue(sv.stopDaemon("alpha"))
+        assertFalse(sv.stopDaemon("alpha"))
+        assertTrue(dA.held)
+        assertEquals(Supervisor.State.STOPPED, dA.state)
+        awaitDead(pidA)
+        assertTrue("held daemon stays listed", sv.daemons.any { it.spec.name == "alpha" })
+        assertTrue(isAlive(awaitReadyPid(daemon(sv, "beta"))))
+
+        assertTrue(sv.startDaemon("alpha"))
+        assertFalse(dA.held)
+        val pid2 = awaitReadyPid(dA, excludePid = pidA)
+        assertNotEquals(pidA, pid2)
+    }
+
+    @Test fun reconcileDoesNotReviveHeldDaemon() {
+        val specA = helperSpec("alpha")
+        val specB = helperSpec("beta")
+        val sv = newSupervisor(listOf(specA, specB)).also { it.start() }
+        val dA = daemon(sv, "alpha")
+        val pidA = awaitReadyPid(dA)
+        assertTrue(sv.stopDaemon("alpha"))
+        awaitDead(pidA)
+
+        val plan = sv.reconcile(listOf(specA, specB))
+        assertTrue(plan.isEmpty)
+        assertTrue(dA.held)
+        assertFalse(isAlive(pidA))
+        assertSame(dA, daemon(sv, "alpha"))
+    }
+
     @Test fun reconcileForceRestartsOnlyListedIds() {
         val specA = helperSpec("alpha")
         val specB = helperSpec("beta")

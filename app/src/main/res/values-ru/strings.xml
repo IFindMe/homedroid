@@ -33,6 +33,8 @@
     <string name="common_close">Закрыть</string>
     <string name="common_change">Изменить</string>
     <string name="common_restart">Перезапустить</string>
+    <string name="common_start">Запустить</string>
+    <string name="common_stop">Остановить</string>
     <string name="common_password">Пароль</string>
     <string name="common_settings">Настройки</string>
     <string name="common_close_sheet">Закрыть панель</string>
@@ -75,8 +77,8 @@
     <string name="home_quick_actions">Быстрые действия</string>
     <string name="home_modules_connections">Modules &amp; connections</string>
     <string name="home_modules_connections_body">Tailscale, терминал, Wi-Fi репитер и все модули.</string>
-    <string name="home_control_panel">Панель управления</string>
-    <string name="home_control_panel_body">Все настройки и модули</string>
+    <string name="home_service_manager">Диспетчер служб</string>
+    <string name="home_service_manager_body">Запуск, остановка и перезапуск служб</string>
     <string name="home_files">Файлы</string>
     <string name="home_files_body">Просмотр и загрузка</string>
     <string name="home_phones">Ваши телефоны</string>
@@ -110,6 +112,8 @@
     <string name="home_no_output">Вывода пока нет.</string>
     <string name="home_recent_output">Недавний вывод</string>
     <string name="home_restarting">Перезапускаем %1$s…</string>
+    <string name="home_starting">Запуск %1$s</string>
+    <string name="home_stopping">Остановка %1$s</string>
     <string name="home_standby_description">Экран ожидания. Нажмите, чтобы вернуться в Homedroid.</string>
     <string name="home_server_online">Сервер в сети · работает: %1$d</string>
     <string name="home_server_starting">Сервер запускается</string>
@@ -267,7 +271,7 @@
     <string name="settings_repeater_network_body">Имя, пароль и адрес прокси</string>
     <string name="settings_dns">DNS-серверы для приложений</string>
     <string name="settings_dns_body">Чинит установку приложений при ошибках DNS</string>
-    <string name="settings_all_modules">Все модули</string>
+    <string name="settings_service_manager">Диспетчер служб</string>
     <string name="settings_all_modules_body">ИИ, камера и продвинутые сетевые настройки</string>
     <string name="settings_backups">Резервные копии модулей</string>
     <string name="settings_backups_body">Резервное копирование выбранных модулей по расписанию в папку или на USB-диск</string>

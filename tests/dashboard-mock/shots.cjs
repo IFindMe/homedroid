@@ -28,10 +28,10 @@ const jobs = [
   {name: 'customize-widgets-desktop', ...D, hash: 'dashboard', prefs: {}, open: 'widgets'},
   {name: 'customize-nav-desktop', ...D, hash: 'dashboard', prefs: {}, open: 'nav'},
   {name: 'customize-theme-mobile', ...M, hash: 'dashboard', prefs: {}, open: 'theme'},
-  {name: 'widgets-edit-desktop', ...D, hash: 'dashboard', prefs: {dash: {list: [{id: 'home', name: 'Home', widgets: ['health', 'metric', 'clock', 'services', 'notes', 'links', 'actions', 'modules'].map(t => ({id: t, type: t, cfg: t === 'notes' ? {text: '# Plan\n- Replace the **router**\n- Back up `photos`'} : t === 'links' ? {links: [{label: 'Router', url: 'http://192.168.1.1'}, {label: 'AdGuard', url: 'http://192.168.1.5:3000'}]} : t === 'actions' ? {items: [{kind: 'restart', id: 'terminal', label: 'Restart Terminal'}, {kind: 'restart', id: 'tailscaled', label: 'Restart Tailscale'}]} : {}, size: ['health', 'services'].includes(t) ? 'XL' : t === 'metric' || t === 'clock' ? 'S' : 'M'}))}, {id: 'media', name: 'Media', widgets: []}]}}, edit: true},
+  {name: 'widgets-edit-desktop', ...D, hash: 'dashboard', prefs: {dash: {list: [{id: 'home', name: 'Home', widgets: ['health', 'metric', 'clock', 'notes', 'links', 'actions', 'modules'].map(t => ({id: t, type: t, cfg: t === 'notes' ? {text: '# Plan\n- Replace the **router**\n- Back up `photos`'} : t === 'links' ? {links: [{label: 'Router', url: 'http://192.168.1.1'}, {label: 'AdGuard', url: 'http://192.168.1.5:3000'}]} : t === 'actions' ? {items: [{kind: 'restart', id: 'terminal', label: 'Restart Terminal'}, {kind: 'restart', id: 'tailscaled', label: 'Restart Tailscale'}]} : {}, size: t === 'health' ? 'XL' : t === 'metric' || t === 'clock' ? 'S' : 'M'}))}, {id: 'media', name: 'Media', widgets: []}]}}, edit: true},
   {name: 'saver-kiosk', ...T, hash: 'dashboard', prefs: {layout: {shell: 'kiosk'}, oled: {idleMin: 1}}, saver: true},
   {name: 'settings-desktop', ...D, hash: 'settings', prefs: {}},
-  {name: 'modules-desktop-nordic', ...D, hash: 'modules', prefs: {theme: {mode: 'fixed', skin: 'nordic'}}},
+  {name: 'services-desktop-nordic', ...D, hash: 'services', prefs: {theme: {mode: 'fixed', skin: 'nordic'}}},
 ];
 for (const s of ['homedroid-dark', 'homedroid-light', 'oled', 'midnight', 'forest', 'ember', 'nordic', 'terminal', 'contrast-dark', 'paper', 'solar', 'lavender', 'contrast-light']) {
   jobs.push({name: 'theme-' + s, ...D, height: 720, hash: 'dashboard', prefs: {theme: {mode: 'fixed', skin: s}}});

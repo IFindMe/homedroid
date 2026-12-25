@@ -17,7 +17,7 @@ const CSP = "default-src 'self'; img-src 'self' blob:; style-src 'self' 'unsafe-
 const MIME = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.wav': 'audio/wav', '.webm': 'video/webm'};
 // Direct links: a dashboard menu is also served on its own path (mirrors DirectLinksCore.kt).
 // "mcp" is left out because /mcp belongs to MCP clients, not to a dashboard page.
-const TAB_PATHS = ['dashboard', 'modules', 'mail', 'files', 'databases', 'documents',
+const TAB_PATHS = ['dashboard', 'services', 'mail', 'files', 'databases', 'documents',
   'ddns', 'firewall', 'port-forwarding', 'repeater', 'cluster', 'desktop', 'backups', 'terminal', 'settings'];
 const isTabPath = pathname => TAB_PATHS.includes(pathname.replace(/\/$/, '').slice(1));
 const fail = (code, message) => { throw Object.assign(new Error(message), {code}); };
@@ -587,6 +587,17 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
     if (s[0] === 'services' && s.length === 3) {
       if (method === 'GET' && s[2] === 'logs') return send(res, need(F.logs(p, s[1]), 'Service is not running'));
       if (method === 'POST' && s[2] === 'restart') { need(F.daemon(p, s[1]), 'Service is not running'); F.bump(p, s[1], true); return send(res, ok); }
+      if (method === 'POST' && s[2] === 'stop') {
+        if (s[1] === 'terminal') fail(409, "The terminal keeps the dashboard's shell open; it can't be stopped here.");
+        const d = need(F.daemon(p, s[1]), 'Service is not running');
+        if (d.held) fail(409, `${s[1]} is not running`);
+        F.hold(p, s[1]); return send(res, ok);
+      }
+      if (method === 'POST' && s[2] === 'start') {
+        const d = need(F.daemon(p, s[1]), 'Service is not running');
+        if (!d.held) fail(409, `${s[1]} is not stopped`);
+        F.release(p, s[1]); return send(res, ok);
+      }
     }
     // Console pages: databases, documents, domains, logs, DDNS, firewall, MacroPads, desktop.
     if (['db', 'docs', 'ddns', 'firewall', 'port-forwards', 'macropads', 'desktop', 'mail', 'repeater'].includes(s[0])) {

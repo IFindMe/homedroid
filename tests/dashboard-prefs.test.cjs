@@ -18,7 +18,7 @@ test('defaults survive sanitizing unchanged and are versioned', () => {
   const d = A.defaultPrefs();
   assert.equal(d.v, 1);
   assert.deepEqual(A.sanitizePrefs(JSON.parse(JSON.stringify(d))), d);
-  assert.deepEqual(d.dash.list[0].widgets.map(w => w.type), ['health', 'vitals', 'reach', 'services']);
+  assert.deepEqual(d.dash.list[0].widgets.map(w => w.type), ['health', 'vitals', 'reach']);
   assert.ok(A.prefsBytes(d) < A.PREFS_MAX_BYTES / 20);
 });
 test('migration: nothing, garbage, the legacy theme key and unversioned prefs', () => {
@@ -96,16 +96,16 @@ test('reflow wraps rows without overlap', () => {
 });
 test('moving, resizing, adding and removing widgets', () => {
   const list = A.defaultPrefs().dash.list[0].widgets, ids = l => l.map(w => w.id);
-  assert.deepEqual(ids(A.moveWidget(list, 'vitals', -1)), ['vitals', 'health', 'reach', 'services']);
-  assert.deepEqual(ids(A.moveWidget(list, 'health', -1)), ids(list)); assert.deepEqual(ids(A.moveWidget(list, 'services', 1)), ids(list));
-  assert.deepEqual(ids(A.moveWidgetTo(list, 'services', 0)), ['services', 'health', 'vitals', 'reach']);
-  assert.deepEqual(ids(A.moveWidgetTo(list, 'health', 99)), ['vitals', 'reach', 'services', 'health']);
+  assert.deepEqual(ids(A.moveWidget(list, 'vitals', -1)), ['vitals', 'health', 'reach']);
+  assert.deepEqual(ids(A.moveWidget(list, 'health', -1)), ids(list)); assert.deepEqual(ids(A.moveWidget(list, 'reach', 1)), ids(list));
+  assert.deepEqual(ids(A.moveWidgetTo(list, 'reach', 0)), ['reach', 'health', 'vitals']);
+  assert.deepEqual(ids(A.moveWidgetTo(list, 'health', 99)), ['vitals', 'reach', 'health']);
   assert.deepEqual(ids(A.moveWidgetTo(list, 'nope', 1)), ids(list));
   assert.equal(A.resizeWidget(list, 'health', 'S')[0].size, 'S'); assert.equal(A.resizeWidget(list, 'health', 'Q')[0].size, 'XL');
   assert.equal(list[0].size, 'XL'); // inputs are never mutated
-  assert.equal(A.removeWidget(list, 'reach').length, 3);
+  assert.equal(A.removeWidget(list, 'reach').length, 2);
   let more = A.addWidget(list, 'clock'); more = A.addWidget(more, 'clock'); more = A.addWidget(more, 'health');
-  assert.deepEqual(ids(more).slice(4), ['clock', 'clock-2']); // singletons are added once
+  assert.deepEqual(ids(more).slice(3), ['clock', 'clock-2']); // singletons are added once
   assert.deepEqual(ids(A.addWidget(list, 'hologram')), ids(list));
   let full = list; for (let i = 0; i < 60; i++) full = A.addWidget(full, 'clock');
   assert.equal(full.length, 40);
@@ -205,7 +205,7 @@ test('navigation groups and reserved slots are in place for new pages', () => {
   assert.deepEqual([...nav.matchAll(/class="ng(?: solo)?" data-group="(\w+)"/g)].map(m => m[1]), ['dashboard', 'apps', 'data', 'network', 'devices', 'system']);
   for (const slot of ['Databases', 'Documents', 'Dynamic DNS', 'Firewall', 'Desktop']) assert.ok(nav.includes(slot), 'slot ' + slot);
   assert.match(script, /How to add a page/); assert.match(html, /id="ovGrid"/);
-  for (const id of ['ovHealth', 'ovStats', 'ovReach', 'ovSvcHead', 'ovServices', 'ovSub']) assert.ok(html.includes(`id="${id}"`), id);
+  for (const id of ['ovHealth', 'ovStats', 'ovReach', 'ovSub']) assert.ok(html.includes(`id="${id}"`), id);
   assert.match(html, /id="customize"/); assert.match(html, /id="saver"/); assert.match(html, /id="inspector"/);
 });
 

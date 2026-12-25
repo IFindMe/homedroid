@@ -8,8 +8,8 @@ Where each page lives, how navigation works, and what guards it. Read
 Single file, no build step. CSS + HTML + JS in one asset.
 
 - **Shell**: `.shell` grid — sticky sidebar (`.side`, `.nav`) on desktop,
-  modal drawer on ≤860 px (`.top` bar + `.nav-open`). 27 page sections
-  (`<section data-view="...">`, first is `overview`, default visible).
+  modal drawer on ≤860 px (`.top` bar + `.nav-open`). 16 page sections
+  (`<section data-view="...">`, first is `dashboard`, default visible).
 - **Routing**: `route()` toggles `.hidden` on `[data-view]` and sets
   `document.title`; per-page loaders live in `// ---- ...` sections
   (Overview, Modules, Tailscale, Files, Terminal, …).
@@ -17,9 +17,13 @@ Single file, no build step. CSS + HTML + JS in one asset.
   `--r`, `--fs`), 15 skins via `[data-skin]` (homedroid-light/dark, oled,
   midnight, …). Layout/theme/font/density prefs are `data-*` attributes on
   `<html>`, persisted via `GET/PUT /api/ui/prefs` (`hd.prefs` cache).
-- **Modules page**: static skeleton (`#modCore`, `#modApps`, `#modSearch`,
-  `#jobBox`) filled by `drawModuleList()` from `GET /api/modules`
-  (`{core, apps, job}`); `modCard()` renders one card for both kinds.
+- **Service Manager** (`data-view="services"`, replaces Modules): static skeleton
+  (`#modCore`, `#modApps`, `#modStandalone`, `#modSearch`, `#jobBox`) filled by
+  `drawModuleList()` from `GET /api/modules` (`{core, apps, job}`) plus
+  `GET /api/services`. `modCard()` renders one expandable card per module with
+  per-daemon runtime rows (Start/Stop/Restart/Logs); daemons owned by no module
+  (the terminal) render under System services. Stop is a temporary hold
+  (`Supervisor.stopDaemon`); enable/disable stays persistent in `Config`.
 - **Overview**: widget grid `#ovGrid` drawn from the saved dashboard
   (Widgets section); built-in widgets keep their ids.
 - **Settings**: one form (`#settingsForm`: autostart, memory logs, SSH port,
@@ -39,7 +43,7 @@ Single file, no build step. CSS + HTML + JS in one asset.
 | Overview | `MainActivity.kt` | Hero card (server on/off, dashboard URL), vitals grid, services list, standby clock (`BurnIn`). |
 | Apps | `AppsActivity.kt` | Catalog apps only (`apps.json`); search, install/update states, Manage sheet, Minecraft settings. |
 | Settings | `SettingsActivity.kt` | Grouped rows/sheets: language, SSH, DNS, tunnels, passwords, root, repeater. |
-| Control panel | `DashboardActivity.kt` | Slim app bar + `WebView` into the local dashboard (no JS bridge); `pages` allowlist gates deep links (`dashboard`, `modules`, `files`, `cluster`, `terminal`, `settings`, `backups`, `root`, `port-forwarding`). |
+| Dashboard (WebView host) | `DashboardActivity.kt` | Slim app bar + `WebView` into the local dashboard (no JS bridge); `pages` allowlist gates deep links (`dashboard`, `services`, `files`, `cluster`, `terminal`, `settings`, `backups`, `root`, `port-forwarding`). The former “control panel” label is gone; the phone home tile is Service Manager. |
 | Shared chrome | `MobileUi.kt`, `Views.kt`, `MobileActivity` | `page()` top bar + bottom nav, sheets, snackbar, `setTextIfChanged` idle refresh. |
 
 Design system: `UiTokens.kt` (`TypeStyle`, `Shape` 8/12/16/28/full, `Space`

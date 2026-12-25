@@ -16,7 +16,7 @@ import java.util.concurrent.Executors
 /** Uses the existing local dashboard and its expiring HttpOnly session, without a JS bridge. */
 class DashboardActivity : MobileActivity() {
     companion object {
-        private val pages = setOf("dashboard", "modules", "files", "cluster", "terminal", "settings", "backups", "root", "port-forwarding")
+        private val pages = setOf("dashboard", "services", "files", "cluster", "terminal", "settings", "backups", "root", "port-forwarding")
         fun open(activity: Activity, page: String) {
             activity.startActivity(Intent(activity, DashboardActivity::class.java).putExtra("page", page))
         }
@@ -54,7 +54,7 @@ class DashboardActivity : MobileActivity() {
         // A slim app bar: back to the native screens, the title and "open in browser".
         val bar = design.row().apply { minimumHeight = design.dp(56); setPadding(design.dp(4), 0, design.dp(4), 0) }
         bar.addView(design.iconButton(Icon.ChevronRight, "Back to Homedroid") { finish() }.apply { rotation = design.backRotation })
-        bar.addView(design.text("Control panel", TypeStyle.TitleLarge), design.lp(0, -2, 1f, start = Space.XS))
+        bar.addView(design.text("Dashboard", TypeStyle.TitleLarge), design.lp(0, -2, 1f, start = Space.XS))
         bar.addView(design.iconButton(Icon.OpenExternal, "Open in browser") { openInBrowser() })
         root.addView(bar)
         message = design.text("Connecting to your phone…", TypeStyle.BodyLarge, design.muted).apply {
@@ -89,7 +89,7 @@ class DashboardActivity : MobileActivity() {
                     return true
                 }
                 override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
-                    if (request.isForMainFrame) showError("The control panel is unavailable. Start the server or retry the connection.")
+                    if (request.isForMainFrame) showError("The dashboard is unavailable. Start the server or retry the connection.")
                 }
             }
             webChromeClient = object : WebChromeClient() {
@@ -127,7 +127,7 @@ class DashboardActivity : MobileActivity() {
         }
         val engineVersion = WebView.getCurrentWebViewPackage()?.versionName?.substringBefore('.')?.toIntOrNull()
         if (engineVersion != null && engineVersion < 86) {
-            showError("Update Android System WebView to use the control panel inside Homedroid. You can also use a current browser. Use Back to Homedroid for native settings and app controls.")
+            showError("Update Android System WebView to use the dashboard inside Homedroid. You can also use a current browser. Use Back to Homedroid for native settings and app controls.")
             browser.visibility = View.VISIBLE
             retry.text = "Update System WebView"
             retry.setOnClickListener {
@@ -135,7 +135,7 @@ class DashboardActivity : MobileActivity() {
                     .onFailure { Toast.makeText(this, "Update your WebView provider through your phone's app store", Toast.LENGTH_LONG).show() }
             }
         } else if (ServerService.active) connect()
-        else showError("Start your server to use the control panel on this phone.")
+        else showError("Start your server to use the dashboard on this phone.")
     }
 
     private fun connect() {

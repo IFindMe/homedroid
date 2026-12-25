@@ -255,10 +255,21 @@ function serviceList(p) {
 }
 function daemon(p, name) {
   const s = p.svc[name];
+  if (s && s.held) return {name, state: 'stopped', held: true, restarts: s.restarts};
   if (s && s.stoppingUntil > now()) return {name, state: 'stopping', restarts: s.restarts};
   if (!serviceList(p).includes(name)) return null;
   const d = p.svc[name] ||= {state: 'running', restarts: 0};
   return {name, state: d.startingUntil > now() ? 'starting' : d.state, restarts: d.restarts};
+}
+/** Temporary hold (Supervisor.stopDaemon): kept in the list as stopped until released. */
+function hold(p, name) {
+  const s = p.svc[name] ||= {state: 'running', restarts: 0};
+  s.held = true; s.stoppingUntil = 0; s.startingUntil = 0;
+}
+function release(p, name) {
+  const s = p.svc[name] ||= {state: 'running', restarts: 0};
+  s.held = false;
+  bump(p, name);
 }
 const services = p => {
   const active = serviceList(p);
@@ -819,7 +830,7 @@ module.exports = {
   MACRO_ASSET_IDS, macroAssets, macroLooks,
   LOGIN_NOTICES, loginNotice, ASSETS, VERSION, CORE, now, rand, pick, hex, clamp,
   createPhone, createCluster, startJob, installLines, jobProgress, MOCK_DOWNLOAD_BYTES, bump, halt, isStopping, walk, treeSize,
-  status, ALPINE_REFUSED, alpineMigration, services, serviceList, daemon, modules, job, diagnostics, settings, logs, tailscaleJson,
+  status, ALPINE_REFUSED, alpineMigration, services, serviceList, daemon, hold, release, modules, job, diagnostics, settings, logs, tailscaleJson,
   minecraftServer, minecraftState, minecraftLoad, minecraftVersions, MINECRAFT_PRESETS, PAPER_VERSIONS, paperJavaForVersion,
   tailscaleServeRoutes, tailscaleRouteConflicts, saveAppRoutes, FUNNEL_PORTS,
   rootJson, ROOT_MOCK, ROOT_FEATURE_IDS, maskUrl, updateJson,
