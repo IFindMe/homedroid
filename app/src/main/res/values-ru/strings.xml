@@ -43,7 +43,7 @@
     <string name="common_copied">Скопировано: %1$s</string>
 
     <!-- Bottom navigation. -->
-    <string name="nav_overview">Обзор</string>
+    <string name="nav_overview">Панель</string>
     <string name="nav_apps">Приложения</string>
     <string name="nav_settings">Настройки</string>
 
@@ -73,6 +73,8 @@
     <string name="home_service_logs">Журналы служб</string>
     <string name="home_service_logs_body">Недавняя активность всех служб</string>
     <string name="home_quick_actions">Быстрые действия</string>
+    <string name="home_modules_connections">Modules &amp; connections</string>
+    <string name="home_modules_connections_body">Tailscale, терминал, Wi-Fi репитер и все модули.</string>
     <string name="home_control_panel">Панель управления</string>
     <string name="home_control_panel_body">Все настройки и модули</string>
     <string name="home_files">Файлы</string>

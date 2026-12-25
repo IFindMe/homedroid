@@ -116,16 +116,13 @@ class MainActivity : MobileActivity() {
             getString(R.string.home_no_services_body))
         servicesEmpty.layoutParams = design.lp()
         page.addView(servicesEmpty)
-        val logs = design.group(page)
-        logs.item(design.listRow(Icon.Logs, getString(R.string.home_service_logs), getString(R.string.home_service_logs_body)) { showLogs() }.view)
-        (logs.layoutParams as LinearLayout.LayoutParams).topMargin = design.dp(Space.SM)
-
         page.addView(design.header(getString(R.string.home_quick_actions)))
         design.grid(page, listOf(
-            design.actionTile(Icon.Tune, getString(R.string.home_control_panel), getString(R.string.home_control_panel_body)) { DashboardActivity.open(this, "overview") },
+            design.actionTile(Icon.Tune, getString(R.string.home_control_panel), getString(R.string.home_control_panel_body)) { DashboardActivity.open(this, "dashboard") },
             design.actionTile(Icon.Folder, getString(R.string.home_files), getString(R.string.home_files_body), tone = Tone.Primary) { DashboardActivity.open(this, "files") },
             design.actionTile(Icon.Layers, getString(R.string.home_deploys), getString(R.string.home_deploys_body)) { DashboardActivity.open(this, "deploys") },
             design.actionTile(Icon.Nodes, getString(R.string.home_phones), getString(R.string.home_phones_body)) { DashboardActivity.open(this, "cluster") },
+            design.actionTile(Icon.Tune, getString(R.string.home_modules_connections), getString(R.string.home_modules_connections_body)) { DashboardActivity.open(this, "modules") },
         ))
         page.addView(design.header(getString(R.string.home_tools), getString(R.string.home_tools_body)))
         design.grid(page, listOf(
@@ -177,7 +174,7 @@ class MainActivity : MobileActivity() {
             background = design.ripple(null, design.shape(Color.WHITE, Shape.MD))
             isClickable = true; isFocusable = true
             design.role(this, "android.widget.Button")
-            setOnClickListener { DashboardActivity.open(this@MainActivity, "overview") }
+            setOnClickListener { DashboardActivity.open(this@MainActivity, "dashboard") }
         }
         val words = design.column()
         connectLabel = design.text(getString(R.string.home_open_dashboard), TypeStyle.BodySmall, p.onSurfaceVariant)
@@ -242,15 +239,6 @@ class MainActivity : MobileActivity() {
         s.body.addView(row, design.lp(top = Space.LG))
         s.done()
         s.show()
-    }
-
-    private fun showLogs() {
-        val daemons = ServerService.supervisor?.daemons.orEmpty()
-        if (daemons.isEmpty()) { logSheet(getString(R.string.home_service_logs), null); return }
-        val options = listOf(getString(R.string.home_logs_all) to null as String?) + daemons.map { serviceName(it.spec.name) to null }
-        design.choose(getString(R.string.home_service_logs), options, -1, getString(R.string.home_logs_choose)) { index ->
-            logSheet(options[index].first, if (index == 0) null else daemons[index - 1].spec.name)
-        }
     }
 
     /** The recent output of [service], or of all services when null. */
@@ -458,6 +446,7 @@ class MainActivity : MobileActivity() {
                 val row = design.listRow(iconFor(d.spec.name), serviceName(d.spec.name), null, Trailing.None) { serviceSheet(d.spec.name) }
                 val pill = design.pill()
                 row.end.addView(pill.view, design.lp(-2, -2, start = Space.SM))
+                row.end.addView(design.iconButton(Icon.Info, getString(R.string.home_service_logs)) { logSheet(serviceName(d.spec.name), d.spec.name) }, design.lp(-2, -2, start = Space.SM))
                 services.item(row.view)
                 serviceRows[d.spec.name] = row to pill
             }

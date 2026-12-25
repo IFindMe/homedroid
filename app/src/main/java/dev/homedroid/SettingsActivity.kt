@@ -73,7 +73,6 @@ class SettingsActivity : MobileActivity() {
             head.addView(design.iconBadge(Icon.Contrast, sizeDp = 32), design.lp(design.dp(32), design.dp(32), end = Space.MD))
             val words = design.column()
             words.addView(design.text(getString(R.string.settings_theme), TypeStyle.BodyLarge))
-            words.addView(design.text(getString(R.string.settings_theme_body), TypeStyle.BodyMedium, p.onSurfaceVariant))
             head.addView(words, design.lp(0, -2, 1f))
             addView(head)
             val values = listOf("system", "light", "dark", "oled")
@@ -82,64 +81,62 @@ class SettingsActivity : MobileActivity() {
                 cfg.appearance = values[i]; ui.postDelayed({ recreate() }, 180)
             }.view, design.lp(top = Space.SM))
         })
-        if (Palette.dynamicAvailable()) look.item(design.switchRow(Icon.Swatch, getString(R.string.settings_wallpaper), getString(R.string.settings_wallpaper_body), cfg.dynamicColor) {
+        if (Palette.dynamicAvailable()) look.item(design.switchRow(Icon.Swatch, getString(R.string.settings_wallpaper), null, cfg.dynamicColor) {
             cfg.dynamicColor = it; ui.postDelayed({ recreate() }, 250)
         }.view)
-        keepOn = design.switchRow(Icon.Phone, getString(R.string.settings_keep_on), getString(R.string.settings_keep_on_body),
+        keepOn = design.switchRow(Icon.Phone, getString(R.string.settings_keep_on), null,
             cfg.keepScreenOn) { cfg.keepScreenOn = it }
         look.item(keepOn.view)
         burnIn = design.switchRow(Icon.Shield, getString(R.string.settings_burn_in), "", cfg.burnInProtection) { cfg.burnInProtection = it; bind() }
         look.item(burnIn.view)
-        standbyAfter = design.listRow(Icon.Clock, getString(R.string.settings_standby), getString(R.string.settings_standby_body)) {
+        standbyAfter = design.listRow(Icon.Clock, getString(R.string.settings_standby), null) {
             design.choose(getString(R.string.settings_standby), BurnIn.MINUTES.map { getString(R.string.settings_minutes_short, it) to null },
                 BurnIn.MINUTES.indexOf(cfg.standbyMinutes)) { i -> cfg.standbyMinutes = BurnIn.MINUTES[i]; bind() }
         }
         look.item(standbyAfter.view)
-        page.addView(design.text(getString(R.string.settings_dock_note),
-            TypeStyle.BodySmall, p.onSurfaceVariant), design.lp(top = Space.SM, start = Space.LG, end = Space.LG))
 
         // Server
         val server = design.group(page, getString(R.string.settings_server))
-        autostart = design.switchRow(Icon.Power, getString(R.string.settings_start_on_boot), getString(R.string.settings_start_on_boot_body), cfg.autostart) { cfg.autostart = it }
+        autostart = design.switchRow(Icon.Power, getString(R.string.settings_start_on_boot), null, cfg.autostart) { cfg.autostart = it }
         server.item(autostart.view)
-        memoryLogs = design.switchRow(Icon.Logs, getString(R.string.settings_memory_logs), getString(R.string.settings_memory_logs_body), cfg.memoryOnlyLogs) {
+        memoryLogs = design.switchRow(Icon.Logs, getString(R.string.settings_memory_logs), null, cfg.memoryOnlyLogs) {
             ServerService.applyLogStorage(this, it)
         }
         server.item(memoryLogs.view)
 
         // Services & connections
-        val services = design.group(page, getString(R.string.settings_services), getString(R.string.settings_services_body))
-        tailscale = design.switchRow(Icon.Nodes, getString(R.string.service_tailscale), getString(R.string.settings_tailscale_body), cfg.tailscaleEnabled) { cfg.tailscaleEnabled = it; applyServices() }
+        val services = design.group(page, getString(R.string.settings_services))
+        tailscale = design.switchRow(Icon.Nodes, getString(R.string.service_tailscale), null, cfg.tailscaleEnabled) { cfg.tailscaleEnabled = it; applyServices() }
         services.item(tailscale.view)
-        services.item(design.listRow(Icon.Key, getString(R.string.settings_tailscale_setup), getString(R.string.settings_tailscale_setup_body)) { editTailscale() }.view)
+        services.item(design.listRow(Icon.Key, getString(R.string.settings_tailscale_setup), null) { editTailscale() }.view)
         repeater = design.switchRow(Icon.Wifi, getString(R.string.settings_repeater), "", cfg.repeaterEnabled) { setRepeater(it) }
         services.item(repeater.view)
-        repeaterInfo = design.listRow(Icon.Key, getString(R.string.settings_repeater_network), getString(R.string.settings_repeater_network_body)) { repeaterSheet() }
+        repeaterInfo = design.listRow(Icon.Key, getString(R.string.settings_repeater_network), null) { repeaterSheet() }
         services.item(repeaterInfo.view)
-        dns = design.listRow(Icon.Server, getString(R.string.settings_dns), getString(R.string.settings_dns_body)) { editDns() }
+        dns = design.listRow(Icon.Server, getString(R.string.settings_dns), null) { editDns() }
         services.item(dns.view)
-        services.item(design.listRow(Icon.Tune, getString(R.string.settings_all_modules), getString(R.string.settings_all_modules_body), Trailing.External) {
+        services.item(design.listRow(Icon.Tune, getString(R.string.settings_all_modules), null, Trailing.External) {
             DashboardActivity.open(this, "modules")
         }.view)
-        services.item(design.listRow(Icon.Download, getString(R.string.settings_backups), getString(R.string.settings_backups_body), Trailing.External) {
+        services.item(design.listRow(Icon.Download, getString(R.string.settings_backups), null, Trailing.External) {
             DashboardActivity.open(this, "backups")
         }.view)
-        services.item(design.listRow(Icon.Nodes, getString(R.string.settings_port_forwarding), getString(R.string.settings_port_forwarding_body), Trailing.External) {
+        services.item(design.listRow(Icon.Nodes, getString(R.string.settings_port_forwarding), null, Trailing.External) {
             DashboardActivity.open(this, "port-forwarding")
         }.view)
 
         // App lock
-        val security = design.group(page, getString(R.string.settings_app_lock), getString(R.string.settings_app_lock_body))
-        lock = design.switchRow(Icon.Lock, getString(R.string.settings_pin_lock), getString(R.string.settings_pin_lock_body), AppLock.enabled(this)) { on -> if (on) setPin(change = false) else removePin() }
+        val security = design.group(page, getString(R.string.settings_app_lock))
+        lock = design.switchRow(Icon.Lock, getString(R.string.settings_pin_lock), null, AppLock.enabled(this)) { on -> if (on) setPin(change = false) else removePin() }
         security.item(lock.view)
         changePin = design.listRow(Icon.Key, getString(R.string.settings_change_pin), null) { setPin(change = true) }
         security.item(changePin.view)
         if (AppLock.biometricAvailable(this)) {
-            biometric = design.switchRow(Icon.Fingerprint, getString(R.string.settings_biometric), getString(R.string.settings_biometric_body), AppLock.biometricEnabled(this)) {
+            biometric = design.switchRow(Icon.Fingerprint, getString(R.string.settings_biometric), null, AppLock.biometricEnabled(this)) {
                 AppLock.setBiometricEnabled(this, it)
             }.also { security.item(it.view) }
         }
-        lockAfter = design.listRow(Icon.Clock, getString(R.string.settings_lock_after), getString(R.string.settings_lock_after_body)) {
+        lockAfter = design.listRow(Icon.Clock, getString(R.string.settings_lock_after), null) {
             val current = lockTimes.indexOf(AppLock.timeoutSeconds(this))
             design.choose(getString(R.string.settings_lock_after), lockTimes.map { lockLabel(it) to null }, current) { i ->
                 AppLock.setTimeoutSeconds(this, lockTimes[i]); bind()
@@ -149,10 +146,10 @@ class SettingsActivity : MobileActivity() {
 
         // Access & security
         val access = design.group(page, getString(R.string.settings_access))
-        access.item(design.listRow(Icon.Key, getString(R.string.settings_dashboard_password), getString(R.string.settings_dashboard_password_body)) { editPassword() }.view)
-        access.item(design.listRow(Icon.Eye, getString(R.string.settings_viewer_password), getString(R.string.settings_viewer_password_body)) { editViewerPassword() }.view)
-        access.item(design.listRow(Icon.Trash, getString(R.string.settings_viewer_password_remove), getString(R.string.settings_viewer_password_remove_body)) { removeViewerPassword() }.view)
-        access.item(design.listRow(Icon.Terminal, getString(R.string.settings_terminal), getString(R.string.settings_terminal_body), Trailing.External) {
+        access.item(design.listRow(Icon.Key, getString(R.string.settings_dashboard_password), null) { editPassword() }.view)
+        access.item(design.listRow(Icon.Eye, getString(R.string.settings_viewer_password), null) { editViewerPassword() }.view)
+        access.item(design.listRow(Icon.Trash, getString(R.string.settings_viewer_password_remove), null) { removeViewerPassword() }.view)
+        access.item(design.listRow(Icon.Terminal, getString(R.string.settings_terminal), null, Trailing.External) {
             DashboardActivity.open(this, "terminal")
         }.view)
 
@@ -168,13 +165,13 @@ class SettingsActivity : MobileActivity() {
         backgroundPill = design.pill()
         background.end.addView(backgroundPill.view, 0, design.lp(-2, -2, start = Space.SM))
         phone.item(background.view)
-        phone.item(design.listRow(Icon.Bell, getString(R.string.settings_permissions), getString(R.string.settings_permissions_body), Trailing.External) {
+        phone.item(design.listRow(Icon.Bell, getString(R.string.settings_permissions), null, Trailing.External) {
             systemSettings(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
         }.view)
-        phone.item(design.listRow(Icon.Folder, getString(R.string.settings_storage), getString(R.string.settings_storage_body), Trailing.External) {
+        phone.item(design.listRow(Icon.Folder, getString(R.string.settings_storage), null, Trailing.External) {
             if (Storage.hasAccess(this)) Storage.requestAccess(this) else design.disclose(DisclosureCore.Kind.STORAGE) { Storage.requestAccess(this) }
         }.view)
-        if (Build.VERSION.SDK_INT >= 31) phone.item(design.listRow(Icon.Info, getString(R.string.settings_phantom), getString(R.string.settings_phantom_body)) {
+        if (Build.VERSION.SDK_INT >= 31) phone.item(design.listRow(Icon.Info, getString(R.string.settings_phantom), null) {
             val s = design.sheet(getString(R.string.settings_phantom), getString(R.string.settings_phantom_sheet_body))
             s.body.addView(design.text(getString(R.string.phantom_tip), TypeStyle.BodyMedium, p.onSurfaceVariant).apply {
                 setTextIsSelectable(true); background = design.shape(p.surfaceHighest, Shape.MD)
@@ -184,26 +181,26 @@ class SettingsActivity : MobileActivity() {
         }.view)
 
         // Root (opt-in; su is never run until this is on)
-        val rootGroup = design.group(page, getString(R.string.settings_root), getString(R.string.settings_root_body))
+        val rootGroup = design.group(page, getString(R.string.settings_root))
         root = design.switchRow(Icon.Shield, getString(R.string.settings_root_switch), "", cfg.rootEnabled) { setRoot(it) }
         rootGroup.item(root.view)
-        rootManage = design.listRow(Icon.Tune, getString(R.string.settings_root_manage), getString(R.string.settings_root_manage_body), Trailing.External) {
+        rootManage = design.listRow(Icon.Tune, getString(R.string.settings_root_manage), null, Trailing.External) {
             DashboardActivity.open(this, "root")
         }
         rootGroup.item(rootManage.view)
 
         // About
         val about = design.group(page, getString(R.string.settings_about))
-        about.item(design.listRow(Icon.Download, getString(R.string.settings_updates), getString(R.string.settings_updates_body), Trailing.External) { DashboardActivity.open(this, "settings") }.view)
+        about.item(design.listRow(Icon.Download, getString(R.string.settings_updates), null, Trailing.External) { DashboardActivity.open(this, "settings") }.view)
         // Automatic updates are opt-in and off by default; the app ones exist from Android 12.
-        appSilent = design.switchRow(Icon.Download, getString(R.string.settings_app_silent), getString(R.string.settings_app_silent_body), cfg.appSilentInstall) {
+        appSilent = design.switchRow(Icon.Download, getString(R.string.settings_app_silent), null, cfg.appSilentInstall) {
             cfg.appSilentInstall = it
             if (!it) cfg.appAutoUpdate = false
             bind()
         }
-        appAuto = design.switchRow(Icon.Refresh, getString(R.string.settings_app_auto), getString(R.string.settings_app_auto_body), cfg.appAutoUpdate) { cfg.appAutoUpdate = it }
+        appAuto = design.switchRow(Icon.Refresh, getString(R.string.settings_app_auto), null, cfg.appAutoUpdate) { cfg.appAutoUpdate = it }
         if (UpdaterCore.silentSupported(Build.VERSION.SDK_INT)) { about.item(appSilent.view); about.item(appAuto.view) }
-        modulesAuto = design.switchRow(Icon.Refresh, getString(R.string.settings_modules_auto), getString(R.string.settings_modules_auto_body), cfg.modulesAutoUpdate.enabled) {
+        modulesAuto = design.switchRow(Icon.Refresh, getString(R.string.settings_modules_auto), null, cfg.modulesAutoUpdate.enabled) {
             cfg.modulesAutoUpdate = cfg.modulesAutoUpdate.let { s -> AutoUpdateCore.Schedule(it, s.startMinute, s.hours, s.days) }
             bind()
         }
@@ -227,8 +224,6 @@ class SettingsActivity : MobileActivity() {
     private fun bind() {
         keepOn.set(cfg.keepScreenOn, animate = false)
         burnIn.set(cfg.burnInProtection, animate = false)
-        burnIn.row.setSupporting(if (cfg.burnInProtection) getString(R.string.settings_burn_in_on_body)
-            else getString(R.string.settings_burn_in_off_body))
         standbyAfter.setVisible(cfg.burnInProtection)
         standbyAfter.setValue(getString(R.string.settings_minutes_short, cfg.standbyMinutes))
         autostart.set(cfg.autostart, animate = false)
@@ -245,7 +240,6 @@ class SettingsActivity : MobileActivity() {
         tailscale.set(cfg.tailscaleEnabled, animate = false)
         val rep = WifiRepeater.get(this).json()
         repeater.set(cfg.repeaterEnabled, animate = false)
-        repeater.row.setSupporting(repeaterStatus(rep))
         repeaterInfo.setVisible(cfg.repeaterEnabled)
         dns.setValue(cfg.appsDns.ifEmpty { getString(R.string.settings_automatic) })
 
@@ -257,11 +251,9 @@ class SettingsActivity : MobileActivity() {
         biometric?.let { it.row.setVisible(locked); it.set(AppLock.biometricEnabled(this), animate = false) }
 
         root.set(cfg.rootEnabled, animate = false)
-        root.row.setSupporting(rootStatus(Root.get(this).state()))
         rootManage.setVisible(cfg.rootEnabled)
 
         val allowed = getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)
-        background.setSupporting(if (allowed) getString(R.string.settings_battery_ok) else getString(R.string.settings_battery_action))
         backgroundPill.set(if (allowed) getString(R.string.settings_allowed) else getString(R.string.settings_action_needed), if (allowed) Tone.Success else Tone.Warning)
     }
 

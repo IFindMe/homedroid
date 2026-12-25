@@ -67,8 +67,8 @@ a:hover { text-decoration: underline; }
 svg.i { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .hidden { display: none !important; }
 /* A viewer login is read-only: the phone refuses every other request; this only hides what it would refuse. */
-html[data-role="viewer"] .nav a[data-tab]:not([data-tab="overview"]):not([data-tab="modules"]):not([data-tab="deploys"]),
-html[data-role="viewer"] .ng:not(:has(a[data-tab="overview"], a[data-tab="modules"], a[data-tab="deploys"])),
+html[data-role="viewer"] .nav a[data-tab]:not([data-tab="dashboard"]):not([data-tab="modules"]):not([data-tab="deploys"]),
+html[data-role="viewer"] .ng:not(:has(a[data-tab="dashboard"], a[data-tab="modules"], a[data-tab="deploys"])),
 html[data-role="viewer"] [data-nodewrap], html[data-role="viewer"] #commandOpen { display: none !important; }
 .muted { color: var(--muted); }
 .mono { font-family: var(--font-mono); font-size: calc(12.5px * var(--fs)); }
@@ -1266,8 +1266,8 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
     <nav class="nav" aria-label="Sections">
       <!-- How to add a page, step 2: put one <a data-tab> inside the .ng-items of the right group (or add a new .ng group).
            Groups and links can be hidden, reordered and pinned by the user, so keep data-group / data-tab stable. -->
-      <div class="ng solo" data-group="overview"><div class="ng-items">
-        <a title="Overview" href="#overview" data-tab="overview"><svg class="i"><use href="#i-overview"/></svg><span class="nav-label">Overview</span></a>
+      <div class="ng solo" data-group="dashboard"><div class="ng-items">
+        <a title="Dashboard" href="#dashboard" data-tab="dashboard"><svg class="i"><use href="#i-overview"/></svg><span class="nav-label">Dashboard</span></a>
       </div></div>
       <div class="ng" data-group="apps"><div class="nav-group" id="ng-apps">Apps &amp; Services</div><div class="ng-items" role="group" aria-labelledby="ng-apps">
         <a title="Modules" href="#modules" data-tab="modules"><svg class="i"><use href="#i-modules"/></svg><span class="nav-label">Modules</span><span class="count hidden" data-jobdot title="A job is running"></span></a>
@@ -1354,8 +1354,8 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
         <button class="btn ghost sm danger hidden" data-act="leaveCluster" id="clLeave">Leave the cluster</button></div>
     </section>
 
-    <section data-view="overview">
-      <div class="page-head"><div><h1>Overview</h1><div class="sub" id="ovSub">&nbsp;</div></div><div class="ov-tools" id="ovTools"></div></div>
+    <section data-view="dashboard">
+      <div class="page-head"><div><h1>Dashboard</h1><div class="sub" id="ovSub">&nbsp;</div></div><div class="ov-tools" id="ovTools"></div></div>
       <div class="dash-tabs" id="dashTabs" role="tablist" aria-label="Dashboards" hidden></div>
       <!-- Widgets are drawn here from the saved dashboard (see Widgets). The four built-in widgets keep their ids. -->
       <div class="wgrid" id="ovGrid"></div>
@@ -1379,23 +1379,20 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
       <div class="page-head"><div><h1>Settings</h1><div class="sub">Connection preferences, startup and dashboard access.</div></div></div>
       <form class="card pad ipcam-stack" id="settingsForm">
         <label class="check"><input id="settingsAutostart" type="checkbox" style="width:auto"> Start server when the phone boots</label>
-        <label class="check"><input id="settingsMemoryLogs" type="checkbox" style="width:auto" aria-describedby="memoryLogsHelp"> <span id="memoryLogsLabel">Keep logs in memory only</span></label>
-        <div class="hint" id="memoryLogsHelp">Spares the phone's storage. Service, install and terminal logs are lost when the server restarts.</div>
+        <label class="check"><input id="settingsMemoryLogs" type="checkbox" style="width:auto"> <span id="memoryLogsLabel">Keep logs in memory only</span></label>
         <h2>Connections</h2>
         <div class="ai-row">
-          <label class="field">App DNS servers<input id="settingsAppsDns" placeholder="Automatic" spellcheck="false" autocomplete="off" aria-describedby="appsDnsHelp"><span class="hint" id="appsDnsHelp">If app installs fail with DNS errors, try 1.1.1.1, 9.9.9.9. Up to three IP addresses, separated by commas. Leave empty for automatic DNS.</span></label>
+          <label class="field">App DNS servers<input id="settingsAppsDns" placeholder="Automatic" spellcheck="false" autocomplete="off"></label>
         </div>
         <h2>Dashboard password</h2>
         <label class="field">Current password<input id="currentPassword" type="password" autocomplete="current-password"></label>
         <label class="field">New password<input id="newPassword" type="password" minlength="12" maxlength="128" autocomplete="new-password" placeholder="Leave blank to keep current password"></label>
         <label class="field">Confirm new password<input id="confirmPassword" type="password" maxlength="128" autocomplete="new-password"></label>
-        <div class="hint">Use 12–128 characters. The current password remains visible in the phone app. Changing it signs out other browser sessions.</div>
         <div class="row ipcam-actions"><button class="btn primary" id="saveSettings" type="submit">Save settings</button></div>
         <div id="settingsMessage" role="status"></div>
       </form>
       <h2 data-viewer-t="title">Viewer password</h2>
       <div class="card pad ipcam-stack" id="viewerBox">
-        <div class="hint" data-viewer-t="hint">An optional second password for read-only access. Anyone who logs in with it can look at the dashboard but cannot change anything or see passwords and keys. Use 12–128 characters that differ from the dashboard password. Setting or removing it signs viewers out.</div>
         <div id="viewerStatus" class="hint" role="status"></div>
         <label class="field"><span data-viewer-t="current">Current dashboard password</span><input id="viewerCurrent" type="password" autocomplete="current-password"></label>
         <label class="field"><span data-viewer-t="new">New viewer password</span><input id="viewerNew" type="password" minlength="12" maxlength="128" autocomplete="new-password"></label>
@@ -1404,7 +1401,7 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
       </div>
       <h2>Appearance</h2>
       <div class="card pad ipcam-stack" id="appearanceBox">
-        <div class="row"><div class="grow"><div style="font-weight:600" data-appear-summary>Theme, layout and fonts</div><div class="hint">Layouts, 15 themes, fonts, widgets and OLED burn-in care. Saved on this phone, so every browser gets the same look.</div></div>
+        <div class="row"><div class="grow"><div style="font-weight:600" data-appear-summary>Theme, layout and fonts</div></div>
           <button class="btn primary" type="button" data-act="customize">Customize…</button></div>
         <div class="row"><span class="hint">Colour mode</span><div class="seg" role="group" aria-label="Colour mode"><button type="button" data-act="themeMode" data-mode="system">System</button><button type="button" data-act="themeMode" data-mode="light">Light</button><button type="button" data-act="themeMode" data-mode="dark">Dark</button></div></div>
       </div>
@@ -1412,7 +1409,6 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
       <div class="card pad ipcam-stack" id="updateBox"><div class="skeleton" style="width:40%"></div></div>
       <h2 id="diagTitle">Diagnostics</h2>
       <div class="card pad ipcam-stack" id="diagBox">
-        <div class="hint" id="diagHint">A report with logs for bug reports. Passwords, keys, tokens, public IP addresses, emails and device IDs are removed; check it before sharing.</div>
         <div class="row ipcam-actions">
           <button class="btn primary" type="button" id="diagCopyBtn" data-act="diagCopy">Copy report</button>
           <button class="btn" type="button" id="diagDownloadBtn" data-act="diagDownload">Download</button></div>
@@ -3378,10 +3374,10 @@ function leaveSoloIfHidden() {
   soloTab = null;
   delete document.documentElement.dataset.solo;
 }
-const POLL = {overview: 5000, modules: 5000, deploys: 6000, files: 0, terminal: 10000, settings: 0, cluster: 4000};
+const POLL = {dashboard: 5000, modules: 5000, deploys: 6000, files: 0, terminal: 10000, settings: 0, cluster: 4000};
 const pageLoaders = {};
 function registerPage(id, loader, interval = 0) { pageLoaders[id] = loader; POLL[id] = interval; }
-let tab = 'overview', authed = false, pollTimer = 0, seq = 0, busyJob = false, routed = false;
+let tab = 'dashboard', authed = false, pollTimer = 0, seq = 0, busyJob = false, routed = false;
 function route() {
   setSidebar(false);
   // The first route runs before the module switches are known, so only later ones may drop the pinned menu.
@@ -3389,8 +3385,8 @@ function route() {
   routed = true;
   const [hash, ...rest] = location.hash.slice(1).split('/').map(s => { try { return decodeURIComponent(s); } catch (e) { return s; } });
   const t = soloTab || hash;
-  tab = t in POLL ? t : 'overview';
-  if (document.documentElement.dataset.role === 'viewer' && !['overview', 'modules', 'deploys'].includes(tab)) tab = 'overview';
+  tab = t in POLL ? t : 'dashboard';
+  if (document.documentElement.dataset.role === 'viewer' && !['dashboard', 'modules', 'deploys'].includes(tab)) tab = 'dashboard';
   if (tab === 'settings') { settingsLoaded = false; settingsDirty.clear(); $('#settingsMessage').textContent = ''; }
   $$('[data-tab]').forEach(a => a.dataset.tab === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   $('.nav a[aria-current="page"]')?.scrollIntoView({block: 'nearest'});
@@ -3426,7 +3422,7 @@ async function refresh() {
       if (my !== seq || !authed) return;
       if (pageLoaders[tab]) await pageLoaders[tab]();
       else if (tab === 'settings') await renderSettings();
-      else if (tab === 'overview') await renderOverview();
+      else if (tab === 'dashboard') await renderOverview();
       else if (tab === 'modules') await renderModules();
       else if (tab === 'deploys') await renderDeploys();
       else if (tab === 'files') await renderFiles();
@@ -6214,7 +6210,7 @@ const ACT = {
   pairCancel: () => run(api('cluster/pair/cancel', {method: 'POST', local: true})),
   pairAnswer: b => run(api(`cluster/requests/${encodeURIComponent(b.dataset.id)}/${b.dataset.answer}`, {method: 'POST', local: true}),
     b.dataset.answer === 'approve' ? 'Phone added to the cluster' : 'Request rejected'),
-  manageNode(b) { setNode(b.dataset.id); location.hash = '#overview'; },
+  manageNode(b) { setNode(b.dataset.id); location.hash = '#dashboard'; },
   placeApp: b => placeApp(b.dataset.kind, b.dataset.id),
   showJob(b) { setNode(b.dataset.id); $('#jobBox')._open = true; location.hash = '#modules'; },
   nodeHome: () => setNode(null),
@@ -6363,7 +6359,7 @@ function applyNav() {
 }
 /** Every page the nav knows, with its group: the source for the Navigation tab and the command palette. */
 function navPages() {
-  return $$('.nav a[data-tab]').map(a => ({id: a.dataset.tab, label: a.title || a.textContent.trim(), group: a._home?.dataset.group || 'overview', groupLabel: $('.nav-group', a._home || document)?.textContent || 'Overview'}));
+  return $$('.nav a[data-tab]').map(a => ({id: a.dataset.tab, label: a.title || a.textContent.trim(), group: a._home?.dataset.group || 'dashboard', groupLabel: $('.nav-group', a._home || document)?.textContent || 'Dashboard'}));
 }
 // Dock (Kiosk) and tooltips (Rail)
 function buildDock() {
@@ -6414,7 +6410,7 @@ function paintInspector(d) {
 }
 let inspTimer = 0;
 setInterval(async () => { // the Overview page feeds it itself; elsewhere poll gently
-  if (prefs.layout.shell !== 'split' || !authed || document.hidden || tab === 'overview' || innerWidth < 1181) return;
+  if (prefs.layout.shell !== 'split' || !authed || document.hidden || tab === 'dashboard' || innerWidth < 1181) return;
   try { paintInspector(await api('overview')); } catch (e) {}
 }, 8000);
 
@@ -6561,7 +6557,7 @@ function custWidgets() {
 }
 function custNav() {
   const n = prefs.nav, pages = navPages(), groups = [...new Set(pages.map(p => p.group))];
-  const locked = id => id === 'settings' || id === 'overview';
+  const locked = id => id === 'settings' || id === 'dashboard';
   const members = new Map(groups.map(g => [g, orderNav(pages.filter(p => p.group === g).map(p => p.id), n.order[g])]));
   const label = id => pages.find(p => p.id === id)?.label || id;
   const row = (id, g, i, len) => `<div class="navrow${n.hidden.includes(id) ? ' off' : ''}"><span class="grow">${esc(label(id))}</span>
@@ -6918,9 +6914,9 @@ Object.assign(ACT, {
   oledSuggest: () => { Object.assign(prefs.oled, {shift: true, dim: true, lowLum: true}); savePrefs(); },
   themeMode: b => setThemeMode(b.dataset.mode),
   palette: () => openCommands(),
-  wEdit: () => { editing = true; if ($('#customize').open) $('#customize').close(); if (tab !== 'overview') location.hash = '#overview'; renderDash(true); announce('Layout editing is on'); },
+  wEdit: () => { editing = true; if ($('#customize').open) $('#customize').close(); if (tab !== 'dashboard') location.hash = '#dashboard'; renderDash(true); announce('Layout editing is on'); },
   wDone: () => { editing = false; renderDash(true); announce('Layout editing is off'); },
-  wAdd: () => { if ($('#customize').open) $('#customize').close(); if (tab !== 'overview') location.hash = '#overview'; openGallery(); },
+  wAdd: () => { if ($('#customize').open) $('#customize').close(); if (tab !== 'dashboard') location.hash = '#dashboard'; openGallery(); },
   galClose: () => $('#widgetGallery').close(),
   galAdd(b) {
     const next = addWidget(widgetList(), b.dataset.type); if (next.length === widgetList().length) return;
@@ -10003,16 +9999,14 @@ async function diagnosticsDownload() {
 // The "Keep logs in memory only" checkbox in Settings (memoryOnlyLogs in /api/settings, issue #146).
 // The copy follows the browser language, like Diagnostics.
 const logStorageCopy = {
-  en: {label: 'Keep logs in memory only', hint: "Spares the phone's storage. Service, install and terminal logs are lost when the server restarts."},
-  'pt-BR': {label: 'Manter logs só na memória', hint: 'Poupa o armazenamento do celular. Logs de serviços, instalações, SSH e acessos web se perdem quando o servidor reinicia. Alterar isto reinicia o SSH.'},
-  ar: {label: 'الاحتفاظ بالسجلات في الذاكرة فقط', hint: 'يقلّل الكتابة على تخزين الهاتف. تُفقد سجلات الخدمات والتثبيت وSSH والوصول إلى الويب عند إعادة تشغيل الخادم. يؤدي تغيير هذا الخيار إلى إعادة تشغيل SSH.'},
-  ru: {label: 'Хранить журналы только в памяти', hint: 'Бережёт память телефона. Журналы служб, установок, SSH и веб-доступа теряются при перезапуске сервера. Изменение этой настройки перезапускает SSH.'},
+  en: {label: 'Keep logs in memory only'},
+  'pt-BR': {label: 'Manter logs só na memória'},
+  ar: {label: 'الاحتفاظ بالسجلات في الذاكرة فقط'},
+  ru: {label: 'Хранить журналы только в памяти'},
 };
 function logStorageChrome() {
   const locale = logStorageCopy[moduleConnectionLocale()] ? moduleConnectionLocale() : 'en', text = logStorageCopy[locale];
-  for (const [id, key] of [['memoryLogsLabel', 'label'], ['memoryLogsHelp', 'hint']]) {
-    const el = $('#' + id); el.textContent = text[key]; el.lang = locale; el.dir = locale === 'ar' ? 'rtl' : 'ltr';
-  }
+  const el = $('#memoryLogsLabel'); el.textContent = text.label; el.lang = locale; el.dir = locale === 'ar' ? 'rtl' : 'ltr';
 }
 logStorageChrome();
 

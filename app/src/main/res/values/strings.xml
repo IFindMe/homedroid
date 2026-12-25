@@ -43,7 +43,7 @@
     <string name="common_copied">%1$s copied</string>
 
     <!-- Bottom navigation. -->
-    <string name="nav_overview">Overview</string>
+    <string name="nav_overview">Dashboard</string>
     <string name="nav_apps">Apps</string>
     <string name="nav_settings">Settings</string>
 
@@ -73,6 +73,8 @@
     <string name="home_service_logs">Service logs</string>
     <string name="home_service_logs_body">Recent activity from every service</string>
     <string name="home_quick_actions">Quick actions</string>
+    <string name="home_modules_connections">Modules &amp; connections</string>
+    <string name="home_modules_connections_body">Tailscale, the terminal, the Wi-Fi repeater and every module.</string>
     <string name="home_control_panel">Control panel</string>
     <string name="home_control_panel_body">Every setting and module</string>
     <string name="home_files">Files</string>

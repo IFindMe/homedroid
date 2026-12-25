@@ -43,7 +43,7 @@ test('mock serves CSP dashboard/vendor assets, login cookies, and explicit unkno
 });
 test('mock serves the dashboard on direct-link paths', async t => {
   const f = await fixture(t);
-  for (const tab of ['overview', 'terminal', 'files', 'ddns']) {
+  for (const tab of ['dashboard', 'terminal', 'files', 'ddns']) {
     for (const route of [`/${tab}`, `/${tab}/`]) {
       const page = await fetch(f.base + route);
       assert.equal(page.status, 200, route);

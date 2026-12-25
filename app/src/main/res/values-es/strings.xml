@@ -43,7 +43,7 @@
     <string name="common_copied">Copiado: %1$s</string>
 
     <!-- Bottom navigation. -->
-    <string name="nav_overview">Resumen</string>
+    <string name="nav_overview">Panel</string>
     <string name="nav_apps">Apps</string>
     <string name="nav_settings">Ajustes</string>
 
@@ -73,6 +73,8 @@
     <string name="home_service_logs">Registros de servicios</string>
     <string name="home_service_logs_body">Actividad reciente de todos los servicios</string>
     <string name="home_quick_actions">Acciones rápidas</string>
+    <string name="home_modules_connections">Modules &amp; connections</string>
+    <string name="home_modules_connections_body">Tailscale, la terminal, el repetidor Wi-Fi y cada módulo.</string>
     <string name="home_control_panel">Panel de control</string>
     <string name="home_control_panel_body">Todos los ajustes y módulos</string>
     <string name="home_files">Archivos</string>

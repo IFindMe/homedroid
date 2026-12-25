@@ -43,7 +43,7 @@
     <string name="common_copied">تم نسخ %1$s</string>
 
     <!-- Bottom navigation. -->
-    <string name="nav_overview">نظرة عامة</string>
+    <string name="nav_overview">لوحة التحكم</string>
     <string name="nav_apps">التطبيقات</string>
     <string name="nav_settings">الإعدادات</string>
 
@@ -73,6 +73,8 @@
     <string name="home_service_logs">سجلات الخدمات</string>
     <string name="home_service_logs_body">آخر نشاط لكل خدمة</string>
     <string name="home_quick_actions">إجراءات سريعة</string>
+    <string name="home_modules_connections">Modules &amp; connections</string>
+    <string name="home_modules_connections_body">Tailscale، الطرفية، معيد بث Wi-Fi وكل وحدة.</string>
     <string name="home_control_panel">لوحة التحكم</string>
     <string name="home_control_panel_body">كل الإعدادات والوحدات</string>
     <string name="home_files">الملفات</string>

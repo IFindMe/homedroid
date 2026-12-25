@@ -39,7 +39,7 @@
     <string name="common_unknown">desconhecido</string>
     <string name="common_copied">%1$s copiado</string>
 
-    <string name="nav_overview">Visão geral</string>
+    <string name="nav_overview">Painel</string>
     <string name="nav_apps">Apps</string>
     <string name="nav_settings">Configurações</string>
 
@@ -67,6 +67,8 @@
     <string name="home_service_logs">Logs dos serviços</string>
     <string name="home_service_logs_body">Atividade recente de todos os serviços</string>
     <string name="home_quick_actions">Ações rápidas</string>
+    <string name="home_modules_connections">Modules &amp; connections</string>
+    <string name="home_modules_connections_body">Tailscale, o terminal, o repetidor Wi-Fi e todos os módulos.</string>
     <string name="home_control_panel">Painel de controle</string>
     <string name="home_control_panel_body">Todas as configurações e módulos</string>
     <string name="home_files">Arquivos</string>
