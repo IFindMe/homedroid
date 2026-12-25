@@ -33,6 +33,8 @@
     <string name="common_close">關閉</string>
     <string name="common_change">變更</string>
     <string name="common_restart">重新啟動</string>
+    <string name="common_start">啟動</string>
+    <string name="common_stop">停止</string>
     <string name="common_password">密碼</string>
     <string name="common_settings">設定</string>
     <string name="common_close_sheet">關閉面板</string>
@@ -75,8 +77,8 @@
     <string name="home_quick_actions">快速操作</string>
     <string name="home_modules_connections">Modules &amp; connections</string>
     <string name="home_modules_connections_body">Tailscale、終端機、Wi-Fi 中繼器與所有模組。</string>
-    <string name="home_control_panel">控制台</string>
-    <string name="home_control_panel_body">所有設定與模組</string>
+    <string name="home_service_manager">服務管理器</string>
+    <string name="home_service_manager_body">啟動、停止和重新啟動服務</string>
     <string name="home_files">檔案</string>
     <string name="home_files_body">瀏覽與上傳</string>
     <string name="home_phones">你的手機</string>
@@ -110,6 +112,8 @@
     <string name="home_no_output">尚無輸出。</string>
     <string name="home_recent_output">近期輸出</string>
     <string name="home_restarting">正在重新啟動 %1$s…</string>
+    <string name="home_starting">正在啟動 %1$s</string>
+    <string name="home_stopping">正在停止 %1$s</string>
     <string name="home_standby_description">待機畫面。點選即可返回 Homedroid。</string>
     <string name="home_server_online">伺服器已上線 · 執行中 %1$d 項</string>
     <string name="home_server_starting">伺服器啟動中</string>
@@ -261,7 +265,7 @@
     <string name="settings_repeater_network_body">名稱、密碼片語與 Proxy 位址</string>
     <string name="settings_dns">應用程式 DNS 伺服器</string>
     <string name="settings_dns_body">修正常因 DNS 錯誤而失敗的應用程式安裝</string>
-    <string name="settings_all_modules">所有模組</string>
+    <string name="settings_service_manager">服務管理器</string>
     <string name="settings_all_modules_body">AI、相機與進階網路選項</string>
     <string name="settings_backups">模組備份</string>
     <string name="settings_backups_body">依排程將選定的模組備份到資料夾或 USB 磁碟</string>

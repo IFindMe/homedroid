@@ -33,6 +33,8 @@
     <string name="common_close">إغلاق</string>
     <string name="common_change">تغيير</string>
     <string name="common_restart">إعادة التشغيل</string>
+    <string name="common_start">بدء</string>
+    <string name="common_stop">إيقاف</string>
     <string name="common_password">كلمة المرور</string>
     <string name="common_settings">الإعدادات</string>
     <string name="common_close_sheet">إغلاق اللوحة</string>
@@ -75,8 +77,8 @@
     <string name="home_quick_actions">إجراءات سريعة</string>
     <string name="home_modules_connections">Modules &amp; connections</string>
     <string name="home_modules_connections_body">Tailscale، الطرفية، معيد بث Wi-Fi وكل وحدة.</string>
-    <string name="home_control_panel">لوحة التحكم</string>
-    <string name="home_control_panel_body">كل الإعدادات والوحدات</string>
+    <string name="home_service_manager">مدير الخدمات</string>
+    <string name="home_service_manager_body">بدء الخدمات وإيقافها وإعادة تشغيلها</string>
     <string name="home_files">الملفات</string>
     <string name="home_files_body">تصفّح ورفع</string>
     <string name="home_phones">هواتفك</string>
@@ -110,6 +112,8 @@
     <string name="home_no_output">لا توجد مخرجات بعد.</string>
     <string name="home_recent_output">آخر المخرجات</string>
     <string name="home_restarting">جارٍ إعادة تشغيل %1$s…</string>
+    <string name="home_starting">جارٍ بدء %1$s</string>
+    <string name="home_stopping">جارٍ إيقاف %1$s</string>
     <string name="home_standby_description">شاشة الاستعداد. انقر للعودة إلى Homedroid.</string>
     <string name="home_server_online">الخادم يعمل · %1$d قيد التشغيل</string>
     <string name="home_server_starting">جارٍ تشغيل الخادم</string>
@@ -272,7 +276,7 @@
     <string name="settings_repeater_network_body">الاسم وعبارة المرور وعنوان الوكيل (proxy)</string>
     <string name="settings_dns">خوادم DNS للتطبيقات</string>
     <string name="settings_dns_body">يحل مشكلة فشل تثبيت التطبيقات بسبب أخطاء DNS</string>
-    <string name="settings_all_modules">كل الوحدات</string>
+    <string name="settings_service_manager">مدير الخدمات</string>
     <string name="settings_all_modules_body">الذكاء الاصطناعي والكاميرا وخيارات الشبكة المتقدمة</string>
     <string name="settings_backups">النسخ الاحتياطي للوحدات</string>
     <string name="settings_backups_body">نسخ احتياطي مجدول لوحدات مختارة إلى مجلد أو قرص USB</string>

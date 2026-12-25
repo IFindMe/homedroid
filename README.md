@@ -191,7 +191,7 @@ it opens a local control page at `http://127.0.0.1:8891`.
    **Dashboard login** shows the password.
 3. Let it run in the background: **Settings → Battery settings → allow**. On Samsung, add
    Homedroid to *Never sleeping apps*. Follow the app’s Android 12+ process-limit guidance.
-4. Open that address from a browser on the same trusted network, or tap **Open control panel**
+4. Open that address from a browser on the same trusted network, or tap **Open dashboard**
    on the phone. Install the modules you want.
 5. For SSH, add your public key (`~/.ssh/id_ed25519.pub`) under **Settings → SSH public keys**.
 6. Keep the phone ventilated. Use a manufacturer charge limit if available. Do not leave a

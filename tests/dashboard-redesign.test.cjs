@@ -213,7 +213,7 @@ test('renderModules triggers ?check=1 once per selected phone and retries after 
   element('#modSearch').value = '';
   ctx.exports.drawModuleList();
   assert.equal(element('#modCore').html, 'alpha|Zulu|');
-  assert.deepEqual(calls, ['modules?check=1', 'modules?check=1', 'modules', 'modules?check=1', 'modules']);
+  assert.deepEqual(calls, ['modules?check=1', 'modules?check=1', 'services', 'modules', 'services', 'modules?check=1', 'services', 'modules', 'services']);
 });
 test('checkModUpdates and updateAllMods call expected APIs, prompt cleanly and recover button state', async () => {
   const start = script.indexOf('  async checkModUpdates(b)');
@@ -383,7 +383,6 @@ test('Vaultwarden setup guide renders all steps and module card shows Setup guid
 });
 test('pending loginSetup shows Set up login, hides Open on both LAN and loopback, localizes copy, and submits setup-login', async () => {
   const modSlice = script.slice(script.indexOf('// ---- Modules'), script.indexOf('const findMod ='));
-  const servicesSlice = script.slice(script.indexOf('function paintServices('), script.indexOf('function metricOf('));
   let hostBase = 'http://192.168.1.50';
   const makeCtx = (lang = 'en-US') => {
     const htmlCalls = new Map();
@@ -402,7 +401,7 @@ test('pending loginSetup shows Set up login, hides Open on both LAN and loopback
       navigator: {language: lang},
     });
     vm.runInContext(
-      modSlice + '\n' + servicesSlice + '\nthis.exports = {modCard, paintServices, setModules: m => { modules = m; }};',
+      modSlice + '\nthis.exports = {modCard, serviceRuntimeRows, setModules: m => { modules = m; }, setSvcList: v => { svcList = v; }};',
       ctx,
     );
     ctx.exports.htmlCalls = htmlCalls;
@@ -418,16 +417,14 @@ test('pending loginSetup shows Set up login, hides Open on both LAN and loopback
   };
   ctx.exports.setModules({job: {running: false}, core: [], apps: [absPending]});
 
-  // Remote LAN URL: Set up login shown, Open hidden in both Modules and Overview Services
+  // Remote LAN URL: Set up login shown, Open hidden in the Service Manager card
   const remoteCard = ctx.exports.modCard(absPending);
   assert.match(remoteCard, /data-act="setupAppLogin" data-id="audiobookshelf"/);
   assert.match(remoteCard, /Set up login/);
   assert.doesNotMatch(remoteCard, /target="_blank"[^>]*>.*Open<\/a>/);
-  ctx.exports.paintServices('#ov', {
-    modules: {core: [], apps: [absPending]},
-    services: [{name: 'audiobookshelf-server', state: 'running', restarts: 0}],
-  });
-  assert.doesNotMatch(ctx.exports.htmlCalls.get('#ovServices'), /192\.168\.1\.50:13378/);
+  ctx.exports.setSvcList([{name: 'audiobookshelf-server', state: 'running', restarts: 0}]);
+  assert.doesNotMatch(ctx.exports.serviceRuntimeRows(absPending), /192\.168\.1\.50:13378/);
+  assert.match(ctx.exports.serviceRuntimeRows(absPending), /data-act="logs" data-svc="audiobookshelf-server"/);
 
   // Local loopback URL: Open STILL hidden because TCP port stays closed on 127.0.0.1 too
   hostBase = 'http://127.0.0.1';
@@ -435,13 +432,9 @@ test('pending loginSetup shows Set up login, hides Open on both LAN and loopback
   assert.match(localCard, /data-act="setupAppLogin" data-id="audiobookshelf"/);
   assert.doesNotMatch(localCard, /http:\/\/127\.0\.0\.1:13378/);
   assert.doesNotMatch(localCard, /target="_blank"[^>]*>.*Open<\/a>/);
-  ctx.exports.paintServices('#ov', {
-    modules: {core: [], apps: [absPending]},
-    services: [{name: 'audiobookshelf-server', state: 'running', restarts: 0}],
-  });
-  assert.doesNotMatch(ctx.exports.htmlCalls.get('#ovServices'), /127\.0\.0\.1:13378/);
+  assert.doesNotMatch(ctx.exports.serviceRuntimeRows(absPending), /127\.0\.0\.1:13378/);
 
-  // Configured (no loginSetup): Open restored on LAN and Overview Services, Set up login hidden
+  // Configured (no loginSetup): Open restored on LAN, Set up login hidden
   hostBase = 'http://192.168.1.50';
   const absConfigured = {...absPending, loginSetup: null};
   ctx.exports.setModules({job: {running: false}, core: [], apps: [absConfigured]});
@@ -449,11 +442,7 @@ test('pending loginSetup shows Set up login, hides Open on both LAN and loopback
   assert.doesNotMatch(lanCard, /data-act="setupAppLogin"/);
   assert.match(lanCard, /http:\/\/192\.168\.1\.50:13378/);
   assert.match(lanCard, /Open<\/a>/);
-  ctx.exports.paintServices('#ov', {
-    modules: {core: [], apps: [absConfigured]},
-    services: [{name: 'audiobookshelf-server', state: 'running', restarts: 0}],
-  });
-  assert.match(ctx.exports.htmlCalls.get('#ovServices'), /http:\/\/192\.168\.1\.50:13378/);
+  assert.match(ctx.exports.serviceRuntimeRows(absConfigured), /data-act="stopSvc" data-svc="audiobookshelf-server"/);
 
   // PT-BR card & appLoginDialog copy + cleanup
   const ptCtx = makeCtx('pt-BR');
@@ -848,10 +837,8 @@ test('the dashboard nav, its direct links and DirectLinksCore.kt list the same m
   assert.deepEqual([...tabs].sort(), [...NAV_TABS].sort());
 });
 
-test('aria2 omits the Open button in Modules and Overview Services while keeping Port 6800', () => {
+test('aria2 omits the Open button in the Service Manager while keeping Port 6800', () => {
   const modSlice = script.slice(script.indexOf('// ---- Modules'), script.indexOf('const findMod ='));
-  const svcSlice = script.slice(script.indexOf('function paintServices('), script.indexOf('function metricOf('));
-  const rendered = {};
   const ctx = vm.createContext({
     esc: s => String(s ?? ''),
     icon: name => `<i-${name}/>`,
@@ -866,16 +853,16 @@ test('aria2 omits the Open button in Modules and Overview Services while keeping
     node: null,
   });
   vm.runInContext(
-    `${modSlice}\n${svcSlice}\nthis.exports = {modCard, paintServices, setModules: m => { modules = m; }};`,
+    `${modSlice}\nthis.exports = {modCard, serviceRuntimeRows, setModules: m => { modules = m; }, setSvcList: v => { svcList = v; }};`,
     ctx,
   );
   const aria2App = {
     id: 'aria2', name: 'aria2', description: 'Lightweight torrent client', port: 6800, openable: false,
-    kind: 'app', installed: true, enabled: true, state: 'running', update: {status: 'current'},
+    kind: 'app', installed: true, enabled: true, state: 'running', services: ['aria2'], update: {status: 'current'},
   };
   const jfApp = {
     id: 'jellyfin', name: 'Jellyfin', description: 'desc', port: 8096, openable: true,
-    kind: 'app', installed: true, enabled: true, state: 'running', update: {status: 'current'},
+    kind: 'app', installed: true, enabled: true, state: 'running', services: ['jellyfin'], update: {status: 'current'},
   };
   ctx.exports.setModules({job: {running: false}, core: [], apps: [aria2App, jfApp]});
   const card = ctx.exports.modCard(aria2App);
@@ -883,19 +870,21 @@ test('aria2 omits the Open button in Modules and Overview Services while keeping
   assert.doesNotMatch(card, />.*Open</);
   assert.doesNotMatch(card, /http:\/\/host:6800/);
 
-  ctx.exports.paintServices('#overview', {
-    modules: {core: [], apps: [aria2App, jfApp]},
-    services: [
-      {name: 'aria2', state: 'running', restarts: 0},
-      {name: 'jellyfin', state: 'running', restarts: 0},
-    ],
-  });
-  const svcHtml = rendered['#ovServices'];
+  ctx.exports.setSvcList([
+    {name: 'aria2', state: 'running', restarts: 0},
+    {name: 'jellyfin', state: 'running', restarts: 0},
+  ]);
+  const svcHtml = ctx.exports.serviceRuntimeRows(aria2App);
   assert.match(svcHtml, /data-act="logs" data-svc="aria2"/);
   assert.match(svcHtml, /data-act="restartSvc" data-svc="aria2"/);
-  assert.doesNotMatch(svcHtml, /title="Open :6800"/);
+  assert.match(svcHtml, /data-act="stopSvc" data-svc="aria2"/);
   assert.doesNotMatch(svcHtml, /http:\/\/host:6800/);
-  assert.match(svcHtml, /title="Open :8096"/);
+  assert.doesNotMatch(svcHtml, /Open/);
+  ctx.exports.setSvcList([{name: 'aria2', state: 'stopped', held: true, restarts: 2}]);
+  const heldHtml = ctx.exports.serviceRuntimeRows(aria2App);
+  assert.match(heldHtml, /stopped \(held\)/);
+  assert.match(heldHtml, /data-act="startSvc" data-svc="aria2"/);
+  assert.doesNotMatch(heldHtml, /data-act="stopSvc"/);
 });
 
 test('stopping module state renders warning badge styling and hides Open and Setup login', () => {

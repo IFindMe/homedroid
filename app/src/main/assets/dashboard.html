@@ -67,8 +67,8 @@ a:hover { text-decoration: underline; }
 svg.i { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .hidden { display: none !important; }
 /* A viewer login is read-only: the phone refuses every other request; this only hides what it would refuse. */
-html[data-role="viewer"] .nav a[data-tab]:not([data-tab="dashboard"]):not([data-tab="modules"]),
-html[data-role="viewer"] .ng:not(:has(a[data-tab="dashboard"], a[data-tab="modules"])),
+html[data-role="viewer"] .nav a[data-tab]:not([data-tab="dashboard"]):not([data-tab="services"]),
+html[data-role="viewer"] .ng:not(:has(a[data-tab="dashboard"], a[data-tab="services"])),
 html[data-role="viewer"] [data-nodewrap], html[data-role="viewer"] #commandOpen { display: none !important; }
 .muted { color: var(--muted); }
 .mono { font-family: var(--font-mono); font-size: calc(12.5px * var(--fs)); }
@@ -244,6 +244,9 @@ pre { margin: 0; background: var(--code); border-radius: var(--r-sm); padding: 1
 /* Modules */
 .mod { display: flex; flex-direction: column; gap: 10px; padding: 16px; }
 .mod-head { display: flex; align-items: center; gap: 12px; }
+.mod-details { display: flex; flex-direction: column; gap: 10px; }
+.mod-details.hidden { display: none; }
+.svc-rows { display: flex; flex-direction: column; gap: 6px; }
 .avatar { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; font-weight: 700; font-size: calc(15px * var(--fs)); color: #fff; flex: none; }
 .module-avatar { background: var(--accent-soft); color: var(--accent); }
 .module-avatar.module-logo { background: #fff; }
@@ -1257,7 +1260,7 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
         <a title="Dashboard" href="#dashboard" data-tab="dashboard"><svg class="i"><use href="#i-overview"/></svg><span class="nav-label">Dashboard</span></a>
       </div></div>
       <div class="ng" data-group="apps"><div class="nav-group" id="ng-apps">Apps &amp; Services</div><div class="ng-items" role="group" aria-labelledby="ng-apps">
-        <a title="Modules" href="#modules" data-tab="modules"><svg class="i"><use href="#i-modules"/></svg><span class="nav-label">Modules</span><span class="count hidden" data-jobdot title="A job is running"></span></a>
+        <a title="Service Manager" href="#services" data-tab="services"><svg class="i"><use href="#i-modules"/></svg><span class="nav-label">Service Manager</span><span class="count hidden" data-jobdot title="A job is running"></span></a>
         <a title="Mail" href="#mail" data-tab="mail"><svg class="i"><use href="#i-mail"/></svg><span class="nav-label">Mail</span></a>
       </div></div>
       <div class="ng" data-group="data"><div class="nav-group" id="ng-data">Files &amp; Data</div><div class="ng-items" role="group" aria-labelledby="ng-data">
@@ -1313,7 +1316,7 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
     <div class="card" id="inspVitals"><div class="skeleton" style="width:60%"></div></div>
     <div class="insp-head">Services</div>
     <div class="card" id="inspServices"><div class="skeleton" style="width:80%"></div></div>
-    <a class="btn sm" href="#modules">Manage modules</a>
+    <a class="btn sm" href="#services">Service Manager</a>
   </aside>
 
   <main id="mainContent" tabindex="-1">
@@ -1346,13 +1349,15 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
       <div class="wgrid" id="ovGrid"></div>
     </section>
 
-    <section data-view="modules" class="hidden">
-      <div class="page-head"><div><h1>Modules</h1><div class="sub">Your server, built around you. Enable services and install apps as you need them.</div></div></div>
+    <section data-view="services" class="hidden">
+      <div class="page-head"><div><h1>Service Manager</h1><div class="sub">Start, stop and restart every service. Expand a card for logs, ports and module controls.</div></div></div>
       <div id="jobBox"></div>
       <input id="modSearch" type="search" data-input="modSearch" style="max-width:18rem">
       <p id="modNoMatches" class="hint hidden" role="status"></p>
       <h2 id="modCoreHeading">Built-in</h2>
       <div class="grid" id="modCore"></div>
+      <h2 id="modStandaloneHeading" class="hidden">System services</h2>
+      <div class="grid" id="modStandalone"></div>
       <div class="section-head" id="modAppsHeading">
         <h2>Apps</h2>
         <div class="acts" id="modAppsActs"></div>
@@ -2977,7 +2982,6 @@ const WIDGET_TYPES = {
   health: {name: 'Server health', desc: 'Online banner and attention summary', icon: 'pulse', size: 'XL', single: true},
   vitals: {name: 'Vitals', desc: 'CPU, temperature, network, battery, memory, storage', icon: 'cpu', size: 'XL', single: true},
   reach: {name: 'Reach this phone', desc: 'Addresses and ports', icon: 'port', size: 'XL', single: true},
-  services: {name: 'Services', desc: 'Running processes with logs and restart', icon: 'logs', size: 'XL', single: true},
   metric: {name: 'Metric', desc: 'One number with a sparkline', icon: 'pulse', size: 'S'},
   modules: {name: 'Modules', desc: 'Installed modules and their state', icon: 'modules', size: 'M'},
   cluster: {name: 'Cluster phones', desc: 'Your other phones at a glance', icon: 'cluster', size: 'M'},
@@ -3017,7 +3021,7 @@ const skinById = id => SKINS.find(s => s.id === id) || SKINS[0];
 function defaultWidgets() {
   return [
     {id: 'health', type: 'health', size: 'XL'}, {id: 'vitals', type: 'vitals', size: 'XL'},
-    {id: 'reach', type: 'reach', size: 'XL'}, {id: 'services', type: 'services', size: 'XL'},
+    {id: 'reach', type: 'reach', size: 'XL'},
   ].map(w => ({title: '', node: null, refresh: 0, cfg: {}, ...w}));
 }
 function defaultPrefs() {
@@ -3341,7 +3345,7 @@ function route() {
   const [hash, ...rest] = location.hash.slice(1).split('/').map(s => { try { return decodeURIComponent(s); } catch (e) { return s; } });
   const t = soloTab || hash;
   tab = t in POLL ? t : 'dashboard';
-  if (document.documentElement.dataset.role === 'viewer' && !['dashboard', 'modules'].includes(tab)) tab = 'dashboard';
+  if (document.documentElement.dataset.role === 'viewer' && !['dashboard', 'services'].includes(tab)) tab = 'dashboard';
   if (tab === 'settings') { settingsLoaded = false; settingsDirty.clear(); $('#settingsMessage').textContent = ''; }
   $$('[data-tab]').forEach(a => a.dataset.tab === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   $('.nav a[aria-current="page"]')?.scrollIntoView({block: 'nearest'});
@@ -3378,14 +3382,14 @@ async function refresh() {
       if (pageLoaders[tab]) await pageLoaders[tab]();
       else if (tab === 'settings') await renderSettings();
       else if (tab === 'dashboard') await renderOverview();
-      else if (tab === 'modules') await renderModules();
+      else if (tab === 'services') await renderModules();
       else if (tab === 'files') await renderFiles();
       else await renderTerminal();
     }
     if (my === seq) noteNodeError(null);
   } catch (e) { if (my === seq) noteNodeError(e); /* polling stays quiet otherwise; actions report their own errors */ }
   if (my !== seq || document.hidden) return; // a newer refresh owns the schedule
-  const ms = (busyJob || (tab === 'modules' && modules?.updateChecking)) && tab !== 'files' ? 1500 : POLL[tab];
+  const ms = (busyJob || (tab === 'services' && modules?.updateChecking)) && tab !== 'files' ? 1500 : POLL[tab];
   if (ms) pollTimer = setTimeout(refresh, ms);
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) clearTimeout(pollTimer); else refresh(); });
@@ -3523,7 +3527,7 @@ const MODULE_GLYPHS = new Map([
 ]);
 const VIDEO_GUIDES = {tailscale: 'remote-access', adguard: 'adguard', mail: 'mail', stalwart: 'mail', prowlarr: 'media-automation', radarr: 'media-automation', sonarr: 'media-automation', seerr: 'media-automation', repeater: 'wifi-repeater', desktop: 'desktop'};
 const videoGuideLink = id => VIDEO_GUIDES[id] ? `<a class="btn ghost sm" href="https://homedroid.seltiv.com/guides/${VIDEO_GUIDES[id]}/" target="_blank" rel="noopener">Video guide</a>` : '';
-let modules = null, modCheckedNode = Symbol();
+let modules = null, modCheckedNode = Symbol(), svcList = [], collapsedMods = new Set();
 function modUpdateTip(u) {
   if (!u) return '';
   if (u.status === 'outdated') {
@@ -4715,6 +4719,39 @@ function startAfterNames(x) {
     .filter(id => id !== x.id).map(id => apps.find(a => a.id === id)?.name).filter(Boolean);
 }
 // ---- End start order: card chip ----
+// ---- Service Manager runtime rows ----
+// Daemon names a module runs: apps list their processes; Tailscale is the only built-in daemon.
+const runtimeNames = x => x.services?.length ? x.services : x.id === 'tailscale' ? ['tailscaled'] : [];
+const svcByName = name => (typeof svcList !== 'undefined' && Array.isArray(svcList) ? svcList : []).find(v => v.name === name);
+function svcRow(name, label) {
+  const v = svcByName(name);
+  if (!v) return `<div class="item"><span class="dot stopped"></span><div class="grow"><div class="name ellipsis" translate="no">${esc(label)}</div><div class="hint">not running</div></div></div>`;
+  const held = !!v.held;
+  return `<div class="item">
+    <span class="dot ${esc(v.state)}" title="${esc(v.state)}"></span>
+    <div class="grow"><div class="name ellipsis" translate="no">${esc(label)}</div>
+      <div class="hint">${held ? 'stopped (held)' : esc(v.state)}${v.restarts ? ` · ${v.restarts} restart${v.restarts > 1 ? 's' : ''}` : ''}</div></div>
+    <div class="acts">
+      <button class="btn ghost sm" data-act="logs" data-svc="${esc(name)}" data-name="${esc(label)}">${icon('logs')}Logs</button>
+      ${held
+        ? `<button class="btn primary sm" data-act="startSvc" data-svc="${esc(name)}" data-name="${esc(label)}">Start</button>`
+        : `<button class="btn ghost sm" data-act="restartSvc" data-svc="${esc(name)}" data-name="${esc(label)}">${icon('restart')}Restart</button>
+           <button class="btn ghost sm" data-act="stopSvc" data-svc="${esc(name)}" data-name="${esc(label)}" ${name === 'terminal' ? 'disabled title="The terminal keeps the shell open"' : ''}>Stop</button>`}
+    </div></div>`;
+}
+function serviceRuntimeRows(x) {
+  const names = runtimeNames(x);
+  if (!names.length) return '';
+  return `<div class="svc-rows">${names.map((n, i) => svcRow(n, names.length > 1 ? `${x.name} · ${n.slice(x.id.length + 1)}` : x.name)).join('')}</div>`;
+}
+// Daemons owned by no module card (the terminal), shown under System services.
+function standaloneCard(v) {
+  return `<div class="card mod"><div class="mod-head">
+    <span class="avatar module-avatar" aria-hidden="true">${icon('terminal')}</span>
+    <div class="grow"><div class="title ellipsis" translate="no">${esc(v.name === 'terminal' ? 'Terminal' : v.name)}</div>${badge(v.held ? 'stopped' : v.state, v.restarts)}</div>
+  </div><div class="svc-rows">${svcRow(v.name, v.name === 'terminal' ? 'Terminal' : v.name)}</div></div>`;
+}
+// ---- End Service Manager runtime rows ----
 function modCard(x) {
   const busy = modules.job.running;
   const locale = moduleConnectionLocale(), copy = moduleConnectionCopy[locale], mcCopy = minecraftServerCopy[locale];
@@ -4731,12 +4768,16 @@ function modCard(x) {
   if (x.storageLabel) chips.push(`<span class="chip" title="${esc(x.storageDir || 'Inside the app')}">${icon('disk')}<span class="ellipsis">${esc(x.storageLabel)}: ${esc(x.storageDir || 'inside the app')}</span></span>`);
   const needsLogin = x.installed && x.enabled && x.state === 'running' && !!x.loginSetup?.pending;
   const openable = x.installed && x.enabled && x.state === 'running' && x.port && x.id !== 'ai' && x.openable !== false && !needsLogin;
-  return `<div class="card mod">
+  const expanded = !collapsedMods.has(x.id);
+  return `<div class="card mod" data-mod="${esc(x.id)}">
     <div class="mod-head">
       ${moduleAvatar(x.id)}
       <div class="grow"><div class="title ellipsis"${localized?.name ? ` lang="${locale}"` : ''} translate="no">${esc(localized?.name || x.name)}</div>${state}</div>
-      ${x.installed ? `<button class="switch" role="switch" aria-checked="${x.enabled}" aria-label="${esc(x.name)} on" title="Turn ${x.enabled ? 'off' : 'on'}" data-act="toggleMod" data-id="${esc(x.id)}"${x.available === false ? ' disabled' : ''}></button>` : ''}
+      ${x.installed ? `<button class="switch" role="switch" aria-checked="${x.enabled}" aria-label="${esc(x.name)} on" title="Turn ${x.enabled ? 'off' : 'on'}" data-act="toggleMod" data-id="${esc(x.id)}"${x.available === false ? ' disabled' : ''}></button>
+      <button class="btn ghost sm icon" data-act="expandMod" data-id="${esc(x.id)}" aria-expanded="${expanded}" aria-label="${expanded ? 'Collapse' : 'Expand'} ${esc(x.name)}">${icon('chev-down')}</button>` : ''}
     </div>
+    <div class="mod-details${expanded ? '' : ' hidden'}">
+    ${serviceRuntimeRows(x)}
     <div class="desc"${(x.id === 'mosquitto' || localized) ? ` lang="${locale}"` : ''}>${esc(x.id === 'mosquitto' ? copy.mosquitto : (localized?.description || x.description))}</div>
     ${chips.length ? `<div class="chips">${chips.join('')}</div>` : ''}
     ${modResources(x.resources, x.id === 'mosquitto' ? {text: copy.mosquittoNote, locale} : localized ? {text: localized.note, locale} : null)}
@@ -4762,7 +4803,7 @@ function modCard(x) {
         <button class="btn ghost sm" style="margin-left:auto" data-act="startOrder" data-id="${esc(x.id)}">${icon('settings')}Start order</button>
         <button class="btn ghost sm" data-act="clearMod" data-id="${esc(x.id)}" ${busy ? 'disabled' : ''}>Clear data</button>
         <button class="btn ghost sm danger" data-act="removeMod" data-id="${esc(x.id)}" ${busy ? 'disabled' : ''}>${icon('trash')}Remove</button>` : ''}
-    </div></div>`;
+    </div></div></div>`;
 }
 // Typical memory and CPU use (assets/resources.json): one quiet line plus what drives it.
 function modResources(r, note = null) {
@@ -4783,6 +4824,15 @@ function drawModuleList() {
     $(selector + 'Heading').classList.toggle('hidden', !!query && !matches.length);
     count += matches.length;
   }
+  // Daemons owned by no module card (the terminal) get their own System services section.
+  const owned = new Set([...modules.core, ...modules.apps].flatMap(runtimeNames));
+  const standalone = (Array.isArray(svcList) ? svcList : []).filter(v => !owned.has(v.name) && (!query || v.name.toLowerCase().includes(query)));
+  const standaloneEl = $('#modStandalone');
+  if (standaloneEl) {
+    setHTML(standaloneEl, standalone.map(standaloneCard).join(''));
+    $('#modStandaloneHeading').classList.toggle('hidden', !standalone.length);
+    count += standalone.length;
+  }
   $('#modNoMatches').classList.toggle('hidden', !query || count > 0);
   setHTML($('#modAppsActs'), renderModAppsActsMarkup(modules));
 }
@@ -4790,6 +4840,7 @@ async function renderModules() {
   const targetNode = node, check = modCheckedNode !== targetNode;
   modules = await api('modules' + (check ? '?check=1' : ''));
   modCheckedNode = targetNode;
+  svcList = await api('services').catch(() => []);
   renderJob(modules.job, $('#jobBox'));
   drawModuleList();
 }
@@ -5824,6 +5875,15 @@ const ACT = {
       run(api('tailscale/logout', {method: 'POST'}), 'Logged out of Tailscale');
   },
   restartSvc: b => run(api(`services/${encodeURIComponent(b.dataset.svc)}/restart`, {method: 'POST'}), 'Restarting ' + b.dataset.name),
+  stopSvc: b => run(api(`services/${encodeURIComponent(b.dataset.svc)}/stop`, {method: 'POST'}), 'Stopping ' + b.dataset.name),
+  startSvc: b => run(api(`services/${encodeURIComponent(b.dataset.svc)}/start`, {method: 'POST'}), 'Starting ' + b.dataset.name),
+  expandMod(b) {
+    const card = b.closest('[data-mod]'), details = card?.querySelector('.mod-details');
+    if (!details) return;
+    const open = details.classList.toggle('hidden') === false;
+    b.setAttribute('aria-expanded', open);
+    if (open) collapsedMods.delete(b.dataset.id); else collapsedMods.add(b.dataset.id);
+  },
   toggleJob(b) { const el = b.closest('#jobBox, #bkJob'); el._open = !el.querySelector('pre'); el._html = null; refresh(); },
   install(b) { const x = findMod(b.dataset.id); run(api(`modules/${x.id}/install`, {method: 'POST'}), `Installing ${x.name}`); },
   modConnection: b => showModuleConnection(b.dataset.id),
@@ -5900,7 +5960,7 @@ const ACT = {
     b.dataset.answer === 'approve' ? 'Phone added to the cluster' : 'Request rejected'),
   manageNode(b) { setNode(b.dataset.id); location.hash = '#dashboard'; },
   placeApp: b => placeApp(b.dataset.id),
-  showJob(b) { setNode(b.dataset.id); $('#jobBox')._open = true; location.hash = '#modules'; },
+  showJob(b) { setNode(b.dataset.id); $('#jobBox')._open = true; location.hash = '#services'; },
   nodeHome: () => setNode(null),
   async renameNode() {
     const r = await ask({title: 'Rename this phone', confirm: 'Save', input: {label: 'Name shown to the other phones', value: cluster?.self.name}});
@@ -6350,7 +6410,7 @@ const miniMd = text => {
 function paintHealth(el, d) {
   const s = d.status, services = d.services, running = services.filter(x => x.state === 'running').length, crashing = services.some(x => x.state === 'backoff');
   const box = $('#ovHealth', el);
-  setHTML(box, `<span class="dot"></span><b>${crashing ? 'Some services need attention' : 'Your home server is online'}</b><span class="hint grow">${running} services running · up ${ago(s.uptime)}</span><a href="#modules" class="btn ghost sm">Manage services ${icon('external')}</a>`);
+  setHTML(box, `<span class="dot"></span><b>${crashing ? 'Some services need attention' : 'Your home server is online'}</b><span class="hint grow">${running} services running · up ${ago(s.uptime)}</span><a href="#services" class="btn ghost sm">Service Manager ${icon('external')}</a>`);
   box.classList.toggle('needs-attention', crashing);
 }
 function paintVitals(el, d) {
@@ -6379,29 +6439,6 @@ function paintReach(el, d) {
       + `<span class="hint" style="margin-left:4px">Dashboard on port 8800${tsAddrs.length ? ' · Tailscale names work from your tailnet' : ''}</span>`
     : '<span class="muted">No network connection</span>');
 }
-function paintServices(el, d) {
-  const {modules: m, services} = d, running = services.filter(x => x.state === 'running').length, crashing = services.some(x => x.state === 'backoff');
-  setHTML($('#ovSvcHead', el), `Services · ${running} of ${services.length} running${crashing ? ' · <span style="color:var(--bad)">some keep crashing</span>' : ''}`);
-  // Name each process after the module it belongs to.
-  const owner = {};
-  m.core.forEach(x => owner[{tailscale: 'tailscaled'}[x.id]] = {name: x.name, port: 0});
-  m.apps.forEach(x => (x.services || [x.id]).forEach((svc, i, all) => {
-    const locked = !!x.loginSetup?.pending;
-    owner[svc] = {name: all.length > 1 ? `${x.name} · ${svc.slice(x.id.length + 1)}` : x.name, port: i === all.length - 1 && x.openable !== false && !locked ? x.port : 0};
-  }));
-  setHTML($('#ovServices', el), services.map(v => {
-    const o = owner[v.name] || {name: v.name, port: 0};
-    return `<div class="item">
-      <span class="dot ${esc(v.state)}" title="${esc(v.state)}"></span>
-      <div class="grow"><div class="name ellipsis" translate="no">${esc(o.name)}</div>
-        <div class="hint">${esc(v.state)}${v.restarts ? ` · ${v.restarts} restart${v.restarts > 1 ? 's' : ''}` : ''}</div></div>
-      <div class="acts">
-        ${o.port && v.state === 'running' ? `<a class="btn ghost sm icon" href="${appUrl(o.port)}" target="_blank" rel="noopener" title="Open :${o.port}" aria-label="Open">${icon('external')}</a>` : ''}
-        <button class="btn ghost sm icon" data-act="logs" data-svc="${esc(v.name)}" data-name="${esc(o.name)}" title="Logs" aria-label="Logs">${icon('logs')}</button>
-        <button class="btn ghost sm icon" data-act="restartSvc" data-svc="${esc(v.name)}" data-name="${esc(o.name)}" title="Restart" aria-label="Restart">${icon('restart')}</button>
-      </div></div>`;
-  }).join('') || `<div class="empty">${icon('pulse')}<div>No services running yet.</div><a class="btn primary" href="#modules">Explore modules</a></div>`);
-}
 function metricOf(d, m) {
   const s = d.status, mt = s.metrics, ram = 100 * (1 - s.ramFreeMb / s.ramTotalMb), disk = 100 * (1 - s.storageFreeMb / s.storageTotalMb);
   return {cpu: {v: mt.cpu, max: 100, text: `${mt.cpu.toFixed(0)}<small>%</small>`}, temp: {v: mt.cpuTemp ?? s.batteryTemp, max: 90, text: formatTemp(mt.cpuTemp ?? s.batteryTemp, prefs.units.temp)},
@@ -6413,7 +6450,6 @@ const PAINT = {
   health: {shell: () => '<div class="health-strip" id="ovHealth"><span class="dot"></span><span>Connecting to your home server…</span></div>', paint: (el) => ovData && paintHealth(el, ovData), bare: true},
   vitals: {shell: () => `<div class="stats" id="ovStats">${tileSkel.repeat(6)}</div>`, paint: el => ovData && paintVitals(el, ovData), bare: true},
   reach: {shell: () => '<h2>Reach this phone</h2><div class="card pad reach" id="ovReach"><div class="skeleton" style="width:40%"></div></div>', paint: el => ovData && paintReach(el, ovData), bare: true},
-  services: {shell: () => '<h2 id="ovSvcHead">Services</h2><div class="card" id="ovServices"><div class="item"><div class="skeleton grow"></div></div></div>', paint: el => ovData && paintServices(el, ovData), bare: true},
   metric: {shell: () => skel(2), async paint(el, w) {
     const d = await ovFor(w); if (!d) return;
     const m = metricOf(d, w.cfg.metric), st = wstate[w.id] ||= {t: 0}, series = st.series ||= [];
@@ -6424,7 +6460,7 @@ const PAINT = {
   modules: {shell: () => skel(3), async paint(el, w) {
     const d = await ovFor(w); if (!d) return;
     const all = [...d.modules.core, ...d.modules.apps].filter(x => x.installed && x.enabled);
-    setHTML(el, all.length ? `<div class="wlist">${all.slice(0, 8).map(x => `<div><span class="dot ${esc(x.state)}"></span><span class="grow ellipsis" translate="no">${esc(x.name)}</span>${badge(x.state, x.restarts)}</div>`).join('')}</div><a class="btn ghost sm" href="#modules">All modules</a>` : wEmpty('modules', 'No modules turned on yet.', '#modules', 'Explore modules'));
+    setHTML(el, all.length ? `<div class="wlist">${all.slice(0, 8).map(x => `<div><span class="dot ${esc(x.state)}"></span><span class="grow ellipsis" translate="no">${esc(x.name)}</span>${badge(x.state, x.restarts)}</div>`).join('')}</div><a class="btn ghost sm" href="#services">Service Manager</a>` : wEmpty('modules', 'No modules turned on yet.', '#services', 'Open Service Manager'));
   }},
   cluster: {shell: () => skel(3), async paint(el) {
     const c = cluster || await loadCluster(); if (!c) return;
@@ -6550,7 +6586,7 @@ function openGallery() {
 function openWidgetSettings(id) {
   const w = widgetList().find(x => x.id === id), p = w && PAINT[w.type]; if (!w) return;
   const others = [['', 'Follow the phone selector'], ['self', cluster?.self?.name || 'This phone'], ...(cluster?.members || []).filter(m => m.online).map(m => [m.id, m.name])];
-  const fetches = !['clock', 'notes', 'links', 'embed', 'ai', 'health', 'vitals', 'reach', 'services'].includes(w.type);
+  const fetches = !['clock', 'notes', 'links', 'embed', 'ai', 'health', 'vitals', 'reach'].includes(w.type);
   $('#wsForm').innerHTML = `<div class="dlg-head"><h3 id="wsTitle">${esc(WIDGET_TYPES[w.type].name)} settings</h3></div><div class="ws-fields">
     <label class="field">Title<input name="title" value="${esc(w.title)}" maxlength="60" placeholder="${esc(WIDGET_TYPES[w.type].name)}" autocomplete="off"></label>
     ${fetches && others.length > 2 ? `<label class="field">Phone<select name="node">${others.map(([v, t]) => `<option value="${esc(v)}"${(w.node ?? '') === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>` : ''}
@@ -8496,7 +8532,7 @@ const MAIL_STATE = {ready: ['running', 'Running'], starting: ['starting', 'Start
 function mailStatusHtml() {
   const s = mail.s, st = s.setup || {}, [cls, label] = MAIL_STATE[s.phase] || ['', s.phase], m = mailMode(st.mode);
   const banner = s.phase === 'starting' ? `<div class="notice info wrap"><span class="spinner"></span><span>The mail server is starting. The first start creates its database and can take a minute or two. This page updates by itself.</span></div>`
-    : s.phase === 'stopped' ? notice('', `<b>The mail server isn’t running.</b> ${s.enabled ? 'It stopped, or hasn’t started yet. The log on the Overview tab says why.' : 'It is turned off in Modules.'}`, '<a class="btn sm" href="#modules">Open Modules</a>') : '';
+    : s.phase === 'stopped' ? notice('', `<b>The mail server isn’t running.</b> ${s.enabled ? 'It stopped, or hasn’t started yet. The log on the Overview tab says why.' : 'It is turned off in the Service Manager.'}`, '<a class="btn sm" href="#services">Open Service Manager</a>') : '';
   return `<div class="card pad stack" style="margin-bottom:16px"><div class="row" style="gap:12px;flex-wrap:wrap"><div class="avatar" style="background:var(--accent-soft);color:var(--accent)">${icon('mail')}</div>
     <div class="grow" style="flex:1 1 180px"><div class="title ellipsis" style="font-size:var(--text-lg);font-weight:650" translate="no">${esc(st.domain || '')}</div><div class="hint">${esc(st.hostname || '')}${m ? ' · ' + esc(m.title) : ''}${s.version ? ' · Stalwart ' + esc(s.version) : ''}</div></div>
     <span class="badge ${cls}">${esc(label)}</span><button class="btn sm" data-act="mailEdit">${icon('edit')}Change setup</button></div>

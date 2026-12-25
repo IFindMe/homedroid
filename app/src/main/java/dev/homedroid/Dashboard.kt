@@ -243,6 +243,8 @@ class Dashboard(private val ctx: Context) {
             r.method == "POST" && seg.size == 3 && seg[0] == "modules" -> moduleAction(seg[1], seg[2], r)
             r.method == "GET" && seg.size == 3 && seg[0] == "services" && seg[2] == "logs" -> logs(seg[1])
             r.method == "POST" && seg.size == 3 && seg[0] == "services" && seg[2] == "restart" -> restart(seg[1])
+            r.method == "POST" && seg.size == 3 && seg[0] == "services" && seg[2] == "stop" -> stopService(seg[1])
+            r.method == "POST" && seg.size == 3 && seg[0] == "services" && seg[2] == "start" -> startService(seg[1])
             r.method == "POST" && seg == listOf("server", "restart") -> {
                 ServerService.restart(ctx)
                 Response.ok()
@@ -373,7 +375,7 @@ class Dashboard(private val ctx: Context) {
 
     private fun servicesJson() = jsonArray(
         ServerService.supervisor?.daemons.orEmpty().map { d ->
-            JSONObject().put("name", d.spec.name).put("state", d.state.name.lowercase()).put("restarts", d.restarts)
+            JSONObject().put("name", d.spec.name).put("state", d.state.name.lowercase()).put("held", d.held).put("restarts", d.restarts)
         }
     )
 
@@ -553,7 +555,22 @@ class Dashboard(private val ctx: Context) {
 
     private fun restart(name: String): Response {
         val d = daemon(name) ?: return Response.error(404, "$name is not running")
+        if (d.held) return Response.error(409, "$name is stopped. Start it first.")
         d.restart()
+        return Response.ok()
+    }
+
+    /** Temporary hold: the daemon stays stopped until started again; the module's on/off setting is untouched. */
+    private fun stopService(name: String): Response {
+        if (name == "terminal") return Response.error(409, "The terminal keeps the dashboard's shell open; it can't be stopped here.")
+        val sv = ServerService.supervisor ?: return Response.error(404, "$name is not running")
+        if (!sv.stopDaemon(name)) return Response.error(409, "$name is not running")
+        return Response.ok()
+    }
+
+    private fun startService(name: String): Response {
+        val sv = ServerService.supervisor ?: return Response.error(404, "$name is not running")
+        if (!sv.startDaemon(name)) return Response.error(409, "$name is not stopped")
         return Response.ok()
     }
 

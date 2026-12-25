@@ -110,8 +110,8 @@ class SettingsActivity : MobileActivity() {
         services.item(repeaterInfo.view)
         dns = design.listRow(Icon.Server, getString(R.string.settings_dns), null) { editDns() }
         services.item(dns.view)
-        services.item(design.listRow(Icon.Tune, getString(R.string.settings_all_modules), null, Trailing.External) {
-            DashboardActivity.open(this, "modules")
+        services.item(design.listRow(Icon.Tune, getString(R.string.settings_service_manager), null, Trailing.External) {
+            DashboardActivity.open(this, "services")
         }.view)
         services.item(design.listRow(Icon.Download, getString(R.string.settings_backups), null, Trailing.External) {
             DashboardActivity.open(this, "backups")
