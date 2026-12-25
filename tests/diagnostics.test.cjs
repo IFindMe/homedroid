@@ -34,7 +34,8 @@ test('the Settings page has a Diagnostics card after App updates with copy and d
   const update = html.indexOf('id="updateBox"'), card = html.indexOf('id="diagBox"'), connections = html.indexOf('id="settingsConnections"');
   assert.ok(update > 0 && card > update && card < connections);
   assert.match(html, /<h2 id="diagTitle">Diagnostics<\/h2>/);
-  assert.match(html, /Passwords, keys, tokens, public IP addresses, emails and device IDs are removed; check it before sharing\./);
+  // diagChrome() writes into #diagHint at load; a missing element throws and halts the whole dashboard script.
+  assert.match(html, /<div class="hint" id="diagHint">[^<]*Passwords, keys, tokens, public IP addresses, emails and device IDs are removed; check it before sharing\.<\/div>/);
   assert.match(html, /id="diagCopyBtn" data-act="diagCopy">Copy report</);
   assert.match(html, /id="diagDownloadBtn" data-act="diagDownload">Download</);
   // The Logs dialog gets the same copy action.
