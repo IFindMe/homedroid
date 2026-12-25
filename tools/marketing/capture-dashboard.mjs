@@ -19,7 +19,7 @@ if (!process.argv.includes('--videos-only')) for(const mobile of [false,true]){
  await look('topbar','homedroid-light');await shot('overview-light'+suffix);
  await look('rail','midnight');await shot('overview-rail'+suffix);
  await look('sidebar','forest');
- for(const p of ['modules','deploys','files','ssh','ai','cluster']){await page(p);if(p==='ssh'){await c.evaluate(`document.querySelector('#termStart').click()`);await sleep(350);}await shot((p==='ssh'?'terminal':p)+suffix);}
+ for(const p of ['modules','files','ssh','ai','cluster']){await page(p);if(p==='ssh'){await c.evaluate(`document.querySelector('#termStart').click()`);await sleep(350);}await shot((p==='ssh'?'terminal':p)+suffix);}
  await page('overview');await c.evaluate('openCustomize()');await sleep(200);await shot('customize'+suffix);await c.evaluate(`document.querySelector('#customize').close()`);
 }
 // Capture actual composited dashboard frames. Encode in a separate browser canvas,
@@ -48,7 +48,7 @@ async function record(name,steps){
  await new Promise(resolve=>{const timer=setInterval(()=>{const elapsed=performance.now()-t;const frame=decoded.findLast(f=>(f.time-start)*1000<=elapsed)||decoded[0];ctx.drawImage(frame.img,0,0,1280,800);if(elapsed>=duration){clearInterval(timer);resolve();}},1000/30);});rec.stop();const result=await done;stream.getTracks().forEach(t=>t.stop());return result;})()`);
  await writeFile(`${out}/dashboard-${name}.webm`,Buffer.from(data,'base64'));console.log(name,Buffer.from(data,'base64').length,'bytes');
 }
-await record('tour',[`location.hash='overview'`,`location.hash='modules'`,`location.hash='deploys'`,`location.hash='files'`,`location.hash='ssh'`]);
+await record('tour',[`location.hash='overview'`,`location.hash='modules'`,`location.hash='files'`,`location.hash='ssh'`]);
 await record('layouts',[`location.hash='overview'`,`prefs.layout.shell='rail';prefs.theme.skin='midnight';savePrefs()`,`prefs.layout.shell='topbar';prefs.theme.skin='homedroid-light';savePrefs()`,`openCustomize()`]);
 await encoder.close();
 await writeFile('site/media/capture-notes.json',JSON.stringify({captured:'2026-11-25',source:'Local dashboard mock; demo data, not hardware measurements',sizes:['1440x900','390x844'],missingDashboardPages:missing,videos:'Actual CDP screencast frames encoded by Chrome MediaRecorder at 1280x800, 30 fps'},null,2)+'\n');

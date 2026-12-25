@@ -21,7 +21,7 @@ import java.util.concurrent.TimeUnit
 
 /**
  * The dashboard's database manager: an SQLite browser for the files apps keep (Home
- * Assistant, Jellyfin, AdGuard, deployments) and a small JSON document store.
+ * Assistant, Jellyfin, AdGuard) and a small JSON document store.
  *
  * Databases are opened in place, read-only, rather than copied: Jellyfin's library can be
  * hundreds of MB. A read-only connection only takes shared locks (in WAL mode, a read mark in
@@ -40,7 +40,6 @@ class Databases(
     private val paths: Paths,
     private val files: FileBrowser,
     private val apps: Apps,
-    private val deploys: Deploys,
     private val alpine: Alpine,
 ) {
     private val timer = Executors.newSingleThreadScheduledExecutor { Thread(it, "db-timeout").apply { isDaemon = true } }
@@ -143,8 +142,7 @@ class Databases(
     /** Which app a database belongs to, by root and path prefix. */
     private fun owners(): Map<String, List<Pair<String, Owner>>> {
         val installed = apps.installed()
-        val inAlpine = installed.flatMap { a -> a.data.map { it.trim('/') to Owner(a.name, a.serviceNames) } } +
-            deploys.all().map { "srv/${it.id}" to Owner(it.name, listOf(it.service)) }
+        val inAlpine = installed.flatMap { a -> a.data.map { it.trim('/') to Owner(a.name, a.serviceNames) } }
         val libraries = installed.filter { it.storagePath != null }.groupBy { it.storageKey.lowercase() }
             .mapValues { (_, g) -> listOf("" to Owner(g.joinToString { it.name }, g.flatMap { it.serviceNames })) }
         return libraries + ("alpine" to inAlpine)

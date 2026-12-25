@@ -126,7 +126,6 @@ test('the render templates for user data carry translate="no"', () => {
   has('<option translate="no" value="${esc(m.id)}">${esc(nodeLabel'); // phone selector
   has('translate="no">${esc(localized?.name || x.name)}</div>'); // module card name
   has('<td translate="no">${esc(d.name)}</td>'); // network device list
-  has('translate="no">${esc(x.name)}</a>'); // deployment list
   assert.ok((script.match(/translate="no"/g) || []).length >= 60);
 });
 

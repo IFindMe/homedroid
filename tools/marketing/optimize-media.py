@@ -12,7 +12,7 @@ for source in (media / 'new').glob('*.png'):
 for source in media.glob('dashboard-*.png'):
     Image.open(source).convert('RGB').save(source.with_suffix('.webp'), quality=86, method=6)
 for source, target in [('overview', 'overview-dark'), ('files', 'files-dark'),
-                       ('terminal', 'terminal-dark'), ('deploys', 'deploys-dark'),
+                       ('terminal', 'terminal-dark'),
                        ('ai', 'ai-dark'), ('cluster', 'cluster-dark'),
                        ('overview-light', 'overview-light'), ('customize', 'customize'),
                        ('modules', 'modules-dark')]:

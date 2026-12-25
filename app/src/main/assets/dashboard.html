@@ -67,8 +67,8 @@ a:hover { text-decoration: underline; }
 svg.i { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .hidden { display: none !important; }
 /* A viewer login is read-only: the phone refuses every other request; this only hides what it would refuse. */
-html[data-role="viewer"] .nav a[data-tab]:not([data-tab="dashboard"]):not([data-tab="modules"]):not([data-tab="deploys"]),
-html[data-role="viewer"] .ng:not(:has(a[data-tab="dashboard"], a[data-tab="modules"], a[data-tab="deploys"])),
+html[data-role="viewer"] .nav a[data-tab]:not([data-tab="dashboard"]):not([data-tab="modules"]),
+html[data-role="viewer"] .ng:not(:has(a[data-tab="dashboard"], a[data-tab="modules"])),
 html[data-role="viewer"] [data-nodewrap], html[data-role="viewer"] #commandOpen { display: none !important; }
 .muted { color: var(--muted); }
 .mono { font-family: var(--font-mono); font-size: calc(12.5px * var(--fs)); }
@@ -241,7 +241,7 @@ pre { margin: 0; background: var(--code); border-radius: var(--r-sm); padding: 1
 .two { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); align-items: start; }
 .two > * { min-width: 0; }
 
-/* Modules and deployments */
+/* Modules */
 .mod { display: flex; flex-direction: column; gap: 10px; padding: 16px; }
 .mod-head { display: flex; align-items: center; gap: 12px; }
 .avatar { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; font-weight: 700; font-size: calc(15px * var(--fs)); color: #fff; flex: none; }
@@ -874,7 +874,7 @@ body.idle-dim .card, body.idle-dim .stat { border-color: transparent; }
 #dimLayer { position: fixed; inset: 0; z-index: 9990; background: #000; opacity: 0; pointer-events: none; transition: opacity .6s; }
 html[data-lowlum="1"] #dimLayer { opacity: .22; }
 
-/* ===== Console pages: databases, documents, domains, logs, DDNS, firewall, MCP, deployments, desktop ===== */
+/* ===== Console pages: databases, documents, domains, logs, DDNS, firewall, MCP, desktop ===== */
 .tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); margin: 0 0 16px; overflow-x: auto; scrollbar-width: thin; }
 .tabs button, .tabs a { border: 0; border-bottom: 2px solid transparent; background: none; padding: 10px 14px; font-weight: 600; font-size: var(--text-sm); color: var(--muted); cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; text-decoration: none; }
 .tabs [aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
@@ -1003,18 +1003,6 @@ textarea.jsoned { min-height: 220px; resize: vertical; white-space: pre; overflo
 .pendrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding-top: 10px; border-top: 1px solid var(--line); }
 .pendrow:first-of-type { border-top: 0; padding-top: 0; }
 #mcpLog { min-height: 220px; }
-/* Deployments */
-.dropzone { border: 2px dashed var(--line-2); border-radius: var(--r); padding: 32px 16px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; cursor: pointer; color: var(--text-2); }
-.dropzone svg.i { width: 30px; height: 30px; color: var(--accent); }
-.dropzone:hover, .dropzone.over, .dropzone:focus-visible { border-color: var(--accent); background: var(--accent-soft); }
-.up-card { border: 1px solid var(--line); border-radius: var(--r-sm); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
-.runrow { color: var(--text); text-decoration: none; align-items: flex-start; }
-.runrow:hover { background: var(--surface-2); text-decoration: none; }
-.chip.st-passed { color: var(--ok); } .chip.st-failed { color: var(--bad); } .chip.st-running { color: var(--warn); }
-.steplog { margin-bottom: 10px; overflow: hidden; }
-.steplog-head { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: none; padding: 12px 16px; cursor: pointer; text-align: left; color: var(--text); }
-.steplog-head:hover { background: var(--surface-2); }
-.logpre { border-radius: 0; max-height: 360px; border-top: 1px solid var(--line); }
 /* Desktop & MacroPads */
 .pair-code.big { font-size: calc(46px * var(--fs)); letter-spacing: .18em; }
 .paircode { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
@@ -1180,7 +1168,6 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
   <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM17 8a6 6 0 0 1 0 8M20 5a10 10 0 0 1 0 14"/></symbol>
   <symbol id="i-overview" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
   <symbol id="i-modules" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></symbol>
-  <symbol id="i-deploy" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="7" r="2"/><path d="M6 7v10"/><path d="M18 9c0 5-7 4-11 8.5"/></symbol>
   <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2.2h7.5A2.5 2.5 0 0 1 21 9.7v7.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></symbol>
   <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></symbol>
   <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></symbol>
@@ -1271,9 +1258,7 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
       </div></div>
       <div class="ng" data-group="apps"><div class="nav-group" id="ng-apps">Apps &amp; Services</div><div class="ng-items" role="group" aria-labelledby="ng-apps">
         <a title="Modules" href="#modules" data-tab="modules"><svg class="i"><use href="#i-modules"/></svg><span class="nav-label">Modules</span><span class="count hidden" data-jobdot title="A job is running"></span></a>
-        <a title="Deployments" href="#deploys" data-tab="deploys"><svg class="i"><use href="#i-deploy"/></svg><span class="nav-label">Deployments</span></a>
         <a title="Mail" href="#mail" data-tab="mail"><svg class="i"><use href="#i-mail"/></svg><span class="nav-label">Mail</span></a>
-        <!-- Pipelines live inside each deployment (Deployments, Pipelines tab); a top-level slot stays free: href="#pipelines" data-tab="pipelines" -->
       </div></div>
       <div class="ng" data-group="data"><div class="nav-group" id="ng-data">Files &amp; Data</div><div class="ng-items" role="group" aria-labelledby="ng-data">
         <a class="nav-ext" id="directShareLink" href="/share/" target="_blank" rel="noopener noreferrer"><svg class="i" aria-hidden="true"><use href="#i-net"/></svg><span class="nav-label"></span></a>
@@ -1348,7 +1333,7 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
         <h2>Where apps run</h2>
         <div id="clJobs"></div>
         <div class="card" style="overflow-x:auto"><table class="ftable placement" id="clPlacement"></table></div>
-        <div class="hint" style="margin-top:8px">Move an app to run it on another phone: its settings and database go with it, and its library if you choose. Deployments are rebuilt from Git on the new phone.</div>
+        <div class="hint" style="margin-top:8px">Move an app to run it on another phone: its settings and database go with it, and its library if you choose.</div>
       </div>
       <div class="row" style="margin-top:20px"><div class="grow hint">Phones find each other on the same Wi-Fi network. Traffic between them is encrypted, and each phone only trusts the others it was paired with.</div>
         <button class="btn ghost sm danger hidden" data-act="leaveCluster" id="clLeave">Leave the cluster</button></div>
@@ -1418,16 +1403,6 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
       <input type="file" id="apkPick" accept=".apk,application/vnd.android.package-archive" class="hidden">
       <h2>Connections</h2>
       <div class="card pad hint" id="settingsConnections"></div>
-    </section>
-
-    <section data-view="deploys" class="hidden">
-      <div class="page-head">
-        <div class="grow"><h1>Deployments</h1><div class="sub">Web apps from Git, built and run on the phone: Node.js, Python and static sites.</div></div>
-        <button class="btn primary" data-act="newDeploy"><svg class="i"><use href="#i-plus"/></svg>New deployment</button>
-      </div>
-      <div id="depJob"></div>
-      <div id="depListView"><div class="grid" id="depList"></div></div>
-      <div id="depDetail" class="hidden"></div>
     </section>
 
     <section data-view="files" class="hidden">
@@ -1666,7 +1641,6 @@ const DASH_ROWS = [
   ['Apps & Services', 'Apps e serviços', 'التطبيقات والخدمات', 'Приложения и службы'],
   ['Modules', 'Módulos', 'الوحدات', 'Модули'],
   ['A job is running', 'Há uma tarefa em andamento', 'توجد مهمة قيد التنفيذ', 'Выполняется задача'],
-  ['Deployments', 'Deploys', 'عمليات النشر', 'Развёртывания'],
   ['Mail', 'E-mail', 'البريد', 'Почта'],
   ['Files & Data', 'Arquivos e dados', 'الملفات والبيانات', 'Файлы и данные'],
   ['Direct Share', 'Direct Share', 'Direct Share', 'Direct Share'],
@@ -1718,7 +1692,7 @@ const DASH_ROWS = [
   ['This phone', 'Este celular', 'هذا الهاتف', 'Этот телефон'],
   ['Phones in the cluster', 'Celulares no cluster', 'الهواتف في المجموعة', 'Телефоны в кластере'],
   ['Where apps run', 'Onde os apps rodam', 'أين تعمل التطبيقات', 'Где работают приложения'],
-  ['Move an app to run it on another phone: its settings and database go with it, and its library if you choose. Deployments are rebuilt from Git on the new phone.', 'Mova um app para rodar em outro celular: as configurações e o banco de dados vão junto, e a biblioteca também, se você quiser. Os deploys são recriados a partir do Git no novo celular.', 'انقل تطبيقًا ليعمل على هاتف آخر: تنتقل إعداداته وقاعدة بياناته معه، ومكتبته أيضًا إن اخترت ذلك. تُعاد عمليات النشر من Git على الهاتف الجديد.', 'Перенесите приложение, чтобы оно работало на другом телефоне: его настройки и база данных переедут вместе с ним, а медиатека — по вашему выбору. Развёртывания пересобираются из Git на новом телефоне.'],
+  ['Move an app to run it on another phone: its settings and database go with it, and its library if you choose.', 'Mova um app para rodar em outro celular: as configurações e o banco de dados vão junto, e a biblioteca também, se você quiser.', 'انقل تطبيقًا ليعمل على هاتف آخر: تنتقل إعداداته وقاعدة بياناته معه، ومكتبته أيضًا إن اخترت ذلك.', 'Перенесите приложение, чтобы оно работало на другом телефоне: его настройки и база данных переедут вместе с ним, а медиатека — по вашему выбору.'],
   ['Phones find each other on the same Wi-Fi network. Traffic between them is encrypted, and each phone only trusts the others it was paired with.', 'Os celulares se encontram na mesma rede Wi-Fi. O tráfego entre eles é criptografado, e cada celular só confia nos outros com os quais foi pareado.', 'تعثر الهواتف على بعضها في شبكة Wi-Fi نفسها. الاتصال بينها مشفّر، ولا يثق كل هاتف إلا بالهواتف التي اقترن بها.', 'Телефоны находят друг друга в одной сети Wi-Fi. Трафик между ними шифруется, и каждый телефон доверяет только тем, с которыми он сопряжён.'],
   ['Leave the cluster', 'Sair do cluster', 'مغادرة المجموعة', 'Покинуть кластер'],
   ['Chat with a model on this phone or a cloud service you connect, and use them from your other apps.', 'Converse com um modelo neste celular ou com um serviço na nuvem que você conectar, e use-os nos seus outros apps.', 'تحدّث مع نموذج على هذا الهاتف أو مع خدمة سحابية تربطها، واستخدمها في تطبيقاتك الأخرى.', 'Общайтесь с моделью на этом телефоне или с подключённым облачным сервисом и используйте их в других приложениях.'],
@@ -1890,8 +1864,6 @@ const DASH_ROWS = [
   ['Uses the phone’s text-to-speech voice, media volume and current audio output.', 'Usa a voz de texto para fala, o volume de mídia e a saída de áudio atuais do celular.', 'يستخدم صوت تحويل النص إلى كلام ومستوى صوت الوسائط ومخرج الصوت الحالي للهاتف.', 'Использует голос синтеза речи телефона, громкость мультимедиа и текущий вывод звука.'],
   ['Saved captures', 'Capturas salvas', 'اللقطات المحفوظة', 'Сохранённые снимки'],
   ['Latest 100 captures. Saved in the app’s camera folder; download files to keep a copy. Clip duration follows that camera’s saved settings. Continued motion starts a new clip when the maximum length is reached.', 'Últimas 100 capturas. Salvas na pasta de câmera do app; baixe os arquivos para guardar uma cópia. A duração do clipe segue as configurações salvas dessa câmera. O movimento contínuo inicia um novo clipe quando o tamanho máximo é atingido.', 'آخر 100 لقطة. تُحفظ في مجلد الكاميرا بالتطبيق؛ نزّل الملفات للاحتفاظ بنسخة. تتبع مدة المقطع الإعدادات المحفوظة لتلك الكاميرا. تبدأ الحركة المستمرة مقطعًا جديدًا عند بلوغ الحد الأقصى للطول.', 'Последние 100 снимков. Хранятся в папке камеры приложения; скачайте файлы, чтобы сохранить копию. Длительность клипа определяется сохранёнными настройками этой камеры. Непрерывное движение начинает новый клип, когда достигнута максимальная длина.'],
-  ['Web apps from Git, built and run on the phone: Node.js, Python and static sites.', 'Apps web a partir do Git, compilados e executados no celular: Node.js, Python e sites estáticos.', 'تطبيقات ويب من Git تُبنى وتعمل على الهاتف: Node.js وPython ومواقع ثابتة.', 'Веб-приложения из Git, собираемые и запускаемые на телефоне: Node.js, Python и статические сайты.'],
-  ['New deployment', 'Novo deploy', 'عملية نشر جديدة', 'Новое развёртывание'],
   ['Move files between this device and the phone.', 'Mova arquivos entre este dispositivo e o celular.', 'انقل الملفات بين هذا الجهاز والهاتف.', 'Переносите файлы между этим устройством и телефоном.'],
   ['Location', 'Local', 'الموقع', 'Расположение'],
   ['New folder', 'Nova pasta', 'مجلد جديد', 'Новая папка'],
@@ -1921,7 +1893,6 @@ const DASH_ROWS = [
   ['Browse the SQLite databases your apps keep: tables and relations, rows, and a SQL console. Read-only unless you switch changes on.', 'Explore os bancos de dados SQLite que seus apps mantêm: tabelas e relações, linhas e um console SQL. Somente leitura, a menos que você ative as alterações.', 'تصفّح قواعد بيانات SQLite التي تحتفظ بها تطبيقاتك: الجداول والعلاقات والصفوف ووحدة تحكم SQL. للقراءة فقط ما لم تفعّل التغييرات.', 'Просматривайте базы данных SQLite ваших приложений: таблицы и связи, строки и консоль SQL. Только чтение, пока вы не включите изменения.'],
   ['A built-in store of free-form JSON documents in collections, for scripts and apps that need somewhere to keep data.', 'Um armazenamento integrado de documentos JSON livres em coleções, para scripts e apps que precisam de um lugar para guardar dados.', 'مخزن مدمج لمستندات JSON حرة في مجموعات، للسكربتات والتطبيقات التي تحتاج إلى مكان لحفظ البيانات.', 'Встроенное хранилище произвольных JSON-документов в коллекциях для скриптов и приложений, которым нужно где-то хранить данные.'],
   ['New collection', 'Nova coleção', 'مجموعة جديدة', 'Новая коллекция'],
-  ['Serve your own domain names from this phone: each name points at a deployment, an app, a folder or a port.', 'Sirva seus próprios nomes de domínio a partir deste celular: cada nome aponta para um deploy, um app, uma pasta ou uma porta.', 'قدّم أسماء النطاقات الخاصة بك من هذا الهاتف: يشير كل اسم إلى عملية نشر أو تطبيق أو مجلد أو منفذ.', 'Обслуживайте собственные доменные имена с этого телефона: каждое имя указывает на развёртывание, приложение, папку или порт.'],
   ['Add a domain', 'Adicionar um domínio', 'إضافة نطاق', 'Добавить домен'],
   ['Host', 'Host', 'المضيف', 'Хост'],
   ['All hosts', 'Todos os hosts', 'كل المضيفين', 'Все хосты'],
@@ -2087,7 +2058,6 @@ const DASH_ROWS = [
   ['App', 'App', 'التطبيق', 'Приложение'],
   ['Move…', 'Mover…', 'نقل…', 'Перенести…'],
   ['Install on…', 'Instalar em…', 'تثبيت على…', 'Установить на…'],
-  ['Deployment', 'Deploy', 'عملية نشر', 'Развёртывание'],
   ['failed', 'falhou', 'فشل', 'ошибка'],
   ['%1 · Android %2 · up %3', '%1 · Android %2 · ativo há %3', '%1 · Android %2 · يعمل منذ %3', '%1 · Android %2 · работает %3'],
   ['%1 services running · up %2', '%1 serviços em execução · ativo há %2', '%1 خدمات تعمل · يعمل منذ %2', 'Работает служб: %1 · работает %2'],
@@ -2117,16 +2087,6 @@ const DASH_ROWS = [
   ['Update now', 'Atualizar agora', 'التحديث الآن', 'Обновить сейчас'],
   ['Delete %1', 'Excluir %1', 'حذف %1', 'Удалить %1'],
   ['Update failed', 'Falha na atualização', 'فشل التحديث', 'Ошибка обновления'],
-  ['Auto-deploy', 'Deploy automático', 'نشر تلقائي', 'Авторазвёртывание'],
-  ['Rolled out to the other phones after each deploy', 'Distribuído para os outros celulares após cada deploy', 'يُوزَّع على الهواتف الأخرى بعد كل عملية نشر', 'Распространяется на другие телефоны после каждого развёртывания'],
-  ['Replicated', 'Replicado', 'مُكرَّر', 'Реплицируется'],
-  ['%1 pipeline steps', '%1 etapas do pipeline', '%1 خطوات في خط المعالجة', 'Шагов конвейера: %1'],
-  ['%1 pipeline step', '%1 etapa do pipeline', '%1 خطوة في خط المعالجة', 'Шагов конвейера: %1'],
-  ['Redeploy', 'Reimplantar', 'إعادة النشر', 'Развернуть заново'],
-  ['Port %1', 'Porta %1', 'المنفذ %1', 'Порт %1'],
-  ['Static site', 'Site estático', 'موقع ثابت', 'Статический сайт'],
-  ['Load balanced: %1', 'Com balanceamento de carga: %1', 'موزَّع الحمل: %1', 'С балансировкой нагрузки: %1'],
-  ['Balanced on :%1', 'Balanceado em :%1', 'موزَّع على :%1', 'Балансировка на :%1'],
   ['Uploaded', 'Enviado', 'مرفوع', 'Загружено'],
   ['build failed', 'falha na compilação', 'فشل البناء', 'сбой сборки'],
   ['%1 · connected now', '%1 · conectado agora', '%1 · متصل الآن', '%1 · подключено сейчас'],
@@ -2228,12 +2188,10 @@ const DASH_ROWS = [
   ['Verified %1', 'Verificado em %1', 'تم التحقق في %1', 'Проверен %1'],
   ['Verified', 'Verificado', 'تم التحقق', 'Проверен'],
   ['Open %1', 'Abrir %1', 'فتح %1', 'Открыть %1'],
-  ['Deployment %1 (port %2)', 'Deploy %1 (porta %2)', 'عملية النشر %1 (المنفذ %2)', 'Развёртывание %1 (порт %2)'],
   ['%1 path route', '%1 rota de caminho', '%1 مسار', 'Маршрутов по пути: %1'],
   ['%1 path routes', '%1 rotas de caminho', '%1 مسارات', 'Маршрутов по пути: %1'],
   ['%1 headers', '%1 cabeçalhos', '%1 ترويسات', 'Заголовков: %1'],
   ['%1 header', '%1 cabeçalho', '%1 ترويسة', 'Заголовков: %1'],
-  ['<span>%1</span> → Deployment %2 (port %3)', '<span>%1</span> → deploy %2 (porta %3)', '<span>%1</span> ← عملية النشر %2 (المنفذ %3)', '<span>%1</span> → развёртывание %2 (порт %3)'],
   ['Verify again', 'Verificar de novo', 'إعادة التحقق', 'Проверить снова'],
   ['Not verified', 'Não verificado', 'لم يتم التحقق', 'Не проверен'],
   ['App %1', 'App %1', 'التطبيق %1', 'Приложение %1'],
@@ -2295,7 +2253,7 @@ const DASH_ROWS = [
   ['MCP server', 'Servidor MCP', 'خادم MCP', 'Сервер MCP'],
   ['Lets assistants such as Claude, Cursor and VS Code read the phone’s status, services, files and network.', 'Permite que assistentes como Claude, Cursor e VS Code leiam o status, os serviços, os arquivos e a rede do celular.', 'يتيح لمساعدين مثل Claude وCursor وVS Code قراءة حالة الهاتف وخدماته وملفاته وشبكته.', 'Позволяет ассистентам вроде Claude, Cursor и VS Code читать состояние, службы, файлы и сеть телефона.'],
   ['Allow changes', 'Permitir alterações', 'السماح بالتغييرات', 'Разрешить изменения'],
-  ['Lets assistants restart services, redeploy and wake computers. Off: read-only tools only. The dashboard agent below always asks you first.', 'Permite que assistentes reiniciem serviços, refaçam deploys e acordem computadores. Desligado: só ferramentas de leitura. O agente do painel abaixo sempre pergunta antes.', 'يتيح للمساعدين إعادة تشغيل الخدمات وإعادة النشر وإيقاظ الحواسيب. إيقاف: أدوات القراءة فقط. الوكيل في لوحة التحكم أدناه يسألك دائمًا أولًا.', 'Позволяет ассистентам перезапускать службы, пересобирать развёртывания и будить компьютеры. Выключено: только инструменты чтения. Агент панели ниже всегда спрашивает вас сначала.'],
+  ['Lets assistants restart services and wake computers. Off: read-only tools only. The dashboard agent below always asks you first.', 'Permite que assistentes reiniciem serviços e acordem computadores. Desligado: só ferramentas de leitura. O agente do painel abaixo sempre pergunta antes.', 'يتيح للمساعدين إعادة تشغيل الخدمات وإيقاظ الحواسيب. إيقاف: أدوات القراءة فقط. الوكيل في لوحة التحكم أدناه يسألك دائمًا أولًا.', 'Позволяет ассистентам перезапускать службы и будить компьютеры. Выключено: только инструменты чтения. Агент панели ниже всегда спрашивает вас сначала.'],
   ['Allow assistants to make changes', 'Permitir que assistentes façam alterações', 'السماح للمساعدين بإجراء تغييرات', 'Разрешить ассистентам вносить изменения'],
   ['Streamable HTTP (current clients)', 'HTTP transmissível (clientes atuais)', 'Streamable HTTP (العملاء الحاليون)', 'Streamable HTTP (современные клиенты)'],
   ['Copy', 'Copiar', 'نسخ', 'Копировать'],
@@ -2317,7 +2275,6 @@ const DASH_ROWS = [
   ['Service logs', 'Logs do serviço', 'سجلات الخدمة', 'Журналы службы'],
   ['Restart service', 'Reiniciar serviço', 'إعادة تشغيل خدمة', 'Перезапуск службы'],
   ['List modules', 'Listar módulos', 'عرض الوحدات', 'Список модулей'],
-  ['List deployments', 'Listar deploys', 'عرض عمليات النشر', 'Список развёртываний'],
   ['List files', 'Listar arquivos', 'عرض الملفات', 'Список файлов'],
   ['Read text file', 'Ler arquivo de texto', 'قراءة ملف نصي', 'Чтение текстового файла'],
   ['Network info', 'Informações de rede', 'معلومات الشبكة', 'Сведения о сети'],
@@ -2528,7 +2485,6 @@ const DASH_ROWS = [
   ['Replace', 'Substituir', 'استبدال', 'Заменить'],
   ['Log out of Tailscale?', 'Sair do Tailscale?', 'تسجيل الخروج من Tailscale؟', 'Выйти из Tailscale?'],
   ['The phone leaves your tailnet until you log in again. Turn the module off instead to just pause it.', 'O celular sai da sua tailnet até você entrar de novo. Desligue o módulo para apenas pausá-lo.', 'يغادر الهاتف شبكة tailnet الخاصة بك حتى تسجّل الدخول مجددًا. أوقف الوحدة بدلًا من ذلك لإيقافها مؤقتًا فقط.', 'Телефон покинет вашу tailnet, пока вы снова не войдёте. Чтобы просто приостановить, выключите модуль.'],
-  ['The deployment is stopped and its files are deleted.', 'O deploy é parado e seus arquivos são excluídos.', 'يُوقَف النشر وتُحذف ملفاته.', 'Развёртывание будет остановлено, а его файлы удалены.'],
   ['It can no longer log in over SSH. Sessions already open stay open.', 'Ela não poderá mais entrar por SSH. As sessões já abertas continuam abertas.', 'لن يتمكن بعد الآن من تسجيل الدخول عبر SSH. تبقى الجلسات المفتوحة مفتوحة.', 'Он больше не сможет входить по SSH. Уже открытые сеансы останутся открытыми.'],
   ['Its briefs stay in Briefs.', 'Os resumos dela continuam em Resumos.', 'تبقى ملخصاتها في «الملخصات».', 'Её сводки останутся в «Сводках».'],
   ['Delete all briefs?', 'Excluir todos os resumos?', 'حذف كل الملخصات؟', 'Удалить все сводки?'],
@@ -2558,7 +2514,7 @@ const DASH_ROWS = [
   ['The domain stops being served by this phone. The DNS record or tunnel hostname stays as it is.', 'O domínio deixa de ser atendido por este celular. O registro DNS ou o nome de host do túnel permanece como está.', 'يتوقف هذا الهاتف عن خدمة النطاق. يبقى سجل DNS أو اسم مضيف النفق كما هو.', 'Этот телефон перестанет обслуживать домен. DNS-запись или имя хоста туннеля останутся как есть.'],
   ['The phone stops updating this name. The DNS record stays as it is.', 'O celular deixa de atualizar este nome. O registro DNS permanece como está.', 'يتوقف الهاتف عن تحديث هذا الاسم. يبقى سجل DNS كما هو.', 'Телефон перестанет обновлять это имя. DNS-запись останется как есть.'],
   ['Let assistants make changes?', 'Permitir que assistentes façam alterações?', 'السماح للمساعدين بإجراء تغييرات؟', 'Разрешить ассистентам вносить изменения?'],
-  ['Any client with the token can then restart services, redeploy and wake computers. Keep the token private.', 'Qualquer cliente com o token poderá então reiniciar serviços, refazer deploys e acordar computadores. Mantenha o token privado.', 'سيتمكن أي عميل يملك الرمز من إعادة تشغيل الخدمات وإعادة النشر وإيقاظ الحواسيب. أبقِ الرمز خاصًا.', 'Любой клиент с токеном сможет перезапускать службы, пересобирать развёртывания и будить компьютеры. Храните токен в тайне.'],
+  ['Any client with the token can then restart services and wake computers. Keep the token private.', 'Qualquer cliente com o token poderá então reiniciar serviços e acordar computadores. Mantenha o token privado.', 'سيتمكن أي عميل يملك الرمز من إعادة تشغيل الخدمات وإيقاظ الحواسيب. أبقِ الرمز خاصًا.', 'Любой клиент с токеном сможет перезапускать службы и будить компьютеры. Храните токен в тайне.'],
   ['Make a new MCP token?', 'Criar um novo token MCP?', 'إنشاء رمز MCP جديد؟', 'Создать новый токен MCP?'],
   ['Every assistant using the current token stops working until you give it the new one.', 'Todo assistente que usa o token atual para de funcionar até você dar a ele o novo.', 'يتوقف كل مساعد يستخدم الرمز الحالي إلى أن تمنحه الرمز الجديد.', 'Все ассистенты с текущим токеном перестанут работать, пока вы не дадите им новый.'],
   ['New token', 'Novo token', 'رمز جديد', 'Новый токен'],
@@ -3024,14 +2980,13 @@ const WIDGET_TYPES = {
   services: {name: 'Services', desc: 'Running processes with logs and restart', icon: 'logs', size: 'XL', single: true},
   metric: {name: 'Metric', desc: 'One number with a sparkline', icon: 'pulse', size: 'S'},
   modules: {name: 'Modules', desc: 'Installed modules and their state', icon: 'modules', size: 'M'},
-  deploys: {name: 'Deployments', desc: 'Sites and apps you deployed', icon: 'deploy', size: 'M'},
   cluster: {name: 'Cluster phones', desc: 'Your other phones at a glance', icon: 'cluster', size: 'M'},
   network: {name: 'Network info', desc: 'Addresses of this phone', icon: 'net', size: 'M'},
   clock: {name: 'Clock and date', desc: 'Local time', icon: 'history', size: 'S'},
   notes: {name: 'Notes', desc: 'Simple text, saved with your layout', icon: 'edit', size: 'M'},
   links: {name: 'Link group', desc: 'Your bookmarks', icon: 'external', size: 'M'},
   embed: {name: 'Embedded app', desc: 'A local web app in a frame', icon: 'port', size: 'L'},
-  actions: {name: 'Quick actions', desc: 'Restart or redeploy with one tap', icon: 'restart', size: 'M'},
+  actions: {name: 'Quick actions', desc: 'Restart with one tap', icon: 'restart', size: 'M'},
   
 };
 const METRICS = {cpu: 'CPU load', temp: 'Temperature', ram: 'Memory in use', disk: 'Storage in use', battery: 'Battery', rx: 'Download', tx: 'Upload'};
@@ -3084,7 +3039,7 @@ function sanitizeCfg(type, cfg) {
     case 'notes': return {text: strOf(c.text, 8000)};
     case 'links': return {links: (Array.isArray(c.links) ? c.links : []).slice(0, 30).map(l => ({label: strOf(l?.label, 40), url: safeUrl(l?.url)})).filter(l => l.url)};
     case 'embed': return {url: safeUrl(c.url), height: clampInt(c.height, 160, 900, 360)};
-    case 'actions': return {items: (Array.isArray(c.items) ? c.items : []).slice(0, 12).map(i => ({kind: pickOf(i?.kind, ['restart', 'redeploy'], 'restart'), id: strOf(i?.id, 80), label: strOf(i?.label, 60)})).filter(i => i.id)};
+    case 'actions': return {items: (Array.isArray(c.items) ? c.items : []).slice(0, 12).map(i => ({kind: pickOf(i?.kind, ['restart'], 'restart'), id: strOf(i?.id, 80), label: strOf(i?.label, 60)})).filter(i => i.id)};
     case 'clock': return {seconds: !!c.seconds};
 
     default: return {};
@@ -3271,7 +3226,6 @@ function drawCommands() {
   const looks = [{label: 'Customize the dashboard', run: () => openCustomize()}, {label: 'Edit Overview layout', run: () => ACT.wEdit()}, {label: 'Add a widget', run: () => ACT.wAdd()},
     ...LAYOUTS.map(l => ({label: 'Layout: ' + l.name, run: () => setPref('layout.shell', l.id)})), ...SKINS.map(s => ({label: 'Theme: ' + s.name, run: () => { prefs.theme.mode = 'fixed'; setPref('theme.skin', s.id); }}))];
   const actions = [
-    {label: 'New deployment', run: () => { location.hash = '#deploys'; newDeploy(); }},
     {label: 'Add a phone', run: () => { location.hash = '#cluster'; addPhone(); }},
     {label: 'Pair a computer', run: () => { location.hash = '#desktop'; setTimeout(() => ACT.dkPair(), 300); }},
     {label: 'Switch colour mode', run: () => ACT.theme()},
@@ -3375,7 +3329,7 @@ function leaveSoloIfHidden() {
   soloTab = null;
   delete document.documentElement.dataset.solo;
 }
-const POLL = {dashboard: 5000, modules: 5000, deploys: 6000, files: 0, terminal: 10000, settings: 0, cluster: 4000};
+const POLL = {dashboard: 5000, modules: 5000, files: 0, terminal: 10000, settings: 0, cluster: 4000};
 const pageLoaders = {};
 function registerPage(id, loader, interval = 0) { pageLoaders[id] = loader; POLL[id] = interval; }
 let tab = 'dashboard', authed = false, pollTimer = 0, seq = 0, busyJob = false, routed = false;
@@ -3387,7 +3341,7 @@ function route() {
   const [hash, ...rest] = location.hash.slice(1).split('/').map(s => { try { return decodeURIComponent(s); } catch (e) { return s; } });
   const t = soloTab || hash;
   tab = t in POLL ? t : 'dashboard';
-  if (document.documentElement.dataset.role === 'viewer' && !['dashboard', 'modules', 'deploys'].includes(tab)) tab = 'dashboard';
+  if (document.documentElement.dataset.role === 'viewer' && !['dashboard', 'modules'].includes(tab)) tab = 'dashboard';
   if (tab === 'settings') { settingsLoaded = false; settingsDirty.clear(); $('#settingsMessage').textContent = ''; }
   $$('[data-tab]').forEach(a => a.dataset.tab === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   $('.nav a[aria-current="page"]')?.scrollIntoView({block: 'nearest'});
@@ -3425,7 +3379,6 @@ async function refresh() {
       else if (tab === 'settings') await renderSettings();
       else if (tab === 'dashboard') await renderOverview();
       else if (tab === 'modules') await renderModules();
-      else if (tab === 'deploys') await renderDeploys();
       else if (tab === 'files') await renderFiles();
       else await renderTerminal();
     }
@@ -5314,264 +5267,7 @@ function showGuide(id, i = 0) {
   $('#guideBody').scrollTop = 0;
 }
 
-// ---- Deployments -----------------------------------------------------------------------
-// The list at #deploys; one deployment at #deploys/<id>[/<tab>[/<run>]] with Overview, Settings, Hooks, Upload and Pipelines.
-const dep = {list: [], id: '', rendered: '', force: false, secrets: {}, up: null, runs: [], open: new Set(), cur: null};
-const DEP_TABS = d => [['overview', 'Overview'], ['settings', 'Settings'], ['hooks', 'Deploy hooks'], ...(d.source === 'upload' ? [['upload', 'Upload']] : []), ['pipelines', 'Pipelines']];
-async function renderDeploys() {
-  const [, id, rawTab, runId] = hashParts();
-  const [list, job] = await Promise.all([api('deploys'), api('job')]);
-  renderJob(job, $('#depJob'));
-  dep.list = list;
-  $('#depListView').classList.toggle('hidden', !!id); $('#depDetail').classList.toggle('hidden', !id);
-  POLL.deploys = 6000;
-  if (!id) { dep.id = ''; drawDepList(); return; }
-  if (dep.id !== id) { dep.id = id; dep.rendered = ''; dep.up = null; dep.open = new Set(); delete dep.secrets._shown; $('#depDetail').innerHTML = '<div id="depHeadBox"></div><div id="depTabs"></div><div id="depPane"></div>'; }
-  const d = list.find(x => x.id === id);
-  if (!d) { $('#depDetail').innerHTML = `${pageHeadBack('All deployments', '#deploys')}<div style="height:12px"></div>${emptyState('deploy', `There is no deployment called <b>${esc(id)}</b>.`)}`; dep.id = ''; return; }
-  dep.cur = d;
-  const tab = DEP_TABS(d).some(t => t[0] === (rawTab || 'overview')) ? rawTab || 'overview' : 'overview';
-  setHTML($('#depHeadBox'), depHead(d));
-  setHTML($('#depTabs'), `<div class="tabs" role="tablist" aria-label="Deployment sections">${DEP_TABS(d).map(([t, n]) => `<a role="tab" href="${hashOf('deploys', d.id, t)}" aria-selected="${t === tab}">${esc(n)}</a>`).join('')}</div>`);
-  const pane = $('#depPane'), key = d.id + '/' + tab;
-  if (tab === 'overview') { dep.rendered = ''; setHTML(pane, depOverview(d)); }
-  else if (tab === 'pipelines') { dep.rendered = ''; await drawRuns(d, runId); }
-  else if (dep.rendered !== key || dep.force) {
-    pane._html = null;
-    pane.innerHTML = tab === 'settings' ? depSettings(d) : tab === 'hooks' ? depHooks(d) : depUploadPane(d);
-    dep.rendered = key; dep.force = false;
-    if (tab === 'upload') drawUp();
-  }
-}
-const depState = x => x.error ? 'failed' : x.commit ? x.state : 'building';
-function depChips(x) {
-  const chips = [x.source === 'upload' ? `<span class="chip">${icon('upload')}Uploaded</span>` : `<span class="chip" title="${esc(x.repo)}">${icon('git')}<span class="ellipsis" translate="no">${esc(x.repo.replace(/^https:\/\//, ''))}</span></span>`,
-    `<span class="chip">${icon('deploy')}${esc(x.branch)}${x.commit ? ' @ ' + esc(x.commit.slice(0, 7)) : ''}</span>`, `<span class="chip">${icon('port')}Port ${x.port}</span>`];
-  if (x.detected) chips.push(`<span class="chip">${esc(runtimeName(x.detected))}</span>`);
-  if (x.autoDeploy) chips.push(`<span class="chip">${icon('sync')}Auto-deploy</span>`);
-  if (x.replica) chips.push(`<span class="chip" title="A copy of another phone's deployment">${icon('cluster')}Replica</span>`);
-  else if (x.replicated) chips.push(`<span class="chip" title="Rolled out to the other phones after each deploy">${icon('cluster')}Replicated</span>`);
-  if (x.pipeline?.length) chips.push(`<span class="chip">${icon('flow')}${x.pipeline.length} pipeline ${x.pipeline.length === 1 ? 'step' : 'steps'}</span>`);
-  return chips.join('');
-}
-function drawDepList() {
-  setHTML($('#depList'), dep.list.map(x => {
-    const state = depState(x);
-    return `<div class="card mod">
-      <div class="mod-head"><div class="avatar" style="background:#334155" translate="no">${esc(x.name[0].toUpperCase())}</div>
-        <div class="grow"><a class="title ellipsis" style="display:block;color:var(--text)" href="${hashOf('deploys', x.id)}" translate="no">${esc(x.name)}</a>${badge(state, x.restarts)}</div></div>
-      <div class="chips">${depChips(x)}</div>
-      ${x.error ? `<div class="notice">${icon('alert')}<span>${esc(x.error)}</span></div>` : ''}
-      <div class="mod-foot">
-        ${state === 'running' ? `<a class="btn sm" href="${appUrl(x.port)}" target="_blank" rel="noopener">${icon('external')}Open</a>` : ''}
-        <a class="btn sm" href="${hashOf('deploys', x.id)}">${icon('sliders')}Manage</a>
-        <button class="btn sm" data-act="redeploy" data-id="${esc(x.id)}" data-name="${esc(x.name)}">${icon('sync')}Redeploy</button>
-        <div class="grow"></div>
-        <button class="btn ghost sm icon" data-act="logs" data-svc="deploy-${esc(x.id)}" data-name="${esc(x.name)}" title="Logs" aria-label="Logs">${icon('logs')}</button>
-        <button class="btn ghost sm icon danger" data-act="undeploy" data-id="${esc(x.id)}" data-name="${esc(x.name)}" title="Delete" aria-label="Delete">${icon('trash')}</button>
-      </div></div>`;
-  }).join('') || `<div class="card empty" style="grid-column:1/-1">${icon('deploy')}<div>No deployments yet. Deploy a site or app from Git, or upload a project.</div>
-      <div style="margin-top:12px"><button class="btn primary" data-act="newDeploy">${icon('plus')}New deployment</button></div></div>`);
-}
-function depHead(d) {
-  const state = depState(d);
-  return `${pageHeadBack('All deployments', '#deploys')}<div class="row" style="flex-wrap:wrap;margin:10px 0 6px;gap:12px"><div class="avatar" style="background:#334155" translate="no">${esc(d.name[0].toUpperCase())}</div>
-    <div class="grow"><h2 style="margin:0;font-size:var(--text-xl)">${esc(d.name)}</h2><div style="margin-top:4px">${badge(state, d.restarts)}</div></div>
-    <div class="row" style="flex-wrap:wrap">${state === 'running' ? `<a class="btn" href="${appUrl(d.port)}" target="_blank" rel="noopener">${icon('external')}Open</a>` : ''}
-    <button class="btn" data-act="redeploy" data-id="${esc(d.id)}" data-name="${esc(d.name)}">${icon('sync')}Redeploy</button>
-    <button class="btn" data-act="logs" data-svc="deploy-${esc(d.id)}" data-name="${esc(d.name)}">${icon('logs')}Logs</button>
-    <button class="btn danger" data-act="depDelete" data-id="${esc(d.id)}" data-name="${esc(d.name)}">${icon('trash')}Delete</button></div></div><div style="height:14px"></div>`;
-}
-function depOverview(d) {
-  const fact = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
-  return `${d.error ? `<div style="margin-bottom:16px">${notice('bad', esc(d.error))}</div>` : ''}${d.replica ? `<div style="margin-bottom:16px">${notice('info', 'This is a copy that another phone in the cluster rolled out here. Change its settings, hooks and pipeline on the phone it comes from.')}</div>` : ''}
-    <div class="card pad"><dl class="facts">
-      ${fact('Source', d.source === 'upload' ? 'Uploaded archive' : `Git · <span class="mono" translate="no">${esc(d.repo)}</span>`)}
-      ${d.source === 'upload' ? '' : fact('Branch', esc(d.branch) + (d.autoDeploy ? ' · redeploys when it changes' : ''))}
-      ${fact('Commit', d.commit ? `<span class="mono">${esc(d.commit.slice(0, 12))}</span>` : '<span class="muted">Not built yet</span>')}
-      ${fact('Runtime', esc(runtimeName(d.runtime)) + (d.runtime === 'auto' && d.detected ? ` → ${esc(runtimeName(d.detected))}` : ''))}
-      ${fact('Port', `${d.port} · <a href="${appUrl(d.port)}" target="_blank" rel="noopener">${esc(appUrl(d.port))}</a>`)}
-      ${d.build ? fact('Build', `<span class="mono">${esc(d.build)}</span>`) : ''}${d.start ? fact('Start', `<span class="mono">${esc(d.start)}</span>`) : ''}
-      ${fact('Environment', Object.keys(d.env || {}).length ? Object.keys(d.env).map(k => `<span class="chip mono">${esc(k)}</span>`).join(' ') : '<span class="muted">None</span>')}
-      ${fact('Cluster', d.replica ? 'Replica of another phone' : d.replicated ? 'Rolled out to the other phones after each deploy' : 'Only on this phone')}
-      ${fact('Pipeline', d.pipeline?.length ? d.pipeline.map(s => esc(s.name)).join(' → ') : '<span class="muted">No steps in settings</span>')}
-      ${fact('Deploy hooks', `${d.hasToken ? 'Token set' : 'No token yet'} · ${d.hasWebhookSecret ? 'GitHub secret set' : 'no GitHub secret'}`)}
-    </dl></div>`;
-}
-// Settings
-const stepRow = (s = {name: '', run: ''}) => `<div class="rowedit step" data-row><input data-name placeholder="Name (optional)" value="${esc(s.name)}" aria-label="Step name" autocomplete="off"><input data-run class="mono" placeholder="npm test" value="${esc(s.run)}" aria-label="Command" spellcheck="false" autocomplete="off">
-  <button type="button" class="btn ghost sm icon danger" data-act="rowDel" aria-label="Remove step">${icon('x')}</button></div>`;
-const depPipelineEditor = steps => `<div><div class="row"><b class="grow">Pipeline steps</b><button type="button" class="btn sm" data-act="depAddStep">${icon('plus')}Add step</button></div>
-  <div class="hint" style="margin:4px 0 8px">Commands run in order inside the project after each build (tests, lint, migrations). A failing step stops the rest. Leave this empty to use <span class="mono">.homedroid/pipeline.json</span> from the project, if it has one.</div>
-  <div id="depSteps" class="rows">${(steps || []).map(stepRow).join('')}</div></div>`;
-const readSteps = box => stepsClean($$('[data-row]', box).map(r => ({name: $('[data-name]', r).value, run: $('[data-run]', r).value})));
-function depSettings(d) {
-  if (d.replica) return notice('info', 'This is a copy that another phone in the cluster rolled out here, so its settings can only be changed on that phone.');
-  const git = d.source === 'git';
-  return `<form class="card pad stack" id="depSettings" autocomplete="off">
-    <div class="fgrid">${git ? `<label class="field">Branch<input name="branch" value="${esc(d.branch)}" placeholder="main"></label>` : ''}
-      <label class="field">Runtime<select name="runtime">${RUNTIMES.map(([v, n]) => `<option value="${v}" ${v === d.runtime ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-      <label class="field">Build command<input name="build" class="mono" value="${esc(d.build)}" placeholder="npm run build" spellcheck="false"></label>
-      <label class="field">Start command<input name="start" class="mono" value="${esc(d.start)}" placeholder="npm start" spellcheck="false"></label></div>
-    ${git ? `<label class="check"><input type="checkbox" name="autoDeploy" ${d.autoDeploy ? 'checked' : ''}><span>Redeploy when the branch changes <span class="hint">(checked every 5 minutes)</span></span></label>` : ''}
-    <div><b>Environment variables</b><div class="hint" style="margin:4px 0 8px">${Object.keys(d.env || {}).length ? `Saved: ${Object.keys(d.env).map(k => `<span class="mono">${esc(k)}</span>`).join(', ')}. The phone never shows their values.` : 'None saved.'}</div>
-      <label class="check"><input type="checkbox" name="envOn" data-change="depEnv"><span>Replace the variables<br><span class="hint">Saving then replaces the whole list. Type every value you want to keep, because the old ones can’t be read back.</span></span></label>
-      <div id="depEnvBox" class="hidden" style="margin-top:8px"><textarea name="env" rows="5" class="mono" spellcheck="false" placeholder="KEY=value, one per line">${esc(Object.keys(d.env || {}).map(k => k + '=').join('\n'))}</textarea></div></div>
-    <label class="check"><input type="checkbox" name="replicated" ${d.replicated ? 'checked' : ''}><span>Replicated<br><span class="hint">After each deploy, roll it out to the other phones in your cluster, one at a time, waiting for each to answer.</span></span></label>
-    ${depPipelineEditor(d.pipeline)}
-    <div id="depSetErr"></div>
-    <div class="row"><button class="btn primary" type="submit" id="depSave">Save settings</button><span class="hint">Changes apply the next time it deploys; a new port or balancer applies right away.</span></div></form>`;
-}
-document.addEventListener('submit', async e => {
-  if (e.target.id !== 'depSettings') return;
-  e.preventDefault();
-  const f = e.target, d = dep.cur, btn = $('#depSave'), err = $('#depSetErr');
-  const body = {runtime: f.elements.runtime.value, build: f.elements.build.value.trim(), start: f.elements.start.value.trim(), replicated: f.elements.replicated.checked,
-    pipeline: readSteps($('#depSteps'))};
-  if (d.source === 'git') { body.branch = f.elements.branch.value.trim() || 'main'; body.autoDeploy = f.elements.autoDeploy.checked; }
-  if (f.elements.envOn.checked) body.env = envToMap(f.elements.env.value);
-  btn.disabled = true; err.innerHTML = '';
-  try { await api(`deploys/${encodeURIComponent(d.id)}/settings`, {method: 'POST', body}); toast('Settings saved'); dep.force = true; refresh(); }
-  catch (x) { err.innerHTML = notice('bad', esc(x.message)); err.scrollIntoView({block: 'nearest'}); }
-  btn.disabled = false;
-});
-// Hooks
-const depOrigin = () => hookOrigin(location, node ? cluster?.members.find(m => m.id === node)?.address : null);
-function secretBox(label, value, what) {
-  return `<div class="once"><div class="row">${icon('key')}<b class="grow">${label}</b></div>${copyLine(value, what)}<div class="hint">Copy it now and keep it somewhere safe: it is shown only this once. Making a new one replaces it.</div></div>`;
-}
-function depHooks(d) {
-  if (d.replica) return notice('info', 'Hooks are set up on the phone this deployment comes from.');
-  const o = depOrigin(), sec = dep.secrets[d.id] || {}, deployUrl = hookUrl(o, d.hooks.deploy), artUrl = hookUrl(o, d.hooks.artifact), ghUrl = hookUrl(o, d.hooks.github);
-  const tok = sec.token || '<token>';
-  const local = /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|\[)/.test(location.hostname) || !location.hostname.includes('.');
-  return `${local ? `<div style="margin-bottom:16px">${notice('info', 'These addresses are on your home network. GitHub’s servers can only call them if the phone is reachable from the internet: use a Cloudflare Tunnel or Tailscale Funnel hostname instead of the address below.')}</div>` : ''}
-  <div class="card pad stack"><div class="row"><h3 style="margin:0" class="grow">Deploy hook</h3><span class="badge ${d.hasToken ? 'running' : 'plain'}">${d.hasToken ? 'Token set' : 'No token'}</span></div>
-    <p class="hint" style="margin:0">${d.source === 'upload' ? 'Starts a deploy of the last uploaded archive.' : 'Pulls the latest commit and rebuilds.'} Use it from CI, a script or a cron job. Add <span class="mono">?wait=1</span> to wait for the build to finish.</p>
-    ${copyLine(deployUrl, 'Address copied')}${sec.token ? secretBox('Your deploy token', sec.token, 'Token copied') : ''}
-    ${codeBlock(`curl -X POST "${deployUrl}?wait=1" \\\n  -H "Authorization: Bearer ${tok}"`)}
-    <div class="row"><button class="btn ${d.hasToken ? '' : 'primary'}" data-act="depToken" data-kind="token">${icon('key')}${d.hasToken ? 'Make a new token…' : 'Make a token'}</button></div></div>
-  ${d.source === 'upload' ? `<div class="card pad stack" style="margin-top:16px"><h3 style="margin:0">Upload hook</h3><p class="hint" style="margin:0">Send a built archive (.zip or .tar.gz) as the request body; it is deployed straight away. Uses the deploy token above.</p>
-    ${copyLine(artUrl, 'Address copied')}${codeBlock(`curl -X POST "${artUrl}?wait=1" \\\n  -H "Authorization: Bearer ${tok}" \\\n  -H "Content-Type: application/octet-stream" \\\n  --data-binary @site.zip`)}</div>` : `<div class="card pad stack" style="margin-top:16px">
-    <div class="row"><h3 style="margin:0" class="grow">GitHub webhook</h3><span class="badge ${d.hasWebhookSecret ? 'running' : 'plain'}">${d.hasWebhookSecret ? 'Secret set' : 'No secret'}</span></div>
-    <p class="hint" style="margin:0">Redeploys on every push to <span class="mono" translate="no">${esc(d.branch)}</span>. In your repository: Settings → Webhooks → Add webhook.</p>
-    ${copyLine(ghUrl, 'Address copied')}
-    <ul class="hint" style="margin:0;padding-left:18px;display:grid;gap:4px"><li>Payload URL: the address above</li><li>Content type: <span class="mono">application/json</span></li><li>Secret: the one below</li><li>Events: just the push event</li></ul>
-    ${sec.webhookSecret ? secretBox('Your webhook secret', sec.webhookSecret, 'Secret copied') : ''}
-    <div class="row"><button class="btn" data-act="depToken" data-kind="webhook">${icon('key')}${d.hasWebhookSecret ? 'Make a new secret…' : 'Make a secret'}</button></div></div>`}
-  <div class="card pad stack" style="margin-top:16px"><h3 style="margin:0">GitHub Actions</h3><p class="hint" style="margin:0">Save as <span class="mono">.github/workflows/deploy.yml</span> and add the deploy token as a repository secret named <span class="mono">HOMEDROID_DEPLOY_TOKEN</span>.</p>
-    ${codeBlock(ghActionsYaml(d, o), 'Workflow copied')}</div>`;
-}
-// Upload
-function depUploadPane(d) {
-  return `<div class="card pad stack"><div id="depDrop" class="dropzone" tabindex="0" role="button" aria-label="Choose or drop an archive" data-act="depPick">${icon('upload')}
-      <div><b>Drop your project here</b><br><span class="hint">a .zip or .tar.gz, up to 512 MB</span></div><span class="btn">Choose a file</span></div>
-    <input type="file" id="depFile" class="hidden" accept=".zip,.tar.gz,.tgz,application/zip,application/gzip">
-    <label class="check"><input type="checkbox" id="depWait" checked><span>Wait for the build to finish<br><span class="hint">Keep this page open; the result shows here. Untick to deploy in the background.</span></span></label>
-    <div id="depUp"></div>
-    <div class="hint">The archive is unpacked into the deployment (installed <span class="mono">node_modules</span> and <span class="mono">.venv</span> are kept), built and started. Upload again any time to deploy a new version, or automate it with the upload hook.</div></div>`;
-}
-function drawUp() {
-  const el = $('#depUp'); if (!el) return;
-  const u = dep.up;
-  if (!u) { el.innerHTML = ''; return; }
-  const pct = u.size ? Math.round(u.done / u.size * 100) : 0;
-  const label = {uploading: `Uploading ${pct}%`, building: 'Uploaded. Building and starting…', queued: 'Uploaded. Deploying in the background', done: 'Deployed', error: 'Failed'}[u.state];
-  el.innerHTML = `<div class="up-card"><div class="row"><span class="ellipsis grow"><b translate="no">${esc(u.name)}</b> <span class="hint">${bytes(u.size)}</span></span>
-      ${u.state === 'uploading' ? `<button class="btn ghost sm" data-act="depCancelUp">Cancel</button>` : u.state === 'building' ? '<span class="spinner"></span>' : `<button class="btn ghost sm icon" data-act="depClearUp" aria-label="Dismiss">${icon('x')}</button>`}</div>
-    <div class="meter ${u.state === 'error' ? 'bad' : u.state === 'done' || u.state === 'queued' ? 'ok' : ''}"><i style="width:${u.state === 'uploading' ? pct : 100}%"></i></div>
-    <div class="hint" style="${u.state === 'error' ? 'color:var(--bad)' : ''}">${esc(u.error || label)}${u.commit ? ` · revision <span class="mono">${esc(u.commit.slice(0, 14))}</span>` : ''}</div></div>`;
-}
-function depSend(file) {
-  const d = dep.cur;
-  if (!file) return;
-  if (!/\.(zip|tar\.gz|tgz)$/i.test(file.name)) { toast('Choose a .zip or .tar.gz archive', true); return; }
-  if (file.size > 512 * 1024 * 1024) { toast('Archives can be up to 512 MB', true); return; }
-  if (dep.up && ['uploading', 'building'].includes(dep.up.state)) { toast('Wait for the current upload to finish', true); return; }
-  const wait = $('#depWait')?.checked !== false, xhr = new XMLHttpRequest();
-  dep.up = {name: file.name, size: file.size, done: 0, state: 'uploading', xhr};
-  xhr.open('POST', `${apiBase()}deploys/${encodeURIComponent(d.id)}/upload${wait ? '?wait=1' : ''}`);
-  xhr.setRequestHeader('X-Homedroid-Request', '1'); xhr.setRequestHeader('Content-Type', 'application/octet-stream');
-  const u = dep.up;
-  xhr.upload.onprogress = e => { u.done = e.loaded; drawUp(); };
-  xhr.upload.onload = () => { u.done = u.size; u.state = wait ? 'building' : 'queued'; drawUp(); };
-  xhr.onload = () => {
-    let r = {}; try { r = JSON.parse(xhr.responseText); } catch (e) {}
-    if (xhr.status === 401) { showLogin(); return; }
-    if (xhr.status >= 200 && xhr.status < 300 && r.ok !== false) { u.state = wait ? 'done' : 'queued'; u.commit = r.commit; toast(wait ? 'Deployed' : 'Upload received'); }
-    else { u.state = 'error'; u.error = r.error || xhr.statusText || 'The upload failed'; }
-    drawUp(); refresh();
-  };
-  xhr.onerror = () => { u.state = 'error'; u.error = 'The connection broke during the upload'; drawUp(); };
-  xhr.onabort = () => { u.state = 'error'; u.error = 'Cancelled'; drawUp(); };
-  xhr.send(file); drawUp();
-}
-// Pipelines
-async function drawRuns(d, runId) {
-  const pane = $('#depPane');
-  const [{runs}] = await Promise.all([api(`deploys/${encodeURIComponent(d.id)}/runs`)]);
-  dep.runs = runs;
-  const busy = runs.some(runBusy);
-  let detail = null;
-  if (runId) { try { detail = await api(`deploys/${encodeURIComponent(d.id)}/runs/${encodeURIComponent(runId)}`); } catch (e) { detail = {error: e.message}; } }
-  if ((detail && runBusy(detail)) || busy) POLL.deploys = 2000;
-  const steps = d.pipeline || [];
-  const head = `<div class="card pad row" style="flex-wrap:wrap;gap:12px"><div class="grow"><b>Pipeline</b><div class="hint">${steps.length ? steps.map(s => esc(s.name)).join(' → ') : 'No steps in the settings. A <span class="mono">.homedroid/pipeline.json</span> in the project is used if it has one.'}</div></div>
-    <button class="btn primary" data-act="depRun" ${busy ? 'disabled' : ''}>${icon('play')}${busy ? 'Running…' : 'Run pipeline'}</button></div>`;
-  if (runId) { setHTML(pane, `${head}<div style="height:12px"></div>${runDetail(d, detail)}`); return; }
-  setHTML(pane, `${head}<h2>Recent runs</h2>${runs.length ? `<div class="card">${runs.map(r => `<a class="item runrow" href="${hashOf('deploys', d.id, 'pipelines', r.id)}">
-    <span class="badge ${runTone(r.status)}">${esc(r.status)}</span><span class="grow"><b>${esc(timeAgo(r.started))}</b> <span class="hint">· ${esc(r.trigger)} · ${esc(dateFmt.format(r.started))}</span>
-    <span class="chips" style="margin-top:6px">${(r.steps || []).map(s => `<span class="chip st-${esc(s.status)}" title="${esc(s.name)}: ${esc(s.status)}${s.ms ? ', ' + fmtMs(s.ms) : ''}">${esc(clip(s.name, 22))}${s.ms ? ' · ' + fmtMs(s.ms) : ''}</span>`).join('')}</span></span>
-    <span class="hint nowrap">${r.ms ? fmtMs(r.ms) : ''}</span></a>`).join('')}</div>` : emptyState('flow', 'No runs yet. Run the pipeline, or let a deploy or hook trigger one.')}`);
-}
-function runDetail(d, r) {
-  const back = pageHeadBack('All runs', hashOf('deploys', d.id, 'pipelines'));
-  if (!r || r.error) return `${back}<div style="height:12px"></div>${notice('bad', esc(r?.error || 'Run not found'))}`;
-  return `${back}<div class="row" style="margin:12px 0;flex-wrap:wrap;gap:10px"><span class="badge ${runTone(r.status)}">${esc(r.status)}</span><b>${esc(dateFmt.format(r.started))}</b><span class="hint">${esc(r.trigger)}${r.ms ? ' · ' + fmtMs(r.ms) : ''}</span></div>
-    ${(r.steps || []).map((s, i) => { const open = dep.open.has(i) || (!dep.open.has(-1 - i) && ['failed', 'running'].includes(s.status)); return `<div class="card steplog"><button type="button" class="steplog-head" data-act="depStep" data-i="${i}" aria-expanded="${open}">
-      <span class="badge ${runTone(s.status) || ''}">${esc(s.status)}</span><b class="grow ellipsis" translate="no">${esc(s.name)}</b><span class="hint">${s.ms ? fmtMs(s.ms) : ''}</span>${icon(open ? 'chev-up' : 'chev-down')}</button>
-      ${open ? `<pre class="logpre">${esc(s.log || (s.status === 'pending' || s.status === 'skipped' ? '(not run)' : '(no output)'))}</pre>` : ''}</div>`; }).join('')}`;
-}
-// Create
-const DEP_PORT_HINT = 'Between 1024 and 65535 and not used by another app. Your app is told to listen here through the PORT variable.';
-function newDeploy(prefill) {
-  const x = {source: 'git', runtime: 'auto', branch: 'main', autoDeploy: false, replicated: false, name: '', port: '', repo: '', build: '', start: '', env: '', pipeline: [], ...prefill};
-  formDialog({title: 'New deployment', wide: true, confirm: 'Create', body: `
-    <div class="seg" role="group" aria-label="Source" id="depSource"><button type="button" data-act="depSource" data-s="git" aria-pressed="${x.source === 'git'}">From Git</button><button type="button" data-act="depSource" data-s="upload" aria-pressed="${x.source === 'upload'}">Upload an archive</button></div>
-    <input type="hidden" name="source" value="${x.source}">
-    <div class="fgrid"><label class="field">Name<input name="name" required placeholder="my-site" value="${esc(x.name)}" autocomplete="off"></label>
-      <label class="field">Port<input name="port" type="number" min="1024" max="65535" required placeholder="3000" value="${esc(x.port)}"><span class="hint">${DEP_PORT_HINT}</span></label></div>
-    <div data-src="git" class="${x.source === 'git' ? '' : 'hidden'} stack"><label class="field">Repository URL<input name="repo" placeholder="https://github.com/you/repo" value="${esc(x.repo)}" autocomplete="off" spellcheck="false"><span class="hint">Private repository? Use https://&lt;token&gt;@github.com/you/repo with a read-only token.</span></label>
-      <div class="fgrid"><label class="field">Branch<input name="branch" value="${esc(x.branch)}" placeholder="main"></label></div></div>
-    <div data-src="upload" class="${x.source === 'upload' ? '' : 'hidden'}">${notice('info', 'You upload the project (.zip or .tar.gz) after creating it, and again whenever you want a new version, by hand or from CI.')}</div>
-    <div class="fgrid"><label class="field">Runtime<select name="runtime">${RUNTIMES.map(([v, n]) => `<option value="${v}" ${v === x.runtime ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-      <label class="field">Build command<input name="build" class="mono" placeholder="npm run build" value="${esc(x.build)}" spellcheck="false"></label>
-      <label class="field">Start command<input name="start" class="mono" placeholder="npm start" value="${esc(x.start)}" spellcheck="false"></label></div>
-    <label class="field">Environment variables<textarea name="env" rows="3" placeholder="KEY=value, one per line" class="mono" spellcheck="false">${esc(x.env)}</textarea></label>
-    <label class="check" data-src="git"><input type="checkbox" name="autoDeploy" ${x.autoDeploy ? 'checked' : ''}><span>Redeploy when the branch changes <span class="hint">(checked every 5 minutes)</span></span></label>
-    <label class="check"><input type="checkbox" name="replicated" ${x.replicated ? 'checked' : ''}><span>Replicated<br><span class="hint">Roll it out to the other phones in your cluster after each deploy.</span></span></label>
-    ${depPipelineEditor(x.pipeline)}`,
-    submit: async form => {
-      const f = form.elements, source = f.source.value;
-      const body = {name: f.name.value.trim(), port: Number(f.port.value), source, runtime: f.runtime.value, build: f.build.value.trim(), start: f.start.value.trim(), env: envToMap(f.env.value),
-        replicated: f.replicated.checked, pipeline: readSteps($('#depSteps', form))};
-      if (source === 'git') { if (!f.repo.value.trim()) throw new Error('Enter the repository URL'); Object.assign(body, {repo: f.repo.value.trim(), branch: f.branch.value.trim() || 'main', autoDeploy: f.autoDeploy.checked}); }
-      const r = await api('deploys', {method: 'POST', body});
-      dep.secrets[r.id] = {token: r.token, webhookSecret: r.webhookSecret};
-      $('#modal').addEventListener('close', () => depCreated(r), {once: true});
-      refresh();
-    }});
-}
-function depCreated(r) {
-  const up = r.source === 'upload';
-  formDialog({title: `${r.name} is created`, confirm: up ? 'Upload the project' : 'Open it', wide: true, body: `
-    ${up ? notice('info', 'Next, upload your project (.zip or .tar.gz) so it can be built and started.') : notice('info', `Deploying ${esc(r.name)} now. Follow it in the log above.`)}
-    <p style="margin:0">These secrets let CI deploy it. <b>They are shown only once.</b></p>
-    ${r.token ? secretBox('Deploy token', r.token, 'Token copied') : ''}${r.webhookSecret && !up ? secretBox('GitHub webhook secret', r.webhookSecret, 'Secret copied') : ''}
-    <div class="hint">You can find the hook addresses, and make new secrets, on the deployment’s Deploy hooks tab.</div>`,
-    submit: () => { location.hash = hashOf('deploys', r.id, up ? 'upload' : 'overview'); }});
-}
-// ---- End Deployments -------------------------------------------------------------------
+
 
 // ---- Logs ------------------------------------------------------------------------------
 let logTimer = 0;
@@ -5987,7 +5683,7 @@ async function renderCluster() {
   await renderPlacement(c);
 }
 
-// Which phone runs what: every app and deployment against every phone. Each phone's lists
+// Which phone runs what: every app against every phone. Each phone's lists
 // are asked for in parallel; often only while a job runs, otherwise every 15 seconds.
 let placement = {at: 0, phones: []};
 async function renderPlacement(c) {
@@ -5999,7 +5695,7 @@ async function renderPlacement(c) {
     const phones = [{id: null, name: c.self.name, online: true}, ...c.members.map(m => ({id: m.id, name: m.name, online: m.online}))];
     await Promise.all(phones.map(async p => {
       if (!p.online) return;
-      try { [p.modules, p.deploys] = await Promise.all([api('modules', {at: p.id}), api('deploys', {at: p.id})]); }
+      try { p.modules = await api('modules', {at: p.id}); }
       catch (e) { p.online = false; }
     }));
     placement = {at: Date.now(), phones};
@@ -6013,36 +5709,33 @@ async function renderPlacement(c) {
   }).join(''));
   const where = (p, find) => !p.online ? '<span class="muted">offline</span>' : (x => !x ? '<span class="muted">—</span>' : x)(find(p));
   const appCell = id => p => { const a = p.modules?.apps.find(x => x.id === id); return a?.installed ? (a.enabled ? badge(a.state) : '<span class="badge">off</span>') : null; };
-  const depCell = id => p => { const d = p.deploys?.find(x => x.id === id); return d ? badge(d.error ? 'failed' : d.state) : null; };
   const catalog = phones.find(p => p.modules)?.modules.apps || [];
-  const deployIds = [...new Map(phones.flatMap(p => p.deploys || []).map(d => [d.id, d])).values()];
-  const rows = catalog.map(a => ({kind: 'app', id: a.id, name: a.name, cell: appCell(a.id), library: a.storageLabel}))
-    .concat(deployIds.map(d => ({kind: 'deploy', id: d.id, name: d.name, cell: depCell(d.id)})));
+  const rows = catalog.map(a => ({kind: 'app', id: a.id, name: a.name, cell: appCell(a.id), library: a.storageLabel}));
   setHTML($('#clPlacement'), `<thead><tr><th>App</th>${phones.map(p => `<th>${esc(p.name)}</th>`).join('')}<th></th></tr></thead><tbody>`
     + rows.map(r => {
       const has = phones.some(p => p.online && r.cell(p));
-      return `<tr><td><div class="name" translate="no">${esc(r.name)}</div><div class="hint">${r.kind === 'app' ? 'App' : 'Deployment'}</div></td>
+      return `<tr><td><div class="name" translate="no">${esc(r.name)}</div><div class="hint">App</div></td>
         ${phones.map(p => `<td>${where(p, r.cell)}</td>`).join('')}
-        <td><button class="btn sm" data-act="placeApp" data-kind="${r.kind}" data-id="${esc(r.id)}">${has ? 'Move…' : 'Install on…'}</button></td></tr>`;
+        <td><button class="btn sm" data-act="placeApp" data-id="${esc(r.id)}">${has ? 'Move…' : 'Install on…'}</button></td></tr>`;
     }).join('') + '</tbody>');
 }
-/** Picks phones for moving (or installing) an app or deployment, then starts it on the target phone. */
-function placeApp(kind, id) {
+/** Picks phones for moving (or installing) an app, then starts it on the target phone. */
+function placeApp(id) {
   const phones = placement.phones.filter(p => p.online);
-  const has = p => kind === 'app' ? p.modules?.apps.find(x => x.id === id)?.installed : p.deploys?.some(x => x.id === id);
-  const item = kind === 'app' ? phones.find(p => p.modules)?.modules.apps.find(x => x.id === id) : phones.flatMap(p => p.deploys || []).find(x => x.id === id);
+  const has = p => p.modules?.apps.find(x => x.id === id)?.installed;
+  const item = phones.find(p => p.modules)?.modules.apps.find(x => x.id === id);
   const sources = phones.filter(has);
   const dlg = $('#modal'), form = $('#modalForm');
   const option = p => `<option value="${esc(p.id || '')}">${esc(p.name)}</option>`;
   // Prefer moving from where it's running.
-  const running = sources.find(p => kind === 'app' ? p.modules.apps.find(x => x.id === id).enabled : true) || sources[0];
+  const running = sources.find(p => p.modules.apps.find(x => x.id === id).enabled) || sources[0];
   form.innerHTML = `<div class="dlg-head"><h3 id="modalTitle">${sources.length ? 'Move' : 'Install'} ${esc(item.name)}</h3></div>
     <div class="dlg-body">
       ${sources.length ? `<label class="field">From<select name="from">${sources.map(option).join('')}</select></label>` : ''}
       <label class="field">${sources.length ? 'To' : 'On'}<select name="to"></select></label>
       ${sources.length && item.storageLabel ? `<label class="check"><input type="checkbox" name="library"><span>Also copy the ${esc(item.storageLabel.toLowerCase())}<br><span class="hint">Can be large; it's copied over the network. Without it, the app starts with an empty ${esc(item.storageLabel.toLowerCase())} there.</span></span></label>` : ''}
       ${sources.length ? `<label class="check"><input type="checkbox" name="removeSource"><span>Remove it from the old phone afterwards<br><span class="hint">Frees space there. A library other apps there still use is kept.</span></span></label>
-      <div class="hint">${kind === 'app' ? `${esc(item.name)} is turned off on the old phone while its data is copied, then runs on the new one. Its address changes to the new phone's.` : 'The new phone builds it from Git, using the same settings.'}</div>` : ''}
+      <div class="hint">${esc(item.name)} is turned off on the old phone while its data is copied, then runs on the new one. Its address changes to the new phone's.</div>` : ''}
     </div>
     <div class="dlg-foot"><button class="btn primary" value="ok">${sources.length ? 'Move' : 'Install'}</button><button class="btn" value="cancel" formnovalidate>Cancel</button></div>`;
   const f = form.elements;
@@ -6055,7 +5748,7 @@ function placeApp(kind, id) {
     placement.at = 0;
     if (!sources.length) return run(api(`modules/${encodeURIComponent(id)}/install`, {method: 'POST', at: to}), `Installing ${item.name} on ${toName}`);
     const from = f.from.value || cluster.self.id;
-    run(api(`${kind === 'app' ? 'modules' : 'deploys'}/${encodeURIComponent(id)}/move`, {method: 'POST', at: to,
+    run(api(`modules/${encodeURIComponent(id)}/move`, {method: 'POST', at: to,
       body: {from, library: !!f.library?.checked, removeSource: f.removeSource.checked}}), `Moving ${item.name} to ${toName}`);
   };
   dlg.returnValue = ''; dlg.showModal();
@@ -6131,7 +5824,7 @@ const ACT = {
       run(api('tailscale/logout', {method: 'POST'}), 'Logged out of Tailscale');
   },
   restartSvc: b => run(api(`services/${encodeURIComponent(b.dataset.svc)}/restart`, {method: 'POST'}), 'Restarting ' + b.dataset.name),
-  toggleJob(b) { const el = b.closest('#jobBox, #depJob, #bkJob'); el._open = !el.querySelector('pre'); el._html = null; refresh(); },
+  toggleJob(b) { const el = b.closest('#jobBox, #bkJob'); el._open = !el.querySelector('pre'); el._html = null; refresh(); },
   install(b) { const x = findMod(b.dataset.id); run(api(`modules/${x.id}/install`, {method: 'POST'}), `Installing ${x.name}`); },
   modConnection: b => showModuleConnection(b.dataset.id),
   modNotice: b => showModuleNotice(b.dataset.id),
@@ -6177,12 +5870,6 @@ const ACT = {
   startOrder: b => startOrderEdit(b.dataset.id),
   mcEula: () => minecraftEula(),
   mcSettings: () => minecraftSettings(),
-  newDeploy: () => newDeploy(),
-  redeploy: b => run(api(`deploys/${b.dataset.id}/redeploy`, {method: 'POST'}), 'Redeploying ' + b.dataset.name),
-  async undeploy(b) {
-    const r = await ask({title: `Delete ${b.dataset.name}?`, text: 'The deployment is stopped and its files are deleted.', confirm: 'Delete', danger: true});
-    if (r) run(api(`deploys/${b.dataset.id}`, {method: 'DELETE'}), 'Deleting ' + b.dataset.name);
-  },
   cd: b => goFiles(files.root, b.dataset.path),
   mkdir,
   rename: b => rename(b.dataset.path),
@@ -6212,7 +5899,7 @@ const ACT = {
   pairAnswer: b => run(api(`cluster/requests/${encodeURIComponent(b.dataset.id)}/${b.dataset.answer}`, {method: 'POST', local: true}),
     b.dataset.answer === 'approve' ? 'Phone added to the cluster' : 'Request rejected'),
   manageNode(b) { setNode(b.dataset.id); location.hash = '#dashboard'; },
-  placeApp: b => placeApp(b.dataset.kind, b.dataset.id),
+  placeApp: b => placeApp(b.dataset.id),
   showJob(b) { setNode(b.dataset.id); $('#jobBox')._open = true; location.hash = '#modules'; },
   nodeHome: () => setNode(null),
   async renameNode() {
@@ -6693,16 +6380,15 @@ function paintReach(el, d) {
     : '<span class="muted">No network connection</span>');
 }
 function paintServices(el, d) {
-  const {modules: m, deploys, services} = d, running = services.filter(x => x.state === 'running').length, crashing = services.some(x => x.state === 'backoff');
+  const {modules: m, services} = d, running = services.filter(x => x.state === 'running').length, crashing = services.some(x => x.state === 'backoff');
   setHTML($('#ovSvcHead', el), `Services · ${running} of ${services.length} running${crashing ? ' · <span style="color:var(--bad)">some keep crashing</span>' : ''}`);
-  // Name each process after the module or deployment it belongs to.
+  // Name each process after the module it belongs to.
   const owner = {};
   m.core.forEach(x => owner[{tailscale: 'tailscaled'}[x.id]] = {name: x.name, port: 0});
   m.apps.forEach(x => (x.services || [x.id]).forEach((svc, i, all) => {
     const locked = !!x.loginSetup?.pending;
     owner[svc] = {name: all.length > 1 ? `${x.name} · ${svc.slice(x.id.length + 1)}` : x.name, port: i === all.length - 1 && x.openable !== false && !locked ? x.port : 0};
   }));
-  deploys.forEach(x => owner['deploy-' + x.id] = {name: x.name, port: x.port});
   setHTML($('#ovServices', el), services.map(v => {
     const o = owner[v.name] || {name: v.name, port: 0};
     return `<div class="item">
@@ -6722,7 +6408,7 @@ function metricOf(d, m) {
     ram: {v: ram, max: 100, text: `${ram.toFixed(0)}<small>%</small>`}, disk: {v: disk, max: 100, text: `${disk.toFixed(0)}<small>%</small>`}, battery: {v: s.battery, max: 100, text: `${s.battery}<small>%</small>`},
     rx: {v: mt.rxBps, max: 10240, text: rate(mt.rxBps)}, tx: {v: mt.txBps, max: 10240, text: rate(mt.txBps)}}[m];
 }
-const actionsAvail = d => [...(d?.services || []).map(x => ({kind: 'restart', id: x.name, label: 'Restart ' + x.name})), ...(d?.deploys || []).map(x => ({kind: 'redeploy', id: x.id, label: 'Redeploy ' + x.name}))];
+const actionsAvail = d => (d?.services || []).map(x => ({kind: 'restart', id: x.name, label: 'Restart ' + x.name}));
 const PAINT = {
   health: {shell: () => '<div class="health-strip" id="ovHealth"><span class="dot"></span><span>Connecting to your home server…</span></div>', paint: (el) => ovData && paintHealth(el, ovData), bare: true},
   vitals: {shell: () => `<div class="stats" id="ovStats">${tileSkel.repeat(6)}</div>`, paint: el => ovData && paintVitals(el, ovData), bare: true},
@@ -6739,10 +6425,6 @@ const PAINT = {
     const d = await ovFor(w); if (!d) return;
     const all = [...d.modules.core, ...d.modules.apps].filter(x => x.installed && x.enabled);
     setHTML(el, all.length ? `<div class="wlist">${all.slice(0, 8).map(x => `<div><span class="dot ${esc(x.state)}"></span><span class="grow ellipsis" translate="no">${esc(x.name)}</span>${badge(x.state, x.restarts)}</div>`).join('')}</div><a class="btn ghost sm" href="#modules">All modules</a>` : wEmpty('modules', 'No modules turned on yet.', '#modules', 'Explore modules'));
-  }},
-  deploys: {shell: () => skel(3), async paint(el, w) {
-    const d = await ovFor(w); if (!d) return;
-    setHTML(el, d.deploys.length ? `<div class="wlist">${d.deploys.slice(0, 8).map(x => `<div><span class="dot ${esc(x.state)}"></span><span class="grow ellipsis" translate="no">${esc(x.name)}</span>${x.port && x.state === 'running' ? `<a class="btn ghost sm icon" href="${appUrl(x.port)}" target="_blank" rel="noopener" aria-label="Open ${esc(x.name)}">${icon('external')}</a>` : ''}</div>`).join('')}</div>` : wEmpty('deploy', 'Nothing deployed yet.', '#deploys', 'Deploy a site'));
   }},
   cluster: {shell: () => skel(3), async paint(el) {
     const c = cluster || await loadCluster(); if (!c) return;
@@ -6763,7 +6445,7 @@ const PAINT = {
   embed: {shell: w => w.cfg.url ? `<iframe class="wembed" data-wembed src="${esc(w.cfg.url)}" title="${esc(wTitle(w))}" style="height:${w.cfg.height}px" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" referrerpolicy="no-referrer" loading="lazy"></iframe><div class="wnote" data-embednote><a href="${esc(w.cfg.url)}" target="_blank" rel="noopener noreferrer">Open in a new tab ${icon('external')}</a></div>` : '<div class="hint">Enter the address of a local web app (for example a Home Assistant or AdGuard page) in the settings.</div>', paint() {},
     settings: w => `<label class="field">Address (http or https)<input name="url" value="${esc(w.cfg.url)}" placeholder="http://192.168.1.5:8123" inputmode="url" spellcheck="false"></label><label class="field">Height in pixels<input name="height" type="number" min="160" max="900" value="${w.cfg.height}"></label><div class="hint">The phone's security policy may block frames from other ports. If the frame stays empty, use the link under it.</div>`,
     read: f => ({url: f.url.value.trim(), height: +f.height.value})},
-  actions: {shell: w => w.cfg.items.length ? `<div class="wactions">${w.cfg.items.map(i => `<button class="btn sm" data-act="wAct" data-kind="${i.kind}" data-id="${esc(i.id)}" data-name="${esc(i.label || i.id)}" data-node="${esc(w.node ?? '')}">${icon(i.kind === 'redeploy' ? 'sync' : 'restart')}${esc(i.label || i.id)}</button>`).join('')}</div>` : '<div class="hint">No actions yet. Choose some in the settings.</div>', paint() {},
+  actions: {shell: w => w.cfg.items.length ? `<div class="wactions">${w.cfg.items.map(i => `<button class="btn sm" data-act="wAct" data-kind="${i.kind}" data-id="${esc(i.id)}" data-name="${esc(i.label || i.id)}" data-node="${esc(w.node ?? '')}">${icon('restart')}${esc(i.label || i.id)}</button>`).join('')}</div>` : '<div class="hint">No actions yet. Choose some in the settings.</div>', paint() {},
     settings: w => { const list = actionsAvail(ovData); return `<fieldset style="border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:6px"><legend class="hint">Buttons to show</legend>${list.map(i => `<label class="check"><input type="checkbox" name="act" value="${i.kind}:${esc(i.id)}" data-label="${esc(i.label)}" style="width:auto"${w.cfg.items.some(x => x.kind === i.kind && x.id === i.id) ? ' checked' : ''}>${esc(i.label)}</label>`).join('') || '<div class="hint">Open Overview once so the list can load.</div>'}</fieldset>`; },
     read: (f, form) => ({items: [...form.querySelectorAll('input[name=act]:checked')].map(x => ({kind: x.value.split(':')[0], id: x.value.slice(x.value.indexOf(':') + 1), label: x.dataset.label}))})},
 };
@@ -6931,8 +6613,7 @@ Object.assign(ACT, {
   wSettings: b => openWidgetSettings(b.dataset.id),
   wAct(b) {
     const at = b.dataset.node === '' ? undefined : b.dataset.node === 'self' ? null : b.dataset.node, id = b.dataset.id, name = b.dataset.name;
-    const call = {restart: () => api(`services/${encodeURIComponent(id)}/restart`, {method: 'POST', at}), redeploy: () => api(`deploys/${encodeURIComponent(id)}/redeploy`, {method: 'POST', at})}[b.dataset.kind];
-    return run(call(), {restart: `Restarting ${id}`, redeploy: `Redeploying ${name}`}[b.dataset.kind]);
+    return run(api(`services/${encodeURIComponent(id)}/restart`, {method: 'POST', at}), `Restarting ${id}`);
   },
   dashSwitch: b => { prefs.dash.active = b.dataset.id; savePrefs(); renderDash(true); },
   async dashNew() { const r = await ask({title: 'New dashboard', input: {label: 'Name', placeholder: 'Media'}, confirm: 'Create'}); if (!r?.value) return; prefs.dash.list.push({id: newId(r.value), name: r.value.slice(0, 30), widgets: defaultWidgets()}); prefs.dash.active = prefs.dash.list.at(-1).id; savePrefs(); renderDash(true); },
@@ -6949,7 +6630,7 @@ Object.assign(ACT, {
 applyAppearance(); renderDash();
 
 // ---- Console helpers ----------------------------------------------------------------------
-// Pure helpers for the Databases, Documents, Domains, Request logs, Dynamic DNS, Firewall, MCP, Deployments and
+// Pure helpers for the Databases, Documents, Domains, Request logs, Dynamic DNS, Firewall, MCP and
 // Desktop & MacroPads pages. No DOM in this section: tests/console-pages.test.cjs runs it on its own.
 const hashParts = (h = location.hash) => h.replace(/^#/, '').split('/').map(s => { try { return decodeURIComponent(s); } catch (e) { return s; } });
 const hashOf = (...p) => '#' + p.map(x => encodeURIComponent(x)).join('/');
@@ -7044,50 +6725,6 @@ function ddnsBody(f) {
   const base = {...(f.id ? {id: f.id} : {}), provider: f.provider, token: f.token || '', ipv6: !!f.ipv6, enabled: f.enabled !== false};
   return f.provider === 'duckdns' ? {...base, domain: f.domain.trim()} : {...base, zone: f.zone.trim(), record: f.record.trim(), proxied: !!f.proxied};
 }
-
-// Deployments
-const RUNTIMES = [['auto', 'Detect automatically'], ['node', 'Node.js'], ['python', 'Python'], ['go', 'Go'], ['php', 'PHP'], ['bun', 'Bun'], ['deno', 'Deno']];
-const runtimeName = id => (RUNTIMES.find(r => r[0] === id) || [id, id])[1];
-/** "KEY=value" lines to an object. Lines with the masked value *** are skipped: the phone never shows the real ones. */
-function envToMap(text) {
-  const env = {};
-  for (const line of String(text || '').split('\n')) {
-    const i = line.indexOf('=');
-    if (i > 0) { const v = line.slice(i + 1).trim(); if (v !== '***') env[line.slice(0, i).trim()] = v; }
-  }
-  return env;
-}
-const stepsClean = rows => (rows || []).map(r => ({name: String(r.name || '').trim(), run: String(r.run || '').trim()})).filter(r => r.run).map((r, i) => ({name: r.name || 'Step ' + (i + 1), run: r.run}));
-/** The origin hooks are called on: this dashboard, or the managed phone's address on the same port. */
-const hookOrigin = (loc, nodeAddress) => nodeAddress ? `${loc.protocol}//${nodeAddress}${loc.port ? ':' + loc.port : ''}` : loc.origin;
-const hookUrl = (origin, path) => origin + path;
-function ghActionsYaml(d, origin) {
-  const upload = d.source === 'upload';
-  const url = hookUrl(origin, upload ? d.hooks.artifact : d.hooks.deploy) + '?wait=1';
-  return `name: Deploy to Homedroid
-on:
-  push:
-    branches: [${d.branch || 'main'}]
-jobs:
-  deploy:
-    runs-on: ubuntu-latest
-    steps:
-${upload ? `      - uses: actions/checkout@v4
-      - run: zip -r site.zip . -x ".git/*"
-      - name: Upload to Homedroid
-        run: |
-          curl --fail-with-body -X POST "${url}" \\
-            -H "Authorization: Bearer \${{ secrets.HOMEDROID_DEPLOY_TOKEN }}" \\
-            -H "Content-Type: application/octet-stream" \\
-            --data-binary @site.zip` : `      - name: Trigger a deploy on Homedroid
-        run: |
-          curl --fail-with-body -X POST "${url}" \\
-            -H "Authorization: Bearer \${{ secrets.HOMEDROID_DEPLOY_TOKEN }}"`}
-`;
-}
-const runTone = s => s === 'passed' ? 'running' : s === 'failed' ? 'failed' : s === 'running' || s === 'queued' ? 'starting' : '';
-const runBusy = r => r && (r.status === 'queued' || r.status === 'running');
-
 
 // Databases
 function dbCell(c) {
@@ -8018,49 +7655,7 @@ Object.assign(ACT, {
 registerPage('port-forwarding', renderPortForwarding, 5000);
 // ---- End port forwarding -----------------------------------------------------------------
 
-// ---- Deployment actions ----------------------------------------------------------------
-CHG.depEnv = t => { $('#depEnvBox').classList.toggle('hidden', !t.checked); };
-Object.assign(ACT, {
-  depSource(b) {
-    setSeg(b); const f = $('#modalForm'); f.elements.source.value = b.dataset.s;
-    $$('[data-src]', f).forEach(x => x.classList.toggle('hidden', x.dataset.src !== b.dataset.s));
-  },
-  depAddStep: () => $('#depSteps').insertAdjacentHTML('beforeend', stepRow()),
-  async depDelete(b) {
-    if (await ask({title: `Delete ${b.dataset.name}?`, text: 'The deployment is stopped and its files are deleted.', confirm: 'Delete', danger: true})) {
-      await run(api(`deploys/${b.dataset.id}`, {method: 'DELETE'}), 'Deleting ' + b.dataset.name); location.hash = '#deploys';
-    }
-  },
-  async depToken(b) {
-    const d = dep.cur, webhook = b.dataset.kind === 'webhook';
-    if (webhook ? d.hasWebhookSecret : d.hasToken) {
-      if (!await ask({title: webhook ? 'Make a new webhook secret?' : 'Make a new deploy token?', text: webhook ? 'The webhook on GitHub stops working until you paste the new secret there.' : 'CI jobs and scripts using the current token stop working until they get the new one.', confirm: 'Make new', danger: true})) return;
-    }
-    try {
-      const r = await api(`deploys/${encodeURIComponent(d.id)}/token`, {method: 'POST', body: {kind: b.dataset.kind}});
-      dep.secrets[d.id] = {...dep.secrets[d.id], ...(webhook ? {webhookSecret: r.webhookSecret} : {token: r.token})};
-      toast(webhook ? 'New secret made' : 'New token made'); dep.force = true; refresh();
-    } catch (e) { toast(e.message, true); }
-  },
-  depPick: () => $('#depFile').click(),
-  depCancelUp: () => dep.up?.xhr?.abort(),
-  depClearUp() { dep.up = null; drawUp(); },
-  async depRun() {
-    try { const r = await api(`deploys/${encodeURIComponent(dep.cur.id)}/pipeline`, {method: 'POST'}); toast('Pipeline started'); location.hash = hashOf('deploys', dep.cur.id, 'pipelines', r.run); }
-    catch (e) { toast(e.message, true); }
-  },
-  depStep(b) {
-    const i = +b.dataset.i, open = b.getAttribute('aria-expanded') === 'true';
-    if (open) { dep.open.delete(i); dep.open.add(-1 - i); } else { dep.open.add(i); dep.open.delete(-1 - i); }
-    refresh();
-  },
-});
-document.addEventListener('change', e => { if (e.target.id === 'depFile') { depSend(e.target.files[0]); e.target.value = ''; } });
-document.addEventListener('dragover', e => { const z = e.target.closest?.('#depDrop'); if (z) { e.preventDefault(); z.classList.add('over'); } });
-document.addEventListener('dragleave', e => e.target.closest?.('#depDrop')?.classList.remove('over'));
-document.addEventListener('drop', e => { const z = e.target.closest?.('#depDrop'); if (z) { e.preventDefault(); z.classList.remove('over'); depSend(e.dataTransfer.files[0]); } });
-document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.id === 'depDrop') { e.preventDefault(); $('#depFile').click(); } });
-// ---- End Deployment actions ------------------------------------------------------------
+
 
 // ---- Desktop & MacroPads ---------------------------------------------------------------
 // Paired computers, pairing, and the MacroPads deck editor (the same deck the phone shows).
@@ -9881,7 +9476,7 @@ ROOT_UI['chroot'] = {
     en: {
       riskTitle: 'Experimental, and a security trade-off.',
       risk: 'In a chroot, modules run as real root (uid 0) instead of proot’s sandbox, with full access to the phone’s files and hardware. A buggy or compromised module can read or change anything. Turn this on only for modules you trust. proot stays the default: turning this off, or losing root, puts every module back on proot.',
-      scope: 'Only module processes switch. Your shell and terminal, installs and updates, deployments, network tools, pulled container images and modules that need System V IPC stay on proot. Modules restart once when you turn this on or off.',
+      scope: 'Only module processes switch. Your shell and terminal, installs and updates, network tools, pulled container images and modules that need System V IPC stay on proot. Modules restart once when you turn this on or off.',
       stActive: 'In use', stIdle: 'Not in use yet',
       running: 'Running in chroot', none: 'No module is running in chroot yet.',
       fellBack: 'Fell back to proot', retry: 'Try chroot again', retried: 'Trying chroot again',

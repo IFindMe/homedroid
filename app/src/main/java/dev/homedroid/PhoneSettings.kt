@@ -9,7 +9,7 @@ object PhoneSettings {
     /**
      * The in-app control panel is reached as `localhost`, not `127.0.0.1`. Cookies are not scoped
      * to a port, so on 127.0.0.1 the session and panel cookies would also go to every local module
-     * the dashboard embeds or opens there (Home Assistant, a deployed app, ...); the dashboard
+     * the dashboard embeds or opens there (Home Assistant, an app panel, ...); the dashboard
      * links to those on 127.0.0.1, a different cookie jar.
      */
     const val PANEL_HOST = "localhost"

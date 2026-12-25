@@ -1,5 +1,5 @@
 // Mock endpoints for the console pages: databases and documents, domains, request logs, dynamic DNS, firewall,
-// MCP and its agent, deployment settings/hooks/uploads/pipelines, MacroPads and paired computers.
+// MCP and its agent, MacroPads and paired computers.
 // Everything is in memory and simulated: no SQLite file is opened, no DNS provider or computer is contacted.
 'use strict';
 const fs = require('node:fs');
@@ -47,7 +47,7 @@ const DB_SPECS = {
   docs: [T('docs_notes', [col('id', 'TEXT', 1, 1), col('data', 'TEXT', 0, 1), col('created', 'INTEGER', 0, 1), col('updated', 'INTEGER', 0, 1)], 5)],
 };
 const NAMES = ['Ada Lovelace', 'Grace Hopper', 'Linus T.', 'Margaret H.', 'Alan Turing', 'Radia Perlman', 'Ken Thompson', 'Barbara Liskov'];
-const WORDS = 'server home phone deploy cache build route proxy domain secure local cloud logs tunnel stream'.split(' ');
+const WORDS = 'server home phone cache build route proxy domain secure local cloud logs tunnel stream'.split(' ');
 function cellFor(t, c, i) {
   const n = i + 1, nullable = !c.notnull && !c.pk;
   if (nullable && n % 9 === 0) return null;
@@ -269,56 +269,6 @@ function pfRoute(x, s, method, b, res, send) {
 // ---- End port forwarding ---------------------------------------------------------------------
 
 const need = (v, m = 'Not found') => v || fail(404, m);
-
-// ---- Deployment extras -----------------------------------------------------------------------
-function runsState() {
-  const t = Date.now(), mk = (i, status, steps) => ({id: `${String(t - i * 3600000).padStart(13, '0')}-${hex(4)}`, trigger: ['push', 'manual', 'hook'][i % 3], status, started: t - i * 3600000, ms: steps.reduce((a, s) => a + s.ms, 0), steps});
-  const st = (name, status, ms, log = '') => ({name, status, ms, log});
-  return [
-    mk(1, 'passed', [st('Install', 'passed', 8200, 'added 214 packages in 8s\n'), st('Test', 'passed', 5600, '> my-blog@1.4.0 test\n> vitest run\n\n ✓ src/posts.test.ts (12 tests) 340ms\n ✓ src/api.test.ts (8 tests) 210ms\n\n Test Files  2 passed (2)\n      Tests  20 passed (20)\n'), st('Lint', 'passed', 2100, '')]),
-    mk(5, 'failed', [st('Install', 'passed', 7900, 'added 214 packages in 8s\n'), st('Test', 'failed', 4300, '> vitest run\n\n ✓ src/posts.test.ts (12 tests)\n ✗ src/api.test.ts > GET /api/posts returns 20 items\n   AssertionError: expected 19 to equal 20\n\n Test Files  1 failed | 1 passed (2)\nnpm ERR! Test failed. See above for more details.\n'), st('Lint', 'skipped', 0, '')]),
-    mk(30, 'passed', [st('Install', 'passed', 8100), st('Test', 'passed', 5400), st('Lint', 'passed', 2000)]),
-  ];
-}
-function deployExtras(x, p, s, method, b, raw, url, res, send, later, stepMs) {
-  const d = (p.deploys.find(v => v.id === s[1])) || fail(404, `no deployment ${s[1]}`), act = s[2], runs = (x.runs[d.id] ||= d.id === 'my-blog' ? runsState() : []);
-  const json = () => F.deployJson(p, d);
-  if (act === 'settings' && method === 'POST') {
-    if (d.replica) fail(400, 'this is a copy of another phone\'s deployment: change it there');
-    if ('env' in b) { const env = b.env || {}; if (Object.keys(env).some(k => !/^[A-Za-z_][A-Za-z0-9_]*$/.test(k))) fail(400, 'environment variable names must be letters, digits and _'); if (Object.values(env).some(v => v === '***')) fail(400, 'masked values can\'t be saved'); d.env = env; }
-    for (const k of ['branch', 'build', 'start', 'runtime', 'autoDeploy', 'replicated']) if (k in b) d[k] = b[k];
-    if (!['auto', 'node', 'python', 'go', 'php', 'bun', 'deno'].includes(d.runtime)) fail(400, `unknown runtime ${d.runtime}`);
-    if ('pipeline' in b) { if (b.pipeline.length > 30) fail(400, 'a pipeline can have at most 30 steps'); b.pipeline.forEach((st, i) => { if (!String(st.run || '').trim()) fail(400, `pipeline step ${i + 1} needs a run command`); }); d.pipeline = b.pipeline.map((st, i) => ({name: st.name || `Step ${i + 1}`, run: st.run})); }
-    return send(res, json());
-  }
-  if (act === 'token' && method === 'POST') {
-    if (b.kind === 'webhook') { d.webhookSecret = 'whsec_' + hex(40); return send(res, {webhookSecret: d.webhookSecret, url: `/hooks/github/${d.id}`}); }
-    d.token = 'hd_' + hex(40); return send(res, {token: d.token, url: `/hooks/deploy/${d.id}`});
-  }
-  if (act === 'upload' && method === 'POST') {
-    if (d.source !== 'upload') fail(409, `${d.name} deploys from Git`);
-    if (!raw.length) fail(400, 'Send the .zip or .tar.gz as the request body');
-    const commit = 'upload-' + crypto.createHash('sha256').update(raw).digest('hex').slice(0, 12);
-    const apply = () => { d.commit = commit; d.error = null; };
-    if (url.searchParams.get('wait') === '1') return new Promise(r => later(() => { apply(); r(send(res, {ok: true, commit})); }, 900));
-    later(apply); return send(res, {ok: true, queued: true});
-  }
-  if (act === 'pipeline' && method === 'POST') {
-    if (!d.pipeline?.length) fail(409, 'No pipeline: add .homedroid/pipeline.json to the project or set steps');
-    const run = {id: `${String(Date.now()).padStart(13, '0')}-${hex(4)}`, trigger: 'manual', status: 'queued', started: Date.now(), ms: 0, steps: d.pipeline.map(st => ({name: st.name, status: 'pending', ms: 0, log: ''}))};
-    runs.unshift(run);
-    run.steps.forEach((st, i) => {
-      later(() => { run.status = 'running'; st.status = 'running'; st.log = `$ ${d.pipeline[i].run}\n`; }, i * 3 * stepMs + 1);
-      later(() => { st.status = 'passed'; st.ms = 1500 + i * 900; st.log += 'ok\n'; run.ms += st.ms; if (i === run.steps.length - 1) run.status = 'passed'; }, i * 3 * stepMs + 2 * stepMs);
-    });
-    return send(res, {ok: true, run: run.id});
-  }
-  if (act === 'runs' && method === 'GET') {
-    if (s[3]) return send(res, need(runs.find(r => r.id === s[3]), 'No such run'));
-    return send(res, {runs: runs.map(r => ({...r, steps: r.steps.map(({log, ...st}) => st)}))});
-  }
-  return false;
-}
 
 // ---- MacroPads and paired computers ----------------------------------------------------------
 function starterDeck() {
@@ -661,7 +611,6 @@ function route(x, p, s, method, b, raw, url, res, send, ctx) {
   }
   if (area === 'firewall') return firewallRoute(x, rest, method, b, res, send);
   if (area === 'port-forwards') return pfRoute(x, rest, method, b, res, send);
-  if (area === 'deploys' && s.length >= 3 && ['settings', 'token', 'upload', 'pipeline', 'runs'].includes(s[2])) return deployExtras(x, p, s, method, b, raw, url, res, send, ctx.later, ctx.stepMs);
   if (area === 'mail') return mailRoute(x, p, rest, method, b, res, send, {...ctx, url});
   if (area === 'repeater') return repeaterRoute(x, rest, method, b, res, send, ctx);
   if (area === 'macropads' || area === 'desktop') return macroRoute(x, x.helpers, s.join('/'), method, b, res, send, raw, url, ctx);

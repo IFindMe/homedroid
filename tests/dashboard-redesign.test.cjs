@@ -425,7 +425,6 @@ test('pending loginSetup shows Set up login, hides Open on both LAN and loopback
   assert.doesNotMatch(remoteCard, /target="_blank"[^>]*>.*Open<\/a>/);
   ctx.exports.paintServices('#ov', {
     modules: {core: [], apps: [absPending]},
-    deploys: [],
     services: [{name: 'audiobookshelf-server', state: 'running', restarts: 0}],
   });
   assert.doesNotMatch(ctx.exports.htmlCalls.get('#ovServices'), /192\.168\.1\.50:13378/);
@@ -438,7 +437,6 @@ test('pending loginSetup shows Set up login, hides Open on both LAN and loopback
   assert.doesNotMatch(localCard, /target="_blank"[^>]*>.*Open<\/a>/);
   ctx.exports.paintServices('#ov', {
     modules: {core: [], apps: [absPending]},
-    deploys: [],
     services: [{name: 'audiobookshelf-server', state: 'running', restarts: 0}],
   });
   assert.doesNotMatch(ctx.exports.htmlCalls.get('#ovServices'), /127\.0\.0\.1:13378/);
@@ -453,7 +451,6 @@ test('pending loginSetup shows Set up login, hides Open on both LAN and loopback
   assert.match(lanCard, /Open<\/a>/);
   ctx.exports.paintServices('#ov', {
     modules: {core: [], apps: [absConfigured]},
-    deploys: [],
     services: [{name: 'audiobookshelf-server', state: 'running', restarts: 0}],
   });
   assert.match(ctx.exports.htmlCalls.get('#ovServices'), /http:\/\/192\.168\.1\.50:13378/);
@@ -793,9 +790,9 @@ test('only real menu paths go solo: the root page and unknown paths keep hash ro
   for (const pathname of ['/index.html', '/nope', '/terminal//', '/api/status']) {
     const t = soloContext({pathname});
     assert.equal(t.dataset.solo, undefined, pathname);
-    t.location.hash = '#deploys';
+    t.location.hash = '#terminal';
     t.route();
-    assert.equal(t.tab(), 'deploys', pathname);
+    assert.equal(t.tab(), 'terminal', pathname);
   }
   const slash = soloContext({pathname: '/files/'});
   assert.equal(slash.dataset.solo, 'files', 'one trailing slash is tolerated');
@@ -888,7 +885,6 @@ test('aria2 omits the Open button in Modules and Overview Services while keeping
 
   ctx.exports.paintServices('#overview', {
     modules: {core: [], apps: [aria2App, jfApp]},
-    deploys: [],
     services: [
       {name: 'aria2', state: 'running', restarts: 0},
       {name: 'jellyfin', state: 'running', restarts: 0},

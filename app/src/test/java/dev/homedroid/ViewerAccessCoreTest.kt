@@ -10,7 +10,7 @@ class ViewerAccessCoreTest {
         ViewerAccessCore.allowed(method, path, query)
 
     @Test fun readOnlyGetsAreAllowed() {
-        listOf("status", "overview", "modules", "job", "services", "deploys", "settings", "update", "session").forEach {
+        listOf("status", "overview", "modules", "job", "services", "settings", "update", "session").forEach {
             assertTrue(it, ok("GET", "/api/$it"))
         }
         assertTrue("a viewer can sign out", ok("POST", "/api/logout"))
@@ -25,7 +25,7 @@ class ViewerAccessCoreTest {
 
     @Test fun everyOtherMethodIsDenied() {
         for (m in listOf("POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS", "get")) {
-            listOf("status", "overview", "modules", "settings", "deploys").forEach { assertFalse("$m $it", ok(m, "/api/$it")) }
+            listOf("status", "overview", "modules", "settings").forEach { assertFalse("$m $it", ok(m, "/api/$it")) }
         }
         assertFalse(ok("GET", "/api/logout"))
         assertFalse(ok("PUT", "/api/logout"))
@@ -38,7 +38,7 @@ class ViewerAccessCoreTest {
             "server/restart", "terminal", "files", "files/storage/a.txt", "ssh/keys", "ssh/sessions", "tailscale", "tailscale/login",
             "ai", "ai/keys", "ai/routines", "mcp", "mcp/token", "mcp/settings", "db", "docs", "mail", "mail/accounts", "domains", "ddns",
             "firewall", "network", "repeater", "camera", "cluster", "cluster/pair", "cluster/leave",
-            "nodes/abc/status", "nodes/abc/terminal", "nodes/abc/files", "deploys/x/config", "deploys/x/deploy", "diagnostics",
+            "nodes/abc/status", "nodes/abc/terminal", "nodes/abc/files", "diagnostics",
             "ui/prefs", "desktop/computers", "macropads", "login", "unknown", "",
             "modules/tailscale/disable",
         )
@@ -58,7 +58,7 @@ class ViewerAccessCoreTest {
 
     @Test fun lookalikePathsAreDenied() {
         listOf("/api/status/", "/api//status", "/api/status/x", "/api/Status", "/api/modules/", "/api/./status",
-            "/api/%73tatus", "/status", "/api", "/api/", "/mcp", "/hooks/deploy/x", "/desktop/v1/x").forEach {
+            "/api/%73tatus", "/status", "/api", "/api/", "/mcp", "/desktop/v1/x").forEach {
             assertFalse(it, ok("GET", it))
         }
     }
@@ -91,27 +91,16 @@ class ViewerAccessCoreTest {
         val body = JSONObject()
             .put("status", JSONObject().put("model", "Pixel").put("role", "admin"))
             .put("modules", JSONObject().put("core", JSONArray()).put("apps", JSONArray().put(JSONObject().put("id", "a").put("notice", "pw: x"))))
-            .put("deploys", JSONArray().put(JSONObject().put("id", "d").put("name", "site").put("env", JSONObject().put("API_KEY", "***"))
-                .put("repo", "https://github.com/a/b").put("build", "npm i").put("start", "node x").put("hooks", JSONObject().put("deploy", "/hooks/deploy/d"))
-                .put("state", "running")))
             .put("services", JSONArray())
         val out = JSONObject(redacted("/api/overview", body.toString()))
         assertEquals("viewer", out.getJSONObject("status").getString("role"))
         assertFalse(out.getJSONObject("modules").getJSONArray("apps").getJSONObject(0).has("notice"))
-        val deploy = out.getJSONArray("deploys").getJSONObject(0)
-        listOf("env", "repo", "build", "start", "hooks").forEach { assertFalse(it, deploy.has(it)) }
-        assertEquals("running", deploy.getString("state"))
-        assertEquals("site", deploy.getString("name"))
     }
 
-    @Test fun deploysAndSettingsAreRedacted() {
-        val deploys = redacted("/api/deploys", """[{"id":"d","env":{"A":"***"},"hasToken":true,"hasWebhookSecret":true,"pipeline":{"steps":[]},"error":"x","port":3000}]""")
-        val d = JSONArray(deploys).getJSONObject(0)
-        listOf("env", "hasToken", "hasWebhookSecret", "pipeline", "error").forEach { assertFalse(it, d.has(it)) }
-        assertEquals(3000, d.getInt("port"))
-        val settings = JSONObject(redacted("/api/settings", """{"sshPort":8022,"viewerPasswordSet":true,"dashboardPort":8800}"""))
+    @Test fun settingsAreRedacted() {
+        val settings = JSONObject(redacted("/api/settings", """{"viewerPasswordSet":true,"dashboardPort":8800}"""))
         assertFalse(settings.has("viewerPasswordSet"))
-        assertEquals(8022, settings.getInt("sshPort"))
+        assertEquals(8800, settings.getInt("dashboardPort"))
     }
 
     @Test fun secretLookingKeysAreDroppedEverywhereAsLastResort() {

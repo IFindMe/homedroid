@@ -28,7 +28,7 @@ object ViewerAccessCore {
      */
     private val READ_ONLY_GET = setOf(
         listOf("status"), listOf("overview"), listOf("modules"), listOf("job"), listOf("services"),
-        listOf("deploys"), listOf("settings"), listOf("update"), listOf("session"),
+        listOf("settings"), listOf("update"), listOf("session"),
     )
 
     /** True when a viewer session may make this request. [path] is the full request path without the query. */
@@ -56,11 +56,9 @@ object ViewerAccessCore {
             "overview" -> (parsed as? JSONObject)?.let { o ->
                 o.optJSONObject("status")?.put("role", VIEWER)
                 o.optJSONObject("modules")?.let(::modules)
-                o.optJSONArray("deploys")?.let(::deploys)
             }
             "status" -> (parsed as? JSONObject)?.put("role", VIEWER)
             "modules" -> (parsed as? JSONObject)?.let(::modules)
-            "deploys" -> (parsed as? JSONArray)?.let(::deploys)
             "job" -> (parsed as? JSONObject)?.let(::job)
             "settings" -> (parsed as? JSONObject)?.remove("viewerPasswordSet")
         }
@@ -78,13 +76,6 @@ object ViewerAccessCore {
                 // Generated logins and setup details, and Tailscale's sign-in link and key state.
                 listOf("notice", "setupNotice", "loginSetup", "tailscale").forEach(m::remove)
             }
-        }
-    }
-
-    private fun deploys(list: JSONArray) {
-        for (i in 0 until list.length()) list.optJSONObject(i)?.let { d ->
-            listOf("env", "repo", "build", "start", "hooks", "hasToken", "hasWebhookSecret", "error", "pipeline", "balanced")
-                .forEach(d::remove)
         }
     }
 

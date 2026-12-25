@@ -135,7 +135,7 @@ test('mock serves bundled module logo PNGs on the dashboard origin', async t => 
 });
 test('mock reads every dashboard page with Kotlin-shaped fixtures and independent phones', async t => {
   const f = await fixture(t);
-  for (const route of ['status', 'overview', 'settings', 'modules', 'deploys', 'services', 'job', 'files', 'files/media', 'files/transfers', 'terminal/sessions', 'terminal/history', 'cluster', 'backups', 'update', 'tailscale']) {
+  for (const route of ['status', 'overview', 'settings', 'modules', 'services', 'job', 'files', 'files/media', 'files/transfers', 'terminal/sessions', 'terminal/history', 'cluster', 'backups', 'update', 'tailscale']) {
     const r = await f.request(route); assert.equal(r.status, 200, route); assert.ok(r.data, route);
   }
   const overview = (await f.request('overview')).data;
@@ -720,12 +720,6 @@ test('mock file upload, collision, move, cross-phone transfer, download and dele
   const zip = await fetch(f.base + '/api/files/home/download?path=demo', {headers}); assert.equal(zip.headers.get('content-type'), 'application/zip'); assert.equal(Buffer.from(await zip.arrayBuffer()).readUInt32LE(), 0x04034b50);
   assert.equal((await f.request('files/home?path=demo/renamed.txt', 'DELETE')).status, 200);
   assert.equal((await f.request('files/home?path=demo')).data.entries.length, 0);
-});
-test('mock deployment creation completes', async t => {
-  const f = await fixture(t);
-  const {waitFor} = f;
-  assert.equal((await f.request('deploys', 'POST', {name: 'test', repo: 'https://example.com/test', port: 3300, runtime: 'node', env: {}})).status, 200);
-  await waitFor('deploys', data => data.find(d => d.id === 'test')?.commit);
 });
 test('mock refuses to delete a library without the typed confirmation word', async t => {
   const f = await fixture(t);

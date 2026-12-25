@@ -75,16 +75,6 @@
       "doc": null
     },
     {
-      "slug": "deploy",
-      "title": "Deploy a website or app from GitHub",
-      "summary": "Point a deployment at a repository, watch the build pipeline, and redeploy on every push with a deploy hook.",
-      "video": "guide-deploy.webm",
-      "poster": "guide-deploy.webp",
-      "kind": "dashboard",
-      "source": "mock",
-      "doc": "docs/guides/deploy-hooks.md"
-    },
-    {
       "slug": "domains",
       "title": "Use your own domain",
       "summary": "Add a domain and prove you own it, keep dynamic DNS up to date, and limit who can reach your sites with the firewall.",
@@ -158,7 +148,6 @@
   "tourPages": [
     "overview",
     "modules",
-    "deploys",
     "files",
     "ssh",
     "databases",

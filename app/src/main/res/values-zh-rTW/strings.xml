@@ -79,8 +79,6 @@
     <string name="home_control_panel_body">所有設定與模組</string>
     <string name="home_files">檔案</string>
     <string name="home_files_body">瀏覽與上傳</string>
-    <string name="home_deploys">部署</string>
-    <string name="home_deploys_body">從 Git 代管專案</string>
     <string name="home_phones">你的手機</string>
     <string name="home_phones_body">配對並管理叢集</string>
     <string name="home_tools">工具</string>
@@ -133,7 +131,6 @@
     <string name="home_summary_none">沒有啟用任何服務</string>
     <string name="home_summary_preparing">正在準備服務…</string>
     <string name="home_summary_off">應用程式與連線都已關閉</string>
-    <string name="home_service_site">網站 · %1$s</string>
     <plurals name="home_restarts_short">
         <item quantity="other">重新啟動 %1$d 次</item>
     </plurals>
@@ -299,29 +296,6 @@
     <string name="settings_phantom">維持服務穩定</string>
     <string name="settings_phantom_body">只需從電腦設定一次 Android</string>
     <string name="settings_phantom_sheet_body">Android 12 以上版本會停止執行過多程序的應用程式。請使用電腦透過 adb 設定一次。</string>
-    <string name="settings_about">關於</string>
-    <string name="settings_updates">應用程式更新</string>
-    <string name="settings_updates_body">檢查更新或安裝 APK</string>
-    <string name="settings_app_silent">不經詢問直接安裝應用程式更新</string>
-    <string name="settings_app_silent_body">需要 Android 12 或更新版本。Android 仍可能要求你在手機上確認。</string>
-    <string name="settings_app_auto">每天檢查應用程式更新</string>
-    <string name="settings_app_auto_body">自動安裝新版 Homedroid。需先開啟上方選項。</string>
-    <string name="settings_modules_auto">自動更新模組</string>
-    <string name="settings_modules_auto_body">若有更新，每天在下方時段內執行一次</string>
-    <string name="settings_modules_window">更新時段</string>
-    <string name="settings_modules_window_value">%1$s 起，共 %2$d 小時</string>
-    <string name="settings_modules_window_sheet_body">更新只會在這段時間內開始。更新時服務會短暫暫停。</string>
-    <string name="settings_modules_start">開始時間（24 小時制）</string>
-    <string name="settings_modules_start_error">請輸入如 03:00 的時間</string>
-    <string name="settings_modules_hours">時段長度（小時）</string>
-    <string name="settings_modules_hours_error">請輸入 1 到 6 的整數</string>
-    <string name="settings_modules_window_saved">已儲存更新時段</string>
-    <string name="settings_modules_days">更新日</string>
-    <string name="settings_days_every">每天</string>
-    <string name="settings_days_weekdays">平日</string>
-    <string name="settings_days_weekends">週末</string>
-    <string name="settings_hours_short">%1$d 小時</string>
-    <string name="settings_version">Homedroid %1$s\n讓舊手機變成家用伺服器。</string>
     <string name="settings_burn_in_on_body">總覽畫面閒置時會變成暗色時鐘，每分鐘移動一次</string>
     <string name="settings_burn_in_off_body">關閉：螢幕開啟時，總覽畫面保持原樣</string>
     <string name="settings_minutes_short">%1$d 分鐘</string>

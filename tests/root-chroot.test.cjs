@@ -158,8 +158,6 @@ test('the launcher asset is shipped and Alpine routes only module daemons throug
   const services = fs.readFileSync('app/src/main/java/dev/homedroid/Services.kt', 'utf8');
   assert.equal([...services.matchAll(/alpine\.daemonCommand\(/g)].length, 2, 'the app and service paths');
   assert.ok(!/alpine\.command\(/.test(services), 'no module daemon is built without the chroot decision');
-  const deploys = fs.readFileSync('app/src/main/java/dev/homedroid/Deploys.kt', 'utf8');
-  assert.ok(!deploys.includes('daemonCommand'), 'deployments stay on proot');
   for (const f of ['Terminal.kt', 'TerminalAdmin.kt']) {
     assert.ok(!fs.readFileSync(`app/src/main/java/dev/homedroid/${f}`, 'utf8').includes('daemonCommand'), `${f} stays on proot`);
   }

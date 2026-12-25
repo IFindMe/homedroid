@@ -1,5 +1,5 @@
 'use strict';
-// Pure helpers of the console pages (databases, domains, firewall, deployments, MCP, MacroPads) and the mock endpoints they use.
+// Pure helpers of the console pages (databases, domains, firewall, MCP, MacroPads) and the mock endpoints they use.
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -42,15 +42,6 @@ test('firewall: deny wins, allow lists, loopback and lock-out', () => {
 test('ddns bodies keep a blank token and name entries', () => {
   assert.equal(H.ddnsBody({provider: 'duckdns', domain: ' me ', token: ''}).token, ''); assert.equal(H.ddnsBody({provider: 'cloudflare', zone: 'a.com', record: 'h.a.com', proxied: 1}).proxied, true);
   assert.equal(H.ddnsName({provider: 'duckdns', domain: 'a,b'}), 'a.duckdns.org, b.duckdns.org');
-});
-test('deployments: env, steps, balancing, hooks and workflow', () => {
-  assert.deepEqual(JSON.parse(JSON.stringify(H.envToMap('A=1\nB=***\n=x\nC = two=2'))), {A: '1', C: 'two=2'});
-  assert.deepEqual(JSON.parse(JSON.stringify(H.stepsClean([{name: '', run: ' npm test '}, {name: 'x', run: ''}]))), [{name: 'Step 1', run: 'npm test'}]);
-  assert.equal(H.hookOrigin({protocol: 'http:', port: '8800', origin: 'http://me:8800'}, null), 'http://me:8800'); assert.equal(H.hookOrigin({protocol: 'http:', port: '8800'}, '10.0.0.2'), 'http://10.0.0.2:8800');
-  const y = H.ghActionsYaml({source: 'git', branch: 'main', hooks: {deploy: '/hooks/deploy/x', artifact: '/hooks/deploy/x/artifact'}}, 'https://h.example');
-  assert.match(y, /https:\/\/h\.example\/hooks\/deploy\/x\?wait=1/); assert.match(y, /secrets\.HOMEDROID_DEPLOY_TOKEN/); assert.match(y, /branches: \[main\]/);
-  assert.match(H.ghActionsYaml({source: 'upload', branch: 'main', hooks: {deploy: '/d', artifact: '/a'}}, 'https://h'), /--data-binary @site\.zip/);
-  assert.equal(H.fmtMs(0.2), '<1 ms'); assert.equal(H.fmtMs(1500), '1.50 s'); assert.equal(H.statusClass(404), '4xx');
 });
 test('databases: cells, parameters and relation layout', () => {
   assert.equal(H.dbCell(null).kind, 'null'); assert.equal(H.dbCell(4).kind, 'num'); assert.equal(H.dbCell({blob: 9, hex: 'ff'}).kind, 'blob'); assert.equal(H.dbCell({text: 'a', size: 5000}).kind, 'long');
@@ -124,18 +115,6 @@ test('mock: ddns and firewall', async t => {
   assert.equal((await r('firewall', 'POST', {rules: [{action: 'allow', cidr: '192.168.1.0/24', scope: 'all'}]})).data.rules.length, 1);
   const withLoop = (await r('firewall', 'POST', {rules: [{action: 'allow', cidr: '192.168.1.0/24', scope: 'all'}, {action: 'allow', cidr: '127.0.0.1', scope: 'dashboard', note: 'Tunnels, Tailscale and this phone'}]})).data;
   assert.equal(withLoop.rules.length, 2); assert.equal(withLoop.rules[1].cidr, '127.0.0.1'); assert.equal(withLoop.panel, false);
-});
-test('mock: deployment settings, hooks, uploads and pipelines', async t => {
-  const r = await mock(t), list = (await r('deploys')).data, blog = list.find(x => x.id === 'my-blog');
-  assert.equal(blog.hooks.deploy, '/hooks/deploy/my-blog'); assert.equal(blog.env.NODE_ENV, '***'); assert.equal(blog.pipeline.length, 3);
-  assert.equal((await r('deploys/my-blog/settings', 'POST', {env: {A: '***'}})).status, 400);
-  const saved = (await r('deploys/my-blog/settings', 'POST', {runtime: 'bun', pipeline: [{name: '', run: 'npm test'}]})).data; assert.equal(saved.runtime, 'bun'); assert.equal(saved.pipeline[0].name, 'Step 1'); assert.equal(saved.env.NODE_ENV, '***');
-  assert.match((await r('deploys/my-blog/token', 'POST', {kind: 'token'})).data.token, /^hd_/); assert.match((await r('deploys/my-blog/token', 'POST', {kind: 'webhook'})).data.webhookSecret, /^whsec_/);
-  assert.equal((await r('deploys/my-blog/upload', 'POST', undefined, Buffer.from('zip'))).status, 409);
-  const up = await r('deploys/docs-site/upload?wait=1', 'POST', undefined, Buffer.from('PK-archive')); assert.match(up.data.commit, /^upload-/);
-  const runs = (await r('deploys/my-blog/runs')).data.runs; assert.equal(runs[0].steps[0].log, undefined); const full = (await r(`deploys/my-blog/runs/${runs[1].id}`)).data; assert.ok(full.steps[1].log.includes('AssertionError'));
-  const started = (await r('deploys/my-blog/pipeline', 'POST')).data; assert.ok(started.run); assert.equal((await r('deploys/status-page/pipeline', 'POST')).status, 409);
-  const created = (await r('deploys', 'POST', {name: 'up-site', source: 'upload', port: 3300, runtime: 'static'})).data; assert.match(created.token, /^hd_/); assert.equal(created.source, 'upload');
 });
 test('mock: MacroPads deck, validation, press and pairing', async t => {
   const r = await mock(t), deck = (await r('macropads')).data; assert.ok(deck.computers.length); assert.equal(deck.version, 2);

@@ -143,16 +143,6 @@ function createPhone({id, name, model, ips, variant = 'self', online = true, and
     svc: {},
     logs: {},
     job: {title: null, running: false, error: null, log: [], progress: null},
-    deploys: self ? [
-      {id: 'my-blog', name: 'my-blog', repo: 'https://github.com/example/my-blog', branch: 'main', port: 3000, runtime: 'auto',
-        build: 'npm run build', start: 'npm start', env: {NODE_ENV: '***'}, autoDeploy: true, replicated: true, token: 'hd_demo', webhookSecret: 'whsec_demo', pipeline: [{name: 'Install', run: 'npm ci'}, {name: 'Test', run: 'npm test'}, {name: 'Lint', run: 'npm run lint'}], commit: '9f3c2a1d4b5e6f708192a3b4c5d6e7f809102b3c', detected: 'node', error: null},
-      {id: 'status-page', name: 'status-page', repo: 'https://github.com/example/status-page', branch: 'main', port: 3100, runtime: 'node',
-        build: 'npm run build', start: 'npm start', env: {}, autoDeploy: false, commit: 'a1b2c3d4e5f60718293a4b5c6d7e8f9012345678', detected: 'node', error: null},
-      {id: 'docs-site', name: 'docs-site', source: 'upload', repo: '', branch: 'main', port: 3200, runtime: 'node', build: '', start: '', env: {}, autoDeploy: false, token: 'hd_demo2', commit: 'upload-3fa91c27d0b4', detected: 'node', error: null},
-      {id: 'api-server', name: 'api-server', repo: 'https://***@github.com/example/api-server', branch: 'develop', port: 5000, runtime: 'python',
-        build: 'pip install -r requirements.txt', start: 'python app.py', env: {DATABASE_URL: '***', SECRET_KEY: '***'}, autoDeploy: false,
-        commit: null, detected: 'python', error: 'build failed'},
-    ] : [],
     files: fileRoots(variant),
     transfers: [], nextTransfer: 1,
     terminal: {
@@ -175,12 +165,11 @@ function createPhone({id, name, model, ips, variant = 'self', online = true, and
   };
   // Something to look at in "keeps crashing" styles.
   if (self) p.svc.homeassistant = {state: 'backoff', restarts: 4};
-  if (self) p.svc['deploy-my-blog'] = {state: 'running', restarts: 1};
   return p;
 }
 
 // ---- Simulated background work ----------------------------------------------------------------
-/** Runs a fake job (the Modules/Deployments log card); returns an error message if one runs already. */
+/** Runs a fake job (the Modules log card); returns an error message if one runs already. */
 function startJob(p, title, lines, {stepMs = 450, fail = null, onDone} = {}) {
   if (p.job.running) return 'another install is running';
   p.job = {title, running: true, error: null, log: [], progress: null};
@@ -262,7 +251,6 @@ function serviceList(p) {
   const names = ['terminal'];
   for (const c of CORE) if (p.core[c.id]) names.push(c.service);
   for (const a of p.apps) if (a.installed && a.enabled) names.push(...serviceNames(a.def));
-  for (const dep of p.deploys) if (dep.commit) names.push('deploy-' + dep.id);
   return names;
 }
 function daemon(p, name) {
@@ -525,18 +513,6 @@ function diagnostics(p, stamp = new Date()) {
   return lines.join('\n') + '\n';
 }
 
-function deployJson(p, x, withState = true) {
-  const dmn = daemon(p, 'deploy-' + x.id);
-  const o = {id: x.id, name: x.name, repo: (x.repo || '').replace(/:\/\/[^@/]+@/, '://***@'), branch: x.branch, port: x.port, runtime: x.runtime, build: x.build,
-    start: x.start, env: Object.fromEntries(Object.keys(x.env).map(k => [k, '***'])), autoDeploy: x.autoDeploy,
-    source: x.source || 'git', replicated: !!x.replicated, replica: !!x.replica, pipeline: x.pipeline || [],
-    hasToken: !!x.token, hasWebhookSecret: !!x.webhookSecret,
-    hooks: {deploy: `/hooks/deploy/${x.id}`, artifact: `/hooks/deploy/${x.id}/artifact`, github: `/hooks/github/${x.id}`},
-    state: dmn?.state || 'stopped', restarts: dmn?.restarts || 0};
-  return withState ? {...o, commit: x.commit, detected: x.detected, error: x.error} : o;
-}
-const deploys = p => p.deploys.map(x => deployJson(p, x));
-
 const settings = p => ({autostart: p.autostart, memoryOnlyLogs: p.memoryOnlyLogs, dashboardPort: 8800, appsDns: p.appsDns, viewerPasswordSet: Boolean(p.viewerPassword)});
 
 const LOG_LINES = {
@@ -553,7 +529,7 @@ const LOG_LINES = {
 function logs(p, name) {
   if (!serviceList(p).includes(name)) return null;
   const l = p.logs[name] ||= {lines: [], at: now() - 60_000};
-  const gen = LOG_LINES[name] || (() => name.startsWith('deploy-') ? pick(['GET / 200 3ms', 'GET /api/health 200 1ms', 'listening on :' + (p.deploys.find(x => 'deploy-' + x.id === name)?.port || 3000)]) : `${name}: ${pick(['ok', 'heartbeat', 'listening'])}`);
+  const gen = LOG_LINES[name] || (() => `${name}: ${pick(['ok', 'heartbeat', 'listening'])}`);
   if (!l.lines.length) for (let i = 0; i < 25; i++) l.lines.push(gen());
   while (l.at < now() - 3000) { l.at += rand(2000, 6000); l.lines.push(gen()); }
   l.lines = l.lines.slice(-200);
@@ -843,7 +819,7 @@ module.exports = {
   MACRO_ASSET_IDS, macroAssets, macroLooks,
   LOGIN_NOTICES, loginNotice, ASSETS, VERSION, CORE, now, rand, pick, hex, clamp,
   createPhone, createCluster, startJob, installLines, jobProgress, MOCK_DOWNLOAD_BYTES, bump, halt, isStopping, walk, treeSize,
-  status, ALPINE_REFUSED, alpineMigration, services, serviceList, daemon, modules, job, diagnostics, deploys, deployJson, settings, logs, tailscaleJson,
+  status, ALPINE_REFUSED, alpineMigration, services, serviceList, daemon, modules, job, diagnostics, settings, logs, tailscaleJson,
   minecraftServer, minecraftState, minecraftLoad, minecraftVersions, MINECRAFT_PRESETS, PAPER_VERSIONS, paperJavaForVersion,
   tailscaleServeRoutes, tailscaleRouteConflicts, saveAppRoutes, FUNNEL_PORTS,
   rootJson, ROOT_MOCK, ROOT_FEATURE_IDS, maskUrl, updateJson,

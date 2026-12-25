@@ -34,7 +34,7 @@ Material 3 phone app, wallpaper colours on Android 12+, OLED black theme and bur
 Dock mode: five clock faces, live server tiles, night mode, pixel shifting, layout swaps, dimming and screen-off hours. Works while charging or as Android's screen saver. Four status widget sizes and a clock widget.
 MacroPads: custom phone buttons for hotkeys, media keys, text, apps, URLs, mouse actions, commands and sequences. Phone-side HTTP actions can call Home Assistant webhooks. Profiles and pages, grids from 2x2 to 6x8, import/export JSON.
 Homedroid Desktop: Linux x86_64 and aarch64 tar.gz, Windows x86_64 zip, macOS universal tar.gz. Runs MacroPads actions and a wireless phone webcam. Pair codes are six digits, single use, expire after five minutes; up to eight computers. Commands require local Allow commands opt-in.
-Hosting: add your own domain with verification, keep DuckDNS or Cloudflare dynamic DNS updated, set firewall rules and read request logs, all from dashboard pages. Node.js, Python, static, Go, PHP, Bun and Deno deployments. ZIP/tar uploads up to 512 MB, GitHub Actions/GitLab/CircleCI hooks, build pipelines with run history, rolling deploys and load balancing across cluster phones.
+Hosting: add your own domain with verification, keep DuckDNS or Cloudflare dynamic DNS updated, set firewall rules and read request logs, all from dashboard pages..
 MCP: AI assistants such as Claude, Cursor and VS Code can check and manage the server over MCP. Separate token, off by default, read tools plus opt-in write tools and an audit log. The on-phone agent holds write actions for approval. Databases: a SQLite browser with schema diagram and SQL console (writes need confirmation and are refused while the owning app runs) and a JSON document store.
 Mail server: Mail server (Stalwart) from the app catalog, with a guided setup in the dashboard, DNS records to copy (A, MX, SPF, DKIM, DMARC), health checks, mailboxes and mail app settings. Home internet providers often block port 25 and some give no public address, so a relay (Amazon SES, Mailgun, Brevo, Postmark) or a small VPS may be needed. Phones with 2 GB of RAM or less may struggle. Guide: https://github.com/sudiptacmd/homedroid/blob/main/docs/guides/mail.md
 Wi-Fi repeater: the phone hosts a Wi-Fi Direct network and relays traffic for devices that use its built-in proxy (HTTP/HTTPS 8282, PAC 8283, SOCKS5 8284). Join with a QR code. It is proxy-based, not a true hotspot: games, calls, VPN clients and apps that ignore proxy settings do not work. Guide: https://github.com/sudiptacmd/homedroid/blob/main/docs/guides/wifi-repeater.md
@@ -197,7 +197,6 @@ https://homedroid.seltiv.com/dock/
 https://homedroid.seltiv.com/mail/
 https://homedroid.seltiv.com/compare/
 https://homedroid.seltiv.com/faq/
-https://github.com/sudiptacmd/homedroid/blob/main/docs/guides/deploy-hooks.md
 https://github.com/sudiptacmd/homedroid/blob/main/docs/guides/macropads.md
 https://github.com/sudiptacmd/homedroid/blob/main/docs/guides/mcp.md
 https://github.com/sudiptacmd/homedroid/blob/main/docs/guides/mail.md
@@ -217,7 +216,6 @@ Screenshots: phone captures from an emulator and actual dashboard UI with mock A
 - [Automate movies and TV with Radarr, Sonarr and Jellyseerr](https://homedroid.seltiv.com/guides/media-automation/): Install the media apps, request a movie in Jellyseerr, and watch it reach Radarr, qBittorrent and Jellyfin.
 - [Use the phone as a NAS](https://homedroid.seltiv.com/guides/files/): Browse, upload, download and share files in the browser, and reach them over SFTP.
 - [Install other Linux software with apk](https://homedroid.seltiv.com/guides/alpine-packages/): Open the terminal, choose Alpine Linux and install packages such as git, Python or ffmpeg.
-- [Deploy a website or app from GitHub](https://homedroid.seltiv.com/guides/deploy/): Point a deployment at a repository, watch the build pipeline, and redeploy on every push with a deploy hook.
 - [Use your own domain](https://homedroid.seltiv.com/guides/domains/): Add a domain and prove you own it, keep dynamic DNS up to date, and limit who can reach your sites with the firewall.
 - [Run your own mail server](https://homedroid.seltiv.com/guides/mail/): Install Stalwart, follow the setup, copy the DNS records it shows, and add mailboxes.
 - [Run a local AI model on the phone](https://homedroid.seltiv.com/guides/ai/): Download a model, chat with it, and use the OpenAI-compatible API from your other apps.

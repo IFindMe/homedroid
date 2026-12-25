@@ -233,16 +233,6 @@ Immich 可備份相片和影片，機器學習功能（人臉與智慧搜尋）�
 
 需要點選操作的檢查頁，以及直接封鎖連線的網站，仍可能失敗。詳見[媒體自動化指南](docs/guides/media-automation.md#cloudflare-solver-indexers-behind-a-cloudflare-check)。
 
-## 從 GitHub 代管與部署
-
-<img src="docs/screenshots/dashboard-deploys-dark.png" width="900" alt="Homedroid 部署控制台，顯示建置流程與近期執行紀錄">
-
-提供 Git 儲存庫網址、分支和連接埠。可視需要設定建置／啟動指令及環境變數；應用程式會收到 `$PORT`。建置失敗時會保留前一個版本。自動部署每五分鐘檢查一次分支。執行環境支援 Node.js、Python、Go、PHP、Bun、Deno 和靜態網站。
-
-控制台也提供已驗證網域與路徑路由、DuckDNS／Cloudflare 動態 DNS、防火牆規則和要求記錄。可透過 ZIP／tar 封存檔或 CI 部署，並為每次部署使用獨立權杖。Hook 支援 GitHub Actions、GitLab 和 CircleCI；GitHub Push Webhook 會驗證簽章。`.homedroid/pipeline.json` 可列出建置後、啟動前要執行的步驟；步驟失敗會停止部署。輪替部署與負載平衡可使用已配對的叢集手機。每次部署的 Pipelines 頁籤會顯示執行紀錄與各步驟時間。
-
-詳見[部署 Hook、封存檔上傳與 Pipeline 範例](docs/guides/deploy-hooks.md)。負載平衡已在模擬器驗證，尚未在兩支實體手機上驗證。
-
 ## 本機 AI、MCP 與資料庫
 
 **本機 AI：** 在 64 位元手機安裝 llama.cpp 和 GGUF 模型。請比較 CPU 與 GPU 效能，選擇較快的執行方式；GPU 支援取決於驅動程式。可在本機聊天，或使用有權杖保護、與 OpenAI API 相容的 `http://<phone-ip>:8090/v1`。選用的雲端服務供應商和排程例行工作可摘要訂閱內容、電子郵件與伺服器狀態。本機推論留在手機上；雲端要求會傳送至你選擇的供應商。

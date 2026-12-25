@@ -14,7 +14,7 @@ import java.io.File
  * not as the fake root proot gives them. A compromised or buggy module can read and change anything on the
  * phone. That is why this is opt-in, off by default and labelled experimental; proot stays the default and
  * the fallback. Only supervised module daemons switch: the user's shell and terminal, installs and `apk`
- * runs, deployments, network tools and pulled OCI images stay on proot, and so does any daemon that needs
+ * runs, network tools and pulled OCI images stay on proot, and so does any daemon that needs
  * System V IPC (the kernel has none; proot emulates it).
  *
  * How it hangs together:
