@@ -162,7 +162,9 @@ function page(language = 'en') {
 }
 
 test('the section sits where every other test can still slice around it', () => {
-  assert.ok(start > script.indexOf("api('status', {local: true}).then(showApp)"));
+  const boot = script.indexOf("api('status', {local: true}).then(showApp)");
+  assert.ok(boot > 0, 'dashboard boot call is present');
+  assert.ok(start > boot);
   assert.ok(start < script.indexOf('// ---- Password toggle ---'));
   assert.match(script, /function showApp\(status\) \{\s*if \(status\?\.role\) setRole\(status\.role\)/);
   assert.match(script, /setRole\(login\.role\)/);

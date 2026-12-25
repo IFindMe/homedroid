@@ -1408,6 +1408,7 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
       <h2>App updates</h2>
       <div class="card pad ipcam-stack" id="updateBox"><div class="skeleton" style="width:40%"></div></div>
       <h2 id="diagTitle">Diagnostics</h2>
+      <div class="hint" id="diagHint">A report with logs for bug reports. Passwords, keys, tokens, public IP addresses, emails and device IDs are removed; check it before sharing.</div>
       <div class="card pad ipcam-stack" id="diagBox">
         <div class="row ipcam-actions">
           <button class="btn primary" type="button" id="diagCopyBtn" data-act="diagCopy">Copy report</button>
@@ -9974,7 +9975,7 @@ const diagnosticsCopy = {
 const diagLocale = moduleConnectionLocale(), diagText = diagnosticsCopy[diagLocale] || diagnosticsCopy.en;
 function diagChrome() {
   for (const [id, key] of [['diagTitle', 'title'], ['diagHint', 'hint'], ['diagCopyBtn', 'copy'], ['diagDownloadBtn', 'download'], ['logDiagBtn', 'logsCopy']]) {
-    const el = $('#' + id); el.textContent = diagText[key]; el.lang = diagLocale; el.dir = diagLocale === 'ar' ? 'rtl' : 'ltr';
+    const el = $('#' + id); if (!el) continue; el.textContent = diagText[key]; el.lang = diagLocale; el.dir = diagLocale === 'ar' ? 'rtl' : 'ltr';
   }
 }
 diagChrome();
@@ -10006,7 +10007,7 @@ const logStorageCopy = {
 };
 function logStorageChrome() {
   const locale = logStorageCopy[moduleConnectionLocale()] ? moduleConnectionLocale() : 'en', text = logStorageCopy[locale];
-  const el = $('#memoryLogsLabel'); el.textContent = text.label; el.lang = locale; el.dir = locale === 'ar' ? 'rtl' : 'ltr';
+  const el = $('#memoryLogsLabel'); if (!el) return; el.textContent = text.label; el.lang = locale; el.dir = locale === 'ar' ? 'rtl' : 'ltr';
 }
 logStorageChrome();
 
@@ -10169,6 +10170,8 @@ $('#apkPick').onchange = e => {
   x.onerror = () => { toast('Upload failed', true); renderUpdate(); };
   x.send(file);
 };
+
+api('status', {local: true}).then(showApp).catch(showLogin);
 
 // ---- Viewer access ---------------------------------------------------------------------
 // An optional second, read-only login. The phone picks the role from the password that matched and

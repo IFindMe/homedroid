@@ -26,7 +26,9 @@ function load(language, ids = ['#password']) {
 }
 
 test('the section is the last one, after the status bootstrap, so other tests never slice it', () => {
-  assert.ok(start > script.indexOf("api('status', {local: true}).then(showApp)"));
+  const boot = script.indexOf("api('status', {local: true}).then(showApp)");
+  assert.ok(boot > 0, 'dashboard boot call is present');
+  assert.ok(start > boot);
 });
 
 test('login and Settings password fields each get a toggle', () => {
