@@ -52,7 +52,7 @@
     <!-- Activity labels in the launcher, recents and the share sheet. -->
     <string name="label_apps">Apps</string>
     <string name="label_settings">Settings</string>
-    <string name="label_dashboard">Control panel</string>
+    <string name="label_dashboard">Dashboard</string>
     <string name="label_lock">Homedroid</string>
     <string name="label_dock">Dock</string>
 
@@ -75,8 +75,6 @@
     <string name="home_service_logs">Service logs</string>
     <string name="home_service_logs_body">Recent activity from every service</string>
     <string name="home_quick_actions">Quick actions</string>
-    <string name="home_modules_connections">Modules &amp; connections</string>
-    <string name="home_modules_connections_body">Tailscale, the terminal, the Wi-Fi repeater and every module.</string>
     <string name="home_service_manager">Service Manager</string>
     <string name="home_service_manager_body">Start, stop and restart services</string>
     <string name="home_files">Files</string>
@@ -318,7 +316,7 @@
     <string name="settings_repeater_on_snackbar">On. It starts with the server.</string>
     <string name="settings_repeater_permission">The repeater needs permission to create a Wi-Fi network</string>
     <string name="settings_repeater_join">Join this network from another device, then set a proxy there.</string>
-    <string name="settings_repeater_details">Network: %1$s\nPassphrase: %2$s\nProxy: %3$s\nSOCKS5: %4$s\nAuto-config: %5$s\n\nThe web dashboard (Modules, Wi-Fi repeater) has a QR code and step-by-step help for each device.</string>
+    <string name="settings_repeater_details">Network: %1$s\nPassphrase: %2$s\nProxy: %3$s\nSOCKS5: %4$s\nAuto-config: %5$s\n\nThe web dashboard (Service Manager, Wi-Fi repeater) has a QR code and step-by-step help for each device.</string>
     <string name="settings_port">Port</string>
     <string name="settings_port_support">1024–65535. Homedroid uses 8080, 8800 and 8801.</string>
     <string name="settings_port_error">Choose a port between 1024 and 65535 that Homedroid doesn\'t use</string>
@@ -330,7 +328,7 @@
     <string name="settings_dns_error">Enter up to three IP addresses, like 1.1.1.1, 9.9.9.9</string>
     <string name="settings_dns_auto_saved">Using your network\'s DNS servers</string>
     <string name="settings_dns_saved">Apps now use %1$s</string>
-    <string name="settings_tailscale_sheet_body">Without an auth key, use the login link in Control panel → Modules → Tailscale.</string>
+    <string name="settings_tailscale_sheet_body">Without an auth key, use the login link in Dashboard → Service Manager → Tailscale.</string>
     <string name="settings_device_name">Device name</string>
     <string name="settings_auth_key">Auth key (optional)</string>
     <string name="settings_login_server">Login server (optional)</string>

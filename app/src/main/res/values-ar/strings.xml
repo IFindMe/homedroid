@@ -52,7 +52,7 @@
     <!-- Activity labels in the launcher, recents and the share sheet. -->
     <string name="label_apps">التطبيقات</string>
     <string name="label_settings">الإعدادات</string>
-    <string name="label_dashboard">لوحة التحكم</string>
+    <string name="label_dashboard">لوحة القيادة</string>
     <string name="label_lock">Homedroid</string>
     <string name="label_dock">Dock</string>
 
@@ -75,8 +75,6 @@
     <string name="home_service_logs">سجلات الخدمات</string>
     <string name="home_service_logs_body">آخر نشاط لكل خدمة</string>
     <string name="home_quick_actions">إجراءات سريعة</string>
-    <string name="home_modules_connections">Modules &amp; connections</string>
-    <string name="home_modules_connections_body">Tailscale، الطرفية، معيد بث Wi-Fi وكل وحدة.</string>
     <string name="home_service_manager">مدير الخدمات</string>
     <string name="home_service_manager_body">بدء الخدمات وإيقافها وإعادة تشغيلها</string>
     <string name="home_files">الملفات</string>
@@ -331,7 +329,7 @@
     <string name="settings_repeater_on_snackbar">يعمل. يبدأ مع الخادم.</string>
     <string name="settings_repeater_permission">يحتاج المكرّر إلى إذن لإنشاء شبكة Wi-Fi</string>
     <string name="settings_repeater_join">انضم إلى هذه الشبكة من جهاز آخر، ثم اضبط الوكيل (proxy) هناك.</string>
-    <string name="settings_repeater_details">الشبكة: %1$s\nعبارة المرور: %2$s\nالوكيل: %3$s\nSOCKS5: %4$s\nالإعداد التلقائي: %5$s\n\nفي لوحة التحكم على الويب (Modules ثم Wi-Fi repeater) رمز QR وتعليمات مفصّلة لكل جهاز.</string>
+    <string name="settings_repeater_details">الشبكة: %1$s\nعبارة المرور: %2$s\nالوكيل: %3$s\nSOCKS5: %4$s\nالإعداد التلقائي: %5$s\n\nفي لوحة التحكم على الويب (مدير الخدمات ثم Wi-Fi repeater) رمز QR وتعليمات مفصّلة لكل جهاز.</string>
     <string name="settings_port">المنفذ</string>
     <string name="settings_port_support">من 1024 إلى 65535. يستخدم Homedroid المنافذ 8080 و8800 و8801.</string>
     <string name="settings_port_error">اختر منفذًا بين 1024 و65535 لا يستخدمه Homedroid</string>
@@ -343,7 +341,7 @@
     <string name="settings_dns_error">أدخل حتى ثلاثة عناوين IP، مثل 1.1.1.1, 9.9.9.9</string>
     <string name="settings_dns_auto_saved">تُستخدم خوادم DNS الخاصة بشبكتك</string>
     <string name="settings_dns_saved">التطبيقات تستخدم الآن %1$s</string>
-    <string name="settings_tailscale_sheet_body">بدون مفتاح مصادقة، استخدم رابط تسجيل الدخول في لوحة التحكم ثم Modules ثم Tailscale.</string>
+    <string name="settings_tailscale_sheet_body">بدون مفتاح مصادقة، استخدم رابط تسجيل الدخول في لوحة التحكم ثم مدير الخدمات ثم Tailscale.</string>
     <string name="settings_device_name">اسم الجهاز</string>
     <string name="settings_auth_key">مفتاح المصادقة (اختياري)</string>
     <string name="settings_login_server">خادم تسجيل الدخول (اختياري)</string>

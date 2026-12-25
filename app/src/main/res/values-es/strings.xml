@@ -52,7 +52,7 @@
     <!-- Activity labels in the launcher, recents and the share sheet. -->
     <string name="label_apps">Apps</string>
     <string name="label_settings">Ajustes</string>
-    <string name="label_dashboard">Panel de control</string>
+    <string name="label_dashboard">Panel</string>
     <string name="label_lock">Homedroid</string>
     <string name="label_dock">Dock</string>
 
@@ -75,8 +75,6 @@
     <string name="home_service_logs">Registros de servicios</string>
     <string name="home_service_logs_body">Actividad reciente de todos los servicios</string>
     <string name="home_quick_actions">Acciones rápidas</string>
-    <string name="home_modules_connections">Modules &amp; connections</string>
-    <string name="home_modules_connections_body">Tailscale, la terminal, el repetidor Wi-Fi y cada módulo.</string>
     <string name="home_service_manager">Administrador de servicios</string>
     <string name="home_service_manager_body">Iniciar, detener y reiniciar servicios</string>
     <string name="home_files">Archivos</string>
@@ -318,7 +316,7 @@
     <string name="settings_repeater_on_snackbar">Activado. Se inicia con el servidor.</string>
     <string name="settings_repeater_permission">El repetidor necesita permiso para crear una red Wi-Fi</string>
     <string name="settings_repeater_join">Únete a esta red desde otro dispositivo y configura allí un proxy.</string>
-    <string name="settings_repeater_details">Red: %1$s\nContraseña: %2$s\nProxy: %3$s\nSOCKS5: %4$s\nConfiguración automática: %5$s\n\nEl panel web (Modules, Wi-Fi repeater) tiene un código QR y ayuda paso a paso para cada dispositivo.</string>
+    <string name="settings_repeater_details">Red: %1$s\nContraseña: %2$s\nProxy: %3$s\nSOCKS5: %4$s\nConfiguración automática: %5$s\n\nEl panel web (Administrador de servicios, Wi-Fi repeater) tiene un código QR y ayuda paso a paso para cada dispositivo.</string>
     <string name="settings_port">Puerto</string>
     <string name="settings_port_support">1024–65535. Homedroid usa 8080, 8800 y 8801.</string>
     <string name="settings_port_error">Elige un puerto entre 1024 y 65535 que Homedroid no use</string>
@@ -330,7 +328,7 @@
     <string name="settings_dns_error">Introduce hasta tres direcciones IP, como 1.1.1.1, 9.9.9.9</string>
     <string name="settings_dns_auto_saved">Usando los servidores DNS de tu red</string>
     <string name="settings_dns_saved">Las apps usan ahora %1$s</string>
-    <string name="settings_tailscale_sheet_body">Sin clave de autenticación, usa el enlace de inicio de sesión en Panel de control → Modules → Tailscale.</string>
+    <string name="settings_tailscale_sheet_body">Sin clave de autenticación, usa el enlace de inicio de sesión en Dashboard → Administrador de servicios → Tailscale.</string>
     <string name="settings_device_name">Nombre del dispositivo</string>
     <string name="settings_auth_key">Clave de autenticación (opcional)</string>
     <string name="settings_login_server">Servidor de inicio de sesión (opcional)</string>

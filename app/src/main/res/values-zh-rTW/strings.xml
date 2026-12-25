@@ -52,7 +52,7 @@
     <!-- Activity labels in the launcher, recents and the share sheet. -->
     <string name="label_apps">應用程式</string>
     <string name="label_settings">設定</string>
-    <string name="label_dashboard">控制台</string>
+    <string name="label_dashboard">儀表板</string>
     <string name="label_lock">Homedroid</string>
     <string name="label_dock">Dock</string>
 
@@ -75,8 +75,6 @@
     <string name="home_service_logs">服務記錄</string>
     <string name="home_service_logs_body">所有服務的近期活動</string>
     <string name="home_quick_actions">快速操作</string>
-    <string name="home_modules_connections">Modules &amp; connections</string>
-    <string name="home_modules_connections_body">Tailscale、終端機、Wi-Fi 中繼器與所有模組。</string>
     <string name="home_service_manager">服務管理器</string>
     <string name="home_service_manager_body">啟動、停止和重新啟動服務</string>
     <string name="home_files">檔案</string>
@@ -315,7 +313,7 @@
     <string name="settings_repeater_on_snackbar">已啟用。伺服器啟動時也會一併啟動。</string>
     <string name="settings_repeater_permission">訊號延伸器需要建立 Wi-Fi 網路的權限</string>
     <string name="settings_repeater_join">在其他裝置加入此網路，然後在該裝置設定 Proxy。</string>
-    <string name="settings_repeater_details">網路：%1$s\n密碼片語：%2$s\nProxy：%3$s\nSOCKS5：%4$s\n自動設定：%5$s\n\n網頁控制台（Modules → Wi-Fi repeater）提供 QR code，以及各裝置的逐步說明。</string>
+    <string name="settings_repeater_details">網路：%1$s\n密碼片語：%2$s\nProxy：%3$s\nSOCKS5：%4$s\n自動設定：%5$s\n\n網頁控制台（服務管理器 → Wi-Fi repeater）提供 QR code，以及各裝置的逐步說明。</string>
     <string name="settings_port">連接埠</string>
     <string name="settings_port_support">1024–65535。Homedroid 使用 8080、8800 和 8801。</string>
     <string name="settings_port_error">請選擇 1024 到 65535 之間且未被 Homedroid 使用的連接埠</string>
@@ -327,7 +325,7 @@
     <string name="settings_dns_error">請輸入最多三個 IP 位址，例如 1.1.1.1、9.9.9.9</string>
     <string name="settings_dns_auto_saved">使用網路的 DNS 伺服器</string>
     <string name="settings_dns_saved">應用程式現在使用 %1$s</string>
-    <string name="settings_tailscale_sheet_body">若沒有驗證金鑰，請使用網頁控制台 **Modules → Tailscale** 中的登入連結。</string>
+    <string name="settings_tailscale_sheet_body">若沒有驗證金鑰，請使用網頁控制台 **服務管理器 → Tailscale** 中的登入連結。</string>
     <string name="settings_device_name">裝置名稱</string>
     <string name="settings_auth_key">驗證金鑰（選填）</string>
     <string name="settings_login_server">登入伺服器（選填）</string>
