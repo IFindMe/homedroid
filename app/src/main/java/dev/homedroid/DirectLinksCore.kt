@@ -11,11 +11,11 @@ package dev.homedroid
 object DirectLinksCore {
     /** The menu ids reachable as a path, mirroring the nav's `data-tab` values in dashboard.html. */
     val TABS = setOf(
-        "overview", "modules", "deploys", "mail", "files", "databases", "documents",
+        "dashboard", "modules", "deploys", "mail", "files", "databases", "documents",
          "ddns", "firewall", "port-forwarding", "repeater",
         "cluster", "desktop", "backups", "terminal", "root", "settings",
     )
 
-    /** The menu a path opens: "/ai" and "/ai/" both give "ai"; anything else is null. */
+    /** The menu a path opens: "/dashboard" and "/dashboard/" both give "dashboard"; anything else is null. */
     fun tabForPath(path: String): String? = path.removePrefix("/").removeSuffix("/").takeIf { it in TABS }
 }

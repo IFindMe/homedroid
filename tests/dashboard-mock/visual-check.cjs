@@ -30,7 +30,7 @@ const output = path.resolve(__dirname, '../../docs/design/screens');
         recorder.stop(); const data = await done; stream.getTracks().forEach(t => t.stop()); return data;
       }); fs.writeFileSync(sample, Buffer.from(data));
     }
-    const pages = ['overview', 'modules', 'deploys', 'files', 'camera', 'cameras', 'cluster', 'ai', 'ssh', 'settings'];
+    const pages = ['dashboard', 'modules', 'deploys', 'files', 'cluster', 'terminal', 'settings'];
     for (const mobile of [false, true]) {
       await page.setViewportSize(mobile ? {width: 390, height: 844} : {width: 1440, height: 1000});
       for (const theme of ['dark', 'light']) {
@@ -43,11 +43,11 @@ const output = path.resolve(__dirname, '../../docs/design/screens');
           measurements.push({tab, mobile, theme, ...measure});
           if (measure.scrollWidth > measure.width || measure.error) issues.push(JSON.stringify({tab, mobile, theme, ...measure}));
           // Representative screens; all pages still receive overflow/runtime checks above.
-          if (['overview', 'modules', 'files', 'cluster', 'settings', 'ai', 'ssh'].includes(tab)) await page.screenshot({path: path.join(output, `${tab}-${mobile ? 'mobile' : 'desktop'}-${theme}.png`)});
+          if (['dashboard', 'modules', 'files', 'cluster', 'settings', 'terminal'].includes(tab)) await page.screenshot({path: path.join(output, `${tab}-${mobile ? 'mobile' : 'desktop'}-${theme}.png`)});
         }
       }
     }
-    await page.evaluate(() => { location.hash = 'overview'; setThemeMode('dark'); });
+    await page.evaluate(() => { location.hash = 'dashboard'; setThemeMode('dark'); });
     await page.locator('#navToggle').click();
     assert.equal(await page.locator('#navToggle').getAttribute('aria-expanded'), 'true');
     await page.screenshot({path: path.join(output, 'navigation-mobile-dark.png')});

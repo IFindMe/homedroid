@@ -43,7 +43,7 @@
     <string name="common_copied">已複製 %1$s</string>
 
     <!-- Bottom navigation. -->
-    <string name="nav_overview">總覽</string>
+    <string name="nav_overview">儀表板</string>
     <string name="nav_apps">應用程式</string>
     <string name="nav_settings">設定</string>
 
@@ -73,6 +73,8 @@
     <string name="home_service_logs">服務記錄</string>
     <string name="home_service_logs_body">所有服務的近期活動</string>
     <string name="home_quick_actions">快速操作</string>
+    <string name="home_modules_connections">Modules &amp; connections</string>
+    <string name="home_modules_connections_body">Tailscale、終端機、Wi-Fi 中繼器與所有模組。</string>
     <string name="home_control_panel">控制台</string>
     <string name="home_control_panel_body">所有設定與模組</string>
     <string name="home_files">檔案</string>

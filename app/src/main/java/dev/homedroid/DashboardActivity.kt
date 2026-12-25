@@ -16,7 +16,7 @@ import java.util.concurrent.Executors
 /** Uses the existing local dashboard and its expiring HttpOnly session, without a JS bridge. */
 class DashboardActivity : MobileActivity() {
     companion object {
-        private val pages = setOf("overview", "modules", "files", "ai", "deploys", "cluster", "camera", "ssh", "settings", "backups", "root", "port-forwarding")
+        private val pages = setOf("dashboard", "modules", "files", "deploys", "cluster", "terminal", "settings", "backups", "root", "port-forwarding")
         fun open(activity: Activity, page: String) {
             activity.startActivity(Intent(activity, DashboardActivity::class.java).putExtra("page", page))
         }
@@ -47,7 +47,7 @@ class DashboardActivity : MobileActivity() {
         }
         val openInBrowser = {
             if (!ServerService.active) ServerService.start(this)
-            runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("$base/#${intent.getStringExtra("page").takeIf { it in pages } ?: "overview"}"))) }
+            runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("$base/#${intent.getStringExtra("page").takeIf { it in pages } ?: "dashboard"}"))) }
                 .onFailure { design.snackbar("Install a browser to open the dashboard") }
             Unit
         }
@@ -163,7 +163,7 @@ class DashboardActivity : MobileActivity() {
                         CookieManager.getInstance().setCookie(base, Dashboard.panelCookie()) {
                             if (!isFinishing && !isDestroyed) {
                                 message.visibility = View.GONE; retry.visibility = View.GONE; web.visibility = View.VISIBLE
-                                val page = intent.getStringExtra("page").takeIf { it in pages } ?: "overview"
+                                val page = intent.getStringExtra("page").takeIf { it in pages } ?: "dashboard"
                                 web.loadUrl("$base/#$page")
                             }
                         }

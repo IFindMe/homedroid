@@ -19,9 +19,9 @@ function load(language) {
 
 test('the Settings form has the memory-only logs checkbox, off unless the phone says otherwise', () => {
   const form = html.slice(html.indexOf('<form class="card pad ipcam-stack" id="settingsForm">'), html.indexOf('</form>', html.indexOf('id="settingsForm"')));
-  assert.match(form, /<input id="settingsMemoryLogs" type="checkbox"[^>]*aria-describedby="memoryLogsHelp">/);
+  assert.match(form, /<input id="settingsMemoryLogs" type="checkbox"/);
   assert.match(form, /<span id="memoryLogsLabel">Keep logs in memory only<\/span>/);
-  assert.match(form, /id="memoryLogsHelp">[^<]*lost when the server restarts/);
+  assert.doesNotMatch(form, /memoryLogsHelp/); // no description under the setting
   assert.doesNotMatch(form, /id="settingsMemoryLogs"[^>]*checked/);
   assert.ok(section.length > 0, 'the section marker exists');
 });
@@ -36,21 +36,20 @@ test('the copy exists in English, Portuguese, Arabic and Russian with the same k
   }
   // The static HTML is the English copy, so a page that fails to run scripts still reads right.
   assert.ok(html.includes(`<span id="memoryLogsLabel">${copy.en.label}</span>`));
-  assert.ok(html.includes(`id="memoryLogsHelp">${copy.en.hint}</div>`));
 });
 
 test('the label and hint follow the browser language, right to left for Arabic', () => {
   const pt = load('pt-BR');
   assert.equal(pt.els['#memoryLogsLabel'].textContent, 'Manter logs só na memória');
-  assert.equal(pt.els['#memoryLogsHelp'].lang, 'pt-BR');
-  assert.equal(pt.els['#memoryLogsHelp'].dir, 'ltr');
+  assert.equal(pt.els['#memoryLogsLabel'].lang, 'pt-BR');
+  assert.equal(pt.els['#memoryLogsLabel'].dir, 'ltr');
   const ar = load('ar');
   assert.equal(ar.els['#memoryLogsLabel'].dir, 'rtl');
-  assert.equal(ar.els['#memoryLogsHelp'].lang, 'ar');
+  assert.equal(ar.els['#memoryLogsLabel'].lang, 'ar');
   const ru = load('ru');
   assert.equal(ru.els['#memoryLogsLabel'].textContent, 'Хранить журналы только в памяти');
-  assert.equal(ru.els['#memoryLogsHelp'].lang, 'ru');
-  assert.equal(ru.els['#memoryLogsHelp'].dir, 'ltr');
+  assert.equal(ru.els['#memoryLogsLabel'].lang, 'ru');
+  assert.equal(ru.els['#memoryLogsLabel'].dir, 'ltr');
   const other = load('fr');
   assert.equal(other.els['#memoryLogsLabel'].textContent, 'Keep logs in memory only');
   assert.equal(other.els['#memoryLogsLabel'].lang, 'en');

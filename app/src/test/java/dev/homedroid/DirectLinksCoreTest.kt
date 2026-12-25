@@ -8,7 +8,7 @@ import org.junit.Test
 class DirectLinksCoreTest {
     // The nav's data-tab values in dashboard.html.
     private val navTabs = setOf(
-        "overview", "modules", "deploys", "mail", "files", "databases", "documents",
+        "dashboard", "modules", "deploys", "mail", "files", "databases", "documents",
          "ddns", "firewall", "port-forwarding", "repeater",
         "cluster", "desktop", "backups", "terminal", "root", "settings",
     )
@@ -20,7 +20,7 @@ class DirectLinksCoreTest {
     @Test fun pathsMapBackToTheirMenu() {
         for (tab in navTabs) assertEquals(tab, DirectLinksCore.tabForPath("/$tab"))
         assertEquals("files", DirectLinksCore.tabForPath("/files"))
-        assertEquals("overview", DirectLinksCore.tabForPath("/overview"))
+        assertEquals("dashboard", DirectLinksCore.tabForPath("/dashboard"))
     }
 
     @Test fun oneTrailingSlashIsTolerated() {

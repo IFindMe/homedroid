@@ -10,33 +10,33 @@ const base = process.env.MOCK_URL || 'http://127.0.0.1:8787';
 const out = path.resolve(__dirname, '../../docs/design/screens');
 const D = {width: 1440, height: 900}, M = {width: 390, height: 844}, T = {width: 1024, height: 768};
 const jobs = [
-  {name: 'layout-sidebar-desktop', ...D, hash: 'overview', prefs: {}},
-  {name: 'layout-rail-desktop', ...D, hash: 'overview', prefs: {layout: {shell: 'rail'}}},
-  {name: 'layout-topbar-desktop', ...D, hash: 'overview', prefs: {layout: {shell: 'topbar'}}},
-  {name: 'layout-split-desktop', ...D, hash: 'overview', prefs: {layout: {shell: 'split'}}},
-  {name: 'layout-focus-desktop', ...D, hash: 'overview', prefs: {layout: {shell: 'focus', width: 'fixed'}}},
-  {name: 'layout-kiosk-tablet', ...T, hash: 'overview', prefs: {layout: {shell: 'kiosk', overview: 'big'}, theme: {mode: 'fixed', skin: 'oled'}}},
-  {name: 'overview-bento-desktop', ...D, hash: 'overview', prefs: {layout: {overview: 'bento'}}},
-  {name: 'overview-list-desktop', ...D, hash: 'overview', prefs: {layout: {overview: 'list'}}},
-  {name: 'overview-big-desktop', ...D, hash: 'overview', prefs: {layout: {overview: 'big'}}},
-  {name: 'overview-mobile', ...M, hash: 'overview', prefs: {}},
-  {name: 'overview-mobile-light', ...M, hash: 'overview', prefs: {theme: {mode: 'fixed', skin: 'homedroid-light'}}},
+  {name: 'layout-sidebar-desktop', ...D, hash: 'dashboard', prefs: {}},
+  {name: 'layout-rail-desktop', ...D, hash: 'dashboard', prefs: {layout: {shell: 'rail'}}},
+  {name: 'layout-topbar-desktop', ...D, hash: 'dashboard', prefs: {layout: {shell: 'topbar'}}},
+  {name: 'layout-split-desktop', ...D, hash: 'dashboard', prefs: {layout: {shell: 'split'}}},
+  {name: 'layout-focus-desktop', ...D, hash: 'dashboard', prefs: {layout: {shell: 'focus', width: 'fixed'}}},
+  {name: 'layout-kiosk-tablet', ...T, hash: 'dashboard', prefs: {layout: {shell: 'kiosk', overview: 'big'}, theme: {mode: 'fixed', skin: 'oled'}}},
+  {name: 'overview-bento-desktop', ...D, hash: 'dashboard', prefs: {layout: {overview: 'bento'}}},
+  {name: 'overview-list-desktop', ...D, hash: 'dashboard', prefs: {layout: {overview: 'list'}}},
+  {name: 'overview-big-desktop', ...D, hash: 'dashboard', prefs: {layout: {overview: 'big'}}},
+  {name: 'overview-mobile', ...M, hash: 'dashboard', prefs: {}},
+  {name: 'overview-mobile-light', ...M, hash: 'dashboard', prefs: {theme: {mode: 'fixed', skin: 'homedroid-light'}}},
   {name: 'files-mobile-oled', ...M, hash: 'files', prefs: {theme: {mode: 'fixed', skin: 'oled'}}},
-  {name: 'customize-layout-desktop', ...D, hash: 'overview', prefs: {}, open: 'layout'},
-  {name: 'customize-theme-desktop', ...D, hash: 'overview', prefs: {}, open: 'theme'},
-  {name: 'customize-fonts-desktop', ...D, hash: 'overview', prefs: {font: {ui: 'humanist', head: 'serif'}}, open: 'fonts'},
-  {name: 'customize-widgets-desktop', ...D, hash: 'overview', prefs: {}, open: 'widgets'},
-  {name: 'customize-nav-desktop', ...D, hash: 'overview', prefs: {}, open: 'nav'},
-  {name: 'customize-theme-mobile', ...M, hash: 'overview', prefs: {}, open: 'theme'},
-  {name: 'widgets-edit-desktop', ...D, hash: 'overview', prefs: {dash: {list: [{id: 'home', name: 'Home', widgets: ['health', 'metric', 'clock', 'services', 'notes', 'links', 'actions', 'modules'].map(t => ({id: t, type: t, cfg: t === 'notes' ? {text: '# Plan\n- Replace the **router**\n- Back up `photos`'} : t === 'links' ? {links: [{label: 'Router', url: 'http://192.168.1.1'}, {label: 'AdGuard', url: 'http://192.168.1.5:3000'}]} : t === 'actions' ? {items: [{kind: 'restart', id: 'sshd', label: 'Restart SSH'}, {kind: 'restart', id: 'caddy', label: 'Restart Web'}]} : {}, size: ['health', 'services'].includes(t) ? 'XL' : t === 'metric' || t === 'clock' ? 'S' : 'M'}))}, {id: 'media', name: 'Media', widgets: []}]}}, edit: true},
-  {name: 'saver-kiosk', ...T, hash: 'overview', prefs: {layout: {shell: 'kiosk'}, oled: {idleMin: 1}}, saver: true},
+  {name: 'customize-layout-desktop', ...D, hash: 'dashboard', prefs: {}, open: 'layout'},
+  {name: 'customize-theme-desktop', ...D, hash: 'dashboard', prefs: {}, open: 'theme'},
+  {name: 'customize-fonts-desktop', ...D, hash: 'dashboard', prefs: {font: {ui: 'humanist', head: 'serif'}}, open: 'fonts'},
+  {name: 'customize-widgets-desktop', ...D, hash: 'dashboard', prefs: {}, open: 'widgets'},
+  {name: 'customize-nav-desktop', ...D, hash: 'dashboard', prefs: {}, open: 'nav'},
+  {name: 'customize-theme-mobile', ...M, hash: 'dashboard', prefs: {}, open: 'theme'},
+  {name: 'widgets-edit-desktop', ...D, hash: 'dashboard', prefs: {dash: {list: [{id: 'home', name: 'Home', widgets: ['health', 'metric', 'clock', 'services', 'notes', 'links', 'actions', 'modules'].map(t => ({id: t, type: t, cfg: t === 'notes' ? {text: '# Plan\n- Replace the **router**\n- Back up `photos`'} : t === 'links' ? {links: [{label: 'Router', url: 'http://192.168.1.1'}, {label: 'AdGuard', url: 'http://192.168.1.5:3000'}]} : t === 'actions' ? {items: [{kind: 'restart', id: 'terminal', label: 'Restart Terminal'}, {kind: 'restart', id: 'tailscaled', label: 'Restart Tailscale'}]} : {}, size: ['health', 'services'].includes(t) ? 'XL' : t === 'metric' || t === 'clock' ? 'S' : 'M'}))}, {id: 'media', name: 'Media', widgets: []}]}}, edit: true},
+  {name: 'saver-kiosk', ...T, hash: 'dashboard', prefs: {layout: {shell: 'kiosk'}, oled: {idleMin: 1}}, saver: true},
   {name: 'settings-desktop', ...D, hash: 'settings', prefs: {}},
   {name: 'modules-desktop-nordic', ...D, hash: 'modules', prefs: {theme: {mode: 'fixed', skin: 'nordic'}}},
 ];
 for (const s of ['homedroid-dark', 'homedroid-light', 'oled', 'midnight', 'forest', 'ember', 'nordic', 'terminal', 'contrast-dark', 'paper', 'solar', 'lavender', 'contrast-light']) {
-  jobs.push({name: 'theme-' + s, ...D, height: 720, hash: 'overview', prefs: {theme: {mode: 'fixed', skin: s}}});
+  jobs.push({name: 'theme-' + s, ...D, height: 720, hash: 'dashboard', prefs: {theme: {mode: 'fixed', skin: s}}});
 }
-for (const f of ['humanist', 'geometric', 'rounded', 'serif', 'mono']) jobs.push({name: 'font-' + f, ...D, height: 720, hash: 'overview', prefs: {font: {ui: f}}});
+for (const f of ['humanist', 'geometric', 'rounded', 'serif', 'mono']) jobs.push({name: 'font-' + f, ...D, height: 720, hash: 'dashboard', prefs: {font: {ui: f}}});
 // Console pages: every page at desktop and mobile, dark and light. `steps` run in the page after it loads (clicks, tab choices).
 const DB = 'databases/alpine/srv/my-blog/data/app.sqlite';
 const consolePages = [
@@ -98,7 +98,7 @@ for (const pg of [...consolePages, ...mailPages.map(x => ({...x, hash: 'mail'}))
       if (hash.includes('__RUN__')) hash = hash.replace('__RUN__', (await (await context.request.get(base + '/api/deploys/my-blog/runs')).json()).runs[1].id);
       await page.goto(base + '/#' + hash);
       await page.locator('#appView:not(.hidden)').waitFor({timeout: 8000});
-      await page.waitForTimeout(job.hash === 'overview' ? 1400 : 900);
+      await page.waitForTimeout(job.hash === 'dashboard' ? 1400 : 900);
       for (const step of job.steps || []) { await page.evaluate(step).catch(e => issues.push(`${job.name}: step ${step}: ${e.message}`)); await page.waitForTimeout(job.wait || 400); }
       if (job.edit) { await page.evaluate(() => ACT.wEdit()); await page.waitForTimeout(500); }
       if (job.open) { await page.evaluate(t => openCustomize(t), job.open); await page.waitForTimeout(400); }
