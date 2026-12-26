@@ -239,6 +239,8 @@ class Dashboard(private val ctx: Context) {
             r.method == "POST" && seg == listOf("modules", "minecraft", "plugin") -> minecraftPlugin(r)
             r.method == "POST" && seg == listOf("modules", "minecraft", "plugin", "upload") -> minecraftPluginUpload(r)
             r.method == "POST" && seg == listOf("modules", "minecraft", "plugin", "delete") -> minecraftPluginDelete(r)
+            r.method == "GET" && seg.size == 3 && seg[0] == "modules" && seg[2] == "storage" -> moduleStorage(seg[1], r)
+            r.method == "POST" && seg.size == 3 && seg[0] == "modules" && seg[2] == "storage" -> moduleStorage(seg[1], r)
             r.method == "POST" && seg.size == 3 && seg[0] == "modules" && seg[2] == "move" -> startMove(seg[1], r)
             r.method == "POST" && seg.size == 3 && seg[0] == "modules" -> moduleAction(seg[1], seg[2], r)
             r.method == "GET" && seg.size == 3 && seg[0] == "services" && seg[2] == "logs" -> logs(seg[1])
@@ -771,6 +773,42 @@ class Dashboard(private val ctx: Context) {
             ?: return Response.error(404, "No login details for this module")
         val text = apps.fileNotice(app, alpine.root) ?: return Response.error(404, "The login has not been generated yet")
         return Response.json(JSONObject().put("notice", text), headers = mapOf("Cache-Control" to "no-store"))
+    }
+
+    /** Where a service keeps its bulk data: the volumes it can use, and moving it to one. Existing files are not moved. */
+    private fun moduleStorage(id: String, r: Request): Response {
+        val app = apps.catalog.firstOrNull { it.id == id } ?: return Response.error(404, "no module $id")
+        if (app.storagePath == null) return Response.error(400, "${app.name} has no library to move")
+        val volumes = Storage.volumes(ctx)
+        fun json() = JSONObject()
+            .put("label", app.storageLabel ?: "Library")
+            .put("current", cfg.storageDir(app) ?: JSONObject.NULL)
+            .put("currentIndex", volumes.indexOfFirst { Storage.folderOn(it, app).path == cfg.storageDir(app) })
+            .put("sharedWith", jsonArray(apps.sharing(app).map { it.name }))
+            .put("volumes", jsonArray(volumes.mapIndexed { i, v ->
+                JSONObject().put("index", i).put("label", v.label).put("free", v.free)
+                    .put("needsAccess", Storage.needsAccess(v) && !Storage.hasAccess(ctx))
+            }))
+        return when (r.method) {
+            "GET" -> Response.json(json())
+            "POST" -> {
+                val idx = r.json().optInt("volume", -2)
+                if (idx == -1) {
+                    cfg.setStorageDir(app, null)
+                } else {
+                    val v = volumes.getOrNull(idx) ?: return Response.error(400, "Unknown storage volume")
+                    if (Storage.needsAccess(v) && !Storage.hasAccess(ctx)) {
+                        return Response.error(409, "Allow file access (All files access) for Homedroid first, then try again.")
+                    }
+                    val dir = Storage.folderOn(v, app)
+                    if (!dir.isDirectory && !dir.mkdirs()) return Response.error(500, "Couldn't create $dir")
+                    cfg.setStorageDir(app, dir.path)
+                }
+                if (ServerService.running) ServerService.reconcile(ctx)
+                Response.json(json())
+            }
+            else -> Response.error(405, "GET or POST only")
+        }
     }
 
     private fun moduleAction(id: String, action: String, r: Request): Response {

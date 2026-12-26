@@ -75,6 +75,7 @@
     <string name="home_service_logs">Service logs</string>
     <string name="home_service_logs_body">Recent activity from every service</string>
     <string name="home_quick_actions">Quick actions</string>
+        <string name="home_change_library">Change library</string>
     <string name="home_service_manager">Service Manager</string>
     <string name="home_service_manager_body">Start, stop and restart services</string>
     <string name="home_files">Files</string>

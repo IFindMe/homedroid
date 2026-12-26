@@ -645,6 +645,19 @@ test('mock serves a redacted plain-text diagnostics report as a download, for th
   assert.match(await other.text(), /^Homedroid diagnostics/);
 });
 
+test('module storage lists volumes and moves the library', async t => {
+  const f = await fixture(t);
+  const listed = (await f.request('modules/jellyfin/storage')).data;
+  assert.equal(listed.label, 'Media library');
+  assert.deepEqual(listed.volumes.map(v => v.index), [0, 1]);
+  assert.equal(listed.currentIndex, 1);
+  const moved = (await f.request('modules/jellyfin/storage', 'POST', {volume: -1})).data;
+  assert.equal(moved.currentIndex, -1);
+  assert.equal((await f.request('modules')).data.apps.find(a => a.id === 'jellyfin').storageDir, null);
+  assert.equal((await f.request('modules/jellyfin/storage', 'POST', {volume: 9})).status, 400);
+  assert.equal((await f.request('modules/aria2/storage')).status, 200); // shares the Media library
+});
+
 test('module update shares the install progress job and rejects overlapping work', async t => {
   const f = await fixture(t);
   assert.equal((await f.request('modules/jellyfin/update', 'POST', {confirmAlpineMigration: true})).status, 200);

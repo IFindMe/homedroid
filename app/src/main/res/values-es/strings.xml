@@ -75,6 +75,7 @@
     <string name="home_service_logs">Registros de servicios</string>
     <string name="home_service_logs_body">Actividad reciente de todos los servicios</string>
     <string name="home_quick_actions">Acciones rápidas</string>
+        <string name="home_change_library">Cambiar biblioteca</string>
     <string name="home_service_manager">Administrador de servicios</string>
     <string name="home_service_manager_body">Iniciar, detener y reiniciar servicios</string>
     <string name="home_files">Archivos</string>

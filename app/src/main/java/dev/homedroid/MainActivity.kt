@@ -285,6 +285,14 @@ class MainActivity : MobileActivity() {
             DashboardActivity.open(this@MainActivity, "services")
         })
         s.body.addView(controls, design.lp(top = Space.MD))
+        val apps = Apps(this, Paths(this))
+        val app = catalog.firstOrNull { name in it.serviceNames }
+        if (app != null && app.storagePath != null && apps.isInstalled(app)) {
+            s.body.addView(design.button(getString(R.string.home_change_library), ButtonKind.Text) {
+                s.close()
+                StoragePicker.choose(this@MainActivity, design, apps, cfg, app)
+            }, design.lp(top = Space.SM))
+        }
         if (!d.held) s.actions(getString(R.string.common_restart), ButtonKind.Tonal, getString(R.string.common_close)) {
             ServerService.supervisor?.daemons?.firstOrNull { it.spec.name == name }?.restart()
             design.snackbar(getString(R.string.home_restarting, serviceName(name)))
@@ -312,6 +320,7 @@ class MainActivity : MobileActivity() {
     }
 
     override fun onResumeUnlocked() {
+        StoragePicker.applyPendingIfAllowed(this, design, Apps(this, Paths(this)), cfg)
         maybeAskInstallAccess()
         // Holding the screen on is opt-in (Settings → Display); otherwise it times out as usual.
         if (cfg.keepScreenOn) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -319,6 +328,10 @@ class MainActivity : MobileActivity() {
         lastTouch = SystemClock.elapsedRealtime()
         exitStandby()
         ui.removeCallbacks(tick); ui.post(tick)
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
+        if (requestCode == Storage.REQUEST_CODE) StoragePicker.applyPendingIfAllowed(this, design, Apps(this, Paths(this)), cfg)
     }
 
     override fun onPause() {

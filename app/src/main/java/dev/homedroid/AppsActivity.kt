@@ -25,8 +25,6 @@ class AppsActivity : MobileActivity() {
     private lateinit var cfg: Config
     private val p get() = design.p
 
-    // A location picked before storage access was granted, applied once it is.
-    private var pending: Pair<AppDef, File>? = null
     private val cards = mutableListOf<Card>()
     private var query = ""
     private lateinit var noMatches: TextView
@@ -135,13 +133,13 @@ class AppsActivity : MobileActivity() {
     }
 
     override fun onResumeUnlocked() {
-        applyPendingIfAllowed()
+        StoragePicker.applyPendingIfAllowed(this, design, apps, cfg)
         AppUpdates.maybeCheckAsync(this, force = false)
         ui.removeCallbacks(tick); ui.post(tick)
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
-        if (requestCode == Storage.REQUEST_CODE) applyPendingIfAllowed()
+        if (requestCode == Storage.REQUEST_CODE) StoragePicker.applyPendingIfAllowed(this, design, apps, cfg)
     }
 
     override fun onPause() {
@@ -1437,43 +1435,7 @@ class AppsActivity : MobileActivity() {
         s.done(); s.show()
     }
 
-    private fun chooseStorage(app: AppDef) {
-        val volumes = Storage.volumes(this)
-        val current = cfg.storageDir(app)
-        val options = listOf<Pair<String, String?>>("Inside the app" to "Default · no permission needed") +
-            volumes.map { it.label to "${formatSize(it.free)} free" + if (it.appDirOnly) " · deleted if Homedroid is uninstalled" else "" }
-        val selected = if (current == null) 0 else volumes.indexOfFirst { Storage.folderOn(it, app).path == current }.let { if (it < 0) -1 else it + 1 }
-        design.choose("${storageLabel(app)} location", options, selected, "Where ${app.name} keeps its ${storageLabel(app)?.lowercase()}. Existing files are not moved.") { i ->
-            if (i == 0) { setStorage(app, null); return@choose }
-            val volume = volumes[i - 1]
-            val dir = Storage.folderOn(volume, app)
-            if (!Storage.needsAccess(volume) || Storage.hasAccess(this)) {
-                setStorage(app, dir)
-            } else {
-                pending = app to dir
-                design.snackbar("Allow file access so ${app.name} can use $dir", long = true)
-                design.disclose(DisclosureCore.Kind.STORAGE) { Storage.requestAccess(this) }
-            }
-        }
-    }
-
-    private fun applyPendingIfAllowed() {
-        val (app, dir) = pending ?: return
-        if (!Storage.hasAccess(this)) return
-        pending = null
-        setStorage(app, dir)
-    }
-
-    private fun setStorage(app: AppDef, dir: File?) {
-        if (dir != null && !dir.isDirectory && !dir.mkdirs()) {
-            design.snackbar("Couldn't create $dir", long = true)
-            return
-        }
-        cfg.setStorageDir(app, dir?.path)
-        if (ServerService.running) ServerService.reconcile(this)
-        val sharing = apps.catalog.filter { it.storageKey == app.storageKey && it != app }.joinToString { it.name }
-        design.snackbar("${app.name}${if (sharing.isEmpty()) "" else " and $sharing"} now use ${dir ?: "app storage"}. Existing files were not moved.", long = true)
-    }
+    private fun chooseStorage(app: AppDef) = StoragePicker.choose(this, design, apps, cfg, app)
 
     private fun confirmRemove(app: AppDef) {
         val checks = listOf("Also delete its settings and database") + listOfNotNull(libraryOption(app))

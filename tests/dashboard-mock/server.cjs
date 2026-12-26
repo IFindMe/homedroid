@@ -583,6 +583,21 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
       const a = need(p.apps.find(a => a.def.id === s[1] && a.installed && a.enabled && F.LOGIN_NOTICES[a.def.id]), 'No login details for this module');
       return send(res, {notice: F.loginNotice(a.def.id, false)}, 200, {'Cache-Control': 'no-store'});
     }
+    if ((method === 'GET' || method === 'POST') && s[0] === 'modules' && s.length === 3 && s[2] === 'storage') {
+      const a = need(p.apps.find(a => a.def.id === s[1] && a.def.storage), 'no module ' + s[1]);
+      const volumes = [{index: 0, label: 'Internal storage', free: 8.3e9, needsAccess: false}, {index: 1, label: 'USB drive', free: 512e9, needsAccess: false}];
+      const folder = v => `/storage/7A1B-22F0/Homedroid/${a.def.storage.shared || a.def.name}`;
+      const json = () => ({label: a.def.storage.label, current: a.storageDir ?? null, currentIndex: a.storageDir === folder() ? 1 : -1,
+        sharedWith: a.def.storage.shared ? p.apps.filter(x => x !== a && x.installed && x.def.storage?.shared === a.def.storage.shared).map(x => x.def.name) : [], volumes});
+      if (method === 'POST') {
+        const idx = b.volume;
+        if (idx === -1) a.storageDir = null;
+        else if (idx === 1) a.storageDir = folder();
+        else fail(400, 'Unknown storage volume');
+        return send(res, json());
+      }
+      return send(res, json());
+    }
     if (method === 'POST' && s[0] === 'modules' && s.length === 3) return send(res, moduleAction(p, s[1], s[2], b));
     if (s[0] === 'services' && s.length === 3) {
       if (method === 'GET' && s[2] === 'logs') return send(res, need(F.logs(p, s[1]), 'Service is not running'));

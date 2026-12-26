@@ -75,6 +75,7 @@
     <string name="home_service_logs">سجلات الخدمات</string>
     <string name="home_service_logs_body">آخر نشاط لكل خدمة</string>
     <string name="home_quick_actions">إجراءات سريعة</string>
+        <string name="home_change_library">تغيير المكتبة</string>
     <string name="home_service_manager">مدير الخدمات</string>
     <string name="home_service_manager_body">بدء الخدمات وإيقافها وإعادة تشغيلها</string>
     <string name="home_files">الملفات</string>

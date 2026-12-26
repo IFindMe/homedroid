@@ -75,6 +75,7 @@
     <string name="home_service_logs">服務記錄</string>
     <string name="home_service_logs_body">所有服務的近期活動</string>
     <string name="home_quick_actions">快速操作</string>
+        <string name="home_change_library">變更資料庫</string>
     <string name="home_service_manager">服務管理器</string>
     <string name="home_service_manager_body">啟動、停止和重新啟動服務</string>
     <string name="home_files">檔案</string>
