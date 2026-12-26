@@ -69,7 +69,7 @@ svg.i { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none;
 /* A viewer login is read-only: the phone refuses every other request; this only hides what it would refuse. */
 html[data-role="viewer"] .nav a[data-tab]:not([data-tab="dashboard"]):not([data-tab="services"]),
 html[data-role="viewer"] .ng:not(:has(a[data-tab="dashboard"], a[data-tab="services"])),
-html[data-role="viewer"] [data-nodewrap], html[data-role="viewer"] #commandOpen { display: none !important; }
+html[data-role="viewer"] [data-nodewrap] { display: none !important; }
 .muted { color: var(--muted); }
 .mono { font-family: var(--font-mono); font-size: calc(12.5px * var(--fs)); }
 .sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -717,7 +717,7 @@ html[data-width="full"] main { max-width: none; }
 html[data-solo] .solo-only { display: inline-flex; }
 html[data-solo] .top .brand { display: flex; }
 html[data-solo] .side, html[data-solo] #navToggle, html[data-solo] #sidebarCollapse, html[data-solo] .context-label,
-html[data-solo] #inspector, html[data-solo] #commandOpen, html[data-solo] #navBackdrop, html[data-solo] #dock,
+html[data-solo] #inspector, html[data-solo] #navBackdrop, html[data-solo] #dock,
 html[data-solo] [data-act="customize"] { display: none !important; }
 @media (min-width: 861px) {
   html[data-solo] .shell { grid-template-columns: minmax(0, 1fr); }
@@ -1304,9 +1304,6 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
     <label class="nodesel hidden" data-nodewrap><select data-nodesel aria-label="Phone to manage"></select></label>
     <div id="kioskHead" aria-hidden="true"><b data-kclock>--:--</b><span data-kdate></span></div>
     <div class="grow"></div><span id="refreshState" role="status"></span><span class="badge plain hidden" id="viewBadge" role="status"></span>
-    <button class="btn command-trigger" id="commandOpen" aria-label="Jump to a page or action" aria-haspopup="dialog"><svg class="i"><use href="#i-terminal"/></svg><span>Jump to…</span><kbd>⌘ K / Ctrl K</kbd></button>
-    <button class="btn ghost icon" data-act="customize" title="Customize the dashboard" aria-label="Customize the dashboard"><svg class="i"><use href="#i-sliders"/></svg></button>
-    <a href="#settings" class="btn ghost icon hidden" data-update-pill title="Update available" aria-label="Update available" style="color:var(--accent)"><svg class="i"><use href="#i-sparkle"/></svg><span class="sr"></span></a>
     <div class="row solo-only"><button class="btn ghost sm" data-act="theme" data-dl="colourMode" title="Colour mode: system, light or dark"><svg class="i"><use href="#i-auto" data-themeicon/></svg><span data-themelabel>Auto</span></button><button class="btn ghost sm" data-act="logout"><svg class="i"><use href="#i-logout"/></svg><span data-dl-text="logout">Log out</span></button></div>
   </header>
 
@@ -1349,9 +1346,8 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
     </section>
 
     <section data-view="services" class="hidden">
-      <div class="page-head"><div><h1>Service Manager</h1><div class="sub">Installed services and apps. Expand a card for ports and app controls.</div></div></div>
+      <input id="modSearch" type="search" data-input="modSearch" style="width:100%; margin-bottom:20px" aria-label="Search services and apps">
       <div id="jobBox"></div>
-      <input id="modSearch" type="search" data-input="modSearch" style="max-width:18rem">
       <p id="modNoMatches" class="hint hidden" role="status"></p>
       <h2 id="modCoreHeading">Built-in services</h2>
       <div class="grid" id="modCore"></div>
@@ -3247,7 +3243,7 @@ function chooseCommand(i) {
   const item = commandItems[i]; if (!item) return;
   $('#commandPalette').close(); item.run();
 }
-$('#commandOpen').onclick = openCommands;
+const commandOpenBtn = $('#commandOpen'); if (commandOpenBtn) commandOpenBtn.onclick = openCommands; // The button is gone; Ctrl/Cmd-K and the palette action still open it.
 $('#commandInput').oninput = () => { commandIndex = 0; drawCommands(); };
 $('#commandInput').onkeydown = e => {
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
