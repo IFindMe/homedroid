@@ -152,7 +152,7 @@ class RepeaterCoreTest {
         for (os in listOf("Android", "iPhone and iPad", "Windows 11", "macOS", "Linux")) assertTrue(os, all.contains(os))
         assertTrue(all.contains("192.168.49.1"))
         assertTrue(all.contains("8282"))
-        assertTrue(all.contains("http://192.168.49.1:8283/proxy.pac"))
+        assertTrue(all.contains("8284"))
     }
 
     // --- the proxies themselves, on loopback ----------------------------------------------------------------------------

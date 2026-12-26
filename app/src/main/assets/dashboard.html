@@ -8756,7 +8756,7 @@ function rpProxyHtml(s, running) {
 function rpHowHtml(s, running) {
   const list = s.instructions || [], os = Math.min(rp.os, Math.max(0, list.length - 1)), cur = list[os];
   const step = t => /^(export |curl )/.test(t) ? codeBlock(t, 'Command copied') : esc(t);
-  return `<div class="card pad stack"><div><h3 style="margin:0 0 2px">Connect a device</h3><div class="hint">Pick the device’s system. First join the network, then set the proxy.${running ? '' : ' The addresses are filled in once the network is running.'}</div></div>
+  return `<div class="card pad stack"><div><h3 style="margin:0 0 2px">Connect a device</h3></div>
     ${tabsHtml('rpOs', list.map((x, i) => [String(i), x.os]), String(os), 'System')}
     ${cur ? `<ol class="steps">${cur.steps.map(t => `<li>${step(t)}</li>`).join('')}</ol>` : ''}</div>`;
 }

@@ -280,29 +280,23 @@ object RepeaterCore {
 
     /** Step-by-step setup for each kind of client, as [{os, steps[]}]. */
     fun instructions(address: String, httpPort: Int = HTTP_PORT, socksPort: Int = SOCKS_PORT, ssid: String, passphrase: String): JSONArray {
-        val pac = pacUrl(address)
         fun os(name: String, vararg steps: String) = JSONObject().put("os", name).put("steps", JSONArray(steps.toList()))
         val join = "Join the Wi-Fi network \"$ssid\" with the passphrase shown here (or scan its QR code)."
         return JSONArray(listOf(
             os("Android", join,
-                "Wi-Fi settings: tap the network (or the gear next to it) > Advanced > Proxy > Manual.",
-                "Proxy hostname $address, port $httpPort. Save. (Or choose Proxy auto-config and enter $pac.)",
-                "If Android says \"no internet\", choose to stay connected."),
+                "Wi-Fi settings > tap the network > Advanced > Proxy > Manual.",
+                "Proxy hostname $address, port $httpPort. Save."),
             os("iPhone and iPad", join,
                 "Settings > Wi-Fi > the (i) next to the network > Configure Proxy > Manual.",
-                "Server $address, port $httpPort, authentication off. (Or choose Automatic and enter $pac.)",
-                "Tap Save. If iOS offers to leave a network without internet, stay."),
+                "Server $address, port $httpPort, authentication off. Tap Save."),
             os("Windows 11", join,
                 "Settings > Network & internet > Proxy.",
-                "Under Manual proxy setup, Set up: on, address $address, port $httpPort, Save.",
-                "Or turn on \"Use setup script\", Script address $pac, and Save."),
+                "Manual proxy setup: Set up on, address $address, port $httpPort. Save."),
             os("macOS", join,
                 "System Settings > Network > Wi-Fi > Details > Proxies.",
-                "Turn on Web Proxy (HTTP) and Secure Web Proxy (HTTPS): server $address, port $httpPort. Or turn on Automatic Proxy Configuration with URL $pac.",
-                "Click OK, then Apply."),
+                "Turn on Web Proxy (HTTP) and Secure Web Proxy (HTTPS): server $address, port $httpPort. Apply."),
             os("Linux (GNOME)", join,
-                "Settings > Network > Network Proxy > Manual: HTTP and HTTPS proxy $address port $httpPort; Socks host $address port $socksPort.",
-                "Or Automatic with Configuration URL $pac."),
+                "Settings > Network > Network Proxy > Manual: HTTP and HTTPS proxy $address port $httpPort; Socks host $address port $socksPort."),
             os("Command line and apps with their own setting",
                 "export http_proxy=http://$address:$httpPort https_proxy=http://$address:$httpPort",
                 "curl --socks5-hostname $address:$socksPort https://example.com",

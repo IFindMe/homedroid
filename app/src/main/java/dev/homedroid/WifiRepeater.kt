@@ -319,10 +319,9 @@ class WifiRepeater private constructor(private val app: Context) {
             .put("concurrent", concurrent)
             .put("instructions", RepeaterCore.instructions(addr, ssid = ssid, passphrase = pass))
             .put("limits", JSONArray(listOf(
-                "Only apps that follow the device's proxy settings are carried. Many games, VoIP and streaming apps ignore them.",
-                "TCP goes through the HTTP proxy or SOCKS5. UDP (some games, calls, QUIC) works only in apps that speak SOCKS5 UDP.",
-                "Speed is limited to what Wi-Fi Direct and the phone's single radio can share with its own Wi-Fi; expect a fraction of the line speed.",
-                "The phone's radio and battery work harder: keep it charging.",
+                "Only apps that follow the device's proxy settings work.",
+                "TCP only (HTTP proxy or SOCKS5). UDP apps — games, calls, QUIC — need SOCKS5 UDP.",
+                "Speed is limited by Wi-Fi Direct and the phone's radio.",
             )))
     }
 

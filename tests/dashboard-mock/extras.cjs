@@ -534,12 +534,12 @@ function mailRoute(x, p, rest, method, b, res, send, ctx) {
 }
 
 const RP_INSTRUCTIONS = (addr, ssid, pass) => {
-  const pac = `http://${addr}:8283/proxy.pac`, join = `Join the Wi-Fi network "${ssid}" with the passphrase shown here (or scan its QR code).`, os = (name, ...steps) => ({os: name, steps});
-  return [os('Android', join, 'Wi-Fi settings: tap the network (or the gear next to it) > Advanced > Proxy > Manual.', `Proxy hostname ${addr}, port 8282. Save. (Or choose Proxy auto-config and enter ${pac}.)`, 'If Android says "no internet", choose to stay connected.'),
-    os('iPhone and iPad', join, 'Settings > Wi-Fi > the (i) next to the network > Configure Proxy > Manual.', `Server ${addr}, port 8282, authentication off. (Or choose Automatic and enter ${pac}.)`, 'Tap Save. If iOS offers to leave a network without internet, stay.'),
-    os('Windows 11', join, 'Settings > Network & internet > Proxy.', `Under Manual proxy setup, Set up: on, address ${addr}, port 8282, Save.`, `Or turn on "Use setup script", Script address ${pac}, and Save.`),
-    os('macOS', join, 'System Settings > Network > Wi-Fi > Details > Proxies.', `Turn on Web Proxy (HTTP) and Secure Web Proxy (HTTPS): server ${addr}, port 8282. Or turn on Automatic Proxy Configuration with URL ${pac}.`, 'Click OK, then Apply.'),
-    os('Linux (GNOME)', join, `Settings > Network > Network Proxy > Manual: HTTP and HTTPS proxy ${addr} port 8282; Socks host ${addr} port 8284.`, `Or Automatic with Configuration URL ${pac}.`),
+  const join = `Join the Wi-Fi network "${ssid}" with the passphrase shown here (or scan its QR code).`, os = (name, ...steps) => ({os: name, steps});
+  return [os('Android', join, 'Wi-Fi settings > tap the network > Advanced > Proxy > Manual.', `Proxy hostname ${addr}, port 8282. Save.`),
+    os('iPhone and iPad', join, 'Settings > Wi-Fi > the (i) next to the network > Configure Proxy > Manual.', `Server ${addr}, port 8282, authentication off. Tap Save.`),
+    os('Windows 11', join, 'Settings > Network & internet > Proxy.', `Manual proxy setup: Set up on, address ${addr}, port 8282. Save.`),
+    os('macOS', join, 'System Settings > Network > Wi-Fi > Details > Proxies.', `Turn on Web Proxy (HTTP) and Secure Web Proxy (HTTPS): server ${addr}, port 8282. Apply.`),
+    os('Linux (GNOME)', join, `Settings > Network > Network Proxy > Manual: HTTP and HTTPS proxy ${addr} port 8282; Socks host ${addr} port 8284.`),
     os('Command line and apps with their own setting', `export http_proxy=http://${addr}:8282 https_proxy=http://${addr}:8282`, `curl --socks5-hostname ${addr}:8284 https://example.com`, 'Firefox: Settings > Network Settings > Manual proxy, or SOCKS Host ' + addr + ' port 8284 with SOCKS v5 and "Proxy DNS when using SOCKS v5" on.')];
 };
 function repeaterState() {
@@ -557,8 +557,8 @@ function repeaterJson(x) {
     concurrent: {stationKept: running ? r.stationKept : null, note: !running || r.stationKept === null ? 'Whether the phone can stay on its Wi-Fi while hosting is checked a few seconds after the network starts.'
       : r.stationKept ? 'The phone stayed connected to its own Wi-Fi while hosting the network.' : 'The phone\'s own Wi-Fi dropped when the network started: this phone can\'t do both at once, so it has no internet source other than mobile data.'},
     instructions: RP_INSTRUCTIONS(addr || '192.168.49.1', r.name, r.passphrase),
-    limits: ['Only apps that follow the device\'s proxy settings are carried. Many games, VoIP and streaming apps ignore them.', 'TCP goes through the HTTP proxy or SOCKS5. UDP (some games, calls, QUIC) works only in apps that speak SOCKS5 UDP.',
-      'Speed is limited to what Wi-Fi Direct and the phone\'s single radio can share with its own Wi-Fi; expect a fraction of the line speed.', 'The phone\'s radio and battery work harder: keep it charging.']};
+    limits: ['Only apps that follow the device\'s proxy settings work.', 'TCP only (HTTP proxy or SOCKS5). UDP apps — games, calls, QUIC — need SOCKS5 UDP.',
+      'Speed is limited by Wi-Fi Direct and the phone\'s radio.']};
 }
 function repeaterRoute(x, rest, method, b, res, send, ctx) {
   const r = x.repeater, H = x.pageHelpers, later = ctx.later;

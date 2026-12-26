@@ -231,7 +231,7 @@ test('mock mail: accounts, passwords and the certificate', async t => {
 });
 test('mock repeater: switch, permission, settings and traffic', async t => {
   const r = await mock(t), s = (await r('repeater')).data;
-  assert.equal(s.state, 'off'); assert.equal(s.enabled, false); assert.equal(s.network.name, 'DIRECT-hd-Homedroid'); assert.equal(s.instructions.length, 6); assert.ok(s.limits.length >= 4);
+  assert.equal(s.state, 'off'); assert.equal(s.enabled, false); assert.equal(s.network.name, 'DIRECT-hd-Homedroid'); assert.equal(s.instructions.length, 6); assert.ok(s.limits.length >= 3);
   assert.equal(s.wifiQr, `WIFI:T:WPA;S:${s.network.name};P:${s.network.passphrase};;`);
   assert.equal((await r('repeater', 'POST', {passphrase: 'short'})).status, 400); assert.equal((await r('repeater', 'POST', {band: '6'})).status, 400);
   const set = (await r('repeater', 'POST', {name: 'Guest', band: '5'})).data; assert.equal(set.network.name, 'DIRECT-hd-Guest'); assert.equal(set.network.band, '5');
