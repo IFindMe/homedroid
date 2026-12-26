@@ -246,7 +246,6 @@ pre { margin: 0; background: var(--code); border-radius: var(--r-sm); padding: 1
 .mod-head { display: flex; align-items: center; gap: 12px; }
 .mod-details { display: flex; flex-direction: column; gap: 10px; }
 .mod-details.hidden { display: none; }
-.svc-rows { display: flex; flex-direction: column; gap: 6px; }
 .avatar { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; font-weight: 700; font-size: calc(15px * var(--fs)); color: #fff; flex: none; }
 .module-avatar { background: var(--accent-soft); color: var(--accent); }
 .module-avatar.module-logo { background: #fff; }
@@ -1350,14 +1349,12 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
     </section>
 
     <section data-view="services" class="hidden">
-      <div class="page-head"><div><h1>Service Manager</h1><div class="sub">Start, stop and restart services. Expand a card for logs, ports and app controls.</div></div></div>
+      <div class="page-head"><div><h1>Service Manager</h1><div class="sub">Installed services and apps. Expand a card for ports and app controls.</div></div></div>
       <div id="jobBox"></div>
       <input id="modSearch" type="search" data-input="modSearch" style="max-width:18rem">
       <p id="modNoMatches" class="hint hidden" role="status"></p>
       <h2 id="modCoreHeading">Built-in services</h2>
       <div class="grid" id="modCore"></div>
-      <h2 id="modStandaloneHeading" class="hidden">System services</h2>
-      <div class="grid" id="modStandalone"></div>
       <div class="section-head" id="modAppsHeading">
         <h2>Apps</h2>
         <div class="acts" id="modAppsActs"></div>
@@ -3527,7 +3524,7 @@ const MODULE_GLYPHS = new Map([
 ]);
 const VIDEO_GUIDES = {tailscale: 'remote-access', adguard: 'adguard', mail: 'mail', stalwart: 'mail', prowlarr: 'media-automation', radarr: 'media-automation', sonarr: 'media-automation', seerr: 'media-automation', repeater: 'wifi-repeater', desktop: 'desktop'};
 const videoGuideLink = id => VIDEO_GUIDES[id] ? `<a class="btn ghost sm" href="https://homedroid.seltiv.com/guides/${VIDEO_GUIDES[id]}/" target="_blank" rel="noopener">Video guide</a>` : '';
-let modules = null, modCheckedNode = Symbol(), svcList = [], collapsedMods = new Set();
+let modules = null, modCheckedNode = Symbol(), collapsedMods = new Set();
 function modUpdateTip(u) {
   if (!u) return '';
   if (u.status === 'outdated') {
@@ -4719,39 +4716,6 @@ function startAfterNames(x) {
     .filter(id => id !== x.id).map(id => apps.find(a => a.id === id)?.name).filter(Boolean);
 }
 // ---- End start order: card chip ----
-// ---- Service Manager runtime rows ----
-// Daemon names a module runs: apps list their processes; Tailscale is the only built-in daemon.
-const runtimeNames = x => x.services?.length ? x.services : x.id === 'tailscale' ? ['tailscaled'] : [];
-const svcByName = name => (typeof svcList !== 'undefined' && Array.isArray(svcList) ? svcList : []).find(v => v.name === name);
-function svcRow(name, label) {
-  const v = svcByName(name);
-  if (!v) return `<div class="item"><span class="dot stopped"></span><div class="grow"><div class="name ellipsis" translate="no">${esc(label)}</div><div class="hint">not running</div></div></div>`;
-  const held = !!v.held;
-  return `<div class="item">
-    <span class="dot ${esc(v.state)}" title="${esc(v.state)}"></span>
-    <div class="grow"><div class="name ellipsis" translate="no">${esc(label)}</div>
-      <div class="hint">${held ? 'stopped (held)' : esc(v.state)}${v.restarts ? ` · ${v.restarts} restart${v.restarts > 1 ? 's' : ''}` : ''}</div></div>
-    <div class="acts">
-      <button class="btn ghost sm" data-act="logs" data-svc="${esc(name)}" data-name="${esc(label)}">${icon('logs')}Logs</button>
-      ${held
-        ? `<button class="btn primary sm" data-act="startSvc" data-svc="${esc(name)}" data-name="${esc(label)}">Start</button>`
-        : `<button class="btn ghost sm" data-act="restartSvc" data-svc="${esc(name)}" data-name="${esc(label)}">${icon('restart')}Restart</button>
-           <button class="btn ghost sm" data-act="stopSvc" data-svc="${esc(name)}" data-name="${esc(label)}" ${name === 'terminal' ? 'disabled title="The terminal keeps the shell open"' : ''}>Stop</button>`}
-    </div></div>`;
-}
-function serviceRuntimeRows(x) {
-  const names = runtimeNames(x);
-  if (!names.length) return '';
-  return `<div class="svc-rows">${names.map((n, i) => svcRow(n, names.length > 1 ? `${x.name} · ${n.slice(x.id.length + 1)}` : x.name)).join('')}</div>`;
-}
-// Daemons owned by no module card (the terminal), shown under System services.
-function standaloneCard(v) {
-  return `<div class="card mod"><div class="mod-head">
-    <span class="avatar module-avatar" aria-hidden="true">${icon('terminal')}</span>
-    <div class="grow"><div class="title ellipsis" translate="no">${esc(v.name === 'terminal' ? 'Terminal' : v.name)}</div>${badge(v.held ? 'stopped' : v.state, v.restarts)}</div>
-  </div><div class="svc-rows">${svcRow(v.name, v.name === 'terminal' ? 'Terminal' : v.name)}</div></div>`;
-}
-// ---- End Service Manager runtime rows ----
 function modCard(x) {
   const busy = modules.job.running;
   const locale = moduleConnectionLocale(), copy = moduleConnectionCopy[locale], mcCopy = minecraftServerCopy[locale];
@@ -4777,7 +4741,6 @@ function modCard(x) {
       <button class="btn ghost sm icon" data-act="expandMod" data-id="${esc(x.id)}" aria-expanded="${expanded}" aria-label="${expanded ? 'Collapse' : 'Expand'} ${esc(x.name)}">${icon('chev-down')}</button>` : ''}
     </div>
     <div class="mod-details${expanded ? '' : ' hidden'}">
-    ${serviceRuntimeRows(x)}
     <div class="desc"${(x.id === 'mosquitto' || localized) ? ` lang="${locale}"` : ''}>${esc(x.id === 'mosquitto' ? copy.mosquitto : (localized?.description || x.description))}</div>
     ${chips.length ? `<div class="chips">${chips.join('')}</div>` : ''}
     ${modResources(x.resources, x.id === 'mosquitto' ? {text: copy.mosquittoNote, locale} : localized ? {text: localized.note, locale} : null)}
@@ -4824,15 +4787,6 @@ function drawModuleList() {
     $(selector + 'Heading').classList.toggle('hidden', !!query && !matches.length);
     count += matches.length;
   }
-  // Daemons owned by no module card (the terminal) get their own System services section.
-  const owned = new Set([...modules.core, ...modules.apps].flatMap(runtimeNames));
-  const standalone = (Array.isArray(svcList) ? svcList : []).filter(v => !owned.has(v.name) && (!query || v.name.toLowerCase().includes(query)));
-  const standaloneEl = $('#modStandalone');
-  if (standaloneEl) {
-    setHTML(standaloneEl, standalone.map(standaloneCard).join(''));
-    $('#modStandaloneHeading').classList.toggle('hidden', !standalone.length);
-    count += standalone.length;
-  }
   $('#modNoMatches').classList.toggle('hidden', !query || count > 0);
   setHTML($('#modAppsActs'), renderModAppsActsMarkup(modules));
 }
@@ -4840,7 +4794,6 @@ async function renderModules() {
   const targetNode = node, check = modCheckedNode !== targetNode;
   modules = await api('modules' + (check ? '?check=1' : ''));
   modCheckedNode = targetNode;
-  svcList = await api('services').catch(() => []);
   renderJob(modules.job, $('#jobBox'));
   drawModuleList();
 }
@@ -5320,23 +5273,9 @@ function showGuide(id, i = 0) {
 
 
 
+
 // ---- Logs ------------------------------------------------------------------------------
 let logTimer = 0;
-async function showLogs(svc, name) {
-  $('#logTitle').textContent = name + ' · logs';
-  const pre = $('#logBody'); pre.textContent = 'Loading…';
-  const load = async () => {
-    if (document.hidden) return;
-    const atEnd = pre.scrollTop + pre.clientHeight >= pre.scrollHeight - 24;
-    try {
-      const r = await api(`services/${encodeURIComponent(svc)}/logs`), t = r.lines.join('\n') || '(no output yet)';
-      if (pre.textContent !== t) { pre.textContent = t; if (atEnd) pre.scrollTop = pre.scrollHeight; }
-    } catch (e) { pre.textContent = e.message; }
-  };
-  $('#logs').showModal(); await load(); pre.scrollTop = pre.scrollHeight;
-  clearInterval(logTimer); logTimer = setInterval(load, 2500);
-}
-$('#logs').addEventListener('close', () => clearInterval(logTimer));
 
 // ---- Files -----------------------------------------------------------------------------
 const files = {root: stored('filesRoot'), path: '', entries: [], sort: 'name', desc: false, uploads: [], active: null};
@@ -5844,7 +5783,6 @@ function addPhone() {
 const ACT = {
   theme() { cycleMode(); },
   async logout() { await api('logout', {method: 'POST'}).catch(() => {}); showLogin(); },
-  logs: b => showLogs(b.dataset.svc, b.dataset.name),
   closeLogs: () => $('#logs').close(),
   guide: b => showGuide(b.dataset.id),
   guideGo: b => showGuide(guide.id, +b.dataset.i),
@@ -5874,9 +5812,6 @@ const ACT = {
     if (await ask({title: 'Log out of Tailscale?', text: 'The phone leaves your tailnet until you log in again. Turn the module off instead to just pause it.', confirm: 'Log out', danger: true}))
       run(api('tailscale/logout', {method: 'POST'}), 'Logged out of Tailscale');
   },
-  restartSvc: b => run(api(`services/${encodeURIComponent(b.dataset.svc)}/restart`, {method: 'POST'}), 'Restarting ' + b.dataset.name),
-  stopSvc: b => run(api(`services/${encodeURIComponent(b.dataset.svc)}/stop`, {method: 'POST'}), 'Stopping ' + b.dataset.name),
-  startSvc: b => run(api(`services/${encodeURIComponent(b.dataset.svc)}/start`, {method: 'POST'}), 'Starting ' + b.dataset.name),
   expandMod(b) {
     const card = b.closest('[data-mod]'), details = card?.querySelector('.mod-details');
     if (!details) return;

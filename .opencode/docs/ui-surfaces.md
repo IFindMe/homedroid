@@ -18,12 +18,12 @@ Single file, no build step. CSS + HTML + JS in one asset.
   midnight, …). Layout/theme/font/density prefs are `data-*` attributes on
   `<html>`, persisted via `GET/PUT /api/ui/prefs` (`hd.prefs` cache).
 - **Service Manager** (`data-view="services"`, replaces Modules): static skeleton
-  (`#modCore`, `#modApps`, `#modStandalone`, `#modSearch`, `#jobBox`) filled by
-  `drawModuleList()` from `GET /api/modules` (`{core, apps, job}`) plus
-  `GET /api/services`. `modCard()` renders one expandable card per module with
-  per-daemon runtime rows (Start/Stop/Restart/Logs); daemons owned by no module
-  (the terminal) render under System services. Stop is a temporary hold
-  (`Supervisor.stopDaemon`); enable/disable stays persistent in `Config`.
+  (`#modCore`, `#modApps`, `#modSearch`, `#jobBox`) filled by `drawModuleList()`
+  from `GET /api/modules` (`{core, apps, job}`). `modCard()` renders one
+  expandable card per module (no per-daemon runtime row). Per-daemon temporary
+  stop/start lives only on the phone home service sheet
+  (`Supervisor.stopDaemon`/`startDaemon`); enable/disable stays persistent in
+  `Config`.
 - **Overview**: widget grid `#ovGrid` drawn from the saved dashboard
   (Widgets section); built-in widgets keep their ids.
 - **Settings**: one form (`#settingsForm`: autostart, memory logs, SSH port,
