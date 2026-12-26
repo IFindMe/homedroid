@@ -112,34 +112,12 @@ object RepeaterCore {
 
     private fun u(b: Byte) = b.toInt() and 0xFF
 
-    /** Addresses that belong to the phone or the networks around it: loopback, private ranges, link-local, unspecified, multicast. */
-    fun isLocalAddress(addr: ByteArray): Boolean = when (addr.size) {
-        4 -> {
-            val a = u(addr[0]); val b = u(addr[1])
-            a == 0 || a == 10 || a == 127 || a >= 224 ||
-                (a == 100 && b in 64..127) || (a == 169 && b == 254) || (a == 172 && b in 16..31) || (a == 192 && b == 168) ||
-                (a == 192 && b == 0 && u(addr[2]) == 0) || (a == 198 && b in 18..19)
-        }
-        16 -> {
-            val mapped = (0 until 10).all { addr[it].toInt() == 0 } && u(addr[10]) == 0xFF && u(addr[11]) == 0xFF
-            val v4 = (0 until 15).all { addr[it].toInt() == 0 }
-            when {
-                mapped -> isLocalAddress(addr.copyOfRange(12, 16))
-                v4 -> true // :: and ::1
-                else -> (u(addr[0]) and 0xFE) == 0xFC || (u(addr[0]) == 0xFE && (u(addr[1]) and 0xC0) == 0x80) || u(addr[0]) == 0xFF
-            }
-        }
-        else -> true
-    }
-
     /**
-     * Whether a client may connect to [addr]. By default only the internet: the phone's own services (the
-     * dashboard, SSH) and the home network stay out of reach, since everyone with the Wi-Fi passphrase can use the proxy.
+     * Whether a client may connect to [addr]: by design the whole network is reachable, including the home
+     * network. Only the phone itself stays out of reach (its own addresses, loopback, multicast).
      */
-    fun allowed(addr: InetAddress, allowLan: Boolean, own: Set<InetAddress> = emptySet()): Boolean {
-        if (addr in own || addr.isLoopbackAddress || addr.isAnyLocalAddress || addr.isMulticastAddress) return false
-        return allowLan || !isLocalAddress(addr.address)
-    }
+    fun allowed(addr: InetAddress, own: Set<InetAddress> = emptySet()): Boolean =
+        !(addr in own || addr.isLoopbackAddress || addr.isAnyLocalAddress || addr.isMulticastAddress)
 
     // --- HTTP proxy ----------------------------------------------------------------------------------------------------------
 

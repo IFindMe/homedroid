@@ -37,8 +37,9 @@ permission itself; if it is missing, grant it in the phone's Settings first.
 
 Settings (in the dashboard, or through the API below): the network name (it always begins with
 `DIRECT-xy-`, which Android requires; the default is `DIRECT-hd-Homedroid`), the
-passphrase (a random one is made for you), the band (automatic, 2.4 GHz or 5 GHz) and
-whether clients may also reach other devices on your home network (off by default).
+passphrase (a random one is made for you) and the band (automatic, 2.4 GHz or 5 GHz).
+Clients can reach the internet and other devices on your home network — anyone with
+the Wi-Fi passphrase can use both.
 
 ## Connect a device
 
@@ -107,5 +108,5 @@ It is in the dashboard (Modules → Wi-Fi repeater) and `GET /api/repeater`.
 ## For scripts
 
 `GET /api/repeater` returns the status. `POST /api/repeater` with `{"enabled": true}` turns it
-on or off, and accepts `name`, `passphrase`, `band` (`auto`, `2.4`, `5`), `allowLan` and
+on or off, and accepts `name`, `passphrase`, `band` (`auto`, `2.4`, `5`) and
 `"regenerate": true` for a new passphrase.

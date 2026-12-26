@@ -64,11 +64,10 @@ const mailPages = [
   {n: 'mail-apps', pre: MAIL_READY, steps: [`ACT.mailTab({dataset: {t: 'apps'}})`], wait: 1200},
   {n: 'mail-cert', pre: MAIL_READY, steps: [`ACT.mailTab({dataset: {t: 'cert'}})`], wait: 600},
 ];
-const RP_OK = {allowLan: false, supported: true, permission: true, stationKept: true};
+const RP_OK = {supported: true, permission: true, stationKept: true};
 const repeaterPages = [
   {n: 'repeater-off', pre: [['repeater/_mock', {...RP_OK, state: 'off'}]]},
   {n: 'repeater-running', pre: [['repeater/_mock', {...RP_OK, state: 'running'}]], wait: 4200, steps: [`rp.reveal = true; drawRepeater()`]},
-  {n: 'repeater-lan', pre: [['repeater/_mock', {...RP_OK, state: 'running', allowLan: true, stationKept: false}]], wait: 600, steps: [`rp.os = 2; drawRepeater()`]},
   {n: 'repeater-permission', pre: [['repeater/_mock', {...RP_OK, state: 'needs_permission', permission: false}]]},
   {n: 'repeater-unsupported', pre: [['repeater/_mock', {...RP_OK, state: 'unsupported', supported: false}]]},
   {n: 'repeater-error', pre: [['repeater/_mock', {...RP_OK, state: 'error'}]]},

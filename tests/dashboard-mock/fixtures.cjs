@@ -593,7 +593,7 @@ ROOT_MOCK['repeater-routing'] = {
   status(p, f) {
     if (!f.enabled) return {state: 'waiting'};
     const state = f.mockState || 'routing';
-    return state === 'routing' ? {state, group: 'p2p-wlan0-0', address: '192.168.49.1', upstream: 'wlan0', dns: '192.168.1.1', allowLan: false} : {state};
+    return state === 'routing' ? {state, group: 'p2p-wlan0-0', address: '192.168.49.1', upstream: 'wlan0', dns: '192.168.1.1'} : {state};
   },
   action(p, f, name, body) {
     if (name !== '_mock') return null;

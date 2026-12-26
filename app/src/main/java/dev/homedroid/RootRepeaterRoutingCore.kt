@@ -12,8 +12,7 @@ import org.json.JSONObject
  * - IPv4 forwarding on (and remembered, so only a switch we flipped is flipped back);
  * - nat POSTROUTING: MASQUERADE the group's subnet out of U (chain [POST_CHAIN]);
  * - filter FORWARD: ACCEPT G -> U and replies U -> G (chain [FWD_CHAIN], inserted first so it comes
- *   before Android's tetherctrl_FORWARD and friends); the home network is blocked unless the repeater's
- *   "reach the home network" setting is on, like the proxy does;
+ *   before Android's tetherctrl_FORWARD and friends); the whole network is reachable, like the proxy does;
  * - policy routing: Android keeps one routing table per network and only looks them up by socket mark
  *   or by the packet's interface, so forwarded packets from G need `ip rule iif G lookup <U's table>`,
  *   and packets for the group's subnet need `lookup main` (where Android puts the group's route);
@@ -121,18 +120,16 @@ object RootRepeaterRoutingCore {
     /** The group's /24 from the address of its owner ("192.168.49.1" -> "192.168.49.0/24"); null if it isn't an IPv4 address. */
     fun subnetOf(address: String): String? = if (validAddress(address)) address.substringBeforeLast('.') + ".0/24" else null
 
-    data class Plan(val group: String, val address: String, val subnet: String, val upstream: Upstream, val dns: Dns?, val allowLan: Boolean)
+    data class Plan(val group: String, val address: String, val subnet: String, val upstream: Upstream, val dns: Dns?)
 
     /**
      * Null when the group isn't usable (no valid name or address); [upstream] null is handled by the caller as "no network".
      */
-    fun plan(group: String, address: String, upstream: Upstream, dns: Dns?, allowLan: Boolean): Plan? {
+    fun plan(group: String, address: String, upstream: Upstream, dns: Dns?): Plan? {
         val subnet = subnetOf(address) ?: return null
         if (!validInterface(group) || !validInterface(upstream.iface)) return null
-        return Plan(group, address, subnet, upstream, dns, allowLan)
+        return Plan(group, address, subnet, upstream, dns)
     }
-
-    private val PRIVATE_V4 = "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,169.254.0.0/16,100.64.0.0/10"
 
     /**
      * Creates the marker without ever following a link: the marker sits in the app's files, so anything running as the
@@ -154,7 +151,6 @@ object RootRepeaterRoutingCore {
                 "iptables -w -A $FWD_CHAIN -i $g -d ${d.address} -p $proto --dport ${d.port ?: 53} -j ACCEPT"
             }
         }.orEmpty()
-        val block = if (p.allowLan) "" else "iptables -w -A $FWD_CHAIN -i $g -d $PRIVATE_V4 -j DROP"
         return """
             |set -e
             |if [ "${'$'}(cat $FORWARD_FILE)" != 1 ]; then echo 1 > $FORWARD_FILE; ${markerCreate(markerFile)}; fi
@@ -166,7 +162,6 @@ object RootRepeaterRoutingCore {
             |$dnsRules
             |iptables -w -t nat -A $POST_CHAIN -s ${p.subnet} -o $u -j MASQUERADE
             |$dnsAccept
-            |$block
             |iptables -w -A $FWD_CHAIN -i $g -o $u -j ACCEPT
             |iptables -w -A $FWD_CHAIN -i $u -o $g -m state --state ESTABLISHED,RELATED -j ACCEPT
             |iptables -w -t nat -C PREROUTING -j $PRE_CHAIN 2>/dev/null || iptables -w -t nat -I PREROUTING 1 -j $PRE_CHAIN
@@ -195,6 +190,6 @@ object RootRepeaterRoutingCore {
 
     fun statusJson(state: String, plan: Plan?): JSONObject = JSONObject().put("state", state).apply {
         if (plan != null) put("group", plan.group).put("address", plan.address).put("upstream", plan.upstream.iface)
-            .put("dns", plan.dns?.target ?: JSONObject.NULL).put("allowLan", plan.allowLan)
+            .put("dns", plan.dns?.target ?: JSONObject.NULL)
     }
 }

@@ -82,26 +82,26 @@ test('ports: a rejected form shows the phone text in the page language', async (
 test('repeater-routing: shows waiting, routing and no-network states and says the proxy can be dropped', async () => {
   const waiting = await draw('en', {'repeater-routing': {enabled: true, status: {state: 'waiting'}}});
   assert.ok(card(waiting, 'repeater-routing').includes('Waiting for the repeater'));
-  const routing = await draw('en', {'repeater-routing': {enabled: true, status: {state: 'routing', group: 'p2p-wlan0-0', address: '192.168.49.1', upstream: 'wlan0', dns: '192.168.1.1', allowLan: false}}});
+  const routing = await draw('en', {'repeater-routing': {enabled: true, status: {state: 'routing', group: 'p2p-wlan0-0', address: '192.168.49.1', upstream: 'wlan0', dns: '192.168.1.1'}}});
   const h = card(routing, 'repeater-routing');
   assert.ok(h.includes('<bdi dir="ltr" translate="no">p2p-wlan0-0</bdi> → <bdi dir="ltr" translate="no">wlan0</bdi>'));
-  assert.ok(h.includes('192.168.1.1')); assert.ok(h.includes('drop the proxy settings')); assert.ok(h.includes('home network'));
+  assert.ok(h.includes('192.168.1.1')); assert.ok(h.includes('drop the proxy settings'));
   const none = await draw('en', {'repeater-routing': {enabled: true, status: {state: 'no_upstream'}}});
   assert.match(card(none, 'repeater-routing'), /class="notice warn"/);
   const off = await draw('en', {'repeater-routing': {enabled: false, status: {state: 'waiting'}}});
   assert.ok(!card(off, 'repeater-routing').includes('Waiting for the repeater'));
-  const lan = await draw('en', {'repeater-routing': {enabled: true, status: {state: 'routing', group: 'p2p0', upstream: 'rmnet1', dns: null, allowLan: true}}});
-  assert.ok(!card(lan, 'repeater-routing').includes('stay out of reach'));
+  const mobile = await draw('en', {'repeater-routing': {enabled: true, status: {state: 'routing', group: 'p2p0', upstream: 'rmnet1', dns: null}}});
+  assert.ok(card(mobile, 'repeater-routing').includes('rmnet1'));
 });
 
 test('repeater-routing: interface names from the phone are escaped', async () => {
-  const p = await draw('en', {'repeater-routing': {enabled: true, status: {state: 'routing', group: '<img src=x>', upstream: 'wlan0', dns: null, allowLan: false}}});
+  const p = await draw('en', {'repeater-routing': {enabled: true, status: {state: 'routing', group: '<img src=x>', upstream: 'wlan0', dns: null}}});
   assert.ok(!card(p, 'repeater-routing').includes('<img'));
 });
 
 test('both blocks render in every locale (right to left in Arabic) without raw placeholders', async () => {
   const over = {ports: {enabled: true, settings: {}, status: {mappings: [{proto: 'tcp', from: 80, to: 8080}], skipped: [{key: 'dns', reason: 'dns_off'}], applied: true, https: true}},
-    'repeater-routing': {enabled: true, status: {state: 'routing', group: 'p2p0', upstream: 'wlan0', dns: '10.0.0.1', allowLan: false}}};
+    'repeater-routing': {enabled: true, status: {state: 'routing', group: 'p2p0', upstream: 'wlan0', dns: '10.0.0.1'}}};
   for (const language of ['en-US', 'pt-BR', 'ar-SA', 'ru-RU']) {
     const p = await draw(language, over);
     for (const id of IDS) assert.doesNotMatch(card(p, id), /\{(from|to|proto|group|upstream|dns)\}/, `${language} ${id}`);

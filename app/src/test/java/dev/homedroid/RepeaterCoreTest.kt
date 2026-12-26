@@ -127,16 +127,14 @@ class RepeaterCoreTest {
         assertNull(RepeaterCore.Socks5.parseUdp(byteArrayOf(0, 0, 0, 1, 8, 8)))
     }
 
-    @Test fun onlyTheInternetIsReachableByDefault() {
-        for (a in listOf("127.0.0.1", "10.1.2.3", "172.16.0.1", "172.31.255.1", "192.168.1.20", "192.168.49.1", "169.254.1.1", "100.64.0.1", "0.0.0.0", "224.0.0.1", "::1", "fd00::1", "fe80::1", "::ffff:192.168.1.1")) {
-            assertFalse(a, RepeaterCore.allowed(ip(a), allowLan = false))
+    @Test fun theWholeNetworkIsReachableExceptThePhoneItself() {
+        for (a in listOf("93.184.216.34", "8.8.8.8", "10.1.2.3", "172.16.0.1", "192.168.1.20", "192.168.49.1", "169.254.1.1", "100.64.0.1", "172.32.0.1", "2606:4700::1111", "::ffff:8.8.8.8")) {
+            assertTrue(a, RepeaterCore.allowed(ip(a)))
         }
-        for (a in listOf("93.184.216.34", "8.8.8.8", "172.32.0.1", "2606:4700::1111", "::ffff:8.8.8.8")) {
-            assertTrue(a, RepeaterCore.allowed(ip(a), allowLan = false))
+        for (a in listOf("127.0.0.1", "0.0.0.0", "224.0.0.1", "::1")) {
+            assertFalse(a, RepeaterCore.allowed(ip(a)))
         }
-        assertTrue(RepeaterCore.allowed(ip("192.168.1.50"), allowLan = true))
-        assertFalse("never the phone itself", RepeaterCore.allowed(ip("127.0.0.1"), allowLan = true))
-        assertFalse(RepeaterCore.allowed(ip("192.168.1.20"), allowLan = true, own = setOf(ip("192.168.1.20"))))
+        assertFalse("never the phone itself", RepeaterCore.allowed(ip("192.168.1.20"), own = setOf(ip("192.168.1.20"))))
     }
 
     @Test fun hostAndPortSplitting() {
@@ -212,7 +210,7 @@ class RepeaterCoreTest {
     }
 
     @Test fun blockedDestinationsGetForbidden() {
-        val proxy = server(policy = { RepeaterCore.allowed(it, false) })
+        val proxy = server(policy = { RepeaterCore.allowed(it) })
         try {
             Socket(ip("127.0.0.1"), proxy.localHttpPort).use { c ->
                 c.soTimeout = 5000

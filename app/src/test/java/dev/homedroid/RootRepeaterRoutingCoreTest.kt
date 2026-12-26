@@ -70,13 +70,13 @@ class RootRepeaterRoutingCoreTest {
     @Test fun planValidatesNames() {
         assertEquals("192.168.49.0/24", RootRepeaterRoutingCore.subnetOf("192.168.49.1"))
         assertNull(RootRepeaterRoutingCore.subnetOf("192.168.49.1; reboot"))
-        assertNotNull(RootRepeaterRoutingCore.plan("p2p-wlan0-0", "192.168.49.1", wlan, null, false))
-        assertNull(RootRepeaterRoutingCore.plan("p2p0; reboot", "192.168.49.1", wlan, null, false))
-        assertNull(RootRepeaterRoutingCore.plan("p2p0", "nope", wlan, null, false))
-        assertNull(RootRepeaterRoutingCore.plan("p2p0", "192.168.49.1", wlan.copy(iface = "wlan0 -j ACCEPT"), null, false))
+        assertNotNull(RootRepeaterRoutingCore.plan("p2p-wlan0-0", "192.168.49.1", wlan, null))
+        assertNull(RootRepeaterRoutingCore.plan("p2p0; reboot", "192.168.49.1", wlan, null))
+        assertNull(RootRepeaterRoutingCore.plan("p2p0", "nope", wlan, null))
+        assertNull(RootRepeaterRoutingCore.plan("p2p0", "192.168.49.1", wlan.copy(iface = "wlan0 -j ACCEPT"), null))
     }
 
-    private fun plan(dns: RootRepeaterRoutingCore.Dns?, lan: Boolean = false) = RootRepeaterRoutingCore.plan("p2p-wlan0-0", "192.168.49.1", wlan, dns, lan)!!
+    private fun plan(dns: RootRepeaterRoutingCore.Dns?) = RootRepeaterRoutingCore.plan("p2p-wlan0-0", "192.168.49.1", wlan, dns)!!
 
     @Test fun applyScriptRoutesAndMasquerades() {
         val s = RootRepeaterRoutingCore.applyScript(plan(RootRepeaterRoutingCore.Dns("192.168.10.1", null)), "/data/user/0/dev.homedroid/files/flag")
@@ -89,20 +89,22 @@ class RootRepeaterRoutingCoreTest {
         assertTrue(s.contains("ip rule add pref 12971 to 192.168.49.0/24 lookup main"))
         assertTrue(s.contains("-i 'p2p-wlan0-0' -d 192.168.49.1 -p udp --dport 53 -j DNAT --to-destination 192.168.10.1"))
         assertTrue(s.contains("-p tcp --dport 53 -j DNAT --to-destination 192.168.10.1"))
-        // the home network is blocked unless allowed, but the router's DNS still works
-        assertTrue(s.indexOf("-d 192.168.10.1 -p udp --dport 53 -j ACCEPT") in 0 until s.indexOf("-j DROP"))
+        // the home network is never blocked, and the router's DNS still works
+        assertTrue(s.contains("-d 192.168.10.1 -p udp --dport 53 -j ACCEPT"))
+        assertFalse(s.contains("-j DROP"))
         assertFalse(s.contains("tetherctrl"))
         // running it twice: chains are flushed and refilled, our rules are deleted before added
         assertTrue(s.contains("-F ")); assertTrue(s.contains("while ip rule del pref 12970"))
     }
 
     @Test fun applyScriptVariants() {
-        val adguard = RootRepeaterRoutingCore.applyScript(plan(RootRepeaterRoutingCore.Dns("192.168.49.1", 1053), lan = true), "/m")
+        val adguard = RootRepeaterRoutingCore.applyScript(plan(RootRepeaterRoutingCore.Dns("192.168.49.1", 1053)), "/m")
         assertTrue(adguard.contains("--to-destination 192.168.49.1:1053"))
         assertFalse(adguard.contains("-j DROP")); assertFalse(adguard.contains("--dport 1053 -j ACCEPT"))
         val none = RootRepeaterRoutingCore.applyScript(plan(null), "/m")
         assertFalse(none.contains("DNAT"))
-        assertTrue(none.contains("-j DROP"))
+        // the home network is never blocked: no DROP rule in any variant
+        assertFalse(none.contains("-j DROP")); assertFalse(adguard.contains("-j DROP"))
     }
 
     @Test fun revertScriptUndoesEverything() {

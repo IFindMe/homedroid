@@ -87,11 +87,10 @@ class WifiRepeater private constructor(private val app: Context) {
     }
 
     /** Applies new network settings; a running group is rebuilt with them. */
-    fun configure(name: String?, passphrase: String?, band: String?, allowLan: Boolean?) {
+    fun configure(name: String?, passphrase: String?, band: String?) {
         name?.let { cfg.repeaterName = it }
         passphrase?.let { cfg.repeaterPassphrase = it }
         band?.let { cfg.repeaterBand = it }
-        allowLan?.let { cfg.repeaterAllowLan = it }
         if (running && cfg.repeaterEnabled) { end("starting", "Applying the new settings"); begin() }
     }
 
@@ -204,7 +203,7 @@ class WifiRepeater private constructor(private val app: Context) {
         val addr = addressOf(group) ?: InetAddress.getByName(RepeaterCore.DEFAULT_ADDRESS)
         val own = ownAddresses()
         val server = ProxyServer(addr, pac = { RepeaterCore.pac(addr.hostAddress.orEmpty()) },
-            policy = { RepeaterCore.allowed(it, cfg.repeaterAllowLan, own) })
+            policy = { RepeaterCore.allowed(it, own) })
         server.start()
         proxy = server
         address = addr.hostAddress.orEmpty(); iface = group.`interface`.orEmpty()
@@ -316,7 +315,7 @@ class WifiRepeater private constructor(private val app: Context) {
             .put("traffic", JSONObject().put("bytesUp", p?.bytesUp?.get() ?: 0L).put("bytesDown", p?.bytesDown?.get() ?: 0L)
                 .put("connections", p?.connections?.get() ?: 0).put("totalConnections", p?.totalConnections?.get() ?: 0L))
             .put("proxy", JSONObject().put("http", "$addr:${RepeaterCore.HTTP_PORT}").put("socks", "$addr:${RepeaterCore.SOCKS_PORT}")
-                .put("pac", RepeaterCore.pacUrl(addr)).put("allowLan", cfg.repeaterAllowLan))
+                .put("pac", RepeaterCore.pacUrl(addr)))
             .put("concurrent", concurrent)
             .put("instructions", RepeaterCore.instructions(addr, ssid = ssid, passphrase = pass))
             .put("limits", JSONArray(listOf(
@@ -334,12 +333,12 @@ class WifiRepeater private constructor(private val app: Context) {
             "POST" -> {
                 val b = r.json()
                 var error: String? = null
-                if (b.has("name") || b.has("passphrase") || b.has("band") || b.has("allowLan") || b.optBoolean("regenerate")) {
+                if (b.has("name") || b.has("passphrase") || b.has("band") || b.optBoolean("regenerate")) {
                     val pass = if (b.optBoolean("regenerate")) RepeaterCore.newPassphrase() else b.optString("passphrase").takeIf { b.has("passphrase") && it.isNotEmpty() }
                     if (pass != null && !RepeaterCore.validPassphrase(pass)) return Response.error(400, "The passphrase needs 8 to 63 letters, digits or symbols")
                     val band = b.optString("band").takeIf { b.has("band") }
                     if (band != null && RepeaterCore.bandCode(band) == null) return Response.error(400, "Band must be auto, 2.4 or 5")
-                    configure(b.optString("name").takeIf { b.has("name") }, pass, band, if (b.has("allowLan")) b.optBoolean("allowLan") else null)
+                    configure(b.optString("name").takeIf { b.has("name") }, pass, band)
                 }
                 if (b.has("enabled")) error = setEnabled(b.optBoolean("enabled"))
                 if (error != null) Response.json(json().put("error", error), 409) else Response.json(json())

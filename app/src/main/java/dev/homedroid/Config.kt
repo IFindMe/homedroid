@@ -74,11 +74,6 @@ class Config(ctx: Context) {
         get() = prefs.getString("repeater_band", "auto")!!.let { RepeaterCore.bandName(RepeaterCore.bandCode(it) ?: 0) }
         set(v) = prefs.edit().putString("repeater_band", RepeaterCore.bandName(RepeaterCore.bandCode(v) ?: 0)).apply()
 
-    /** Whether repeater clients may also reach devices on the home network (they only reach the internet otherwise). */
-    var repeaterAllowLan: Boolean
-        get() = prefs.getBoolean("repeater_lan", false)
-        set(v) = prefs.edit().putBoolean("repeater_lan", v).apply()
-
     /** Set while an update from the dashboard installs, so the server comes back afterwards. */
     var resumeAfterUpdate: Boolean
         get() = prefs.getBoolean("resume_after_update", false)
