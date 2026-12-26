@@ -8781,6 +8781,11 @@ Object.assign(ACT, {
   async rpRegen() {
     if (await ask({title: 'Make a new passphrase?', text: 'Devices that joined with the old one are cut off and have to join again with the new one. If the network is on, it restarts.', confirm: 'New passphrase'})) rpPost({regenerate: true}, 'New passphrase made');
   },
+  rpVpn(b) {
+    const on = !isOn(b);
+    rpPost({shareVpn: on}, on ? 'Devices will use this phone’s VPN' : 'Devices use the phone’s normal connection');
+  },
+
   rpEdit() {
     const n = rp.s.network;
     formDialog({title: 'Change the network', confirm: 'Save',

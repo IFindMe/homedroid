@@ -543,7 +543,8 @@ const RP_INSTRUCTIONS = (addr, ssid, pass) => {
     os('Command line and apps with their own setting', `export http_proxy=http://${addr}:8282 https_proxy=http://${addr}:8282`, `curl --socks5-hostname ${addr}:8284 https://example.com`, 'Firefox: Settings > Network Settings > Manual proxy, or SOCKS Host ' + addr + ' port 8284 with SOCKS v5 and "Proxy DNS when using SOCKS v5" on.')];
 };
 function repeaterState() {
-  return {enabled: false, state: 'off', message: '', name: 'DIRECT-hd-Homedroid', passphrase: 'k3Fm-9tQw-Zx7R', band: 'auto', permission: true, supported: true, stationKept: true,
+  return {enabled: false, state: 'off', message: '', name: 'DIRECT-hd-Homedroid', passphrase: 'k3Fm-9tQw-Zx7R', band: 'auto', shareVpn: false, vpnActive: false, permission: true, supported: true, stationKept: true,
+
     clients: [], traffic: {bytesUp: 0, bytesDown: 0, connections: 0, totalConnections: 0}, timer: null};
 }
 const escapeWifi = s => s.replace(/([\;,:"])/g, '\\$1');
@@ -554,6 +555,8 @@ function repeaterJson(x) {
     network: {name: r.name, passphrase: r.passphrase, band: r.band, interface: running ? 'p2p-wlan0-0' : '', address: addr}, wifiQr: `WIFI:T:WPA;S:${escapeWifi(r.name)};P:${escapeWifi(r.passphrase)};;`,
     clients: {count: running ? r.clients.length : 0, devices: running ? r.clients : []}, traffic: {...r.traffic},
     proxy: {http: `${addr}:8282`, socks: `${addr}:8284`, pac: `http://${addr}:8283/proxy.pac`},
+    vpn: {shareVpn: r.shareVpn, active: r.vpnActive},
+
     concurrent: {stationKept: running ? r.stationKept : null, note: !running || r.stationKept === null ? 'Whether the phone can stay on its Wi-Fi while hosting is checked a few seconds after the network starts.'
       : r.stationKept ? 'The phone stayed connected to its own Wi-Fi while hosting the network.' : 'The phone\'s own Wi-Fi dropped when the network started: this phone can\'t do both at once, so it has no internet source other than mobile data.'},
     instructions: RP_INSTRUCTIONS(addr || '192.168.49.1', r.name, r.passphrase),
@@ -573,11 +576,12 @@ function repeaterRoute(x, rest, method, b, res, send, ctx) {
   if (rest.length) return false;
   if (method === 'GET') return send(res, repeaterJson(x));
   if (method !== 'POST') fail(405, 'GET or POST only');
-  if (['name', 'passphrase', 'band'].some(k => k in b) || b.regenerate) {
+  if (['name', 'passphrase', 'band', 'shareVpn'].some(k => k in b) || b.regenerate) {
     const pass = b.regenerate ? Array.from({length: 3}, () => Array.from({length: 4}, () => 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'[crypto.randomInt(54)]).join('')).join('-') : ('passphrase' in b && b.passphrase ? b.passphrase : null);
     if (pass && !H.repeaterPassOk(pass)) fail(400, 'The passphrase needs 8 to 63 letters, digits or symbols');
     if ('band' in b && !['', 'auto', '2.4', '5'].includes(String(b.band).toLowerCase())) fail(400, 'Band must be auto, 2.4 or 5');
-    if ('name' in b) r.name = H.repeaterName(b.name); if (pass) r.passphrase = pass; if ('band' in b) r.band = b.band || 'auto';
+    if ('name' in b) r.name = H.repeaterName(b.name); if (pass) r.passphrase = pass; if ('band' in b) r.band = b.band || 'auto'; if ('shareVpn' in b) r.shareVpn = !!b.shareVpn;
+
   }
   if ('enabled' in b) {
     clearTimeout(r.timer);

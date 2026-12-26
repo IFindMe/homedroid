@@ -34,6 +34,8 @@ object RootRepeaterRoutingCore {
     private val IPV4 = Regex("""(25[0-5]|2[0-4]\d|1?\d?\d)(\.(25[0-5]|2[0-4]\d|1?\d?\d)){3}""")
     /** Interfaces that are never the way out: loopback, dummy, VPNs, the p2p group itself, tunnels, VoWiFi. */
     private val NOT_UPSTREAM = Regex("""^(lo|dummy\d*|p2p.*|.*-p2p-.*|tun\d*|tailscale\d*|ip6tnl\d*|ip_vti\d*|ip6_vti\d*|sit\d*|epdg\d*|umts_dm\d*)$""")
+    /** VPN tunnel interfaces, usable as the way out only when "share VPN" is on. */
+    private val VPN_IFACE = Regex("""^(tun\d*|tailscale\d*)$""")
 
     fun validInterface(name: String) = IFACE.matches(name)
     fun validAddress(a: String) = IPV4.matches(a)
@@ -94,12 +96,18 @@ object RootRepeaterRoutingCore {
 
     /**
      * The way out for the group: the phone's Wi-Fi when it has a default route, else any other network that has one
-     * (mobile data). [group] and VPN/dummy interfaces never count. Null when the phone has no network.
+     * (mobile data). [group] and VPN/dummy interfaces never count. With [shareVpn] on, a VPN tunnel's default route
+     * wins instead (clients' traffic leaves through the VPN); without one, the normal upstream is used.
+     * Null when the phone has no network.
      */
-    fun upstream(routes: String, rules: String, group: String): Upstream? {
-        val best = defaultRoutes(routes)
-            .filter { it.iface != group && !NOT_UPSTREAM.matches(it.iface) && validInterface(it.iface) }
-            .sortedBy { rank(it.iface) }.firstOrNull() ?: return null
+    fun upstream(routes: String, rules: String, group: String, shareVpn: Boolean = false): Upstream? {
+        val all = defaultRoutes(routes).filter { it.iface != group && validInterface(it.iface) }
+        val best = if (shareVpn) {
+            all.filter { VPN_IFACE.matches(it.iface) }.sortedBy { rank(it.iface) }.firstOrNull()
+                ?: all.filter { !NOT_UPSTREAM.matches(it.iface) }.sortedBy { rank(it.iface) }.firstOrNull()
+        } else {
+            all.filter { !NOT_UPSTREAM.matches(it.iface) }.sortedBy { rank(it.iface) }.firstOrNull()
+        } ?: return null
         val table = if (best.table == "main") tableFromRules(rules, best.iface) ?: "main" else best.table
         return if (TABLE.matches(table)) best.copy(table = table) else null
     }

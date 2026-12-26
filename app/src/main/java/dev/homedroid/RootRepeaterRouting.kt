@@ -33,7 +33,7 @@ object RootRepeaterRouting : RootFeature {
         val probeRun = shell.run(RootRepeaterRoutingCore.probeScript(), RootCore.COMMAND_TIMEOUT_MS)
         if (!probeRun.ok) return RootCore.Outcome.of(probeRun.code, probeRun.output)
         val probe = RootRepeaterRoutingCore.parseProbe(probeRun.output)
-        val up = RootRepeaterRoutingCore.upstream(probe.routes, probe.rules, iface)
+        val up = RootRepeaterRoutingCore.upstream(probe.routes, probe.rules, iface, Config(ctx).repeaterShareVpn)
         if (up == null) {
             shown = RootRepeaterRoutingCore.statusJson("no_upstream", null)
             return RootCore.Outcome.failed("The phone has no network to route through (is its Wi-Fi connected?)")
