@@ -213,7 +213,7 @@ test('renderModules triggers ?check=1 once per selected phone and retries after 
   element('#modSearch').value = '';
   ctx.exports.drawModuleList();
   assert.equal(element('#modCore').html, 'alpha|Zulu|');
-  assert.deepEqual(calls, ['modules?check=1', 'modules?check=1', 'services', 'modules', 'services', 'modules?check=1', 'services', 'modules', 'services']);
+  assert.deepEqual(calls, ['modules?check=1', 'modules?check=1', 'modules', 'modules?check=1', 'modules']);
 });
 test('checkModUpdates and updateAllMods call expected APIs, prompt cleanly and recover button state', async () => {
   const start = script.indexOf('  async checkModUpdates(b)');
@@ -401,7 +401,7 @@ test('pending loginSetup shows Set up login, hides Open on both LAN and loopback
       navigator: {language: lang},
     });
     vm.runInContext(
-      modSlice + '\nthis.exports = {modCard, serviceRuntimeRows, setModules: m => { modules = m; }, setSvcList: v => { svcList = v; }};',
+      modSlice + '\nthis.exports = {modCard, setModules: m => { modules = m; }};',
       ctx,
     );
     ctx.exports.htmlCalls = htmlCalls;
@@ -422,9 +422,6 @@ test('pending loginSetup shows Set up login, hides Open on both LAN and loopback
   assert.match(remoteCard, /data-act="setupAppLogin" data-id="audiobookshelf"/);
   assert.match(remoteCard, /Set up login/);
   assert.doesNotMatch(remoteCard, /target="_blank"[^>]*>.*Open<\/a>/);
-  ctx.exports.setSvcList([{name: 'audiobookshelf-server', state: 'running', restarts: 0}]);
-  assert.doesNotMatch(ctx.exports.serviceRuntimeRows(absPending), /192\.168\.1\.50:13378/);
-  assert.match(ctx.exports.serviceRuntimeRows(absPending), /data-act="logs" data-svc="audiobookshelf-server"/);
 
   // Local loopback URL: Open STILL hidden because TCP port stays closed on 127.0.0.1 too
   hostBase = 'http://127.0.0.1';
@@ -432,7 +429,6 @@ test('pending loginSetup shows Set up login, hides Open on both LAN and loopback
   assert.match(localCard, /data-act="setupAppLogin" data-id="audiobookshelf"/);
   assert.doesNotMatch(localCard, /http:\/\/127\.0\.0\.1:13378/);
   assert.doesNotMatch(localCard, /target="_blank"[^>]*>.*Open<\/a>/);
-  assert.doesNotMatch(ctx.exports.serviceRuntimeRows(absPending), /127\.0\.0\.1:13378/);
 
   // Configured (no loginSetup): Open restored on LAN, Set up login hidden
   hostBase = 'http://192.168.1.50';
@@ -442,7 +438,7 @@ test('pending loginSetup shows Set up login, hides Open on both LAN and loopback
   assert.doesNotMatch(lanCard, /data-act="setupAppLogin"/);
   assert.match(lanCard, /http:\/\/192\.168\.1\.50:13378/);
   assert.match(lanCard, /Open<\/a>/);
-  assert.match(ctx.exports.serviceRuntimeRows(absConfigured), /data-act="stopSvc" data-svc="audiobookshelf-server"/);
+  assert.doesNotMatch(lanCard, /data-act="(stopSvc|startSvc|restartSvc|logs)"/);
 
   // PT-BR card & appLoginDialog copy + cleanup
   const ptCtx = makeCtx('pt-BR');
@@ -853,7 +849,7 @@ test('aria2 omits the Open button in the Service Manager while keeping Port 6800
     node: null,
   });
   vm.runInContext(
-    `${modSlice}\nthis.exports = {modCard, serviceRuntimeRows, setModules: m => { modules = m; }, setSvcList: v => { svcList = v; }};`,
+    `${modSlice}\nthis.exports = {modCard, setModules: m => { modules = m; }};`,
     ctx,
   );
   const aria2App = {
@@ -870,21 +866,8 @@ test('aria2 omits the Open button in the Service Manager while keeping Port 6800
   assert.doesNotMatch(card, />.*Open</);
   assert.doesNotMatch(card, /http:\/\/host:6800/);
 
-  ctx.exports.setSvcList([
-    {name: 'aria2', state: 'running', restarts: 0},
-    {name: 'jellyfin', state: 'running', restarts: 0},
-  ]);
-  const svcHtml = ctx.exports.serviceRuntimeRows(aria2App);
-  assert.match(svcHtml, /data-act="logs" data-svc="aria2"/);
-  assert.match(svcHtml, /data-act="restartSvc" data-svc="aria2"/);
-  assert.match(svcHtml, /data-act="stopSvc" data-svc="aria2"/);
-  assert.doesNotMatch(svcHtml, /http:\/\/host:6800/);
-  assert.doesNotMatch(svcHtml, /Open/);
-  ctx.exports.setSvcList([{name: 'aria2', state: 'stopped', held: true, restarts: 2}]);
-  const heldHtml = ctx.exports.serviceRuntimeRows(aria2App);
-  assert.match(heldHtml, /stopped \(held\)/);
-  assert.match(heldHtml, /data-act="startSvc" data-svc="aria2"/);
-  assert.doesNotMatch(heldHtml, /data-act="stopSvc"/);
+  assert.doesNotMatch(card, /data-act="(logs|restartSvc|stopSvc|startSvc)"/);
+  assert.doesNotMatch(card, /svc-rows/);
 });
 
 test('stopping module state renders warning badge styling and hides Open and Setup login', () => {
