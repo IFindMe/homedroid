@@ -868,6 +868,13 @@ test('aria2 omits the Open button in the Service Manager while keeping Port 6800
 
   assert.doesNotMatch(card, /data-act="(logs|restartSvc|stopSvc|startSvc)"/);
   assert.doesNotMatch(card, /svc-rows/);
+  // Every card starts collapsed, and not-installed cards get the expand toggle too.
+  assert.match(card, /class="mod-details hidden"/);
+  assert.match(card, /data-act="expandMod" data-id="aria2" aria-expanded="false"/);
+  const fresh = ctx.exports.modCard({...jfApp, installed: false, enabled: false, state: 'off'});
+  assert.match(fresh, /data-act="expandMod" data-id="jellyfin" aria-expanded="false"/);
+  assert.match(fresh, /class="mod-details hidden"/);
+  assert.doesNotMatch(fresh, /data-act="toggleMod"/);
 });
 
 test('stopping module state renders warning badge styling and hides Open and Setup login', () => {
