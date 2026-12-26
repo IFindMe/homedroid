@@ -169,14 +169,6 @@ test('setup notice copy: same placeholder and locales, dismiss posts to the modu
   assert.deepEqual(calls, [['modules/romm/dismiss-setup-notice', 'POST']]);
 });
 
-test('the Android catalogues carry the setup notice in every locale with the same placeholder', () => {
-  for (const d of ['values', 'values-pt-rBR', 'values-ar', 'values-es', 'values-zh-rTW']) {
-    const xml = fs.readFileSync(`app/src/main/res/${d}/strings.xml`, 'utf8');
-    assert.match(xml, /name="apps_setup_notice">[^<]*%1\$s/, d);
-    assert.match(xml, /name="apps_setup_notice_dismiss">[^<]+</, d);
-  }
-});
-
 test('THIRD_PARTY lists llama.cpp and the n8n license note', () => {
   const t = fs.readFileSync('THIRD_PARTY.md', 'utf8');
   assert.match(t, /llama\.cpp[^\n]*MIT/);

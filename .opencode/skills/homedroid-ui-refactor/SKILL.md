@@ -13,7 +13,7 @@ Full surface map: `.opencode/docs/ui-surfaces.md`.
 | Surface | Files | Pages |
 |---|---|---|
 | Web dashboard (browser) | `app/src/main/assets/dashboard.html` (single file, no build step) | 16 `data-view` sections: dashboard, services (Service Manager), settings, network, files, … |
-| Phone (native, code-built Views) | `MainActivity.kt` (Overview), `AppsActivity.kt` (Apps), `SettingsActivity.kt`, `DashboardActivity.kt` (WebView host into the dashboard) | Bottom nav via `MobileUi.page()` |
+| Phone (native, code-built Views) | `MainActivity.kt` (Overview), `SettingsActivity.kt`, `DashboardActivity.kt` (WebView host into the dashboard) | Bottom nav via `MobileUi.page()`; the Services tab opens `DashboardActivity` at `#services` (no native Apps screen) |
 
 Phone design system: `MobileUi.kt` (palette, `ButtonKind`, `CardKind`,
 `GroupLayout`, sheets, snackbar) + `UiTokens.kt` (`TypeStyle`, `Shape`, `Space`,
@@ -29,8 +29,9 @@ There is no `system` flag. `Dashboard.modules()` (`Dashboard.kt`) returns
   `kind: "core"`, `installed: true`, toggled by `enabled`. Rendered in
   `#modCore`.
 - **Catalog apps**: `apps.json` (32 entries, `Apps.parse` → `AppDef`) —
-  `kind: "app"`, installable/removable. Rendered in `#modApps`; phone
-  `AppsActivity` shows only these. Update drivers: `apk`/`oci`/`stamp`/`pypi`/`manual`.
+  `kind: "app"`, installable/removable. Rendered in the Service Manager
+  (`#services`); the phone reaches it through the bottom-nav Services tab.
+  Update drivers: `apk`/`oci`/`stamp`/`pypi`/`manual`.
 
 ## Hard constraints
 
@@ -54,7 +55,7 @@ There is no `system` flag. `Dashboard.modules()` (`Dashboard.kt`) returns
 
 1. Inventory first: grep the current renderers (`renderOverview`,
    `drawModuleList`/`modCard`, settings form; `MainActivity.buildHero`,
-   `AppsActivity.card`, `SettingsActivity.bind`) and read the prior audits
+   `SettingsActivity.bind`) and read the prior audits
    `docs/design/dashboard-critique.md` / `phone-critique.md` — many findings
    were already fixed, so verify before re-proposing.
 2. Change one surface at a time, token-first: dashboard CSS tokens

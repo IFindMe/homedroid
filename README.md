@@ -330,7 +330,6 @@ background apps when memory runs low, so leave some headroom.
 
 <p>
   <img src="docs/screenshots/phone-main.png" width="210" alt="Homedroid Material 3 phone overview with server vitals">
-  <img src="docs/screenshots/phone-apps.png" width="210" alt="Homedroid app library with install and update controls">
   <img src="docs/screenshots/phone-settings.png" width="210" alt="Homedroid settings in the OLED black theme">
 </p>
 
@@ -344,7 +343,7 @@ and Russian.
 Arabic uses a right-to-left layout. Choose **Settings → Language** to switch languages or follow
 the phone. English is the source catalogue and fallback. Direct Share, module search, selected module dialogs and the
 the Settings Diagnostics card and the "Keep logs in memory only" setting follow the browser language in English, Brazilian Portuguese, Arabic and Russian. Most of
-the dashboard, app library, widget content and in-app help remain in English. The website has
+the dashboard, widget content and in-app help remain in English. The website has
 English, Brazilian Portuguese and Russian routes; the [Traditional Chinese README](README.zh-TW.md) covers
 the shipped phone-app translation and its current limits.
 The website homepage, FAQ, and community gallery are available in English and

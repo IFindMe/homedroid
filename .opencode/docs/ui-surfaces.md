@@ -41,7 +41,7 @@ Single file, no build step. CSS + HTML + JS in one asset.
 | Screen | Activity | Notes |
 |---|---|---|
 | Overview | `MainActivity.kt` | Hero card (server on/off, dashboard URL), vitals grid, services list, standby clock (`BurnIn`). |
-| Apps | `AppsActivity.kt` | Catalog apps only (`apps.json`); search, install/update states, Manage sheet, Minecraft settings. |
+| Services | `DashboardActivity.kt` (`#services`) | No native Apps screen: the bottom-nav Services tab opens the web Service Manager (install/update/remove/clear, start order, Minecraft settings). Phone home keeps a compact service list with a Start/Stop sheet. |
 | Settings | `SettingsActivity.kt` | Grouped rows/sheets: language, SSH, DNS, tunnels, passwords, root, repeater. |
 | Dashboard (WebView host) | `DashboardActivity.kt` | Slim app bar + `WebView` into the local dashboard (no JS bridge); `pages` allowlist gates deep links (`dashboard`, `services`, `files`, `cluster`, `terminal`, `settings`, `backups`, `root`, `port-forwarding`). The former “control panel” label is gone; the phone home tile is Service Manager. |
 | Shared chrome | `MobileUi.kt`, `Views.kt`, `MobileActivity` | `page()` top bar + bottom nav, sheets, snackbar, `setTextIfChanged` idle refresh. |

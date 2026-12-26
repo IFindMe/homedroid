@@ -336,11 +336,22 @@ class MobileUi(val activity: Activity) {
         }
 
         if (selected != null) {
-            val tabs = listOf(Triple(activity.getString(R.string.nav_overview), Icon.Home, MainActivity::class.java), Triple(activity.getString(R.string.nav_apps), Icon.Apps, AppsActivity::class.java),
-                Triple(activity.getString(R.string.nav_settings), Icon.Settings, SettingsActivity::class.java))
+            fun launch(target: Class<out Activity>) {
+                activity.startActivity(Intent(activity, target).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+                @Suppress("DEPRECATION") activity.overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
+            }
+            class Tab(val name: String, val icon: Icon, val on: Boolean, val open: () -> Unit)
+            val tabs = listOf(
+                Tab(activity.getString(R.string.nav_overview), Icon.Home, selected == MainActivity::class.java) { launch(MainActivity::class.java) },
+                // Services lives in the dashboard's Service Manager, not a native screen, so it is never the selected tab.
+                Tab(activity.getString(R.string.nav_services), Icon.Apps, false) { DashboardActivity.open(activity, "services") },
+                Tab(activity.getString(R.string.nav_settings), Icon.Settings, selected == SettingsActivity::class.java) { launch(SettingsActivity::class.java) },
+            )
             val bar = row().apply { setBackgroundColor(p.surfaceContainer); setPadding(dp(8), dp(4), dp(8), dp(4)) }
-            for ((name, icon, target) in tabs) {
-                val on = target == selected
+            for (tab in tabs) {
+                val on = tab.on
+                val name = tab.name
+                val icon = tab.icon
                 val item = column().apply {
                     gravity = Gravity.CENTER_HORIZONTAL; minimumHeight = dp(56)
                     val pill = FrameLayout(activity).apply {
@@ -362,8 +373,7 @@ class MobileUi(val activity: Activity) {
                     setOnClickListener {
                         if (!on) {
                             haptic(this, Haptic.Tick)
-                            activity.startActivity(Intent(activity, target).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
-                            @Suppress("DEPRECATION") activity.overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
+                            tab.open()
                         }
                     }
                 }

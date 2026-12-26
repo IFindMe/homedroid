@@ -175,12 +175,17 @@ test("Arabic is laid out right to left with digits that can be typed elsewhere",
   for (const [key, body] of catalog(read(AR)).strings) assert.doesNotMatch(body, /[\u0660-\u0669]/, `${key} uses Arabic-Indic digits`);
 });
 
-test("navigation uses the target activity as the selected tab identity", () => {
+test("navigation marks native tabs by their activity and opens Services in the dashboard", () => {
   const sourceDir = path.join(root, "app/src/main/java/dev/homedroid");
-  assert.match(read(path.join(sourceDir, "MobileUi.kt")), /val on = target == selected/);
-  for (const activity of ["MainActivity", "AppsActivity", "SettingsActivity"]) {
+  const nav = read(path.join(sourceDir, "MobileUi.kt"));
+  assert.match(nav, /selected == MainActivity::class\.java/);
+  assert.match(nav, /selected == SettingsActivity::class\.java/);
+  assert.match(nav, /DashboardActivity\.open\(activity, "services"\)/);
+  assert.doesNotMatch(nav, /AppsActivity/);
+  for (const activity of ["MainActivity", "SettingsActivity"]) {
     assert.ok(read(path.join(sourceDir, `${activity}.kt`)).includes(`design.page(${activity}::class.java,`));
   }
+  assert.ok(!fs.existsSync(path.join(sourceDir, "AppsActivity.kt")), "AppsActivity.kt is gone");
 });
 
 test("language preference only offers shipped catalogues", () => {

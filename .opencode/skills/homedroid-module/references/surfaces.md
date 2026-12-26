@@ -11,10 +11,7 @@ For a catalog id `<id>` (e.g. `gitea`) and display name `<Name>`:
 | `app/src/main/assets/module-icons/<id>.png` | 96×96 RGBA PNG from upstream artwork (PIL `resize((96,96), LANCZOS)`). Every PNG must be in `MODULE_LOGOS` and vice versa. |
 | `app/src/main/assets/module-icons/LICENSES.txt` | Short attribution section for the icon; license text is already in the file, reference it instead of duplicating. |
 | `THIRD_PARTY.md` | Icon row in the table (upstream file URL + license) and a "Downloaded at run time" bullet for the image. |
-| `app/src/main/res/values/strings.xml` | `apps_<id>_description`, `apps_<id>_resource_note`. |
-| `values-pt-rBR`, `values-ar`, `values-es`, `values-zh-rTW`, `values-ru` | The same two keys translated. `tests/i18n.test.cjs` fails on missing/extra keys or changed placeholders. |
-| `app/src/main/java/dev/homedroid/AppsActivity.kt` | Two `when` branches: `"<id>" -> getString(R.string.apps_<id>_...)`. |
-| `docs/i18n.md` | Name the module in the `AppsActivity` coverage row. |
+| Android string catalogues | Nothing: no per-module `apps_<id>_*` strings exist (the Apps screen is gone); descriptions come from `apps.json` and the Service Manager localizes module cards from the dashboard catalogues. |
 | `README.md` | Service table row, resource table row, and a `##` section with setup/first-run/storage/security notes. |
 | `README.zh-TW.md` | Resource table row (the table is partial; keep it translated). |
 | `site/index.html` | Resource table row (numbers must match `resources.json`). |

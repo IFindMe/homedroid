@@ -11,7 +11,7 @@ import java.util.concurrent.TimeUnit
  * Process-wide switch and flusher for Homedroid's own log files (issue #146).
  *
  * [memoryOnly] mirrors [Config.memoryOnlyLogs]; set it from the config before anything logs
- * ([ServerService.onCreate], [AppsActivity.onCreate]) and change it only through
+ * ([ServerService.onCreate], [MainActivity.onCreate]) and change it only through
  * [setMemoryOnly]. Open [BufferedLogFile]s are flushed every [LogStoreCore.FLUSH_INTERVAL_MS]
  * by one daemon thread, so a quiet log's last lines don't wait for its next line.
  */

@@ -1,6 +1,6 @@
 package dev.homedroid
 
-/** State of the current (or last) app install/uninstall, shown by [AppsActivity]. */
+/** State of the current (or last) app install/uninstall, shown by the Service Manager's job banner. */
 object Jobs {
     @Volatile var title: String? = null; private set
     @Volatile var running = false; private set
