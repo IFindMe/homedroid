@@ -34,6 +34,21 @@ class RootRepeaterRoutingCoreTest {
         assertEquals(RootRepeaterRoutingCore.Upstream("rmnet1", "1018", null), RootRepeaterRoutingCore.upstream(mobile, "", "p2p0"))
     }
 
+    @Test fun shareVpnPrefersTheVpnTunnelAndFallsBack() {
+        val r = """
+            default via 10.9.8.1 dev tun0 table 1020 proto static
+            default via 192.168.10.1 dev wlan0 table 1017 proto static
+        """.trimIndent()
+        assertEquals(RootRepeaterRoutingCore.Upstream("tun0", "1020", "10.9.8.1"), RootRepeaterRoutingCore.upstream(r, "", "p2p0", shareVpn = true))
+        // Without the flag the tunnel never counts.
+        assertEquals(RootRepeaterRoutingCore.Upstream("wlan0", "1017", "192.168.10.1"), RootRepeaterRoutingCore.upstream(r, "", "p2p0"))
+        // Share on but no VPN route: fall back to the normal upstream.
+        assertEquals(RootRepeaterRoutingCore.Upstream("wlan0", "1017", "192.168.10.1"), RootRepeaterRoutingCore.upstream("default via 192.168.10.1 dev wlan0 table 1017 proto static\n", "", "p2p0", shareVpn = true))
+        // A Tailscale exit-node route counts as a VPN upstream too.
+        val ts = "default via 100.100.1.1 dev tailscale0 table 52 proto static\ndefault via 192.168.10.1 dev wlan0 table 1017 proto static\n"
+        assertEquals(RootRepeaterRoutingCore.Upstream("tailscale0", "52", "100.100.1.1"), RootRepeaterRoutingCore.upstream(ts, "", "p2p0", shareVpn = true))
+    }
+
     @Test fun noNetworkMeansNoUpstream() {
         assertNull(RootRepeaterRoutingCore.upstream("default dev dummy0 table dummy0 proto static scope link\n", rules, "p2p0"))
         assertNull(RootRepeaterRoutingCore.upstream("", "", "p2p0"))

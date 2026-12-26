@@ -234,7 +234,7 @@ test('mock repeater: switch, permission, settings and traffic', async t => {
   assert.equal(s.state, 'off'); assert.equal(s.enabled, false); assert.equal(s.network.name, 'DIRECT-hd-Homedroid'); assert.equal(s.proxy.allowLan, false); assert.equal(s.instructions.length, 6); assert.ok(s.limits.length >= 4);
   assert.equal(s.wifiQr, `WIFI:T:WPA;S:${s.network.name};P:${s.network.passphrase};;`);
   assert.equal((await r('repeater', 'POST', {passphrase: 'short'})).status, 400); assert.equal((await r('repeater', 'POST', {band: '6'})).status, 400);
-  const set = (await r('repeater', 'POST', {name: 'Guest', band: '5', allowLan: true})).data; assert.equal(set.network.name, 'DIRECT-hd-Guest'); assert.equal(set.network.band, '5'); assert.equal(set.proxy.allowLan, true);
+  const set = (await r('repeater', 'POST', {name: 'Guest', band: '5', allowLan: true, shareVpn: true})).data; assert.equal(set.network.name, 'DIRECT-hd-Guest'); assert.equal(set.network.band, '5'); assert.equal(set.proxy.allowLan, true); assert.equal(set.vpn.shareVpn, true); assert.equal(set.vpn.active, false);
   const regen = (await r('repeater', 'POST', {regenerate: true})).data; assert.notEqual(regen.network.passphrase, s.network.passphrase); assert.ok(H.repeaterPassOk(regen.network.passphrase));
   await r('repeater/_mock', 'POST', {state: 'needs_permission'}); const denied = await r('repeater', 'POST', {enabled: true}); assert.equal(denied.status, 409); assert.match(denied.data.error, /Nearby devices/);
   await r('repeater/_mock', 'POST', {state: 'unsupported'}); assert.equal((await r('repeater', 'POST', {enabled: true})).status, 409); assert.equal((await r('repeater')).data.state, 'unsupported');

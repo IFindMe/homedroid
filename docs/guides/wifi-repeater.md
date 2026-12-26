@@ -38,7 +38,10 @@ permission itself; if it is missing, grant it in the phone's Settings first.
 Settings (in the dashboard, or through the API below): the network name (it always begins with
 `DIRECT-xy-`, which Android requires; the default is `DIRECT-hd-Homedroid`), the
 passphrase (a random one is made for you), the band (automatic, 2.4 GHz or 5 GHz) and
-whether clients may also reach other devices on your home network (off by default).
+whether clients may also reach other devices on your home network (off by default), and
+**Share my VPN** (off by default): when on, clients' internet goes through a VPN on this
+phone instead of its normal connection — the way hotspot tethering would bypass the VPN.
+If no VPN is active, clients use the normal connection until one is turned on.
 
 ## Connect a device
 
@@ -107,5 +110,5 @@ It is in the dashboard (Modules → Wi-Fi repeater) and `GET /api/repeater`.
 ## For scripts
 
 `GET /api/repeater` returns the status. `POST /api/repeater` with `{"enabled": true}` turns it
-on or off, and accepts `name`, `passphrase`, `band` (`auto`, `2.4`, `5`), `allowLan` and
-`"regenerate": true` for a new passphrase.
+on or off, and accepts `name`, `passphrase`, `band` (`auto`, `2.4`, `5`), `allowLan`,
+`shareVpn` and `"regenerate": true` for a new passphrase.

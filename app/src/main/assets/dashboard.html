@@ -8754,7 +8754,13 @@ function rpProxyHtml(s, running) {
     <div class="row" style="gap:12px;align-items:flex-start"><div class="grow"><b>Let devices reach my home network</b>
       <div class="hint">${p.allowLan ? 'On: anyone with the Wi-Fi passphrase can reach other devices on your home network, and this phone’s own services.' : 'Off: devices get the internet only. They can’t reach this phone’s dashboard or SSH, or other devices on your home network. Leave it off unless you need it.'}</div></div>
       ${switchBtn('rpLan', p.allowLan, 'Let devices reach my home network')}</div>
-    ${p.allowLan ? notice('bad', '<b>Anyone who knows the passphrase can use your home network.</b> That includes the dashboard, files and anything else reachable from this phone. Turn it off when you are done.') : ''}</div>`;
+    ${p.allowLan ? notice('bad', '<b>Anyone who knows the passphrase can use your home network.</b> That includes the dashboard, files and anything else reachable from this phone. Turn it off when you are done.') : ''}
+    <div class="row" style="gap:12px;align-items:flex-start"><div class="grow"><b>Share my VPN</b>
+      <div class="hint">${s.vpn?.shareVpn
+        ? (s.vpn?.active ? 'On: devices’ internet goes through this phone’s VPN instead of its normal connection.' : 'On, but no VPN is active right now: devices use the phone’s normal connection until a VPN is turned on.')
+        : 'Off: devices use the phone’s normal internet connection, the way hotspot tethering does — a VPN on this phone is bypassed.'}</div></div>
+      ${switchBtn('rpVpn', !!s.vpn?.shareVpn, 'Share my VPN')}</div>
+    ${s.vpn?.shareVpn && !s.vpn?.active ? notice('', '<b>No VPN is active.</b> Turn on a VPN on this phone to share it with devices on this network.') : ''}</div>`;
 }
 function rpHowHtml(s, running) {
   const list = s.instructions || [], os = Math.min(rp.os, Math.max(0, list.length - 1)), cur = list[os];
@@ -8788,6 +8794,10 @@ Object.assign(ACT, {
     const on = !isOn(b);
     if (on && !(await ask({title: 'Let devices reach your home network?', text: 'Everyone who knows the Wi-Fi passphrase will be able to reach devices on your home network and this phone’s own services, such as this dashboard. Only turn it on for people and devices you trust.', confirm: 'Allow it', danger: true}))) return;
     rpPost({allowLan: on}, on ? 'Devices can reach your home network' : 'Devices can reach the internet only');
+  },
+  rpVpn(b) {
+    const on = !isOn(b);
+    rpPost({shareVpn: on}, on ? 'Devices will use this phone’s VPN' : 'Devices use the phone’s normal connection');
   },
   rpEdit() {
     const n = rp.s.network;

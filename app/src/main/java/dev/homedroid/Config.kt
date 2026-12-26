@@ -79,6 +79,14 @@ class Config(ctx: Context) {
         get() = prefs.getBoolean("repeater_lan", false)
         set(v) = prefs.edit().putBoolean("repeater_lan", v).apply()
 
+    /**
+     * Whether repeater clients' internet goes through the phone's VPN instead of its normal connection
+     * (like hotspot tethering, which bypasses a VPN). Falls back to the normal connection while no VPN is active.
+     */
+    var repeaterShareVpn: Boolean
+        get() = prefs.getBoolean("repeater_share_vpn", false)
+        set(v) = prefs.edit().putBoolean("repeater_share_vpn", v).apply()
+
     /** Set while an update from the dashboard installs, so the server comes back afterwards. */
     var resumeAfterUpdate: Boolean
         get() = prefs.getBoolean("resume_after_update", false)

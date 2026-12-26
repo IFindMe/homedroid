@@ -32,6 +32,8 @@ class ProxyServer(
     private val pac: () -> String,
     private val policy: (InetAddress) -> Boolean,
     private val resolve: (String) -> Array<InetAddress> = { InetAddress.getAllByName(it) },
+    /** How to make the outbound socket: the caller binds it to the VPN network when "share VPN" is on. */
+    private val newSocket: () -> Socket = { Socket() },
 ) {
     val bytesUp = AtomicLong()
     val bytesDown = AtomicLong()
@@ -102,7 +104,7 @@ class ProxyServer(
         // IPv4 first: the phone's Wi-Fi often has no working IPv6.
         var last: IOException? = null
         for (a in allowed.sortedBy { it.address.size }.take(3)) {
-            val s = Socket()
+            val s = newSocket()
             try {
                 s.connect(InetSocketAddress(a, port), CONNECT_TIMEOUT_MS)
                 s.tcpNoDelay = true
