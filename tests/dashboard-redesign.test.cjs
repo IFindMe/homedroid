@@ -868,13 +868,34 @@ test('aria2 omits the Open button in the Service Manager while keeping Port 6800
 
   assert.doesNotMatch(card, /data-act="(logs|restartSvc|stopSvc|startSvc)"/);
   assert.doesNotMatch(card, /svc-rows/);
-  // Every card starts collapsed, and not-installed cards get the expand toggle too.
-  assert.match(card, /class="mod-details hidden"/);
+  // Every card starts collapsed (the .open class drives the expand animation), and not-installed cards get the expand toggle too.
+  assert.match(card, /class="card mod" data-mod="aria2"/);
+  assert.match(card, /class="mod-details"><div class="mod-details-in">/);
   assert.match(card, /data-act="expandMod" data-id="aria2" aria-expanded="false"/);
   const fresh = ctx.exports.modCard({...jfApp, installed: false, enabled: false, state: 'off'});
   assert.match(fresh, /data-act="expandMod" data-id="jellyfin" aria-expanded="false"/);
-  assert.match(fresh, /class="mod-details hidden"/);
+  assert.match(fresh, /class="card mod" data-mod="jellyfin"/);
   assert.doesNotMatch(fresh, /data-act="toggleMod"/);
+});
+
+test('expandMod toggles the open class that animates the card details', () => {
+  const start = script.indexOf('  expandMod(b) {');
+  const end = script.indexOf('\n  },', start) + '\n  },'.length;
+  const card = {attrs: {}, classes: new Set()};
+  card.setAttribute = (k, v) => { card.attrs[k] = v; };
+  card.classList = {
+    toggle(name) { const on = !card.classes.has(name); if (on) card.classes.add(name); else card.classes.delete(name); return on; },
+    contains: name => card.classes.has(name),
+  };
+  const b = {dataset: {id: 'jellyfin'}, closest: () => card, setAttribute: (k, v) => card.setAttribute(k, v)};
+  const ctx = vm.createContext({expandedMods: new Set()});
+  vm.runInContext(`const ACT = {${script.slice(start, end)}}; this.expand = ACT.expandMod;`, ctx);
+  ctx.expand(b);
+  assert.equal(card.classes.has('open'), true, 'first press expands');
+  assert.equal(card.attrs['aria-expanded'], true);
+  ctx.expand(b);
+  assert.equal(card.classes.has('open'), false, 'second press collapses');
+  assert.equal(card.attrs['aria-expanded'], false);
 });
 
 test('stopping module state renders warning badge styling and hides Open and Setup login', () => {
