@@ -371,8 +371,8 @@ class Dashboard(private val ctx: Context) {
             appState(o, a)
         })
         core.put(JSONObject().put("id", "repeater").put("name", "Hotspot")
-            .put("description", "Share this phone's internet over its own Wi-Fi network (Wi-Fi Direct) through built-in HTTP and SOCKS5 proxies. No root; devices set a proxy.")
-            .put("port", RepeaterCore.HTTP_PORT).put("kind", "core").put("installed", true).put("enabled", cfg.repeaterEnabled)
+            .put("description", "Broadcast a Wi-Fi network (Wi-Fi Direct) other devices can join. With the root feature \"Hotspot without a proxy\", clients are routed through the phone.")
+            .put("kind", "core").put("installed", true).put("enabled", cfg.repeaterEnabled)
             .put("state", repeater.json().getString("state")))
         // Typical memory and CPU use, shown on each module card.
         val resources = ModuleResources.all(ctx)

@@ -15,7 +15,9 @@ const ctx = vm.createContext({});
 vm.runInContext(html.slice(a, b) + `\nthis.api = {${names(html.slice(a, b))}};`, ctx);
 const H = ctx.api, plain = x => JSON.parse(JSON.stringify(x));
 const COPY = H.rootCopy, EN = COPY.en, LOCALES = ['en', 'pt-BR', 'ar', 'ru'];
-const FEATURES = ['keep-alive', 'ports', 'repeater-routing', 'disks', 'cpu', 'reboot', 'chroot'];
+const FEATURES = ['keep-alive', 'repeater-routing', 'cpu', 'chroot'];
+// Features with their own block and settings UI; chroot is a plain card since it was compacted.
+const BLOCKED = ['keep-alive', 'repeater-routing', 'cpu'];
 const placeholders = text => [...String(text).matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort().join(',');
 
 /** Same keys and placeholders in every locale, nested objects included. */
@@ -34,7 +36,8 @@ test('markers are present and the page is wired into the dashboard', () => {
   assert.match(html, /<a title="Root" href="#root" data-tab="root">/);
   assert.match(html, /<section data-view="root" class="hidden">/);
   for (const id of ['rtTitle', 'rtSub', 'rtHead', 'rtFeatures']) assert.ok(html.includes(`id="${id}"`), id);
-  for (const id of FEATURES) {
+  assert.ok(html.indexOf('// ---- Root feature: chroot ----') < 0, 'chroot is a plain card now');
+  for (const id of BLOCKED) {
     const s = html.indexOf(`// ---- Root feature: ${id} ----`), e = html.indexOf(`// ---- End root feature: ${id} ----`);
     assert.ok(s > pageStart && e > s && e < pageEnd, `block for ${id}`);
   }
@@ -103,7 +106,7 @@ test('the page is drawn in the browser language, right to left in Arabic', async
 test('feature switches are disabled until root is granted, and the denial detail is shown as data', async () => {
   const off = rootPage('en', {status: STATUS({state: 'off', enabled: false})});
   await off.P.renderRoot();
-  assert.match(off.nodes['#rtFeatures'].innerHTML, /data-act="rtFeature" data-id="ports" disabled/);
+  assert.match(off.nodes['#rtFeatures'].innerHTML, /data-act="rtFeature" data-id="cpu" disabled/);
   assert.ok(off.nodes['#rtFeatures'].innerHTML.includes(EN.needRoot));
   const denied = rootPage('en', {status: STATUS({state: 'denied', detail: '<b>no</b>'})});
   await denied.P.renderRoot();
@@ -113,8 +116,8 @@ test('feature switches are disabled until root is granted, and the denial detail
 test('the switches post to the API; turning root off asks first', async () => {
   const p = rootPage('en');
   await p.P.renderRoot();
-  await p.ACT.rtFeature({on: false, dataset: {id: 'ports'}});
-  assert.deepEqual(plain(p.calls.at(-1)), ['root/ports', 'POST', {enabled: true}]);
+  await p.ACT.rtFeature({on: false, dataset: {id: 'cpu'}});
+  assert.deepEqual(plain(p.calls.at(-1)), ['root/cpu', 'POST', {enabled: true}]);
   assert.deepEqual(p.toasts.at(-1), [EN.toastFeatureOn, false]);
   p.box.answer = false;
   await p.ACT.rtToggle({on: true});
@@ -131,7 +134,7 @@ test('the switches post to the API; turning root off asks first', async () => {
 test('a failed post toasts the error in the page language', async () => {
   const p = rootPage('pt-BR', {fail: {code: 'no_root'}});
   await p.P.renderRoot();
-  await p.ACT.rtFeature({on: false, dataset: {id: 'disks'}});
+  await p.ACT.rtFeature({on: false, dataset: {id: 'chroot'}});
   assert.deepEqual(p.toasts.at(-1), [COPY['pt-BR'].errNoRoot, true]);
 });
 
@@ -149,14 +152,14 @@ test('mock root: grant, feature switches and their checks', async t => {
   const r = await mock(t);
   const s = (await r('root')).data;
   assert.equal(s.state, 'off'); assert.deepEqual(Object.keys(s.features), FEATURES);
-  const refused = await r('root/ports', 'POST', {enabled: true});
+  const refused = await r('root/cpu', 'POST', {enabled: true});
   assert.equal(refused.status, 409); assert.equal(refused.data.code, 'no_root');
   assert.equal((await r('root', 'POST', {})).status, 400);
   assert.equal((await r('root', 'POST', {enabled: true})).data.state, 'granted');
-  const on = (await r('root/ports', 'POST', {enabled: true})).data;
-  assert.equal(on.features.ports.enabled, true); assert.equal(on.features.ports.last.ok, true);
+  const on = (await r('root/cpu', 'POST', {enabled: true})).data;
+  assert.equal(on.features.cpu.enabled, true); assert.equal(on.features.cpu.last.ok, true);
   assert.equal((await r('root/nope', 'POST', {enabled: true})).status, 404);
-  assert.equal((await r('root/ports/nope', 'POST', {})).status, 404);
+  assert.equal((await r('root/cpu/nope', 'POST', {})).status, 404);
   assert.equal((await r('root', 'POST', {enabled: false})).data.state, 'off');
 });
 

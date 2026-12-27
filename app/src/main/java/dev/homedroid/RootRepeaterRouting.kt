@@ -38,7 +38,8 @@ object RootRepeaterRouting : RootFeature {
             shown = RootRepeaterRoutingCore.statusJson("no_upstream", null)
             return RootCore.Outcome.failed("The phone has no network to route through (is its Wi-Fi connected?)")
         }
-        val dns = RootRepeaterRoutingCore.dnsTarget(RootPorts.adguardEnabled(ctx), address, up, probe.dns)
+        val adguard = java.io.File(ctx.filesDir, "apps/adguard").exists() && !Config(ctx).isDisabled("adguard")
+        val dns = RootRepeaterRoutingCore.dnsTarget(adguard, address, up, probe.dns)
         val plan = RootRepeaterRoutingCore.plan(iface, address, up, dns)
             ?: return RootCore.Outcome.failed("The Wi-Fi network has an unexpected address: $address")
         if (plan == applied && probe.rulesInPlace && probe.forwarding == true) {

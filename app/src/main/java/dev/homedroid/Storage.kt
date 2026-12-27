@@ -17,10 +17,9 @@ import java.io.File
  *
  * Before Android 11, apps can't write outside their own folder on secondary volumes (SD
  * cards, USB drives), even with the storage permission; only [appDir] is writable there. Such
- * volumes are [appDirOnly]. A [privateMount] is a USB disk the root feature "disks" mounted under the app's own
- * folder: usable without any storage permission.
+ * volumes are [appDirOnly].
  */
-class Volume(val label: String, val root: File, val removable: Boolean, val appDir: File?, val appDirOnly: Boolean, val privateMount: Boolean = false) {
+class Volume(val label: String, val root: File, val removable: Boolean, val appDir: File?, val appDirOnly: Boolean) {
     val free get() = root.freeSpace
 }
 
@@ -62,7 +61,7 @@ object Storage {
             if (appDirOnly && appDir == null) return@mapNotNull null
             Volume(StorageCore.label(c.description, c.usb), c.root, c.removable, appDir, appDirOnly)
         }
-        return system + RootDisks.volumes(ctx)
+        return system
     }
 
     fun hasAccess(ctx: Context): Boolean =
@@ -92,7 +91,7 @@ object Storage {
         else File(volume.root, "Homedroid/${app.storageFolder}")
 
     /** Whether using [volume] needs [requestAccess] first. */
-    fun needsAccess(volume: Volume) = !volume.appDirOnly && !volume.privateMount
+    fun needsAccess(volume: Volume) = !volume.appDirOnly
 
     const val REQUEST_CODE = 42
 }

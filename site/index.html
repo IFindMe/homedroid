@@ -79,7 +79,7 @@
     "MCP server for AI assistants",
     "SQLite browser, SQL console and JSON document store",
         "Mail server (Stalwart) with guided setup",
-    "Hotspot through a built-in proxy",
+    "Hotspot: a Wi-Fi network of your own",
     "Phone clusters"
   ]
 }
@@ -334,7 +334,7 @@
 <p>
 <strong>Your own mail server.</strong> Install Stalwart, follow the guided setup, copy the DNS records and check the result. Home providers often block port 25, so a relay may be needed.</p>
 <p>
-<strong>A hotspot.</strong> The phone hosts a Wi-Fi Direct network and devices connect through its built-in HTTP, SOCKS5 or PAC proxy. Join with a QR code. Apps that ignore proxy settings will not work.</p>
+<strong>A hotspot.</strong> The phone hosts a Wi-Fi Direct network other devices join with a QR code. Carrying their traffic through the phone needs root (an optional root feature).</p>
 <p class="fine">Point releases 0.9.6.1 to 1.3.0: local AI starts on Android 17; deleting an app’s library needs the word “delete” typed; installed apps show whether an update is really available, with Check for updates and Update all; Tailscale now starts on Android 11+ phones that block the network interface list, and the dashboard sidebar scrolls without a heavy scrollbar and uses wide screens better.</p>
 <p class="fine">Also fixed in 0.9.6: DNS-related app install failures, configurable SSH ports, and app updates from the dashboard. The PC webcam gets camera controls (zoom, torch, focus, exposure), and MacroPads can wear your own background, font and icons.</p>
 </div>
@@ -388,9 +388,9 @@
 </article>
 <article class="feature">
 <span class="eyebrow">08 / SHARING</span>
-<h3>A hotspot through a proxy</h3>
-<p>The phone hosts a Wi-Fi Direct network. Join with a QR code, then set the device to use the phone's HTTP, SOCKS5 or PAC proxy. Not every app honours proxy settings.</p>
-<span class="feature-meta">Wi-Fi Direct · ports 8282–8284</span>
+<h3>A hotspot of your own</h3>
+<p>The phone hosts a Wi-Fi Direct network. Devices join it with a QR code or the passphrase. With the optional “Hotspot without a proxy” root feature, clients are routed through the phone.</p>
+<span class="feature-meta">Wi-Fi Direct · QR join</span>
 </article>
 <article class="feature">
 <span class="eyebrow">09 / THE DESK</span>
@@ -401,7 +401,7 @@
 <article class="feature">
 <span class="eyebrow">10 / VERSION 2.0</span>
 <h3>What’s new in 2.0</h3>
-<p>Optional root features (off by default): keep-alive, ports 80 and 53, repeater routing without a proxy, USB disks, CPU profile, scheduled reboot, an experimental chroot mode. Homedroid never roots a phone.</p>
+<p>Optional root features (off by default): keep-alive, Hotspot routing without a proxy, a CPU power profile and an experimental chroot mode. Homedroid never roots a phone.</p>
 <p>Scheduled module backups to a folder or USB drive with restore, an automatic module update window, and a module start order.</p>
 <p>Morning Briefing options, storage tiles in Dock mode, a login server for Headscale, and a fix for the Hotspot’s Wi-Fi Direct group. A fix for the 32-bit clock problem is included but not yet confirmed on a 32-bit phone.</p>
 
@@ -738,7 +738,7 @@
 <figure id="panel-repeater" data-panel="repeater">
 <picture><source media="(max-width:600px)" srcset="/media/dashboard-repeater-mobile.webp" width="390" height="844">
 <img src="/media/dashboard-repeater.webp" alt="Homedroid dashboard: Hotspot page" width="1440" height="900" loading="lazy" decoding="async"></picture>
-<figcaption><strong>Hotspot</strong><p>See the network QR code, proxy settings, connected clients and traffic totals. Change the network settings and use the displayed proxy address on joining devices.</p><a href="/guides/wifi-repeater/">Video guide: Hotspot</a></figcaption>
+<figcaption><strong>Hotspot</strong><p>See the network QR code and connected clients. Change the network name, passphrase and band, and share the code with devices that should join.</p><a href="/guides/wifi-repeater/">Video guide: Hotspot</a></figcaption>
 </figure>
 </div>
 </section>

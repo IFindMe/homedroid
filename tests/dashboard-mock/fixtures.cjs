@@ -544,7 +544,7 @@ function logs(p, name) {
 
 // ---- Root features (Root.kt) ----
 /** Same ids and order as RootFeatures.all. */
-const ROOT_FEATURE_IDS = ['keep-alive', 'ports', 'repeater-routing', 'disks', 'cpu', 'reboot', 'chroot'];
+const ROOT_FEATURE_IDS = ['keep-alive', 'repeater-routing', 'cpu', 'chroot'];
 /**
  * Per-feature mock behaviour, filled in by each feature's block below: {settings(posted, current) -> next (throw
  * {code: 400, slug, message} to reject), status(p, feature) -> object, apply(p, feature) -> outcome (optional, default ok),
@@ -558,27 +558,6 @@ ROOT_MOCK['keep-alive'] = {
 };
 // ---- End root mock: keep-alive ----
 
-// ---- Root mock: ports ----
-// Same rules as RootPortsCore: booleans http/https/dns, https has no listener on the phone yet, port 53 needs AdGuard Home.
-ROOT_MOCK.ports = {
-  settings(posted, current) {
-    const bad = message => { throw Object.assign(new Error(message), {code: 400, slug: 'invalid'}); };
-    for (const [k, v] of Object.entries(posted)) {
-      if (!['http', 'https', 'dns'].includes(k)) bad(`Unknown setting "${k}"`);
-      if (typeof v !== 'boolean') bad(`"${k}" must be true or false`);
-    }
-    return {http: current.http ?? true, https: current.https ?? false, dns: current.dns ?? false, ...posted};
-  },
-  status(p, f) {
-    const s = {http: f.settings.http ?? true, https: f.settings.https ?? false, dns: f.settings.dns ?? false};
-    const adguard = p.apps?.find?.(a => a.def?.id === 'adguard')?.installed ?? false;
-    const mappings = [], skipped = [];
-    if (s.http) mappings.push({proto: 'tcp', from: 80, to: 8080});
-    if (s.https) skipped.push({key: 'https', reason: 'no_https'});
-    if (s.dns) { if (adguard) mappings.push({proto: 'udp', from: 53, to: 1053}, {proto: 'tcp', from: 53, to: 1053}); else skipped.push({key: 'dns', reason: 'dns_off'}); }
-    return {mappings: f.enabled ? mappings : [], skipped: f.enabled ? skipped : [], applied: f.enabled && mappings.length > 0, https: false};
-  },
-};
 // ---- End root mock: ports ----
 
 // ---- Root mock: repeater-routing ----
@@ -599,54 +578,6 @@ ROOT_MOCK['repeater-routing'] = {
 };
 // ---- End root mock: repeater-routing ----
 
-// ---- Root mock: disks ----
-// Two fake USB partitions; "mounted" follows the saved settings the way RootDisks.apply would.
-const DISKS_FAKE = [
-  {name: 'sdb1', device: '/dev/block/sdb1', size: 64023257088, type: 'vfat', label: 'Photos', uuid: '1A2B-3C4D'},
-  {name: 'sdc1', device: '/dev/block/sdc1', size: 2000396321280, type: 'ext4', label: 'Media Vault', uuid: '3f9c2a51-8d44-4a0b-9f1e-0c5d7a1b2e60'},
-];
-const disksState = f => f.disksMock || (f.disksMock = {scanned: 0, ejected: new Set(), owned: new Set()});
-ROOT_MOCK['disks'] = {
-  settings(posted, current) {
-    if (!Array.isArray(posted.disks)) throw Object.assign(new Error('"disks" must be a list'), {code: 400, slug: 'invalid'});
-    if (posted.disks.length > 16) throw Object.assign(new Error('At most 16 disks'), {code: 400, slug: 'too_many'});
-    const seen = new Set();
-    for (const d of posted.disks) {
-      if (!d || typeof d.uuid !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9-]{2,39}$/.test(d.uuid)) throw Object.assign(new Error('Not a valid disk UUID'), {code: 400, slug: 'invalid_uuid'});
-      if (seen.has(d.uuid.toLowerCase())) throw Object.assign(new Error('Disk listed twice: ' + d.uuid), {code: 400, slug: 'duplicate'});
-      seen.add(d.uuid.toLowerCase());
-    }
-    return {disks: posted.disks.map(d => ({uuid: d.uuid, mount: !!d.mount, writable: !!d.writable}))};
-  },
-  status(p, f) {
-    const s = disksState(f);
-    if (!s.scanned) return {scanned: false, time: 0, ns: 'unknown', disks: []};
-    const cfg = id => (f.settings.disks || []).find(d => d.uuid.toLowerCase() === id.toLowerCase());
-    const disks = DISKS_FAKE.map(d => {
-      const c = cfg(d.uuid);
-      if (!c?.mount) s.ejected.delete(d.uuid); // like RootDisks.settings: saving the settings lifts an eject
-      const mounted = f.enabled && !!c?.mount && !s.ejected.has(d.uuid), ro = mounted && !c.writable;
-      const owned = s.owned.has(d.uuid) || d.type === 'vfat';
-      return {...d, mountable: true, state: mounted ? 'ours' : 'free', mounted, mountPoint: mounted ? `/data/user/0/dev.homedroid/files/disks/${d.uuid}` : '',
-        readOnly: ro, note: '', noteDetail: '', owned, hint: mounted && !ro && !owned ? 'own' : '', ejected: s.ejected.has(d.uuid)};
-    });
-    return {scanned: true, time: s.scanned, ns: 'nsenter', disks};
-  },
-  action(p, f, name, body) {
-    const s = disksState(f), now = Math.floor(Date.now() / 1000);
-    if (name === 'scan') { s.scanned = now; return {ok: true, code: 'ok'}; }
-    if (name !== 'eject' && name !== 'own') return null;
-    const d = DISKS_FAKE.find(x => x.uuid.toLowerCase() === String(body.uuid || '').toLowerCase());
-    const c = d && (f.settings.disks || []).find(x => x.uuid.toLowerCase() === d.uuid.toLowerCase());
-    if (!d || !f.enabled || !c?.mount || s.ejected.has(d.uuid)) return {ok: false, code: 'not_ours', detail: "That disk isn't mounted by Homedroid"};
-    if (name === 'eject') { s.ejected.add(d.uuid); return {ok: true, code: 'ok'}; }
-    if (!c.writable) return {ok: false, code: 'read_only', detail: 'The disk is mounted read-only'};
-    s.owned.add(d.uuid); return {ok: true, code: 'ok'};
-  },
-};
-// ---- End root mock: disks ----
-
-// ---- Root mock: cpu ----
 const CPU_GOVERNORS = ['schedutil', 'performance', 'powersave'];
 ROOT_MOCK.cpu = {
   settings(posted, current) {
@@ -661,30 +592,6 @@ ROOT_MOCK.cpu = {
 };
 // ---- End root mock: cpu ----
 
-// ---- Root mock: reboot ----
-ROOT_MOCK.reboot = {
-  settings(posted, current) {
-    const bad = (slug, msg) => { throw Object.assign(new Error(msg), {code: 400, slug}); };
-    const next = {time: '04:00', days: [0, 1, 2, 3, 4, 5, 6], minUptimeHours: 12, ...current};
-    if ('time' in posted) { if (typeof posted.time !== 'string' || !/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(posted.time.trim())) bad('invalid_time', 'The time is HH:MM, 00:00 to 23:59'); next.time = posted.time.trim(); }
-    if ('days' in posted) {
-      if (!Array.isArray(posted.days) || !posted.days.length || !posted.days.every(d => Number.isInteger(d) && d >= 0 && d <= 6)) bad('invalid_days', 'Choose at least one day, 0 (Sunday) to 6 (Saturday)');
-      next.days = [...new Set(posted.days)].sort((a, b) => a - b);
-    }
-    if ('minUptimeHours' in posted) { if (!Number.isInteger(posted.minUptimeHours) || posted.minUptimeHours < 1 || posted.minUptimeHours > 720) bad('invalid_uptime', 'minUptimeHours is a whole number of hours from 1 to 720'); next.minUptimeHours = posted.minUptimeHours; }
-    return {time: next.time, days: next.days, minUptimeHours: next.minUptimeHours};
-  },
-  /** Like RootRebootCore.nextRun, in the mock's local time zone. */
-  status(p, f) {
-    const s = {time: '04:00', days: [0, 1, 2, 3, 4, 5, 6], minUptimeHours: 12, ...f.settings}, [h, m] = s.time.split(':').map(Number);
-    let next = null;
-    for (let i = 0; i <= 8 && next === null; i++) {
-      const d = new Date(now()); d.setDate(d.getDate() + i); d.setHours(h, m, 0, 0);
-      if (s.days.includes(d.getDay()) && d.getTime() > now()) next = Math.floor(d.getTime() / 1000);
-    }
-    return {...s, nextRun: next, running: f.enabled, autostart: p.autostart};
-  },
-};
 // ---- End root mock: reboot ----
 
 // ---- Root mock: chroot ----

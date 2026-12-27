@@ -71,12 +71,10 @@ test('grouping records and checks, and splitting long TXT values', () => {
 });
 
 // ---- the repeater ----
-test('repeater names, passphrases and traffic rates', () => {
+test('repeater names and passphrases', () => {
   assert.equal(H.repeaterName(''), 'DIRECT-hd-Homedroid'); assert.equal(H.repeaterName('Guest net'), 'DIRECT-hd-Guest net'); assert.equal(H.repeaterName('DIRECT-ab-Mine'), 'DIRECT-ab-Mine');
   assert.equal(H.repeaterName('DIRECT-Mine'), 'DIRECT-hd-Mine'); assert.equal(H.repeaterName('x'.repeat(40)), 'DIRECT-hd-' + 'x'.repeat(22)); assert.equal(H.repeaterName('Café'), 'DIRECT-hd-Caf');
   assert.equal(H.repeaterPassOk('abcd-efgh-jkmn'), true); assert.equal(H.repeaterPassOk('short'), false); assert.equal(H.repeaterPassOk('x'.repeat(64)), false); assert.equal(H.repeaterPassOk('pässword12'), false);
-  assert.deepEqual(plain(H.repeaterRates({bytesUp: 1000, bytesDown: 5000}, {bytesUp: 3000, bytesDown: 9000}, 2000)), {up: 1000, down: 2000});
-  assert.deepEqual(plain(H.repeaterRates({bytesUp: 9000, bytesDown: 9000}, {bytesUp: 10, bytesDown: 10}, 2000)), {up: 0, down: 0}); assert.deepEqual(plain(H.repeaterRates(null, {bytesUp: 1, bytesDown: 1}, 1000)), {up: 0, down: 0});
   for (const s of ['off', 'waiting', 'starting', 'running', 'needs_permission', 'unsupported', 'error']) assert.ok(H.REPEATER_STATES[s].label, s);
 });
 
@@ -229,9 +227,9 @@ test('mock mail: accounts, passwords and the certificate', async t => {
   assert.equal((await r('mail/check', 'POST')).data.checks.find(x => x.id === 'tls').status, 'ok');
   assert.equal((await r('mail/_mock', 'POST', {phase: 'bogus'})).status, 400);
 });
-test('mock repeater: switch, permission, settings and traffic', async t => {
+test('mock repeater: switch, permission and settings', async t => {
   const r = await mock(t), s = (await r('repeater')).data;
-  assert.equal(s.state, 'off'); assert.equal(s.enabled, false); assert.equal(s.network.name, 'DIRECT-hd-Homedroid'); assert.equal(s.instructions.length, 6); assert.ok(s.limits.length >= 3);
+  assert.equal(s.state, 'off'); assert.equal(s.enabled, false); assert.equal(s.network.name, 'DIRECT-hd-Homedroid'); assert.ok(s.limits.length >= 2);
   assert.equal(s.wifiQr, `WIFI:T:WPA;S:${s.network.name};P:${s.network.passphrase};;`);
   assert.equal((await r('repeater', 'POST', {passphrase: 'short'})).status, 400); assert.equal((await r('repeater', 'POST', {band: '6'})).status, 400);
   const set = (await r('repeater', 'POST', {name: 'Guest', band: '5', shareVpn: true})).data; assert.equal(set.network.name, 'DIRECT-hd-Guest'); assert.equal(set.network.band, '5'); assert.equal(set.vpn.shareVpn, true); assert.equal(set.vpn.active, false);
@@ -240,7 +238,6 @@ test('mock repeater: switch, permission, settings and traffic', async t => {
   await r('repeater/_mock', 'POST', {state: 'needs_permission'}); const denied = await r('repeater', 'POST', {enabled: true}); assert.equal(denied.status, 409); assert.match(denied.data.error, /Nearby devices/);
   await r('repeater/_mock', 'POST', {state: 'unsupported'}); assert.equal((await r('repeater', 'POST', {enabled: true})).status, 409); assert.equal((await r('repeater')).data.state, 'unsupported');
   const m = await mock(t); assert.equal((await m('repeater', 'POST', {enabled: true})).data.state, 'starting'); await sleep(1700);
-  const run = (await m('repeater')).data; assert.equal(run.state, 'running'); assert.equal(run.network.address, '192.168.49.1'); assert.equal(run.clients.count, 2); assert.equal(run.proxy.http, '192.168.49.1:8282'); assert.equal(run.proxy.pac, 'http://192.168.49.1:8283/proxy.pac');
-  const later = (await m('repeater')).data; assert.ok(later.traffic.bytesDown > run.traffic.bytesDown && later.traffic.bytesUp > run.traffic.bytesUp);
+  const run = (await m('repeater')).data; assert.equal(run.state, 'running'); assert.equal(run.network.address, '192.168.49.1'); assert.equal(run.clients.count, 2);
   assert.equal((await m('repeater', 'POST', {enabled: false})).data.state, 'off'); assert.equal((await m('repeater')).data.clients.count, 0);
 });

@@ -8,15 +8,12 @@ object RootFeatures {
     val all: List<RootFeature> = listOf(
         RootKeepAlive,
 
-        RootPorts,
 
         RootRepeaterRouting,
 
-        RootDisks,
 
         RootCpu,
 
-        RootReboot,
 
         RootChroot,
     )

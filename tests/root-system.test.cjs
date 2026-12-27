@@ -9,7 +9,7 @@ const {createMockServer} = require('./dashboard-mock/server.cjs');
 const html = fs.readFileSync('app/src/main/assets/dashboard.html', 'utf8').replace(/\r\n/g, '\n');
 
 const LOCALES = ['en', 'pt-BR', 'ar', 'ru'];
-const IDS = ['keep-alive', 'cpu', 'reboot'];
+const IDS = ['keep-alive', 'cpu'];
 const placeholders = text => [...String(text).matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort().join(',');
 const plain = x => JSON.parse(JSON.stringify(x));
 
@@ -96,47 +96,7 @@ test('cpu: says what to do before a scan, and when a phone offers a single gover
   for (const lang of ['pt-BR', 'ar', 'ru']) assert.doesNotMatch(card(await page('cpu', {}, {language: lang}), 'cpu'), /[{}]/);
 });
 
-const DAYS = [1, 3, 5];
-test('reboot: shows the next reboot and warns when Homedroid will not start again', async () => {
-  const next = Math.floor(Date.parse('2030-01-07T04:00:00Z') / 1000);
-  const ok = card(await page('reboot', {status: {time: '04:00', days: DAYS, minUptimeHours: 12, nextRun: next, running: true, autostart: true}}), 'reboot');
-  assert.ok(ok.includes('Next reboot: <bdi translate="no">'), ok);
-  assert.ok(!ok.includes('does not start by itself'));
-  assert.ok(ok.includes('at least 12 h'));
-  const warn = card(await page('reboot', {status: {time: '04:00', days: DAYS, minUptimeHours: 12, nextRun: next, running: true, autostart: false}}), 'reboot');
-  assert.match(warn, /class="notice [^"]*">.*does not start by itself/s);
-  assert.ok(warn.includes('“Start on boot”'));
-  const off = card(await page('reboot', {status: {time: '04:00', days: DAYS, minUptimeHours: 12, nextRun: next, autostart: false}}, {enabled: false}), 'reboot');
-  assert.ok(off.includes('No reboot is planned') && !off.includes('does not start by itself'));
-});
 
-test('reboot: the schedule form posts time, days and minimum uptime', async () => {
-  const p = await page('reboot', {status: {time: '05:30', days: DAYS, minUptimeHours: 8, nextRun: 1, autostart: true}});
-  p.ACT.rtRebootEdit();
-  const d = p.dialogs.at(-1);
-  assert.equal(d.title, 'Scheduled reboot');
-  assert.match(d.body, /type="time" name="time" value="05:30"/);
-  assert.match(d.body, /name="minUptimeHours"[^>]*value="8"/);
-  const checked = [...d.body.matchAll(/name="days" value="(\d)"( checked)?/g)].filter(m => m[2]).map(m => Number(m[1]));
-  assert.deepEqual(checked, DAYS);
-  p.box.FormData = class { constructor(form) { this.form = form; } *[Symbol.iterator]() { yield* this.form.values; } };
-  const errors = [];
-  assert.equal(await d.submit({values: [['time', '06:15'], ['minUptimeHours', '24']]}, m => errors.push(m)), false);
-  assert.deepEqual(errors, ['Choose at least one day.']);
-  assert.ok(!p.calls.some(c => c[0] === 'root/reboot'));
-  assert.equal(await d.submit({values: [['time', '06:15'], ['days', '0'], ['days', '6'], ['minUptimeHours', '24']]}, m => errors.push(m)), true);
-  assert.deepEqual(plain(p.calls.at(-1)), ['root/reboot', 'POST', {settings: {time: '06:15', days: [0, 6], minUptimeHours: 24}}]);
-});
-
-test('reboot: an English locale draws weekday names in the form, Arabic is right to left', async () => {
-  const en = await page('reboot', {status: {days: [0]}});
-  en.ACT.rtRebootEdit();
-  assert.match(en.dialogs.at(-1).body, /Sunday/); assert.match(en.dialogs.at(-1).body, /Saturday/);
-  const ar = await page('reboot', {status: {days: [0]}}, {language: 'ar'});
-  ar.ACT.rtRebootEdit();
-  assert.equal(ar.dialogs.at(-1).locale, 'ar');
-  assert.equal(ar.dialogs.at(-1).title, COPY.ar && ar.P.ROOT_UI.reboot.copy.ar.title);
-});
 
 async function mock(t) {
   const server = createMockServer({log() {}, delayMs: 5, jobStepMs: 1});
@@ -164,21 +124,6 @@ test('mock: cpu scan lists the three governors and the governor is validated', a
   assert.equal((await r('root/cpu', 'POST', {enabled: false})).data.features.cpu.status.applied, '');
 });
 
-test('mock: reboot validates the schedule and reports the next run and autostart', async t => {
-  const r = await mock(t);
-  await r('root', 'POST', {enabled: true});
-  const first = (await r('root')).data.features.reboot.status;
-  assert.equal(first.time, '04:00'); assert.equal(first.minUptimeHours, 12); assert.equal(first.days.length, 7); assert.equal(first.autostart, true);
-  for (const bad of [{time: '24:00'}, {time: '4:00'}, {days: []}, {days: [7]}, {days: [1.5]}, {minUptimeHours: 0}, {minUptimeHours: 721}])
-    assert.equal((await r('root/reboot', 'POST', {settings: bad})).status, 400, JSON.stringify(bad));
-  const saved = (await r('root/reboot', 'POST', {enabled: true, settings: {time: '23:30', days: [6, 0, 6], minUptimeHours: 24}})).data.features.reboot;
-  assert.deepEqual(saved.settings, {time: '23:30', days: [0, 6], minUptimeHours: 24});
-  assert.ok(saved.status.nextRun * 1000 > Date.now() && saved.status.nextRun * 1000 < Date.now() + 8 * 86400_000);
-  assert.ok([0, 6].includes(new Date(saved.status.nextRun * 1000).getDay()));
-  assert.equal(saved.status.running, true);
-  assert.equal((await r('settings', 'POST', {autostart: false})).status, 200);
-  assert.equal((await r('root')).data.features.reboot.status.autostart, false);
-});
 
 test('mock: keep-alive reports the package and Android version for the adb commands', async t => {
   const r = await mock(t);

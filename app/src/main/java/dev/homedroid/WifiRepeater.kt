@@ -16,15 +16,15 @@ import org.json.JSONObject
 import java.net.Inet4Address
 import java.net.InetAddress
 import java.net.NetworkInterface
-import java.net.Socket
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
 /**
- * Wi-Fi repeater without root: a Wi-Fi Direct group the phone hosts while staying a client of its own
- * Wi-Fi, and proxies (see [ProxyServer]) on the group's address that carry the clients' traffic.
- * Phones cannot route or tether without root, so clients set a proxy instead.
+ * Wi-Fi repeater: a Wi-Fi Direct group the phone hosts while staying a client of its own Wi-Fi, so
+ * other devices can join a network the phone makes. Carrying the clients' traffic needs root (the
+ * "Hotspot without a proxy" root feature routes them through the phone); without it the group is
+ * only a local network.
  *
  * It starts and stops with the server (the dashboard calls [resume] and [suspend]); [setEnabled] is the
  * user's switch, which survives restarts.
@@ -35,7 +35,6 @@ class WifiRepeater private constructor(private val app: Context) {
     private val manager: WifiP2pManager? get() = app.getSystemService(WifiP2pManager::class.java)
 
     private var channel: WifiP2pManager.Channel? = null
-    private var proxy: ProxyServer? = null
 
     // What the status shows; written by the worker, read by request threads.
     @Volatile private var state = "off"
@@ -203,15 +202,6 @@ class WifiRepeater private constructor(private val app: Context) {
         group ?: throw IllegalStateException("The network was created but didn't come up. Try again.")
         if (gen != generation) return
         val addr = addressOf(group) ?: InetAddress.getByName(RepeaterCore.DEFAULT_ADDRESS)
-        val own = ownAddresses()
-        // With "share VPN" on, outbound sockets and DNS go through the phone's VPN network (when one is
-        // active) instead of the normal connection, which tethering-style sharing would bypass.
-        val server = ProxyServer(addr, pac = { RepeaterCore.pac(addr.hostAddress.orEmpty()) },
-            policy = { RepeaterCore.allowed(it, own) },
-            resolve = { host -> if (cfg.repeaterShareVpn) vpnNetwork()?.getAllByName(host) ?: InetAddress.getAllByName(host) else InetAddress.getAllByName(host) },
-            newSocket = { if (cfg.repeaterShareVpn) vpnNetwork()?.socketFactory?.createSocket() ?: Socket() else Socket() })
-        server.start()
-        proxy = server
         address = addr.hostAddress.orEmpty(); iface = group.`interface`.orEmpty()
         if (Build.VERSION.SDK_INT < 29) {
             val name = group.networkName.orEmpty(); val pass = group.passphrase.orEmpty()
@@ -221,7 +211,7 @@ class WifiRepeater private constructor(private val app: Context) {
         state = "running"; message = ""
         retryDelaySec = RepeaterCore.RETRY_FIRST_SEC
         Root.get(app).refresh()
-        Jobs.line("Wi-Fi repeater: ${group.networkName} on $address (proxy $address:${RepeaterCore.HTTP_PORT})")
+        Jobs.line("Wi-Fi repeater: ${group.networkName} on $address")
         worker.schedule({ if (gen == generation) staKept = if (wifiBefore) wifiOnline() else null }, 5, TimeUnit.SECONDS)
         worker.schedule({ watch(gen) }, 5, TimeUnit.SECONDS)
     }
@@ -246,7 +236,6 @@ class WifiRepeater private constructor(private val app: Context) {
      */
     @SuppressLint("MissingPermission")
     private fun teardown() {
-        proxy?.stop(); proxy = null
         val m = manager
         if (m != null && hasPermission()) {
             val ch = channel ?: try { m.initialize(app, Looper.getMainLooper(), null) } catch (_: Exception) { null }
@@ -282,10 +271,6 @@ class WifiRepeater private constructor(private val app: Context) {
         NetworkInterface.getByName(g.`interface`)?.inetAddresses?.toList()?.filterIsInstance<Inet4Address>()?.firstOrNull()
     } catch (_: Exception) { null }
 
-    private fun ownAddresses(): Set<InetAddress> = try {
-        NetworkInterface.getNetworkInterfaces().toList().flatMap { it.inetAddresses.toList() }.toSet()
-    } catch (_: Exception) { emptySet() }
-
     /** The phone's VPN network (a full-tunnel VPN app's), or null when no VPN is active. */
     private fun vpnNetwork(): android.net.Network? {
         val cm = app.getSystemService(ConnectivityManager::class.java)
@@ -311,7 +296,6 @@ class WifiRepeater private constructor(private val app: Context) {
         val ssid = assigned?.first ?: cfg.repeaterName
         val pass = assigned?.second ?: cfg.repeaterPassphrase
         val addr = address
-        val p = proxy
         val concurrent = JSONObject().put("stationKept", staKept ?: JSONObject.NULL).put("note", when (staKept) {
             true -> "The phone stayed connected to its own Wi-Fi while hosting the network."
             false -> "The phone's own Wi-Fi dropped when the network started: this phone can't do both at once, so it has no internet source other than mobile data."
@@ -326,16 +310,10 @@ class WifiRepeater private constructor(private val app: Context) {
                 .put("interface", iface).put("address", addr))
             .put("wifiQr", RepeaterCore.wifiQr(ssid, pass))
             .put("clients", JSONObject().put("count", clients.size).put("devices", JSONArray(clients.map { JSONObject().put("name", it.first).put("mac", it.second) })))
-            .put("traffic", JSONObject().put("bytesUp", p?.bytesUp?.get() ?: 0L).put("bytesDown", p?.bytesDown?.get() ?: 0L)
-                .put("connections", p?.connections?.get() ?: 0).put("totalConnections", p?.totalConnections?.get() ?: 0L))
-            .put("proxy", JSONObject().put("http", "$addr:${RepeaterCore.HTTP_PORT}").put("socks", "$addr:${RepeaterCore.SOCKS_PORT}")
-                .put("pac", RepeaterCore.pacUrl(addr)))
             .put("vpn", JSONObject().put("shareVpn", cfg.repeaterShareVpn).put("active", vpnNetwork() != null))
             .put("concurrent", concurrent)
-            .put("instructions", RepeaterCore.instructions(addr, ssid = ssid, passphrase = pass))
             .put("limits", JSONArray(listOf(
-                "Only apps that follow the device's proxy settings work.",
-                "TCP only (HTTP proxy or SOCKS5). UDP apps — games, calls, QUIC — need SOCKS5 UDP.",
+                "Without root the network only joins devices to the phone: carrying their traffic needs the root feature “Hotspot without a proxy”.",
                 "Speed is limited by Wi-Fi Direct and the phone's radio.",
             )))
     }

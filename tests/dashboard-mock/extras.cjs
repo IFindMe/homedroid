@@ -328,34 +328,22 @@ function mailRoute(x, p, rest, method, b, res, send, ctx) {
   return false;
 }
 
-const RP_INSTRUCTIONS = (addr, ssid, pass) => {
-  const join = `Join the Wi-Fi network "${ssid}" with the passphrase shown here (or scan its QR code).`, os = (name, ...steps) => ({os: name, steps});
-  return [os('Android', join, 'Wi-Fi settings > tap the network > Advanced > Proxy > Manual.', `Proxy hostname ${addr}, port 8282. Save.`),
-    os('iPhone and iPad', join, 'Settings > Wi-Fi > the (i) next to the network > Configure Proxy > Manual.', `Server ${addr}, port 8282, authentication off. Tap Save.`),
-    os('Windows 11', join, 'Settings > Network & internet > Proxy.', `Manual proxy setup: Set up on, address ${addr}, port 8282. Save.`),
-    os('macOS', join, 'System Settings > Network > Wi-Fi > Details > Proxies.', `Turn on Web Proxy (HTTP) and Secure Web Proxy (HTTPS): server ${addr}, port 8282. Apply.`),
-    os('Linux (GNOME)', join, `Settings > Network > Network Proxy > Manual: HTTP and HTTPS proxy ${addr} port 8282; Socks host ${addr} port 8284.`),
-    os('Command line and apps with their own setting', `export http_proxy=http://${addr}:8282 https_proxy=http://${addr}:8282`, `curl --socks5-hostname ${addr}:8284 https://example.com`, 'Firefox: Settings > Network Settings > Manual proxy, or SOCKS Host ' + addr + ' port 8284 with SOCKS v5 and "Proxy DNS when using SOCKS v5" on.')];
-};
 function repeaterState() {
   return {enabled: false, state: 'off', message: '', name: 'DIRECT-hd-Homedroid', passphrase: 'k3Fm-9tQw-Zx7R', band: 'auto', shareVpn: false, vpnActive: false, permission: true, supported: true, stationKept: true,
 
-    clients: [], traffic: {bytesUp: 0, bytesDown: 0, connections: 0, totalConnections: 0}, timer: null};
+    clients: [], timer: null};
 }
 const escapeWifi = s => s.replace(/([\;,:"])/g, '\\$1');
 function repeaterJson(x) {
   const r = x.repeater, running = r.state === 'running', addr = running ? '192.168.49.1' : '';
-  if (running) { const t = r.traffic, n = r.clients.length; t.bytesUp += n * (30000 + crypto.randomInt(90000)); t.bytesDown += n * (200000 + crypto.randomInt(900000)); t.connections = n ? 3 + crypto.randomInt(9) : 0; t.totalConnections += n ? crypto.randomInt(6) : 0; }
   return {enabled: r.enabled, state: r.state, message: r.message, supported: r.supported, permission: {granted: r.permission, name: 'NEARBY_WIFI_DEVICES', label: 'Nearby devices'},
     network: {name: r.name, passphrase: r.passphrase, band: r.band, interface: running ? 'p2p-wlan0-0' : '', address: addr}, wifiQr: `WIFI:T:WPA;S:${escapeWifi(r.name)};P:${escapeWifi(r.passphrase)};;`,
-    clients: {count: running ? r.clients.length : 0, devices: running ? r.clients : []}, traffic: {...r.traffic},
-    proxy: {http: `${addr}:8282`, socks: `${addr}:8284`, pac: `http://${addr}:8283/proxy.pac`},
+    clients: {count: running ? r.clients.length : 0, devices: running ? r.clients : []},
     vpn: {shareVpn: r.shareVpn, active: r.vpnActive},
 
     concurrent: {stationKept: running ? r.stationKept : null, note: !running || r.stationKept === null ? 'Whether the phone can stay on its Wi-Fi while hosting is checked a few seconds after the network starts.'
       : r.stationKept ? 'The phone stayed connected to its own Wi-Fi while hosting the network.' : 'The phone\'s own Wi-Fi dropped when the network started: this phone can\'t do both at once, so it has no internet source other than mobile data.'},
-    instructions: RP_INSTRUCTIONS(addr || '192.168.49.1', r.name, r.passphrase),
-    limits: ['Only apps that follow the device\'s proxy settings work.', 'TCP only (HTTP proxy or SOCKS5). UDP apps — games, calls, QUIC — need SOCKS5 UDP.',
+    limits: ['Without root the network only joins devices to the phone: carrying their traffic needs the root feature “Hotspot without a proxy”.',
       'Speed is limited by Wi-Fi Direct and the phone\'s radio.']};
 }
 function repeaterRoute(x, rest, method, b, res, send, ctx) {
@@ -365,7 +353,6 @@ function repeaterRoute(x, rest, method, b, res, send, ctx) {
     if (state) { r.state = state; r.enabled = !['off', 'unsupported'].includes(state); r.message = {needs_permission: 'Allow "Nearby devices" in the Homedroid app (Settings, Wi-Fi repeater) so the phone can create the network.', unsupported: 'This phone doesn\'t support Wi-Fi Direct, which the repeater needs.',
       error: 'Android couldn\'t create the network. Make sure Wi-Fi is on.', waiting: 'Android closed the Wi-Fi network (Wi-Fi was turned off, or another app took Wi-Fi Direct).', starting: 'Creating the Wi-Fi network…'}[state] || ''; if (state === 'unsupported') r.supported = false; if (state === 'needs_permission') r.permission = false; }
     if (clients !== undefined) r.clients = clients; else if (state === 'running') r.clients = [{name: 'Sudipta\'s Pixel 7', mac: '9a:3f:21:c4:7b:08'}, {name: 'MacBook Air', mac: '4e:11:b9:60:d2:5c'}];
-    if (state === 'off' || state === 'running') r.traffic = {bytesUp: 0, bytesDown: 0, connections: 0, totalConnections: 0};
     return send(res, repeaterJson(x));
   }
   if (rest.length) return false;
@@ -385,7 +372,7 @@ function repeaterRoute(x, rest, method, b, res, send, ctx) {
       if (!r.supported) { r.state = 'unsupported'; fail(409, 'This phone doesn\'t support Wi-Fi Direct, which the repeater needs.'); }
       if (!r.permission) { r.state = 'needs_permission'; fail(409, 'Allow "Nearby devices" in the Homedroid app (Settings, Wi-Fi repeater) so the phone can create the network.'); }
       r.state = 'starting'; r.message = 'Creating the Wi-Fi network…';
-      r.timer = later(() => { r.state = 'running'; r.message = ''; r.traffic = {bytesUp: 0, bytesDown: 0, connections: 0, totalConnections: 0}; r.clients = [{name: 'Sudipta\'s Pixel 7', mac: '9a:3f:21:c4:7b:08'}, {name: 'MacBook Air', mac: '4e:11:b9:60:d2:5c'}]; }, 1500);
+      r.timer = later(() => { r.state = 'running'; r.message = ''; r.clients = [{name: 'Sudipta\'s Pixel 7', mac: '9a:3f:21:c4:7b:08'}, {name: 'MacBook Air', mac: '4e:11:b9:60:d2:5c'}]; }, 1500);
     } else { r.enabled = false; r.state = 'off'; r.message = ''; r.clients = []; }
   }
   return send(res, repeaterJson(x));

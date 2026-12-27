@@ -3,8 +3,8 @@ package dev.homedroid
 import org.json.JSONObject
 
 /**
- * Repeater without a proxy (root): the Wi-Fi Direct group's clients are routed through the phone like
- * a router would, instead of using the HTTP/SOCKS proxy. Pure parsing and command building for
+ * Hotspot without a proxy (root): the Wi-Fi Direct group's clients are routed through the phone like
+ * a router would. Pure parsing and command building for
  * [RootRepeaterRouting]; nothing here touches Android or runs a command.
  *
  * What it sets up for group interface G (p2p-*, the phone is 192.168.49.1) and upstream interface U
@@ -12,7 +12,7 @@ import org.json.JSONObject
  * - IPv4 forwarding on (and remembered, so only a switch we flipped is flipped back);
  * - nat POSTROUTING: MASQUERADE the group's subnet out of U (chain [POST_CHAIN]);
  * - filter FORWARD: ACCEPT G -> U and replies U -> G (chain [FWD_CHAIN], inserted first so it comes
- *   before Android's tetherctrl_FORWARD and friends); the whole network is reachable, like the proxy does;
+ *   before Android's tetherctrl_FORWARD and friends); the whole network is reachable;
  * - policy routing: Android keeps one routing table per network and only looks them up by socket mark
  *   or by the packet's interface, so forwarded packets from G need `ip rule iif G lookup <U's table>`,
  *   and packets for the group's subnet need `lookup main` (where Android puts the group's route);
