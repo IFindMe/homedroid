@@ -7,7 +7,7 @@ manager ask whether Homedroid may use root.
 
 Each feature has its own switch. Turning a feature off undoes what it changed; turning the master
 switch off undoes every feature first. Root features can only be changed on the phone itself or from
-its own dashboard, never by another phone in a cluster, and the read-only viewer login can't see them.
+its own dashboard, never by another phone in a cluster.
 
 | Feature | What it does | Undone by switching off |
 | --- | --- | --- |

@@ -46,7 +46,7 @@ test('updAllow posts to update/allow-installs and the strings are translated', a
   void end;
 });
 
-test('the mock accepts the ask for an admin and refuses it for a view-only login', async t => {
+test('the mock accepts the ask for an admin', async t => {
   const server = createMockServer({log: () => {}, delayMs: 5, jobStepMs: 1, stopMs: 50});
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   t.after(() => { server.closeAllConnections(); server.close(); });
@@ -54,7 +54,4 @@ test('the mock accepts the ask for an admin and refuses it for a view-only login
   const post = async (route, headers) => fetch(base + route, {method: 'POST', headers});
   assert.equal((await fetch(base + 'update', {headers: {Authorization: 'Bearer demo'}}).then(r => r.json())).allowed, true);
   assert.equal((await post('update/allow-installs', {Authorization: 'Bearer demo'})).status, 200);
-  const login = await fetch(base + 'login', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({password: 'viewer-demo-1'})});
-  const cookie = login.headers.get('set-cookie').split(';')[0];
-  assert.equal((await post('update/allow-installs', {Cookie: cookie})).status, 403);
 });

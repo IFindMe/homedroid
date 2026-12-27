@@ -360,17 +360,6 @@ and choose **Copy direct link** to bookmark that page alone, such as `http://<ph
 back to the whole dashboard, and asks for the dashboard password like the main address. MCP keeps
 `/mcp` for AI clients, so it has no direct link.
 
-### Viewer password
-
-Set an optional second, read-only password in **Settings → Viewer password** on the dashboard, or
-**Settings → Access → Viewer password** in the phone app. Anyone who logs in with it sees a
-**View only** badge and can look at the Overview, Modules and Deployments pages, and nothing else:
-the phone refuses every other request with 403 (no terminal, files, logs, AI, MCP, cluster or any
-change), and leaves out generated logins, connection details, keys and tokens. It needs 12-128
-characters, must differ from the dashboard password, is stored only as a salted hash, shares the
-dashboard password's attempt limits, and setting or removing it signs viewers out. Scripts cannot
-use it as a bearer token.
-
 ### Direct Share
 
 Open **Files & Data → Direct Share** or go straight to `http://<phone-ip>:8800/share/` on each
@@ -870,7 +859,7 @@ active connections.
   (dashboard-only rules don't apply). Rules that listen on *This phone only* skip that check.
 - **Limits:** 64 connections per rule and 256 in total, idle connections close after 5 minutes, and
   UDP clients expire after 1 minute. Only the signed-in admin can see or change the rules; the
-  read-only viewer login and other phones in a cluster cannot change them.
+  other phones in a cluster cannot change them.
 
 ## Network services and phone clusters
 
@@ -903,7 +892,7 @@ its own switch, and switching one off undoes what it changed. Limits to know: th
 a compromised module is a compromised phone, and modules that need System V IPC, container-image modules, the terminal and installs
 stay on proot; port 443 is not redirected; the scheduled reboot waits for a minimum uptime and only brings the
 server back if **Start on boot** is on. None of this has been verified on every phone: root features depend on your kernel and root manager. Only the phone's own
-signed-in admin can change them; other phones in a cluster and the read-only viewer cannot.
+signed-in admin can change them; other phones in a cluster cannot.
 
 ## Permissions
 

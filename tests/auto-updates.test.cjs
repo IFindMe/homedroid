@@ -82,16 +82,6 @@ test('a silent install that Android allows goes straight through to the new vers
   assert.equal(done.available, false);
 });
 
-test('viewers can read the settings but not change them', async t => {
-  const f = await fixture(t);
-  const res = await fetch(`http://127.0.0.1:${f.server.address().port}/api/login`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({password: 'demo'})});
-  assert.equal(res.status, 200);
-  // Mock viewer rules (tests/dashboard-mock/viewer.cjs) mirror ViewerAccessCore: POST is never allowed.
-  const V = require('./dashboard-mock/viewer.cjs');
-  assert.equal(V.allowed('GET', '/api/update', new URLSearchParams()), true);
-  assert.equal(V.allowed('POST', '/api/update/settings', new URLSearchParams()), false);
-});
-
 const markupContext = extra => {
   const calls = [], toasts = [];
   const ctx = vm.createContext({

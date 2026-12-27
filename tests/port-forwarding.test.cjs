@@ -1,11 +1,10 @@
 'use strict';
-// The Port forwarding page: its pure helpers (mirroring PortForwardCore.kt), the mock endpoints, the nav entry and the viewer rules.
+// The Port forwarding page: its pure helpers (mirroring PortForwardCore.kt), the mock endpoints and the nav entry.
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const {createMockServer} = require('./dashboard-mock/server.cjs');
-const V = require('./dashboard-mock/viewer.cjs');
 
 const html = fs.readFileSync('app/src/main/assets/dashboard.html', 'utf8');
 const slice = (from, to) => { const a = html.indexOf(from), b = html.indexOf(to, a); assert.ok(a > 0 && b > a, from); return html.slice(a, b); };
@@ -90,17 +89,6 @@ test('mock: at most 32 rules', async t => {
   assert.equal((await r('port-forwards', 'POST', {listenPort: port, host: '10.0.0.5', port: 80})).status, 400);
 });
 
-test('a viewer sees nothing of port forwarding, in the mock as on the phone', async t => {
-  for (const m of ['GET', 'POST', 'DELETE']) assert.equal(V.allowed(m, '/api/port-forwards', new URLSearchParams()), false, m);
-  assert.equal(V.READ_ONLY_GET.has('port-forwards'), false);
-  const r = await mock(t);
-  const viewer = await r('login', 'POST', {password: 'viewer-demo-1'}, {});
-  const cookie = viewer.headers.get('set-cookie')?.split(';')[0];
-  assert.equal(viewer.data.role, 'viewer');
-  assert.equal((await r('port-forwards', 'GET', undefined, {Cookie: cookie})).status, 403);
-  assert.equal((await r('port-forwards', 'POST', {listenPort: 15000, host: '10.0.0.5', port: 80}, {Cookie: cookie})).status, 403);
-});
-
 test('the page is in the Network group, routed and directly linkable', async t => {
   assert.match(html, /<a title="Port forwarding" href="#port-forwarding" data-tab="port-forwarding">/);
   assert.match(html, /<section data-view="port-forwarding" class="hidden">/);
@@ -112,7 +100,7 @@ test('the page is in the Network group, routed and directly linkable', async t =
   assert.match(fs.readFileSync('app/src/main/java/dev/homedroid/DirectLinksCore.kt', 'utf8'), /"port-forwarding"/);
 });
 
-test('the phone refuses cluster peers and viewers by construction', () => {
+test('the phone refuses cluster peers by construction', () => {
   const dash = fs.readFileSync('app/src/main/java/dev/homedroid/Dashboard.kt', 'utf8');
   assert.match(dash, /"port-forwards" -> portForwards\.handle\(r, seg\.drop\(1\), peer != null\)/);
   const pf = fs.readFileSync('app/src/main/java/dev/homedroid/PortForwards.kt', 'utf8');

@@ -347,16 +347,6 @@
     <string name="settings_password_error">請使用 12 到 128 個字元，且不得包含控制字元</string>
     <string name="settings_password_mismatch">兩次輸入的密碼不相符</string>
     <string name="settings_password_changed">密碼已變更。所有瀏覽器都已登出。</string>
-    <string name="settings_viewer_password">檢視密碼</string>
-    <string name="settings_viewer_password_body">以專用密碼取得控制台的唯讀存取</string>
-    <string name="settings_viewer_password_sheet_body">使用此密碼登入的人只能檢視控制台，無法變更任何內容。儲存後，目前的檢視者會登出。</string>
-    <string name="settings_viewer_password_changed">檢視密碼已儲存。檢視者已登出。</string>
-    <string name="settings_viewer_password_same">必須與控制台密碼不同</string>
-    <string name="settings_viewer_password_remove">移除檢視密碼</string>
-    <string name="settings_viewer_password_remove_body">停止唯讀存取並登出檢視者</string>
-    <string name="settings_viewer_password_remove_sheet_body">檢視者會登出，且檢視密碼將失效。</string>
-    <string name="settings_viewer_password_removed">檢視密碼已移除</string>
-    <string name="settings_password_viewer_clash">必須與檢視密碼不同</string>
     <string name="apps_runwisp_description">在同一個地方管理排程工作與長時間運行的服務，附網頁儀表板、終端機介面與 REST API。排定工作、查看執行紀錄與即時日誌，並在失敗時收到通知。請以「連線詳細資料」中的密碼登入；工作定義保存在 runwisp.toml。</string>
     <string name="apps_runwisp_resource_note">沒有工作執行時約 30 MB；每個工作或服務會各自增加一個程序，即時日誌串流再多用一點。</string>
     <string name="apps_bytestash_description">在你的手機上自架的程式碼片段庫：透過網頁介面儲存、標記、搜尋與分享片段，使用手機上的 SQLite，並提供供 AI 助理使用的 MCP 端點。以 admin 與「連線詳細資料」中的密碼登入；新註冊會保持關閉。</string>
