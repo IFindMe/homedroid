@@ -81,7 +81,7 @@ test('ports: a rejected form shows the phone text in the page language', async (
 
 test('repeater-routing: shows waiting, routing and no-network states and says the proxy can be dropped', async () => {
   const waiting = await draw('en', {'repeater-routing': {enabled: true, status: {state: 'waiting'}}});
-  assert.ok(card(waiting, 'repeater-routing').includes('Waiting for the repeater'));
+  assert.ok(card(waiting, 'repeater-routing').includes('Waiting for the hotspot'));
   const routing = await draw('en', {'repeater-routing': {enabled: true, status: {state: 'routing', group: 'p2p-wlan0-0', address: '192.168.49.1', upstream: 'wlan0', dns: '192.168.1.1'}}});
   const h = card(routing, 'repeater-routing');
   assert.ok(h.includes('<bdi dir="ltr" translate="no">p2p-wlan0-0</bdi> → <bdi dir="ltr" translate="no">wlan0</bdi>'));

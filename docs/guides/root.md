@@ -12,8 +12,8 @@ its own dashboard, never by another phone in a cluster.
 | Feature | What it does | Undone by switching off |
 | --- | --- | --- |
 | Keep modules alive | Lifts Android 12+'s phantom process limit, adds Homedroid to the battery-optimization allowlist, allows background running and puts the app in the active standby bucket. The dashboard also shows the equivalent `adb` commands for phones without root. | Restores the recorded previous values |
-| Standard ports | Redirects ports 80 (web) and 53 (DNS, when AdGuard Home is installed) from the local network to Homedroid's own unprivileged ports with iptables. Never applied to loopback, Tailscale, the Wi-Fi repeater or tethering interfaces. Port 443 needs an HTTPS listener Homedroid doesn't have yet. | Removes its own `HD_PORTS` chains |
-| Repeater without a proxy | While the Wi-Fi repeater runs, routes its clients through the phone (forwarding, NAT, policy routing, DNS), so they don't need the proxy settings. Keeps the repeater's "home network" rule. | Removes its chains and routing rules |
+| Standard ports | Redirects ports 80 (web) and 53 (DNS, when AdGuard Home is installed) from the local network to Homedroid's own unprivileged ports with iptables. Never applied to loopback, Tailscale, the hotspot or tethering interfaces. Port 443 needs an HTTPS listener Homedroid doesn't have yet. | Removes its own `HD_PORTS` chains |
+| Hotspot without a proxy | While the hotspot runs, routes its clients through the phone (forwarding, NAT, policy routing, DNS), so they don't need the proxy settings. Keeps the repeater's "home network" rule. | Removes its chains and routing rules |
 | USB disks | Scans USB mass storage (never internal storage) and mounts ext4, f2fs, vfat, exFAT and NTFS partitions inside Homedroid's storage, where they appear as storage volumes for modules. | Syncs and unmounts the disks it mounted |
 | CPU power profile | Sets a CPU governor the phone offers. | Restores the previous governors |
 | Scheduled reboot | Restarts the phone at a set time and days, only after a minimum uptime (never a reboot loop). Turn on **Start on boot** so the server comes back. | Stops the schedule |

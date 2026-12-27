@@ -258,8 +258,8 @@
     <string name="settings_tailscale_body">隨時隨地從自己的裝置安全連線</string>
     <string name="settings_tailscale_setup">Tailscale 設定</string>
     <string name="settings_tailscale_setup_body">裝置名稱與選填的驗證金鑰</string>
-    <string name="settings_repeater">Wi-Fi 訊號延伸器</string>
-    <string name="settings_repeater_network">延伸器網路</string>
+    <string name="settings_repeater">無線基地台</string>
+    <string name="settings_repeater_network">無線基地台網路</string>
     <string name="settings_repeater_network_body">名稱、密碼片語與 Proxy 位址</string>
     <string name="settings_service_manager">服務管理器</string>
     <string name="settings_all_modules_body">AI、相機與進階網路選項</string>
@@ -306,9 +306,9 @@
     <string name="settings_action_needed">需要處理</string>
     <string name="settings_repeater_creating">正在建立 Wi-Fi 網路…</string>
     <string name="settings_repeater_on_snackbar">已啟用。伺服器啟動時也會一併啟動。</string>
-    <string name="settings_repeater_permission">訊號延伸器需要建立 Wi-Fi 網路的權限</string>
+    <string name="settings_repeater_permission">無線基地台需要建立 Wi-Fi 網路的權限</string>
     <string name="settings_repeater_join">在其他裝置加入此網路，然後在該裝置設定 Proxy。</string>
-    <string name="settings_repeater_details">網路：%1$s\n密碼片語：%2$s\nProxy：%3$s\nSOCKS5：%4$s\n自動設定：%5$s\n\n網頁控制台（服務管理器 → Wi-Fi repeater）提供 QR code，以及各裝置的逐步說明。</string>
+    <string name="settings_repeater_details">網路：%1$s\n密碼片語：%2$s\nProxy：%3$s\nSOCKS5：%4$s\n自動設定：%5$s\n\n網頁控制台（服務管理器 → 無線基地台）提供 QR code，以及各裝置的逐步說明。</string>
     <string name="settings_port">連接埠</string>
     <string name="settings_port_support">1024–65535。Homedroid 使用 8080、8800 和 8801。</string>
     <string name="settings_port_error">請選擇 1024 到 65535 之間且未被 Homedroid 使用的連接埠</string>
@@ -351,7 +351,7 @@
     <string name="apps_bytestash_resource_note">單一 Node 程序搭配 SQLite。瀏覽時很輕量；儲存或搜尋大量片段時會多一點 CPU 用量。</string>
     <string name="apps_frigate_description">IP 攝影機的網路錄影主機（NVR），提供即時畫面、物件偵測、錄影與網頁介面的回顧功能。在設定中加入攝影機；錄影會存放在可移動的儲存資料夾。Homedroid 無法使用 Coral 或 GPU，因此偵測在 CPU 上執行：請保持偵測串流解析度較低並少用幾台攝影機。</string>
     <string name="apps_frigate_resource_note">每台攝影機有多個 ffmpeg 程序，再加上 CPU 偵測器。幾台低解析度攝影機還可應付現代手機；攝影機一多，CPU 與記憶體用量會快速上升。</string>
-    <string name="settings_repeater_unsupported">這支手機不支援訊號延伸器所需的 Wi-Fi Direct 功能</string>
+    <string name="settings_repeater_unsupported">這支手機不支援無線基地台所需的 Wi-Fi Direct 功能</string>
     <string name="settings_repeater_error">無法建立 Wi-Fi 網路。請查看服務記錄以瞭解詳細資訊。</string>
     <string name="module_audiobookshelf_library">有聲書媒體庫</string>
     <string name="disclosure_continue">繼續</string>
@@ -367,7 +367,7 @@
     <string name="disclosure_full_screen_title">顯示在鎖定畫面上方</string>
     <string name="disclosure_full_screen_body">手機開始充電時，Dock 模式可自動開啟，甚至顯示在鎖定畫面上方。這只用來顯示時鐘與你的 Dock 畫面，不會收集或分享任何資料。接下來 Android 會開啟它的設定。你可以隨時在該處關閉。</string>
     <string name="disclosure_nearby_wifi_title">附近的 Wi-Fi 裝置</string>
-    <string name="disclosure_nearby_wifi_body">Wi-Fi 中繼器需要此權限，才能在這支手機上建立並管理無線基地台。它不會用來取得你的位置或追蹤你，也不會傳送任何資料到任何地方。接下來 Android 會詢問你。你可以隨時關閉中繼器，或在 Android 設定中撤銷權限。</string>
+    <string name="disclosure_nearby_wifi_body">無線基地台需要此權限，才能在這支手機上建立並管理 Wi-Fi 網路。它不會用來取得你的位置或追蹤你，也不會傳送任何資料到任何地方。接下來 Android 會詢問你。你可以隨時關閉無線基地台，或在 Android 設定中撤銷權限。</string>
     <string name="disclosure_install_updates_title">安裝 Homedroid 更新</string>
     <string name="disclosure_install_updates_body">若要從控制台更新 Homedroid，Android 需要為 Homedroid 開啟「安裝不明應用程式」。Homedroid 只會用它來安裝自己的更新，更新檔會對照該版本的 SHA256SUMS 檢查，並且必須與本應用程式使用相同的金鑰簽署。它不會安裝其他任何東西，Android 仍會要求你確認每次更新。接下來 Android 會開啟其設定頁面。你可以隨時在那裡關閉。</string>
     <string name="update_allow_notification_title">允許 Homedroid 更新</string>

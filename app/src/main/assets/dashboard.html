@@ -1044,7 +1044,7 @@ textarea.jsoned { min-height: 220px; resize: vertical; white-space: pre; overflo
 .fwerr:empty { display: none; }
 @media (max-width: 760px) { .fwhead { display: none; } .fwrule { grid-template-columns: 1fr 1fr; padding: 12px 0; border-top: 1px solid var(--line); } .fwrule:first-child { border-top: 0; } .fw-addr { grid-column: 1 / -1; order: 3; } .fwrule > input[data-input="fwNote"] { grid-column: 1 / -1; order: 4; } .fwrule > .btn { order: 2; justify-self: end; } }
 @media (max-width: 640px) { .dbfile { flex-wrap: wrap; } .dbfile .grow { flex: 1 1 calc(100% - 60px); } .dbfile .dbsize { margin-left: 42px; } }
-/* Mail and Wi-Fi repeater */
+/* Mail and Hotspot */
 .stepper { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
 .stepper button { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--surface); border-radius: 99px; padding: 5px 14px 5px 6px; font-weight: 600; font-size: var(--text-sm); color: var(--muted); cursor: pointer; }
 .stepper button:disabled { cursor: default; opacity: .75; }
@@ -1279,7 +1279,7 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
         <a title="Documents" href="#documents" data-tab="documents"><svg class="i"><use href="#i-docs"/></svg><span class="nav-label">Documents</span></a>
       </div></div>
       <div class="ng" data-group="network" ><div class="nav-group" id="ng-network">Network &amp; Access</div><div class="ng-items" role="group" aria-labelledby="ng-network">
-        <a title="Wi-Fi repeater" href="#repeater" data-tab="repeater"><svg class="i"><use href="#i-wifi"/></svg><span class="nav-label">Wi-Fi repeater</span></a>
+        <a title="Hotspot" href="#repeater" data-tab="repeater"><svg class="i"><use href="#i-wifi"/></svg><span class="nav-label">Hotspot</span></a>
         <a title="Tailscale" href="#tailscale" data-tab="tailscale"><svg class="i"><use href="#i-net"/></svg><span class="nav-label">Tailscale</span></a>
       </div></div>
       <div class="ng" data-group="devices"><div class="nav-group" id="ng-devices">Devices</div><div class="ng-items" role="group" aria-labelledby="ng-devices">
@@ -1487,7 +1487,7 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
     </section>
 
     <section data-view="repeater" class="hidden">
-      <div class="page-head"><h1>Wi-Fi repeater</h1></div>
+      <div class="page-head"><h1>Hotspot</h1></div>
       <div class="stack"><div id="rpHead"><div class="card pad"><div class="skeleton" style="height:18px;width:50%"></div></div></div>
         <div class="rpgrid"><div class="stack"><div id="rpNet"></div><div id="rpProxy"></div></div><div class="stack"><div id="rpQr"></div><div id="rpClients"></div></div></div>
         <div id="rpHow"></div><div id="rpLimits"></div></div>
@@ -1617,7 +1617,7 @@ const DASH_ROWS = [
   ['Network', 'Rede', 'الشبكة', 'Сеть'],
   ['Domains', 'Domínios', 'النطاقات', 'Домены'],
   ['Request logs', 'Logs de requisições', 'سجل الطلبات', 'Журнал запросов'],
-  ['Wi-Fi repeater', 'Repetidor Wi-Fi', 'مكرر Wi-Fi', 'Wi-Fi-репитер'],
+  ['Hotspot', 'Ponto de acesso', 'نقطة اتصال', 'Точка доступа'],
   ['Devices', 'Dispositivos', 'الأجهزة', 'Устройства'],
   ['IPCam', 'IPCam', 'IPCam', 'IPCam'],
   ['All cameras', 'Todas as câmeras', 'كل الكاميرات', 'Все камеры'],
@@ -2314,7 +2314,7 @@ const DASH_ROWS = [
   ['TCP goes through the HTTP proxy or SOCKS5. UDP (some games, calls, QUIC) works only in apps that speak SOCKS5 UDP.', 'O TCP passa pelo proxy HTTP ou SOCKS5. O UDP (alguns jogos, chamadas, QUIC) só funciona em apps que falam SOCKS5 UDP.', 'يمرّ TCP عبر بروكسي HTTP أو SOCKS5. أما UDP (بعض الألعاب والمكالمات وQUIC) فيعمل فقط في التطبيقات التي تدعم SOCKS5 UDP.', 'TCP идёт через HTTP-прокси или SOCKS5. UDP (некоторые игры, звонки, QUIC) работает только в приложениях с поддержкой SOCKS5 UDP.'],
   ['Speed is limited to what Wi-Fi Direct and the phone\'s single radio can share with its own Wi-Fi; expect a fraction of the line speed.', 'A velocidade é limitada ao que o Wi-Fi Direct e o rádio único do celular conseguem dividir com o próprio Wi-Fi; espere uma fração da velocidade da linha.', 'السرعة محدودة بما يستطيع Wi-Fi Direct والراديو الوحيد في الهاتف مشاركته مع Wi-Fi الخاص به؛ توقّع جزءًا من سرعة الخط.', 'Скорость ограничена тем, что Wi-Fi Direct и единственный радиомодуль телефона могут разделить с его собственным Wi-Fi; ожидайте лишь часть скорости канала.'],
   ['The phone\'s radio and battery work harder: keep it charging.', 'O rádio e a bateria do celular trabalham mais: mantenha-o carregando.', 'يعمل راديو الهاتف وبطاريته بجهد أكبر: أبقِه موصولًا بالشاحن.', 'Радиомодуль и батарея телефона работают интенсивнее: держите его на зарядке.'],
-  ['More in <a>the Wi-Fi repeater guide</a>.', 'Mais no <a>guia do repetidor Wi-Fi</a>.', 'المزيد في <a>دليل مكرر Wi-Fi</a>.', 'Подробнее в <a>руководстве по Wi-Fi-репитеру</a>.'],
+  ['More in <a>the Hotspot guide</a>.', 'Mais no <a>guia do ponto de acesso</a>.', 'المزيد في <a>دليل نقطة الاتصال</a>.', 'Подробнее в <a>руководстве по точке доступа</a>.'],
   ['%1 newest requests · %2 2xx · %3 3xx · %4 4xx · %5 5xx', '%1 requisições mais recentes · %2 2xx · %3 3xx · %4 4xx · %5 5xx', 'أحدث %1 طلب · %2 2xx · %3 3xx · %4 4xx · %5 5xx', 'Последних запросов: %1 · %2 2xx · %3 3xx · %4 4xx · %5 5xx'],
   ['Time', 'Hora', 'الوقت', 'Время'],
   ['Request', 'Requisição', 'الطلب', 'Запрос'],
@@ -7774,7 +7774,7 @@ registerPage('desktop', renderDesktop, 5000);
 // ---- End Desktop & MacroPads -----------------------------------------------------------
 
 // ---- Mail and repeater helpers -------------------------------------------------------------
-// Pure logic for the Mail and Wi-Fi repeater pages (no DOM): the setup wizard's checks, which mirror MailCore.kt so
+// Pure logic for the Mail and Hotspot pages (no DOM): the setup wizard's checks, which mirror MailCore.kt so
 // a mistake is caught before saving; the PEM checks; and a small QR code encoder (byte mode, error correction M,
 // versions 1 to 10, so up to 213 bytes). tests/mail-repeater.test.cjs runs this section on its own.
 const MAIL_MODE_IDS = ['direct', 'relay', 'receive_only'];
@@ -7873,7 +7873,7 @@ function mailGroupRecords(dns) {
 const mailChunks = (value, n = 255) => value ? String(value).match(new RegExp(`[\\s\\S]{1,${n}}`, 'g')) : [''];
 const MAIL_PORT_NOTES = {smtp: 'Mail', imap: 'Mail apps', http: 'Web admin'};
 
-// Wi-Fi repeater: a name the phone accepts, and the figures the traffic card shows.
+// Hotspot: a name the phone accepts, and the figures the traffic card shows.
 /** What the phone will make of a typed network name: Android needs DIRECT-xy- in front. */
 function repeaterName(raw) {
   const given = String(raw ?? '').trim();
@@ -8404,7 +8404,7 @@ Object.assign(ACT, {
 registerPage('mail', renderMail, 0);
 
 
-// ---- Wi-Fi repeater --------------------------------------------------------------------
+// ---- Hotspot --------------------------------------------------------------------------
 // Shares the phone's internet through a Wi-Fi Direct network and built-in proxies. Polls while open for the clients and traffic.
 const RP_GUIDE = 'https://github.com/sudiptacmd/homedroid/blob/main/docs/guides/wifi-repeater.md';
 const rp = {s: null, reveal: false, os: 0, prev: null, prevAt: 0, rates: {up: 0, down: 0}, qrFor: '', qrSvg: '', qrErr: ''};
@@ -8429,13 +8429,13 @@ function drawRepeater() {
   setHTML($('#rpProxy'), rpProxyHtml(s, running));
   setHTML($('#rpHow'), rpHowHtml(s, running));
   setHTML($('#rpClients'), rpClientsHtml(s, running));
-  setHTML($('#rpLimits'), `<div class="card pad"><h3 style="margin:0 0 6px">What it can’t do</h3>${mailBullets((s.limits || []).map(esc))}<p class="hint" style="margin:10px 0 0">More in ${extLink(RP_GUIDE, 'the Wi-Fi repeater guide')}.</p></div>`);
+  setHTML($('#rpLimits'), `<div class="card pad"><h3 style="margin:0 0 6px">What it can’t do</h3>${mailBullets((s.limits || []).map(esc))}<p class="hint" style="margin:10px 0 0">More in ${extLink(RP_GUIDE, 'the Hotspot guide')}.</p></div>`);
 }
 function rpHeadHtml(s) {
   const st = REPEATER_STATES[s.state] || {badge: '', label: s.state, tone: ''}, label = s.permission?.label || 'Nearby devices';
   const detail = {
-    needs_permission: `<b>Android needs your permission first.</b> A phone can only create a Wi-Fi network after you allow “${esc(label)}” (<span class="mono" translate="no">${esc(s.permission?.name || '')}</span>) for Homedroid. Homedroid doesn’t use your location for this. The dashboard can’t ask for it: on the phone, open Homedroid, go to <b>Settings → Wi-Fi repeater</b> and allow it, then turn the switch on here.`,
-    unsupported: `<b>This phone can’t do it.</b> ${esc(s.message)} The repeater needs Wi-Fi Direct; there is nothing to set up on this phone.`,
+    needs_permission: `<b>Android needs your permission first.</b> A phone can only create a Wi-Fi network after you allow “${esc(label)}” (<span class="mono" translate="no">${esc(s.permission?.name || '')}</span>) for Homedroid. Homedroid doesn’t use your location for this. The dashboard can’t ask for it: on the phone, open Homedroid, go to <b>Settings → Hotspot</b> and allow it, then turn the switch on here.`,
+    unsupported: `<b>This phone can’t do it.</b> ${esc(s.message)} The hotspot needs Wi-Fi Direct; there is nothing to set up on this phone.`,
     error: `<b>The network didn’t start.</b> ${esc(s.message)} Turn the switch off and on to try again.`,
     waiting: `<b>Waiting to start again.</b> ${esc(s.message || 'Android closed the network.')} Homedroid tries again every few seconds, then less often, up to once a minute.`,
     starting: `<b>Starting.</b> ${esc(s.message || 'The phone is creating the network.')} This takes a few seconds.`,
@@ -8501,7 +8501,7 @@ async function rpPost(body, done) {
   refresh();
 }
 Object.assign(ACT, {
-  rpToggle(b) { const on = !isOn(b); setSwitch(b, on); rpPost({enabled: on}, on ? 'Turning the repeater on' : 'Repeater off'); },
+  rpToggle(b) { const on = !isOn(b); setSwitch(b, on); rpPost({enabled: on}, on ? 'Turning the hotspot on' : 'Hotspot off'); },
   rpReveal() { rp.reveal = !rp.reveal; drawRepeater(); },
   rpCopyPass() { copyText(rp.s.network.passphrase, 'Passphrase copied'); },
   rpBand(b) { rpPost({band: b.dataset.v}, 'Band set to ' + (b.dataset.v === 'auto' ? 'automatic' : b.dataset.v + ' GHz')); },
@@ -8700,7 +8700,7 @@ const rootCopy = {
     f: {
       'keep-alive': {t: 'Keep modules alive', d: 'Stops Android’s phantom process limit and battery optimization from killing module processes.'},
       ports: {t: 'Standard ports', d: 'Answers on ports 80, 443 and 53 by redirecting them to Homedroid’s web server and DNS, which keep running without root.'},
-      'repeater-routing': {t: 'Repeater without a proxy', d: 'Routes Wi-Fi repeater clients through the phone, so they don’t have to set a proxy.'},
+      'repeater-routing': {t: 'Hotspot without a proxy', d: 'Routes Hotspot clients through the phone, so they don’t have to set a proxy.'},
       disks: {t: 'USB disks', d: 'Mounts USB drives formatted as ext4, exFAT, NTFS or F2FS so modules can keep their media there.'},
       cpu: {t: 'CPU power profile', d: 'Chooses how the processor trades speed for heat and power use.'},
       reboot: {t: 'Scheduled reboot', d: 'Restarts the phone at a set time so a long-running server starts fresh.'},
@@ -8725,7 +8725,7 @@ const rootCopy = {
     f: {
       'keep-alive': {t: 'Manter módulos vivos', d: 'Impede que o limite de processos fantasmas e a otimização de bateria do Android encerrem os processos dos módulos.'},
       ports: {t: 'Portas padrão', d: 'Atende nas portas 80, 443 e 53 redirecionando-as para o servidor web e o DNS do Homedroid, que continuam rodando sem root.'},
-      'repeater-routing': {t: 'Repetidor sem proxy', d: 'Roteia os clientes do repetidor Wi-Fi pelo celular, sem que precisem configurar um proxy.'},
+      'repeater-routing': {t: 'Ponto de acesso sem proxy', d: 'Roteia os clientes do ponto de acesso pelo celular, sem que precisem configurar um proxy.'},
       disks: {t: 'Discos USB', d: 'Monta pendrives e HDs USB formatados em ext4, exFAT, NTFS ou F2FS para os módulos guardarem mídia neles.'},
       cpu: {t: 'Perfil de energia da CPU', d: 'Escolhe como o processador equilibra velocidade, calor e consumo.'},
       reboot: {t: 'Reinício agendado', d: 'Reinicia o celular num horário definido para um servidor que roda há muito tempo recomeçar limpo.'},
@@ -8750,7 +8750,7 @@ const rootCopy = {
     f: {
       'keep-alive': {t: 'إبقاء الوحدات تعمل', d: 'يمنع حدّ العمليات الشبحية في Android وتحسين البطارية من إنهاء عمليات الوحدات.'},
       ports: {t: 'المنافذ القياسية', d: 'يستجيب على المنافذ 80 و443 و53 بتحويلها إلى خادم الويب وDNS في Homedroid، اللذين يواصلان العمل دون روت.'},
-      'repeater-routing': {t: 'مكرّر دون وكيل', d: 'يوجّه أجهزة مكرّر Wi-Fi عبر الهاتف، فلا تحتاج إلى ضبط وكيل.'},
+      'repeater-routing': {t: 'نقطة اتصال دون وكيل', d: 'يوجّه أجهزة نقطة الاتصال عبر الهاتف، فلا تحتاج إلى ضبط وكيل.'},
       disks: {t: 'أقراص USB', d: 'يركّب أقراص USB المهيأة بنظام ext4 أو exFAT أو NTFS أو F2FS لتحفظ الوحدات وسائطها عليها.'},
       cpu: {t: 'ملف طاقة المعالج', d: 'يختار كيف يوازن المعالج بين السرعة والحرارة واستهلاك الطاقة.'},
       reboot: {t: 'إعادة تشغيل مجدولة', d: 'يعيد تشغيل الهاتف في وقت محدد ليبدأ الخادم الذي يعمل طويلًا من جديد.'},
@@ -8775,7 +8775,7 @@ const rootCopy = {
     f: {
       'keep-alive': {t: 'Не давать модулям завершаться', d: 'Не позволяет ограничению фантомных процессов и оптимизации батареи Android завершать процессы модулей.'},
       ports: {t: 'Стандартные порты', d: 'Отвечает на портах 80, 443 и 53, перенаправляя их на веб-сервер и DNS Homedroid, которые продолжают работать без root.'},
-      'repeater-routing': {t: 'Повторитель без прокси', d: 'Маршрутизирует клиентов Wi-Fi-повторителя через телефон, чтобы им не нужно было настраивать прокси.'},
+      'repeater-routing': {t: 'Точка доступа без прокси', d: 'Маршрутизирует клиентов точки доступа через телефон, чтобы им не нужно было настраивать прокси.'},
       disks: {t: 'USB-диски', d: 'Монтирует USB-накопители с ext4, exFAT, NTFS или F2FS, чтобы модули хранили на них медиафайлы.'},
       cpu: {t: 'Профиль питания процессора', d: 'Определяет, как процессор балансирует скорость, нагрев и энергопотребление.'},
       reboot: {t: 'Перезагрузка по расписанию', d: 'Перезагружает телефон в заданное время, чтобы долго работающий сервер начинал заново.'},
@@ -8934,13 +8934,13 @@ Object.assign(ACT, {
 // No settings. Status: {state: 'waiting' | 'routing' | 'no_upstream', group, address, upstream, dns}.
 ROOT_UI['repeater-routing'] = {
   copy: {
-    en: {waiting: 'Waiting for the repeater: routing starts as soon as the Wi-Fi network is up.', routing: 'Routing {group} → {upstream}.', dns: 'DNS goes to {dns}.',
+    en: {waiting: 'Waiting for the hotspot: routing starts as soon as the Wi-Fi network is up.', routing: 'Routing {group} → {upstream}.', dns: 'DNS goes to {dns}.',
       no_upstream: 'The phone has no network to route through. Connect it to Wi-Fi.', proxy: 'Devices can drop the proxy settings and just join the Wi-Fi network.'},
-    'pt-BR': {waiting: 'Aguardando o repetidor: o roteamento começa assim que a rede Wi-Fi estiver no ar.', routing: 'Roteando {group} → {upstream}.', dns: 'O DNS vai para {dns}.',
+    'pt-BR': {waiting: 'Aguardando o ponto de acesso: o roteamento começa assim que a rede Wi-Fi estiver no ar.', routing: 'Roteando {group} → {upstream}.', dns: 'O DNS vai para {dns}.',
       no_upstream: 'O celular não tem rede para rotear. Conecte-o ao Wi-Fi.', proxy: 'Os dispositivos podem deixar de usar o proxy e apenas entrar na rede Wi-Fi.'},
-    ar: {waiting: 'بانتظار المكرّر: يبدأ التوجيه فور تشغيل شبكة Wi-Fi.', routing: 'يجري توجيه {group} ← {upstream}.', dns: 'يذهب DNS إلى {dns}.',
+    ar: {waiting: 'بانتظار نقطة الاتصال: يبدأ التوجيه فور تشغيل شبكة Wi-Fi.', routing: 'يجري توجيه {group} ← {upstream}.', dns: 'يذهب DNS إلى {dns}.',
       no_upstream: 'لا توجد شبكة في الهاتف للتوجيه عبرها. صِله بشبكة Wi-Fi.', proxy: 'يمكن للأجهزة التخلي عن إعدادات الوكيل والانضمام إلى شبكة Wi-Fi فقط.'},
-    ru: {waiting: 'Ожидание повторителя: маршрутизация начнётся, как только заработает сеть Wi-Fi.', routing: 'Маршрутизация {group} → {upstream}.', dns: 'DNS направляется на {dns}.',
+    ru: {waiting: 'Ожидание точки доступа: маршрутизация начнётся, как только заработает сеть Wi-Fi.', routing: 'Маршрутизация {group} → {upstream}.', dns: 'DNS направляется на {dns}.',
       no_upstream: 'У телефона нет сети для маршрутизации. Подключите его к Wi-Fi.', proxy: 'Устройствам больше не нужны настройки прокси: достаточно подключиться к сети Wi-Fi.'},
   },
   body(f, c) {

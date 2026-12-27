@@ -79,7 +79,7 @@
     "MCP server for AI assistants",
     "SQLite browser, SQL console and JSON document store",
         "Mail server (Stalwart) with guided setup",
-    "Wi-Fi repeater through a built-in proxy",
+    "Hotspot through a built-in proxy",
     "Phone clusters"
   ]
 }
@@ -334,7 +334,7 @@
 <p>
 <strong>Your own mail server.</strong> Install Stalwart, follow the guided setup, copy the DNS records and check the result. Home providers often block port 25, so a relay may be needed.</p>
 <p>
-<strong>A Wi-Fi repeater.</strong> The phone hosts a Wi-Fi Direct network and devices connect through its built-in HTTP, SOCKS5 or PAC proxy. Join with a QR code. Apps that ignore proxy settings will not work.</p>
+<strong>A hotspot.</strong> The phone hosts a Wi-Fi Direct network and devices connect through its built-in HTTP, SOCKS5 or PAC proxy. Join with a QR code. Apps that ignore proxy settings will not work.</p>
 <p class="fine">Point releases 0.9.6.1 to 1.3.0: local AI starts on Android 17; deleting an app’s library needs the word “delete” typed; installed apps show whether an update is really available, with Check for updates and Update all; Tailscale now starts on Android 11+ phones that block the network interface list, and the dashboard sidebar scrolls without a heavy scrollbar and uses wide screens better.</p>
 <p class="fine">Also fixed in 0.9.6: DNS-related app install failures, configurable SSH ports, and app updates from the dashboard. The PC webcam gets camera controls (zoom, torch, focus, exposure), and MacroPads can wear your own background, font and icons.</p>
 </div>
@@ -389,7 +389,7 @@
 </article>
 <article class="feature">
 <span class="eyebrow">08 / SHARING</span>
-<h3>A Wi-Fi repeater through a proxy</h3>
+<h3>A hotspot through a proxy</h3>
 <p>The phone hosts a Wi-Fi Direct network. Join with a QR code, then set the device to use the phone's HTTP, SOCKS5 or PAC proxy. Not every app honours proxy settings.</p>
 <span class="feature-meta">Wi-Fi Direct · ports 8282–8284</span>
 </article>
@@ -404,7 +404,7 @@
 <h3>What’s new in 2.0</h3>
 <p>Optional root features (off by default): keep-alive, ports 80 and 53, repeater routing without a proxy, USB disks, CPU profile, scheduled reboot, an experimental chroot mode. Homedroid never roots a phone.</p>
 <p>Scheduled module backups to a folder or USB drive with restore, an automatic module update window, and a module start order.</p>
-<p>Morning Briefing options, storage tiles in Dock mode, a login server for Headscale, and a fix for the Wi-Fi repeater’s Wi-Fi Direct group. A fix for the 32-bit clock problem is included but not yet confirmed on a 32-bit phone.</p>
+<p>Morning Briefing options, storage tiles in Dock mode, a login server for Headscale, and a fix for the Hotspot’s Wi-Fi Direct group. A fix for the 32-bit clock problem is included but not yet confirmed on a 32-bit phone.</p>
 
 </article>
 </div>
@@ -476,7 +476,7 @@
 
 <tr>
 <tr>
-<th scope="row">Wi-Fi repeater</th>
+<th scope="row">Hotspot</th>
 <td>10–30 MB</td>
 <td><span class="cpu medium">medium</span></td>
 <td>Grows with the traffic of the devices on its network.</td>
@@ -731,7 +731,7 @@
 <button type="button" data-tab="network" aria-controls="panel-network">Network</button>
 <button type="button" data-tab="domains" aria-controls="panel-domains">Domains</button>
 <button type="button" data-tab="request-logs" aria-controls="panel-request-logs">Request logs</button>
-<button type="button" data-tab="repeater" aria-controls="panel-repeater">Wi-Fi repeater</button>
+<button type="button" data-tab="repeater" aria-controls="panel-repeater">Hotspot</button>
 </div>
 <figure id="panel-network" data-panel="network">
 <picture><source media="(max-width:600px)" srcset="/media/dashboard-network-mobile.webp" width="390" height="844">
@@ -750,8 +750,8 @@
 </figure>
 <figure id="panel-repeater" data-panel="repeater">
 <picture><source media="(max-width:600px)" srcset="/media/dashboard-repeater-mobile.webp" width="390" height="844">
-<img src="/media/dashboard-repeater.webp" alt="Homedroid dashboard: Wi-Fi repeater page" width="1440" height="900" loading="lazy" decoding="async"></picture>
-<figcaption><strong>Wi-Fi repeater</strong><p>See the network QR code, proxy settings, connected clients and traffic totals. Change the network settings and use the displayed proxy address on joining devices.</p><a href="/guides/wifi-repeater/">Video guide: Wi-Fi repeater</a></figcaption>
+<img src="/media/dashboard-repeater.webp" alt="Homedroid dashboard: Hotspot page" width="1440" height="900" loading="lazy" decoding="async"></picture>
+<figcaption><strong>Hotspot</strong><p>See the network QR code, proxy settings, connected clients and traffic totals. Change the network settings and use the displayed proxy address on joining devices.</p><a href="/guides/wifi-repeater/">Video guide: Hotspot</a></figcaption>
 </figure>
 </div>
 </section>

@@ -174,7 +174,7 @@ class ProxyServer(
         }
         val req = RepeaterCore.parseRequestLine(line).getOrElse { respond(out, 400, "Bad Request", it.message.orEmpty()); return }
         val target = try { connect(req.host, req.port) } catch (e: Blocked) {
-            respond(out, 403, "Forbidden", "The Wi-Fi repeater only reaches the internet, not this phone or its network."); return
+            respond(out, 403, "Forbidden", "The hotspot only reaches the internet, not this phone or its network."); return
         } catch (e: UnknownHostException) {
             respond(out, 502, "Bad Gateway", "Can't find ${req.host}"); return
         } catch (e: IOException) {

@@ -260,8 +260,8 @@
     <string name="settings_tailscale_body">Acceso privado desde tus propios dispositivos, desde cualquier lugar</string>
     <string name="settings_tailscale_setup">Configuración de Tailscale</string>
     <string name="settings_tailscale_setup_body">Nombre del dispositivo y clave de autenticación opcional</string>
-    <string name="settings_repeater">Repetidor Wi-Fi</string>
-    <string name="settings_repeater_network">Red del repetidor</string>
+    <string name="settings_repeater">Punto de acceso</string>
+    <string name="settings_repeater_network">Red del punto de acceso</string>
     <string name="settings_repeater_network_body">Nombre, contraseña y dirección del proxy</string>
     <string name="settings_service_manager">Administrador de servicios</string>
     <string name="settings_all_modules_body">IA, cámara y opciones de red avanzadas</string>
@@ -309,9 +309,9 @@
     <string name="settings_action_needed">Acción necesaria</string>
     <string name="settings_repeater_creating">Creando la red Wi-Fi…</string>
     <string name="settings_repeater_on_snackbar">Activado. Se inicia con el servidor.</string>
-    <string name="settings_repeater_permission">El repetidor necesita permiso para crear una red Wi-Fi</string>
+    <string name="settings_repeater_permission">El punto de acceso necesita permiso para crear una red Wi-Fi</string>
     <string name="settings_repeater_join">Únete a esta red desde otro dispositivo y configura allí un proxy.</string>
-    <string name="settings_repeater_details">Red: %1$s\nContraseña: %2$s\nProxy: %3$s\nSOCKS5: %4$s\nConfiguración automática: %5$s\n\nEl panel web (Administrador de servicios, Wi-Fi repeater) tiene un código QR y ayuda paso a paso para cada dispositivo.</string>
+    <string name="settings_repeater_details">Red: %1$s\nContraseña: %2$s\nProxy: %3$s\nSOCKS5: %4$s\nConfiguración automática: %5$s\n\nEl panel web (Administrador de servicios, Punto de acceso) tiene un código QR y ayuda paso a paso para cada dispositivo.</string>
     <string name="settings_port">Puerto</string>
     <string name="settings_port_support">1024–65535. Homedroid usa 8080, 8800 y 8801.</string>
     <string name="settings_port_error">Elige un puerto entre 1024 y 65535 que Homedroid no use</string>
@@ -354,7 +354,7 @@
     <string name="apps_bytestash_resource_note">Un único proceso Node con SQLite. Ligero al navegar; guardar o buscar muchos fragmentos usa algo más de CPU.</string>
     <string name="apps_frigate_description">NVR para tus cámaras IP con vista en vivo, detección de objetos, grabación y revisión en una interfaz web. Añade cámaras en su configuración; las grabaciones van a una carpeta de almacenamiento que puedes mover. Sin Coral ni GPU en Homedroid, la detección usa la CPU: mantén pequeño el flujo de detección y usa pocas cámaras.</string>
     <string name="apps_frigate_resource_note">Varios procesos ffmpeg por cámara más el detector en la CPU. Unas pocas cámaras de baja resolución caben en un móvil moderno; más cámaras elevan rápido el uso de CPU y memoria.</string>
-    <string name="settings_repeater_unsupported">Este teléfono no admite la función Wi-Fi Direct que necesita el repetidor</string>
+    <string name="settings_repeater_unsupported">Este teléfono no admite la función Wi-Fi Direct que necesita el punto de acceso</string>
     <string name="settings_repeater_error">No se pudo crear la red Wi-Fi. Consulta el registro del servicio para más detalles.</string>
     <string name="module_audiobookshelf_library">Biblioteca de audiolibros</string>
     <string name="disclosure_continue">Continuar</string>
@@ -370,7 +370,7 @@
     <string name="disclosure_full_screen_title">Mostrar sobre la pantalla de bloqueo</string>
     <string name="disclosure_full_screen_body">El modo Dock puede abrirse solo cuando el teléfono empieza a cargarse, incluso sobre la pantalla de bloqueo. Se usa únicamente para mostrar el reloj y tu pantalla Dock. No se recopila ni se comparte nada. Android abrirá sus ajustes a continuación. Puedes desactivarlo en cualquier momento allí.</string>
     <string name="disclosure_nearby_wifi_title">Dispositivos Wi-Fi cercanos</string>
-    <string name="disclosure_nearby_wifi_body">El repetidor Wi-Fi necesita este permiso para crear y gestionar un punto de acceso en este teléfono. No se usa para averiguar tu ubicación ni para rastrearte. No se envía nada a ninguna parte. Android preguntará a continuación. Puedes apagar el repetidor en cualquier momento o revocar el permiso en los ajustes de Android.</string>
+    <string name="disclosure_nearby_wifi_body">El punto de acceso necesita este permiso para crear y gestionar una red Wi-Fi en este teléfono. No se usa para averiguar tu ubicación ni para rastrearte. No se envía nada a ninguna parte. Android preguntará a continuación. Puedes apagar el punto de acceso en cualquier momento o revocar el permiso en los ajustes de Android.</string>
     <string name="disclosure_install_updates_title">Instalar actualizaciones de Homedroid</string>
     <string name="disclosure_install_updates_body">Para actualizar Homedroid desde su panel, Android necesita que “Instalar apps desconocidas” esté activado para Homedroid. Homedroid lo usa solo para instalar sus propias actualizaciones, que se comprueban con el SHA256SUMS de la versión y deben estar firmadas con la misma clave que esta app. No instala nada más, y Android sigue pidiéndote que confirmes cada actualización. Android abrirá sus ajustes a continuación. Puedes desactivarlo en cualquier momento allí.</string>
     <string name="update_allow_notification_title">Permitir actualizaciones de Homedroid</string>

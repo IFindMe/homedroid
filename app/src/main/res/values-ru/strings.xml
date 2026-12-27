@@ -264,8 +264,8 @@
     <string name="settings_tailscale_body">Личный доступ с ваших устройств откуда угодно</string>
     <string name="settings_tailscale_setup">Настройка Tailscale</string>
     <string name="settings_tailscale_setup_body">Имя устройства и необязательный ключ авторизации</string>
-    <string name="settings_repeater">Wi-Fi-ретранслятор</string>
-    <string name="settings_repeater_network">Сеть ретранслятора</string>
+    <string name="settings_repeater">Точка доступа</string>
+    <string name="settings_repeater_network">Сеть точки доступа</string>
     <string name="settings_repeater_network_body">Имя, пароль и адрес прокси</string>
     <string name="settings_service_manager">Диспетчер служб</string>
     <string name="settings_all_modules_body">ИИ, камера и продвинутые сетевые настройки</string>
@@ -315,9 +315,9 @@
     <string name="settings_action_needed">Нужно действие</string>
     <string name="settings_repeater_creating">Создаём сеть Wi-Fi…</string>
     <string name="settings_repeater_on_snackbar">Включено. Запускается вместе с сервером.</string>
-    <string name="settings_repeater_permission">Ретранслятору нужно разрешение на создание сети Wi-Fi</string>
+    <string name="settings_repeater_permission">Точке доступа нужно разрешение на создание сети Wi-Fi</string>
     <string name="settings_repeater_join">Подключитесь к этой сети с другого устройства и задайте там прокси.</string>
-    <string name="settings_repeater_details">Сеть: %1$s\nПароль: %2$s\nПрокси: %3$s\nSOCKS5: %4$s\nАвтонастройка: %5$s\n\nНа веб-панели (Диспетчер служб, Wi-Fi-ретранслятор) есть QR-код и пошаговая справка для каждого устройства.</string>
+    <string name="settings_repeater_details">Сеть: %1$s\nПароль: %2$s\nПрокси: %3$s\nSOCKS5: %4$s\nАвтонастройка: %5$s\n\nНа веб-панели (Диспетчер служб, Точка доступа) есть QR-код и пошаговая справка для каждого устройства.</string>
     <string name="settings_port">Порт</string>
     <string name="settings_port_support">1024–65535. Homedroid использует 8080, 8800 и 8801.</string>
     <string name="settings_port_error">Выберите порт от 1024 до 65535, не занятый Homedroid</string>
@@ -360,7 +360,7 @@
     <string name="apps_bytestash_resource_note">Один процесс Node с SQLite. Немного ресурсов при просмотре; сохранение или поиск множества сниппетов добавляет нагрузку на процессор.</string>
     <string name="apps_frigate_description">Сетевой видеорегистратор для IP-камер с живым просмотром, распознаванием объектов, записью и просмотром архива в веб-интерфейсе. Камеры добавляются в конфигурации; записи хранятся в папке, которую можно перенести. Coral или GPU в Homedroid недоступны, поэтому детекция идёт на процессоре: держите поток детекции небольшим и подключайте немного камер.</string>
     <string name="apps_frigate_resource_note">Несколько процессов ffmpeg на камеру плюс детектор на процессоре. Несколько камер с низким разрешением посильны современному телефону; с каждой новой камерой нагрузка на процессор и память быстро растёт.</string>
-    <string name="settings_repeater_unsupported">Этот телефон не поддерживает Wi-Fi Direct, который нужен ретранслятору</string>
+    <string name="settings_repeater_unsupported">Этот телефон не поддерживает Wi-Fi Direct, который нужен точке доступа</string>
     <string name="settings_repeater_error">Не удалось создать сеть Wi-Fi. Подробности в журнале службы.</string>
     <string name="module_audiobookshelf_library">Библиотека аудиокниг</string>
     <string name="disclosure_continue">Продолжить</string>
@@ -376,7 +376,7 @@
     <string name="disclosure_full_screen_title">Показ поверх экрана блокировки</string>
     <string name="disclosure_full_screen_body">Режим Dock может открываться сам, когда телефон начинает заряжаться, в том числе поверх экрана блокировки. Это нужно только для показа часов и экрана Dock. Ничего не собирается и не передаётся. Далее Android откроет свои настройки. Отключить это можно в любой момент там.</string>
     <string name="disclosure_nearby_wifi_title">Устройства Wi-Fi поблизости</string>
-    <string name="disclosure_nearby_wifi_body">Ретранслятору Wi-Fi нужно это разрешение, чтобы создавать точку доступа на этом телефоне и управлять ею. Оно не используется для определения вашего местоположения или слежки. Ничего никуда не отправляется. Далее Android задаст вопрос. Ретранслятор можно выключить в любой момент или отозвать разрешение в настройках Android.</string>
+    <string name="disclosure_nearby_wifi_body">Точке доступа нужно это разрешение, чтобы создавать Wi-Fi-сеть на этом телефоне и управлять ею. Оно не используется для определения вашего местоположения или слежки. Ничего никуда не отправляется. Далее Android задаст вопрос. Точку доступа можно выключить в любой момент или отозвать разрешение в настройках Android.</string>
     <string name="disclosure_install_updates_title">Установка обновлений Homedroid</string>
     <string name="disclosure_install_updates_body">Чтобы обновить Homedroid из панели управления, Android должен разрешить Homedroid «Установку неизвестных приложений». Homedroid использует это только для установки собственных обновлений: они проверяются по SHA256SUMS выпуска и должны быть подписаны тем же ключом, что и это приложение. Больше ничего он не устанавливает, а Android по-прежнему просит подтвердить каждое обновление. Далее Android откроет свои настройки. Отключить это можно в любой момент там же.</string>
     <string name="update_allow_notification_title">Разрешить обновления Homedroid</string>

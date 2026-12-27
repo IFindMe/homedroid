@@ -269,8 +269,8 @@
     <string name="settings_tailscale_body">وصول خاص من أجهزتك أينما كنت</string>
     <string name="settings_tailscale_setup">إعداد Tailscale</string>
     <string name="settings_tailscale_setup_body">اسم الجهاز ومفتاح مصادقة اختياري</string>
-    <string name="settings_repeater">مكرّر Wi-Fi</string>
-    <string name="settings_repeater_network">شبكة المكرّر</string>
+    <string name="settings_repeater">نقطة اتصال</string>
+    <string name="settings_repeater_network">شبكة نقطة الاتصال</string>
     <string name="settings_repeater_network_body">الاسم وعبارة المرور وعنوان الوكيل (proxy)</string>
     <string name="settings_service_manager">مدير الخدمات</string>
     <string name="settings_all_modules_body">الذكاء الاصطناعي والكاميرا وخيارات الشبكة المتقدمة</string>
@@ -322,9 +322,9 @@
     <string name="settings_action_needed">مطلوب إجراء</string>
     <string name="settings_repeater_creating">جارٍ إنشاء شبكة Wi-Fi…</string>
     <string name="settings_repeater_on_snackbar">يعمل. يبدأ مع الخادم.</string>
-    <string name="settings_repeater_permission">يحتاج المكرّر إلى إذن لإنشاء شبكة Wi-Fi</string>
+    <string name="settings_repeater_permission">تحتاج نقطة الاتصال إلى إذن لإنشاء شبكة Wi-Fi</string>
     <string name="settings_repeater_join">انضم إلى هذه الشبكة من جهاز آخر، ثم اضبط الوكيل (proxy) هناك.</string>
-    <string name="settings_repeater_details">الشبكة: %1$s\nعبارة المرور: %2$s\nالوكيل: %3$s\nSOCKS5: %4$s\nالإعداد التلقائي: %5$s\n\nفي لوحة التحكم على الويب (مدير الخدمات ثم Wi-Fi repeater) رمز QR وتعليمات مفصّلة لكل جهاز.</string>
+    <string name="settings_repeater_details">الشبكة: %1$s\nعبارة المرور: %2$s\nالوكيل: %3$s\nSOCKS5: %4$s\nالإعداد التلقائي: %5$s\n\nفي لوحة التحكم على الويب (مدير الخدمات ثم نقطة الاتصال) رمز QR وتعليمات مفصّلة لكل جهاز.</string>
     <string name="settings_port">المنفذ</string>
     <string name="settings_port_support">من 1024 إلى 65535. يستخدم Homedroid المنافذ 8080 و8800 و8801.</string>
     <string name="settings_port_error">اختر منفذًا بين 1024 و65535 لا يستخدمه Homedroid</string>
@@ -361,7 +361,7 @@
     <string name="settings_password_error">استخدم من 12 إلى 128 حرفًا بلا رموز تحكّم</string>
     <string name="settings_password_mismatch">كلمتا المرور غير متطابقتين</string>
     <string name="settings_password_changed">تم تغيير كلمة المرور. سُجّل خروج المتصفحات.</string>
-    <string name="settings_repeater_unsupported">لا يدعم هذا الهاتف ميزة Wi-Fi Direct التي يحتاج إليها المكرّر</string>
+    <string name="settings_repeater_unsupported">لا يدعم هذا الهاتف ميزة Wi-Fi Direct التي تحتاجها نقطة الاتصال</string>
     <string name="settings_repeater_error">تعذّر إنشاء شبكة Wi-Fi. راجع سجل الخدمة لمعرفة التفاصيل.</string>
     <string name="apps_runwisp_description">مهام cron وخدمات طويلة التشغيل في مكان واحد، مع لوحة ويب وواجهة طرفية وواجهة REST. جدول المهام، وتابع السجل والسجلات المباشرة، واستقبل تنبيهات عند الفشل. سجّل الدخول بكلمة المرور في بيانات الاتصال؛ المهام محفوظة في runwisp.toml.</string>
     <string name="apps_runwisp_resource_note">نحو 30 MB دون مهام تعمل؛ وكل مهمة أو خدمة تضيف عمليتها الخاصة، والبث المباشر للسجلات يستهلك القليل إضافيًا.</string>
@@ -383,7 +383,7 @@
     <string name="disclosure_full_screen_title">العرض فوق شاشة القفل</string>
     <string name="disclosure_full_screen_body">يمكن لوضع Dock أن يفتح تلقائيًا عند بدء شحن الهاتف، حتى فوق شاشة القفل. يُستخدم ذلك فقط لعرض الساعة وشاشة Dock. لا يُجمع شيء ولا يُشارك. سيفتح Android إعداداته بعد ذلك. يمكنك إيقاف ذلك في أي وقت من هناك.</string>
     <string name="disclosure_nearby_wifi_title">أجهزة Wi-Fi القريبة</string>
-    <string name="disclosure_nearby_wifi_body">يحتاج مكرر Wi-Fi إلى هذا الإذن لإنشاء نقطة اتصال على هذا الهاتف وإدارتها. لا يُستخدم لمعرفة موقعك ولا لتتبعك. لا يُرسل أي شيء إلى أي مكان. سيسألك Android بعد ذلك. يمكنك إيقاف المكرر في أي وقت أو سحب الإذن من إعدادات Android.</string>
+    <string name="disclosure_nearby_wifi_body">تحتاج نقطة الاتصال هذا الإذن لإنشاء شبكة Wi-Fi على هذا الهاتف وإدارتها. لا يُستخدم لمعرفة موقعك ولا لتتبعك. لا يُرسل أي شيء إلى أي مكان. سيسألك Android بعد ذلك. يمكنك إيقاف نقطة الاتصال في أي وقت أو سحب الإذن من إعدادات Android.</string>
     <string name="disclosure_install_updates_title">تثبيت تحديثات Homedroid</string>
     <string name="disclosure_install_updates_body">لتحديث Homedroid من لوحة التحكم، يحتاج Android إلى تفعيل «تثبيت التطبيقات غير المعروفة» لـ Homedroid. يستخدم Homedroid ذلك لتثبيت تحديثاته فقط، وهي تُفحص مقابل SHA256SUMS الخاص بالإصدار ويجب أن تكون موقّعة بالمفتاح نفسه الذي وُقّع به هذا التطبيق. لا يثبّت أي شيء آخر، وما زال Android يطلب منك تأكيد كل تحديث. سيفتح Android إعداداته بعد ذلك. يمكنك إيقاف ذلك في أي وقت من هناك.</string>
     <string name="update_allow_notification_title">السماح بتحديثات Homedroid</string>

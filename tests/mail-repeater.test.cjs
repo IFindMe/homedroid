@@ -1,5 +1,5 @@
 'use strict';
-// Mail and Wi-Fi repeater pages: the wizard's checks, the PEM checks, the QR code encoder, and the mock endpoints they use.
+// Mail and Hotspot pages: the wizard's checks, the PEM checks, the QR code encoder, and the mock endpoints they use.
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

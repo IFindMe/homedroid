@@ -47,7 +47,7 @@ Immich and Romm job queues failing without Valkey's Lua module. See the [2.0.1 r
 **2.0.0** adds optional features for rooted phones, scheduled backups, safer updates and a lot of smaller controls. Homedroid
 still needs no root and never roots a phone.
 
-- **Root features (opt-in, off by default).** A Root page with switches for keep-alive, standard ports 80 and 53, Wi-Fi repeater
+- **Root features (opt-in, off by default).** A Root page with switches for keep-alive, standard ports 80 and 53, Hotspot
   routing without a proxy, USB disks formatted as ext4, f2fs, exFAT or NTFS, a CPU power profile, a scheduled reboot and an
   experimental chroot mode. See [Root features](#root-features-optional).
 - **Module backups and restore.** Back up chosen modules on a daily or weekly schedule to a folder or USB drive, and restore one
@@ -257,7 +257,7 @@ On Tailscale's own server, an app's HTTPS address can also be set to **Service**
 | Gramps Web | Genealogy web app for your Gramps family tree, with charts, maps and media (64-bit phones) | 8093 |
 | RunWisp | Cron jobs and long-running services with a web dashboard, terminal UI and REST API (64-bit phones) | 9477 |
 | Termix | Server manager with SSH terminals, a file manager, remote desktop and other plugin tools (64-bit phones) | 8092 |
-| Wi-Fi repeater | Wi-Fi Direct network with HTTP, SOCKS5 and PAC proxies | 8282, 8283, 8284 |
+| Hotspot | Wi-Fi Direct network with HTTP, SOCKS5 and PAC proxies | 8282, 8283, 8284 |
 | Tailscale | Private remote access | Service-dependent |
 
 Nothing you turn off needs to keep running. A foreground service supervises enabled processes,
@@ -285,7 +285,7 @@ each module card, and the phone app on each app.
 |---|---|---|---|
 | Tailscale | 40–80 MB | medium | Encrypts traffic in software, so large transfers keep a core busy. |
 | Local AI (llama.cpp) | model size + 0.3–1 GB | high | Every core while it answers, nothing in between. A 1.5B model needs about 1.5 GB in all, a 3B model about 2.5 GB. |
-| Wi-Fi repeater | 10–30 MB | medium | Grows with the traffic of the devices on its network. |
+| Hotspot | 10–30 MB | medium | Grows with the traffic of the devices on its network. |
 | Jellyfin | 200–450 MB | high | Light when your devices play files as they are. Converting video decodes it in software and can use every core. |
 | Audiobookshelf | 115–125 MB | low | Direct playback uses little CPU. Scans and audio conversion can use more. |
 | qBittorrent | 40–150 MB | medium | Grows with the number of active torrents. Checking a finished download is busy for a moment. |
@@ -784,7 +784,7 @@ the dependable choice for sending. The checks run from the phone, so send a real
 another provider to confirm.
 [Mail server guide](docs/guides/mail.md).
 
-## Wi-Fi repeater
+## Hotspot
 
 The phone can share its connection through its own Wi-Fi network, without root. It creates a
 Wi-Fi Direct group and runs an HTTP/HTTPS proxy on port 8282, a SOCKS5 proxy on 8284 and a PAC
@@ -794,8 +794,8 @@ at the phone, normally `192.168.49.1`.
 This is a proxy, not a hotspot. Browsers and most apps built on the system networking work.
 Games, calls, VPN clients and anything that ignores the proxy setting will not. Speed is a
 fraction of your line speed because one radio serves both connections. Turn it on under
-**Settings → Services & connections → Wi-Fi repeater** or from **Modules** in the dashboard.
-[Wi-Fi repeater guide](docs/guides/wifi-repeater.md).
+**Settings → Services & connections → Hotspot** or from **Modules** in the dashboard.
+[Hotspot guide](docs/guides/wifi-repeater.md).
 
 ## Module backups and restore
 
@@ -851,7 +851,7 @@ every dashboard. General app failover is not automatic.
 ## Root features (optional)
 
 On a phone rooted with Magisk, KernelSU or APatch, Homedroid can do more: keep modules from being
-killed by Android, answer on ports 80 and 53, route Wi-Fi repeater clients without a proxy, mount USB
+killed by Android, answer on ports 80 and 53, route Hotspot clients without a proxy, mount USB
 disks formatted as ext4, f2fs, exFAT or NTFS, set the CPU
 governor, reboot on a schedule, and (experimental) run modules in a chroot instead of proot. All of it
 is off until you turn on **Root features** in Settings; Homedroid never roots a phone or ships `su`.

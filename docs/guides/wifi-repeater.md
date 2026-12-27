@@ -1,10 +1,10 @@
-# Wi-Fi repeater
+# Hotspot
 
 **Video:** [Watch the setup on the Homedroid website](https://homedroid.seltiv.com/guides/wifi-repeater/)
 
 The phone can share its internet connection with other devices through its own Wi-Fi
 network, without root. It does this with a Wi-Fi Direct group and a built-in proxy, so it
-is not a true repeater or hotspot: devices that join the network must be told to use the
+is not a true repeater: devices that join the network must be told to use the
 phone as their proxy.
 
 ## Why a proxy
@@ -19,20 +19,20 @@ A device that points its proxy setting at the phone gets to the internet through
 - Android 10 or newer and a phone with Wi-Fi Direct (almost all have it).
 - The phone should be connected to Wi-Fi (or have mobile data) for something to share.
   Most phones can host the group and stay connected to their own Wi-Fi at the same time.
-  A few drop their Wi-Fi when the group starts; then the repeater only has mobile data to
+  A few drop their Wi-Fi when the group starts; then the hotspot only has mobile data to
   offer. The page tells you which it is a few seconds after it starts.
 - Permission: **Nearby devices** on Android 13 and newer, **Location** on older versions.
   Android requires this to create a Wi-Fi network. Homedroid does not use your location.
-- The Homedroid server running. The repeater starts and stops with it, and comes back
+- The Homedroid server running. The hotspot starts and stops with it, and comes back
   after a restart.
 
 ## Turn it on
 
-On the phone: **Settings → Services & connections → Wi-Fi repeater**. The first time,
+On the phone: **Settings → Services & connections → Hotspot**. The first time,
 Android asks for the permission. The **Repeater network** row below it shows the network
 name, the passphrase and the proxy address.
 
-Or in the dashboard: **Modules → Wi-Fi repeater**. The dashboard can't ask for the
+Or in the dashboard: **Modules → Hotspot**. The dashboard can't ask for the
 permission itself; if it is missing, grant it in the phone's Settings first.
 
 Settings (in the dashboard, or through the API below): the network name (it always begins with
@@ -80,7 +80,7 @@ https_proxy=http://192.168.49.1:8282`, or `curl --socks5-hostname 192.168.49.1:8
 ## What it shows
 
 Connected devices, the number of connections and the bytes relayed in each direction.
-It is in the dashboard (Modules → Wi-Fi repeater) and `GET /api/repeater`.
+It is in the dashboard (Modules → Hotspot) and `GET /api/repeater`.
 
 ## Honest limits
 

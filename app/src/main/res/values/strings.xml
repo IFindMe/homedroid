@@ -260,8 +260,8 @@
     <string name="settings_tailscale_body">Private access from your own devices, anywhere</string>
     <string name="settings_tailscale_setup">Tailscale setup</string>
     <string name="settings_tailscale_setup_body">Device name and optional auth key</string>
-    <string name="settings_repeater">Wi-Fi repeater</string>
-    <string name="settings_repeater_network">Repeater network</string>
+    <string name="settings_repeater">Hotspot</string>
+    <string name="settings_repeater_network">Hotspot network</string>
     <string name="settings_repeater_network_body">Name, passphrase and proxy address</string>
     <string name="settings_service_manager">Service Manager</string>
     <string name="settings_all_modules_body">AI, camera and advanced network options</string>
@@ -309,9 +309,9 @@
     <string name="settings_action_needed">Action needed</string>
     <string name="settings_repeater_creating">Creating the Wi-Fi network…</string>
     <string name="settings_repeater_on_snackbar">On. It starts with the server.</string>
-    <string name="settings_repeater_permission">The repeater needs permission to create a Wi-Fi network</string>
+    <string name="settings_repeater_permission">The hotspot needs permission to create a Wi-Fi network</string>
     <string name="settings_repeater_join">Join this network from another device, then set a proxy there.</string>
-    <string name="settings_repeater_details">Network: %1$s\nPassphrase: %2$s\nProxy: %3$s\nSOCKS5: %4$s\nAuto-config: %5$s\n\nThe web dashboard (Service Manager, Wi-Fi repeater) has a QR code and step-by-step help for each device.</string>
+    <string name="settings_repeater_details">Network: %1$s\nPassphrase: %2$s\nProxy: %3$s\nSOCKS5: %4$s\nAuto-config: %5$s\n\nThe web dashboard (Service Manager, Hotspot) has a QR code and step-by-step help for each device.</string>
     <string name="settings_port">Port</string>
     <string name="settings_port_support">1024–65535. Homedroid uses 8080, 8800 and 8801.</string>
     <string name="settings_port_error">Choose a port between 1024 and 65535 that Homedroid doesn\'t use</string>
@@ -370,7 +370,7 @@
     <string name="disclosure_full_screen_title">Show over the lock screen</string>
     <string name="disclosure_full_screen_body">Dock mode can open on its own when the phone starts charging, even over the lock screen. This is used only to show the clock and your Dock screen. Nothing is collected or shared. Android will open its settings next. You can turn it off at any time there.</string>
     <string name="disclosure_nearby_wifi_title">Nearby Wi-Fi devices</string>
-    <string name="disclosure_nearby_wifi_body">The Wi-Fi repeater needs this permission to create and manage a hotspot on this phone. It is not used to find your location or track you. Nothing is sent anywhere. Android will ask next. You can turn the repeater off at any time, or revoke the permission in Android settings.</string>
+    <string name="disclosure_nearby_wifi_body">The hotspot needs this permission to create and manage a Wi-Fi network on this phone. It is not used to find your location or track you. Nothing is sent anywhere. Android will ask next. You can turn the hotspot off at any time, or revoke the permission in Android settings.</string>
     <string name="disclosure_install_updates_title">Install Homedroid updates</string>
     <string name="disclosure_install_updates_body">To update Homedroid from its dashboard, Android needs “Install unknown apps” turned on for Homedroid. Homedroid uses it only to install its own updates, which are checked against the release\'s SHA256SUMS and must be signed with the same key as this app. It installs nothing else, and Android still asks you to confirm each update. Android will open its settings next. You can turn it off at any time there.</string>
     <string name="update_allow_notification_title">Allow Homedroid updates</string>
