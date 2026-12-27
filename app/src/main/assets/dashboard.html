@@ -1072,12 +1072,15 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--ba
 .plainlist { margin: 0; padding-left: 18px; display: grid; gap: 6px; color: var(--text-2); font-size: var(--text-sm); line-height: 1.55; }
 .mode .plainlist { font-size: var(--text-xs); }
 .grid2 { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); align-items: start; }
-.mrow { display: grid; grid-template-columns: 110px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 5px 0; border-top: 1px solid var(--line); min-height: 40px; }
+.mrow { display: grid; grid-template-columns: 124px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 5px 0; border-top: 1px solid var(--line); min-height: 40px; }
 .mrow:first-of-type { border-top: 0; }
 .mrow .ml { color: var(--muted); font-size: var(--text-xs); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
 .mrow .mv { overflow-wrap: anywhere; min-width: 0; user-select: all; }
 .mrow .mv.masked { letter-spacing: .12em; color: var(--muted); user-select: none; }
 .mrow .mv:has(.seg) { user-select: none; }
+.search-wrap { position: relative; margin-bottom: 20px; }
+.search-wrap .i { position: absolute; left: 12px; top: 50%; translate: 0 -50%; width: 16px; height: 16px; color: var(--muted); pointer-events: none; }
+.search-wrap input { width: 100%; padding-left: 36px; height: 40px; }
 .vol-opts { display: flex; flex-direction: column; gap: 8px; }
 .vol-opt { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); cursor: pointer; color: var(--text); }
 .vol-opt:hover { border-color: var(--line-2); }
@@ -1204,6 +1207,7 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
   <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
   <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
   <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5l9.5 17h-19z"/><path d="M12 10v4.5M12 17.5v.1"/></symbol>
   <symbol id="i-port" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 3.5 5.3 3.5 8.5s-1 6-3.5 8.5c-2.5-2.5-3.5-5.3-3.5-8.5s1-6 3.5-8.5z"/></symbol>
@@ -1354,7 +1358,7 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
     </section>
 
     <section data-view="services" class="hidden">
-      <input id="modSearch" type="search" data-input="modSearch" style="width:100%; margin-bottom:20px" aria-label="Search services and apps">
+      <div class="search-wrap"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input id="modSearch" type="search" data-input="modSearch" aria-label="Search services and apps"></div>
       <div id="jobBox"></div>
       <p id="modNoMatches" class="hint hidden" role="status"></p>
       <h2 id="modCoreHeading">Built-in services</h2>
@@ -4766,8 +4770,8 @@ function modCard(x) {
       ${videoGuideLink(x.id)}
       ${x.kind === 'app' && x.installed ? `
         ${x.id === 'minecraft' ? '' : modUpdateBtn(x, busy)}
-        <button class="btn ghost sm" style="margin-left:auto" data-act="startOrder" data-id="${esc(x.id)}">${icon('settings')}Start order</button>
-        <button class="btn ghost sm" data-act="clearMod" data-id="${esc(x.id)}" ${busy ? 'disabled' : ''}>Clear data</button>
+        <button class="btn ghost sm" data-act="startOrder" data-id="${esc(x.id)}">${icon('settings')}Start order</button>
+        <button class="btn ghost sm" style="margin-left:auto" data-act="clearMod" data-id="${esc(x.id)}" ${busy ? 'disabled' : ''}>Clear data</button>
         <button class="btn ghost sm danger" data-act="removeMod" data-id="${esc(x.id)}" ${busy ? 'disabled' : ''}>${icon('trash')}Remove</button>` : ''}
     </div></div></div>`;
 }
