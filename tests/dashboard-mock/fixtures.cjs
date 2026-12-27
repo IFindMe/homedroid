@@ -154,11 +154,8 @@ function createPhone({id, name, model, ips, variant = 'self', online = true, and
         alpine: self ? ['apk update', 'apk add htop', 'python3 --version'].map(command => ({command})) : [],
       },
     },
-    update: {state: 'idle', error: null, done: 0, total: 0, checkedAt: Math.floor(now() / 1000) - 1200,
-      // Opt-in automatic updates, off by default. androidAsks mimics Android still prompting for a silent install.
-      silentInstall: false, autoUpdate: false, androidAsks: false, modulesAuto: {enabled: false, start: '03:00', hours: 2, days: [1, 2, 3, 4, 5, 6, 7]},
-      latest: {version: '0.9.5', published: '2026-11-20T10:12:00Z', apk: 'homedroid-0.9.5-arm64-v8a.apk', size: 18_912_331,
-        notes: 'Faster file browser\nCluster: copy folders between phones\nAI: Gemma 4 E2B in the catalog\nFixes for Tailscale Funnel'}},
+    // Opt-in automatic module updates, off by default.
+    modulesAuto: {enabled: false, start: '03:00', hours: 2, days: [1, 2, 3, 4, 5, 6, 7]},
     version: VERSION,
   };
   // Something to look at in "keeps crashing" styles.
@@ -522,7 +519,7 @@ function diagnostics(p, stamp = new Date()) {
   return lines.join('\n') + '\n';
 }
 
-const settings = p => ({autostart: p.autostart, memoryOnlyLogs: p.memoryOnlyLogs, dashboardPort: 8800});
+const settings = p => ({autostart: p.autostart, memoryOnlyLogs: p.memoryOnlyLogs, dashboardPort: 8800, modulesAuto: p.modulesAuto});
 
 const LOG_LINES = {
   terminal: () => pick(['session started', 'shell exited', 'session ended']),
@@ -732,14 +729,6 @@ function maskUrl(url) {
   const rest = (u.pathname && u.pathname !== '/') || u.search || u.hash || u.username || u.password;
   return u.protocol + '//' + u.host + (rest ? '/…' : '');
 }
-function updateJson(p) {
-  const u = p.update;
-  return {version: p.version, versionCode: 94, latest: u.latest, available: !!u.latest && u.latest.version !== p.version && newer(u.latest.version, p.version),
-    checkError: null, checkedAt: u.checkedAt, state: u.state, error: u.error, done: u.done, total: u.total, allowed: u.allowed !== false, silent: false,
-    silentSupported: true, silentInstall: u.silentInstall, autoUpdate: u.autoUpdate, modulesAuto: u.modulesAuto,
-    confirmReason: u.state === 'confirm' ? (u.silentInstall ? 'silent-declined' : 'manual') : null};
-}
-const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 
 // ---- Media: a moving test pattern (PNG) and a tone (WAV), made without dependencies -------------
 const CRC = new Int32Array(256).map((_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c; });
@@ -831,6 +820,6 @@ module.exports = {
   status, ALPINE_REFUSED, alpineMigration, services, serviceList, daemon, hold, release, modules, job, diagnostics, settings, logs, tailscaleJson,
   minecraftServer, minecraftState, minecraftLoad, minecraftVersions, MINECRAFT_PRESETS, PAPER_VERSIONS, paperJavaForVersion,
   tailscaleServeRoutes, tailscaleRouteConflicts, saveAppRoutes, FUNNEL_PORTS,
-  rootJson, ROOT_MOCK, ROOT_FEATURE_IDS, maskUrl, updateJson,
+  rootJson, ROOT_MOCK, ROOT_FEATURE_IDS, maskUrl,
   frame, pcm, wav, crc32, serviceNames,
 };

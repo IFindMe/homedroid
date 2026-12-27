@@ -259,17 +259,6 @@ class Dashboard(private val ctx: Context) {
                 else Terminal.open(r, ServerService.running) { sessionValid(r) }
             seg[0] == "terminal" -> terminalAdmin.handle(r, seg.drop(1))
             seg[0] == "tailscale" -> tailscaleRoute(r, seg.drop(1))
-            r.method == "GET" && seg == listOf("update") -> Response.json(Updater.json(ctx, r.query["refresh"] == "1"))
-            r.method == "POST" && seg == listOf("update", "allow-installs") -> {
-                Updater.requestInstallAccess(ctx)
-                Response.ok()
-            }
-            r.method == "POST" && seg == listOf("update", "install") ->
-                Updater.installLatest(ctx)?.let { Response.error(409, it) } ?: Response.ok()
-            r.method == "POST" && seg == listOf("update", "settings") -> saveUpdateSettings(r)
-            r.method == "POST" && seg == listOf("update", "upload") ->
-                Updater.installUpload(ctx, r)?.let { Response.error(409, it) }
-                    ?: Updater.error?.let { Response.error(400, it) } ?: Response.ok()
             else -> Response.error(404, "no such endpoint")
         }
     }
@@ -1061,35 +1050,11 @@ class Dashboard(private val ctx: Context) {
         return null
     }
 
-    /**
-     * The Updates card's switches: app updates without a prompt (and the daily automatic one), and
-     * "Update modules automatically" with its window. Only fields present in the body change.
-     * The unattended app install is refused on Android 11 and older, where it does not exist.
-     */
-    private fun saveUpdateSettings(r: Request): Response = synchronized(cfg) {
-        val body = r.json()
-        for (key in listOf("silentInstall", "autoUpdate")) {
-            if (body.has(key) && body.opt(key) !is Boolean) return Response.error(400, "Invalid update preference")
-        }
-        val modules = body.optJSONObject("modules")
-        if (body.has("modules") && modules == null) return Response.error(400, "Invalid automatic module update settings")
-        val schedule = modules?.let { AutoUpdateCore.apply(cfg.modulesAutoUpdate, it) }
-        schedule?.second?.let { return Response.error(400, it) }
-        val silent = if (body.has("silentInstall")) body.getBoolean("silentInstall") else cfg.appSilentInstall
-        val auto = if (body.has("autoUpdate")) body.getBoolean("autoUpdate") else cfg.appAutoUpdate
-        if ((silent && !cfg.appSilentInstall || auto && !cfg.appAutoUpdate) && !UpdaterCore.silentSupported(android.os.Build.VERSION.SDK_INT)) {
-            return Response.error(400, "Installing updates without asking needs Android 12 or later")
-        }
-        cfg.appSilentInstall = silent
-        // The daily check is an extra of the silent install: switching that off switches it off too.
-        cfg.appAutoUpdate = auto && silent
-        schedule?.first?.let { cfg.modulesAutoUpdate = it }
-        return Response.ok()
-    }
-
+    /** The settings card's values, including the "Update modules automatically" schedule. */
     private fun settings() = JSONObject().put("autostart", cfg.autostart)
         .put("dashboardPort", cfg.dashboardPort)
         .put("memoryOnlyLogs", cfg.memoryOnlyLogs)
+        .put("modulesAuto", cfg.modulesAutoUpdate.toJson())
 
     private fun saveSettings(r: Request): Response = synchronized(auth) {
         val body = r.json()
@@ -1102,6 +1067,11 @@ class Dashboard(private val ctx: Context) {
             }
         }
         if (body.has("autostart") && body.opt("autostart") !is Boolean) return Response.error(400, "Invalid startup preference")
+        val modules = body.optJSONObject("modules")
+        if (body.has("modules") && modules == null) return Response.error(400, "Invalid automatic module update settings")
+        val schedule = modules?.let { AutoUpdateCore.apply(cfg.modulesAutoUpdate, it) }
+        schedule?.second?.let { return Response.error(400, it) }
+        schedule?.first?.let { cfg.modulesAutoUpdate = it }
         val memoryOnlyLogs = if (body.has("memoryOnlyLogs")) LogStoreCore.parseSetting(body.opt("memoryOnlyLogs"))
             ?: return Response.error(400, "Invalid log storage preference") else null
         if (body.has("autostart")) cfg.autostart = body.getBoolean("autostart")

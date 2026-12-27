@@ -83,6 +83,16 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
     if (b.password && (b.password.length < 12 || b.password.length > 128 || /[\x00-\x1f\x7f]/.test(b.password))) fail(400, 'Use 12–128 characters without control characters');
     if ('autostart' in b && typeof b.autostart !== 'boolean') fail(400, 'Invalid startup preference');
     if ('memoryOnlyLogs' in b && typeof b.memoryOnlyLogs !== 'boolean') fail(400, 'Invalid log storage preference');
+    if ('modules' in b) {
+      // Mirrors Dashboard.saveSettings and AutoUpdateCore.apply: validate everything, then apply.
+      const w = b.modules; if (!w || typeof w !== 'object' || Array.isArray(w)) fail(400, 'Invalid automatic module update settings');
+      const m = {...p.modulesAuto};
+      if ('enabled' in w) { if (typeof w.enabled !== 'boolean') fail(400, 'Invalid automatic update preference'); m.enabled = w.enabled; }
+      if ('start' in w) { if (typeof w.start !== 'string' || !/^([01]?\d|2[0-3]):[0-5]\d$/.test(w.start.trim())) fail(400, 'Enter the start time as HH:MM, like 03:00'); m.start = w.start.trim().padStart(5, '0'); }
+      if ('hours' in w) { if (!Number.isInteger(w.hours) || w.hours < 1 || w.hours > 6) fail(400, 'Choose a window of 1 to 6 hours'); m.hours = w.hours; }
+      if ('days' in w) { if (!Array.isArray(w.days) || !w.days.length || !w.days.every(d => Number.isInteger(d) && d >= 1 && d <= 7)) fail(400, 'Choose at least one day'); m.days = [...new Set(w.days)].sort(); }
+      p.modulesAuto = m;
+    }
     for (const k of ['autostart', 'memoryOnlyLogs']) if (k in b) p[k] = b[k];
     if (b.password) {
       p.password = b.password;
@@ -363,8 +373,8 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
       return res.end(body);
     }
     if (method === 'GET') {
-      const views = {status: F.status, overview: p => ({status: F.status(p), modules: F.modules(p), services: F.services(p)}), settings: F.settings, modules: F.modules, job: F.job, services: F.services, update: F.updateJson, tailscale: F.tailscaleJson};
-      if (views[action]) { if (action === 'update' && url.searchParams.has('refresh')) p.update.checkedAt = Math.floor(Date.now() / 1000); return send(res, views[action](p)); }
+      const views = {status: F.status, overview: p => ({status: F.status(p), modules: F.modules(p), services: F.services(p)}), settings: F.settings, modules: F.modules, job: F.job, services: F.services, tailscale: F.tailscaleJson};
+      if (views[action]) return send(res, views[action](p));
     }
     if (method === 'GET' && action === 'session') return send(res, {ok: true});
     if (method === 'POST' && action === 'settings') return saveSettings(p, b, req, res);
@@ -643,36 +653,6 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
       return unknown(req, res);
     }
     if (s[0] === 'backups') return send(res, B.handle(p, method, s, b, {fail, job, query: url.searchParams}));
-    if (s[0] === 'update' && method === 'POST' && s[1] === 'settings') {
-      // Mirrors Dashboard.saveUpdateSettings and AutoUpdateCore.apply: validate everything, then apply.
-      for (const k of ['silentInstall', 'autoUpdate']) if (k in b && typeof b[k] !== 'boolean') fail(400, 'Invalid update preference');
-      const m = {...p.update.modulesAuto};
-      if ('modules' in b) {
-        const w = b.modules; if (!w || typeof w !== 'object' || Array.isArray(w)) fail(400, 'Invalid automatic module update settings');
-        if ('enabled' in w) { if (typeof w.enabled !== 'boolean') fail(400, 'Invalid automatic update preference'); m.enabled = w.enabled; }
-        if ('start' in w) { if (typeof w.start !== 'string' || !/^([01]?\d|2[0-3]):[0-5]\d$/.test(w.start.trim())) fail(400, 'Enter the start time as HH:MM, like 03:00'); m.start = w.start.trim().padStart(5, '0'); }
-        if ('hours' in w) { if (!Number.isInteger(w.hours) || w.hours < 1 || w.hours > 6) fail(400, 'Choose a window of 1 to 6 hours'); m.hours = w.hours; }
-        if ('days' in w) { if (!Array.isArray(w.days) || !w.days.length || !w.days.every(d => Number.isInteger(d) && d >= 1 && d <= 7)) fail(400, 'Choose at least one day'); m.days = [...new Set(w.days)].sort(); }
-      }
-      const silent = 'silentInstall' in b ? b.silentInstall : p.update.silentInstall, auto = 'autoUpdate' in b ? b.autoUpdate : p.update.autoUpdate;
-      Object.assign(p.update, {silentInstall: silent, autoUpdate: auto && silent, modulesAuto: m});
-      return send(res, ok);
-    }
-    if (s[0] === 'update' && s[1] === 'allow-installs' && method === 'POST') {
-      // The phone shows its own disclosure and opens Android's "Install unknown apps" page; the mock records the ask.
-      p.update.allowAsks = (p.update.allowAsks || 0) + 1;
-      return send(res, ok);
-    }
-    if (s[0] === 'update' && method === 'POST' && ['install', 'upload'].includes(s[1])) {
-      if (['downloading', 'installing'].includes(p.update.state)) fail(409, 'An update is already running');
-      p.update.state = 'downloading'; p.update.done = 0; p.update.total = p.update.latest.size;
-      later(() => {
-        p.update.done = p.update.total;
-        // Android only skips its prompt for the installer of record; androidAsks simulates it asking anyway.
-        if (p.update.silentInstall && p.update.androidAsks) { p.update.state = 'confirm'; return; }
-        p.update.state = 'installing'; later(() => { p.version = p.update.latest.version; p.update.state = 'idle'; });
-      }); return send(res, ok);
-    }
     if (s[0] === 'files' && filesRoute(p, s.slice(1), method, b, raw, req, res, url) !== false) return;
     if (action === 'terminal' && method === 'GET') return send(res, {error: 'WebSocket upgrade required'}, 426);
     unknown(req, res);

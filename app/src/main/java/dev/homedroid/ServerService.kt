@@ -434,10 +434,8 @@ class ServerService : Service() {
     /** True from starting the module update check for a due window until its result is used (scheduler thread only). */
     private var autoModulesChecking = false
 
-    /** Once a minute: the daily automatic app update, then the automatic module update window. Failures are logged, never thrown. */
+    /** Once a minute: the automatic module update window. Failures are logged, never thrown. */
     private fun autoUpdateTick() {
-        runCatching { Updater.autoUpdateTick(this)?.let(Jobs::line) }
-            .onFailure { Jobs.line("App auto-update: ${it.message ?: it.javaClass.simpleName}") }
         runCatching { autoUpdateModules() }
             .onFailure { autoModulesChecking = false; Jobs.line("Module auto-update: ${it.message ?: it.javaClass.simpleName}") }
     }

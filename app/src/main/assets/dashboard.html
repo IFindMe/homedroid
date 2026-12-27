@@ -363,8 +363,6 @@ dialog[open] { animation: pop .14s var(--ease); }
 .ports { width: 100%; border-collapse: collapse; font-size: calc(13px * var(--fs)); }
 .ports td { padding: 4px 8px; border-top: 1px solid var(--line); }
 .ports tr:first-child td { border-top: 0; }
-.update-pill { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: var(--r-sm); background: var(--accent-soft); color: var(--accent); font-weight: 600; font-size: calc(13px * var(--fs)); }
-.update-pill:hover { text-decoration: none; filter: brightness(.97); }
 .notice.info { background: var(--accent-soft); }
 .notice.info svg.i { color: var(--accent); }
 .notice .btn { margin-left: auto; }
@@ -675,7 +673,7 @@ html[data-width="full"] main { max-width: none; }
   html[data-layout="topbar"] .ng:hover > .ng-items, html[data-layout="topbar"] .ng:focus-within > .ng-items, html[data-layout="topbar"] .ng.open > .ng-items { display: flex; }
   html[data-layout="topbar"] .ng.solo > .ng-items { display: flex; position: static; min-width: 0; padding: 0; border: 0; box-shadow: none; background: none; }
   html[data-layout="topbar"] .side-foot { margin: 0; flex-direction: row; border: 0; padding: 0; }
-  html[data-layout="topbar"] .side-foot .hint, html[data-layout="topbar"] .side-foot .update-pill { display: none; }
+  html[data-layout="topbar"] .side-foot .hint { display: none; }
   html[data-layout="topbar"] #sidebarCollapse { display: none; }
   html[data-layout="topbar"] .top { grid-column: 1; grid-row: 2; position: static; height: 52px; background: var(--bg); }
   html[data-layout="topbar"] main { grid-column: 1; grid-row: 3; max-width: 1680px; }
@@ -1295,7 +1293,6 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
     </nav>
     <button class="nav-more" id="navMore" type="button" aria-label="Scroll the menu down" tabindex="-1" hidden><svg class="i"><use href="#i-chev-down"/></svg></button>
     <div class="side-foot">
-      <a href="#settings" class="update-pill hidden" data-update-pill><svg class="i"><use href="#i-sparkle"/></svg><span></span></a>
       <div class="hint ellipsis" id="sideDevice"></div>
       <div class="row">
         <button class="btn ghost sm" data-act="theme" title="Colour mode: system, light or dark"><svg class="i"><use href="#i-auto" data-themeicon/></svg><span data-themelabel>Auto</span></button>
@@ -1398,7 +1395,6 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
           <button class="btn" type="button" id="diagDownloadBtn" data-act="diagDownload">Download</button></div>
       </div>
       <input type="file" id="aiRuntimePick" accept=".gz,application/gzip" class="hidden">
-      <input type="file" id="apkPick" accept=".apk,application/vnd.android.package-archive" class="hidden">
       <h2>Connections</h2>
       <div class="card pad hint" id="settingsConnections"></div>
     </section>
@@ -3385,7 +3381,6 @@ function showLogin() {
 }
 function showApp(status) {
   authed = true;
-  api('update', {local: true}).then(showUpdatePill).catch(() => {});
   syncPrefs();
   $('#loginView').classList.add('hidden'); $('#appView').classList.remove('hidden');
   // A phone remembered from last time may have left the cluster: check before showing it.
@@ -5777,18 +5772,8 @@ const ACT = {
   previewCapture: b => previewCapture(b.dataset.name, b.dataset.base),
   closePreview: () => $('#preview').close(),
   dismissCapture: () => setHTML($('#captureNotice'), ''),
-  updCheck: () => renderUpdate(true),
   diagCopy: () => diagnosticsCopyReport(),
   diagDownload: () => diagnosticsDownload(),
-  async updInstall() {
-    try { await api('update/install', {method: 'POST'}); toast('Downloading the update'); } catch (e) { toast(e.message, true); }
-    renderUpdate();
-  },
-  updUpload: () => $('#apkPick').click(),
-  async updAllow() {
-    try { await api('update/allow-installs', {method: 'POST'}); toast('Look at the phone: it explains this and opens the Android setting'); } catch (e) { toast(e.message, true); }
-    renderUpdate();
-  },
   tsSettings,
   tsLogin: () => run(api('tailscale/login', {method: 'POST'}), 'Asking Tailscale for a login link'),
   async tsLogout() {
@@ -9577,11 +9562,11 @@ let settingsLoaded = false;
 const settingsDirty = new Set();
 $('#settingsForm').oninput = e => { if (e.target.id) settingsDirty.add(e.target.id); };
 async function renderSettings() {
-  renderUpdate();
   if (settingsLoaded) return;
   try {
     const data = await api('settings');
     connectionSettings = data;
+    setHTML($('#updateBox'), autoUpdateMarkup(data.modulesAuto));
     if (!settingsDirty.has('settingsAutostart')) $('#settingsAutostart').checked = data.autostart;
     if (!settingsDirty.has('settingsMemoryLogs')) $('#settingsMemoryLogs').checked = !!data.memoryOnlyLogs;
 
@@ -9606,86 +9591,13 @@ $('#settingsForm').onsubmit = async e => {
   finally { $('#saveSettings').disabled = false; }
 };
 
-// ---- App updates -----------------------------------------------------------------------
-let update = null, updateTimer = 0, updateVersion = null, waitingForUpdate = false;
-function showUpdatePill(u) {
-  $$('[data-update-pill]').forEach(a => {
-    a.classList.toggle('hidden', !u?.available);
-    if (u?.available) a.querySelector('span').textContent = `Update to ${u.latest.version}`;
-  });
-}
-async function renderUpdate(refresh = false) {
-  clearTimeout(updateTimer);
-  const box = $('#updateBox');
-  try { update = await api('update' + (refresh ? '?refresh=1' : '')); }
-  catch (e) {
-    const msg = waitingForUpdate ? 'Android is installing the update; the server restarts on the new version in a moment…' : e.message;
-    if (waitingForUpdate) updateTimer = setTimeout(() => tab === 'settings' && renderUpdate(), 2000);
-    return setHTML(box, `<div class="notice ${waitingForUpdate ? 'info' : ''}">${waitingForUpdate ? '<span class="spinner"></span>' : icon('alert')}<span>${esc(msg)}</span></div>`);
-  }
-  const u = update, l = u.latest, busy = ['downloading', 'installing', 'confirm'].includes(u.state);
-  updateVersion ??= u.version;
-  showUpdatePill(u);
-  const lines = [`<div class="row" style="flex-wrap:wrap;gap:6px 14px">
-    <div class="grow"><div class="ipcam-title">${u.available ? `Homedroid ${esc(l.version)} is available` : 'Homedroid is up to date'}</div>
-    <div class="hint">Installed: ${esc(u.version)}${l ? ` · Latest release: ${esc(l.version)}${l.published ? `, ${new Date(l.published).toLocaleDateString()}` : ''}` : ''}${u.checkedAt ? ` · Checked ${new Date(u.checkedAt * 1000).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})}` : ''}</div></div>
-    <button class="btn sm" data-act="updCheck" ${busy ? 'disabled' : ''}>${icon('sync')}Check now</button></div>`];
-  if (u.checkError) lines.push(`<div class="notice">${icon('alert')}<span>${esc(u.checkError)}</span></div>`);
-  if (u.state === 'downloading') {
-    const pct = u.total ? 100 * u.done / u.total : 0;
-    lines.push(`<div><div class="hint" style="margin-bottom:6px">Downloading ${u.total ? `${bytes(u.done)} of ${bytes(u.total)}` : bytes(u.done)}…</div><div class="meter"><i style="width:${Math.max(2, pct)}%"></i></div></div>`);
-  } else if (u.state === 'installing') {
-    lines.push(`<div class="notice info"><span class="spinner"></span><span>Handing the update to Android…</span></div>`);
-  } else if (u.state === 'confirm' && u.confirmReason === 'silent-declined') {
-    lines.push(`<div class="notice info">${icon('alert')}<span><b>Confirm the update on the phone:</b> Android still needs your OK for this one, even with “Install app updates without asking” on. Tap the “Homedroid update ready” notification, then <b>Update</b>. This page reloads when the new version is running.</span></div>`);
-  } else if (u.state === 'confirm') {
-    lines.push(`<div class="notice info">${icon('alert')}<span><b>Confirm on the phone:</b> tap the “Homedroid update ready” notification, then <b>Update</b>. This page reloads when the new version is running.</span></div>`);
-  } else if (u.state === 'failed') {
-    lines.push(`<div class="notice">${icon('alert')}<span>The update didn't install: ${esc(u.error)}</span></div>`);
-  }
-  if (u.available && l.notes) lines.push(`<details><summary style="cursor:pointer">What's new in ${esc(l.version)}</summary><pre class="releasenotes" style="margin-top:8px">${esc(l.notes)}</pre></details>`);
-  if (!u.allowed) lines.push(`<div class="notice info" id="installAccessNotice">${icon('alert')}<div class="grow">
-    <div class="ipcam-title">Allow Homedroid to install its own updates</div>
-    <div>Android needs “Install unknown apps” turned on for Homedroid before it can update. Homedroid uses it only to install its own updates, which are checked against the release’s SHA256SUMS and must be signed with the same key as this app. It installs nothing else, and Android still asks you to confirm each update on the phone.</div>
-    <div class="hint">On the phone: Settings, Apps, Homedroid, Install unknown apps, then turn on Allow from this source.</div></div>
-    <button class="btn sm" data-act="updAllow">Show on the phone</button></div>`);
-  lines.push(`<div class="row ipcam-actions">
-    ${u.available && l.apk ? `<button class="btn primary" data-act="updInstall" ${busy ? 'disabled' : ''}>${icon('download')}Download and install ${esc(l.version)}${l.size ? ` (${bytes(l.size)})` : ''}</button>` : ''}
-    <button class="btn" data-act="updUpload" ${busy ? 'disabled' : ''}>${icon('upload')}Install an APK file…</button></div>`);
-  lines.push(`<div class="hint">${u.silent ? 'Updates install without a prompt on this phone.' : 'Android asks you to confirm each update on the phone.'}
-    The server restarts on the new version by itself; settings, apps and data are kept.</div>`);
-  lines.push(autoUpdateMarkup(u));
-  setHTML(box, lines.join(''));
-  if (busy) updateTimer = setTimeout(() => tab === 'settings' && renderUpdate(), 1500);
-  if (u.state === 'installing' || u.state === 'confirm') waitForNewVersion();
-}
-/** While Android installs, the server goes away; reload once it's back on a new version. */
-async function waitForNewVersion() {
-  if (waitingForUpdate) return;
-  waitingForUpdate = true;
-  while (true) {
-    await new Promise(r => setTimeout(r, 2000));
-    try {
-      // Not api(): a 401 there would switch to the login screen mid-update.
-      const res = await fetch(apiBase() + 'status');
-      if (res.status === 401) { location.reload(); return; }
-      const s = await res.json();
-      if (s.version && updateVersion && s.version !== updateVersion) { toast(`Updated to ${s.version}`); setTimeout(() => location.reload(), 800); return; }
-      if (update && !['installing', 'confirm'].includes((await api('update')).state)) { waitingForUpdate = false; if (tab === 'settings') renderUpdate(); return; }
-    } catch (e) { /* the server is restarting */ }
-  }
-}
-// ---- Automatic updates -----------------------------------------------------------------
-// Opt-in and off by default: app updates without Android's prompt (Android 12+), the daily automatic
-// app update, and "Update modules automatically" in a daily window. The phone does the scheduling.
+// ---- Module auto-updates ------------------------------------------------------------------
+// "Update modules automatically" and its daily window, inside the settings card. Opt-in, off by
+// default; the phone does the scheduling (ServerService.autoUpdateModules), like Update all.
 const UPD_DAY_NAMES = d => new Date(2024, 0, d).toLocaleDateString(dashLocale(), {weekday: 'short'});
-function autoUpdateMarkup(u) {
-  const m = u.modulesAuto || {enabled: false, start: '03:00', hours: 2, days: [1, 2, 3, 4, 5, 6, 7]};
+function autoUpdateMarkup(m) {
+  m = m || {enabled: false, start: '03:00', hours: 2, days: [1, 2, 3, 4, 5, 6, 7]};
   const parts = [`<div class="stack" data-auto-updates>`];
-  if (u.silentSupported) {
-    parts.push(`<label class="check"><input type="checkbox" data-change="updSetting" data-key="silentInstall" ${u.silentInstall ? 'checked' : ''}><span>Install app updates without asking<br><span class="hint">Needs Android 12 or later. Android may still ask you to confirm on the phone.</span></span></label>`);
-    parts.push(`<label class="check"><input type="checkbox" data-change="updSetting" data-key="autoUpdate" ${u.autoUpdate ? 'checked' : ''} ${u.silentInstall ? '' : 'disabled'}><span>Check for app updates daily and install them<br><span class="hint">Installs a new Homedroid version by itself. Needs the option above.</span></span></label>`);
-  }
   parts.push(`<label class="check"><input type="checkbox" data-change="updSetting" data-key="modulesEnabled" ${m.enabled ? 'checked' : ''}><span>Update modules automatically<br><span class="hint">Once a day, inside the window below, if updates are available</span></span></label>`);
   if (m.enabled) {
     parts.push(`<div class="row" style="flex-wrap:wrap;gap:10px 16px" data-update-window>
@@ -9698,38 +9610,21 @@ function autoUpdateMarkup(u) {
   return parts.join('');
 }
 async function saveUpdateSettings(body, done) {
-  try { await api('update/settings', {method: 'POST', body}); if (done) toast(done); } catch (e) { toast(e.message, true); }
-  renderUpdate();
+  try { await api('settings', {method: 'POST', body}); if (done) toast(done); } catch (e) { toast(e.message, true); }
+  settingsLoaded = false; await renderSettings();
 }
 function updSettingChange(el) {
-  const key = el.dataset.key;
-  if (key === 'modulesEnabled') return saveUpdateSettings({modules: {enabled: el.checked}});
-  return saveUpdateSettings({[key]: el.checked});
+  if (el.dataset.key !== 'modulesEnabled') return;
+  return saveUpdateSettings({modules: {enabled: el.checked}});
 }
 function updWindowChange(el) {
   const box = el.closest('[data-update-window]');
   const days = [...box.querySelectorAll('input[name=day]:checked')].map(i => Number(i.value));
-  if (!days.length) { toast('Choose at least one day', true); return renderUpdate(); }
+  if (!days.length) { toast('Choose at least one day', true); settingsLoaded = false; return renderSettings(); }
   const start = box.querySelector('[name=start]').value;
-  if (!start) return renderUpdate();
+  if (!start) return;
   return saveUpdateSettings({modules: {start, hours: Number(box.querySelector('[name=hours]').value), days}}, 'Update window saved');
 }
-// ---- End automatic updates --------------------------------------------------------------
-$('#apkPick').onchange = e => {
-  const file = e.target.files[0]; e.target.value = '';
-  if (!file) return;
-  const x = new XMLHttpRequest();
-  x.open('POST', apiBase() + 'update/upload');
-  x.setRequestHeader('X-Homedroid-Request', '1');
-  x.upload.onprogress = ev => setHTML($('#updateBox'), `<div class="hint">Uploading ${esc(file.name)}: ${bytes(ev.loaded)} of ${bytes(ev.total)}</div><div class="meter"><i style="width:${Math.max(2, 100 * ev.loaded / ev.total)}%"></i></div>`);
-  x.onload = () => {
-    let err = null; try { err = JSON.parse(x.responseText).error; } catch (e) {}
-    if (x.status >= 400) toast(err || x.statusText, true); else toast('Update handed to Android');
-    renderUpdate();
-  };
-  x.onerror = () => { toast('Upload failed', true); renderUpdate(); };
-  x.send(file);
-};
 
 api('status', {local: true}).then(showApp).catch(showLogin);
 
