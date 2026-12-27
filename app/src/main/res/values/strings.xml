@@ -255,17 +255,10 @@
     <!-- root feature: charge-limit -->
 
     <!-- end root feature: charge-limit -->
-    <string name="settings_services">Services &amp; connections</string>
     <string name="settings_services_body">Changes restart services that are running.</string>
     <string name="settings_tailscale_body">Private access from your own devices, anywhere</string>
-    <string name="settings_tailscale_setup">Tailscale setup</string>
     <string name="settings_tailscale_setup_body">Device name and optional auth key</string>
-    <string name="settings_repeater">Hotspot</string>
-    <string name="settings_repeater_network">Hotspot network</string>
-    <string name="settings_repeater_network_body">Name, passphrase and proxy address</string>
-    <string name="settings_service_manager">Service Manager</string>
     <string name="settings_all_modules_body">AI, camera and advanced network options</string>
-    <string name="settings_backups">Module backups</string>
     <string name="settings_backups_body">Back up chosen modules on a schedule to a folder or USB drive</string>
     <string name="settings_app_lock">App lock</string>
     <string name="settings_app_lock_body">Ask for a PIN before anyone can open Homedroid on this phone.</string>
@@ -300,30 +293,15 @@
     <string name="settings_burn_in_on_body">An untouched Overview turns into a dim clock that moves every minute</string>
     <string name="settings_burn_in_off_body">Off: the Overview stays as it is while the screen is on</string>
     <string name="settings_minutes_short">%1$d min</string>
-    <string name="settings_repeater_on">On · %1$s · %2$d connected</string>
-    <string name="settings_repeater_off_body">Share this phone\'s internet with other devices through a proxy</string>
-    <string name="settings_starting">Starting…</string>
     <string name="settings_battery_ok">Battery optimization is off for Homedroid</string>
     <string name="settings_battery_action">Allow it so your server keeps running with the screen off</string>
     <string name="settings_allowed">Allowed</string>
     <string name="settings_action_needed">Action needed</string>
-    <string name="settings_repeater_creating">Creating the Wi-Fi network…</string>
-    <string name="settings_repeater_on_snackbar">On. It starts with the server.</string>
-    <string name="settings_repeater_permission">The hotspot needs permission to create a Wi-Fi network</string>
-    <string name="settings_repeater_join">Join this network from another device, then set a proxy there.</string>
-    <string name="settings_repeater_details">Network: %1$s\nPassphrase: %2$s\nProxy: %3$s\nSOCKS5: %4$s\nAuto-config: %5$s\n\nThe web dashboard (Service Manager, Hotspot) has a QR code and step-by-step help for each device.</string>
     <string name="settings_port">Port</string>
     <string name="settings_port_support">1024–65535. Homedroid uses 8080, 8800 and 8801.</string>
     <string name="settings_port_error">Choose a port between 1024 and 65535 that Homedroid doesn\'t use</string>
     <string name="settings_port_taken">Another app on the phone is already using port %1$d</string>
     <string name="settings_restarting_suffix">. Restarting services.</string>
-    <string name="settings_tailscale_sheet_body">Without an auth key, use the login link in Dashboard → Network &amp; Access → Tailscale.</string>
-    <string name="settings_device_name">Device name</string>
-    <string name="settings_auth_key">Auth key (optional)</string>
-    <string name="settings_login_server">Login server (optional)</string>
-    <string name="settings_login_server_support">Leave empty to use Tailscale. For a self-hosted Headscale server enter its https:// address. Changing it signs this phone out, so you log in again.</string>
-    <string name="settings_login_server_error">Use an https:// address with a host, like https://headscale.example.com, without a username, query or #.</string>
-    <string name="settings_hostname_error">Use 1–63 letters, numbers or hyphens; start and end with a letter or number</string>
     <string name="settings_set_pin">Set a PIN</string>
     <string name="settings_pin_sheet_body">Use 4 to 8 digits. You\'ll need it to open Homedroid on this phone.</string>
     <string name="settings_current_pin">Current PIN</string>
@@ -354,8 +332,6 @@
     <string name="apps_bytestash_resource_note">A single Node process with SQLite. Light while browsing; saving or searching many snippets adds a little CPU.</string>
     <string name="apps_frigate_description">NVR for your IP cameras with live views, object detection, recording and review in a web UI. Add cameras in its config; recordings go to a storage folder you can move. No Coral or GPU inside Homedroid, so detection runs on the CPU: keep the detect stream small and use few cameras.</string>
     <string name="apps_frigate_resource_note">Several ffmpeg processes per camera plus the CPU detector. A few low-resolution cameras fit a modern phone; more cameras raise CPU and memory fast.</string>
-    <string name="settings_repeater_unsupported">This phone does not support the Wi-Fi Direct feature the repeater needs</string>
-    <string name="settings_repeater_error">Could not create the Wi-Fi network. See the service log for details.</string>
     <string name="module_audiobookshelf_library">Audiobook library</string>
     <string name="disclosure_continue">Continue</string>
     <string name="disclosure_not_now">Not now</string>

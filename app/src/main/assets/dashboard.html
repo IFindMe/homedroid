@@ -8434,7 +8434,7 @@ function drawRepeater() {
 function rpHeadHtml(s) {
   const st = REPEATER_STATES[s.state] || {badge: '', label: s.state, tone: ''}, label = s.permission?.label || 'Nearby devices';
   const detail = {
-    needs_permission: `<b>Android needs your permission first.</b> A phone can only create a Wi-Fi network after you allow “${esc(label)}” (<span class="mono" translate="no">${esc(s.permission?.name || '')}</span>) for Homedroid. Homedroid doesn’t use your location for this. The dashboard can’t ask for it: on the phone, open Homedroid, go to <b>Settings → Hotspot</b> and allow it, then turn the switch on here.`,
+    needs_permission: `<b>Android needs your permission first.</b> A phone can only create a Wi-Fi network after you allow “${esc(label)}” (<span class="mono" translate="no">${esc(s.permission?.name || '')}</span>) for Homedroid. Homedroid doesn’t use your location for this. The dashboard can’t ask for it: on the phone, open Android settings → Apps → Homedroid → Permissions, allow the permission it names, then turn the switch on here.`,
     unsupported: `<b>This phone can’t do it.</b> ${esc(s.message)} The hotspot needs Wi-Fi Direct; there is nothing to set up on this phone.`,
     error: `<b>The network didn’t start.</b> ${esc(s.message)} Turn the switch off and on to try again.`,
     waiting: `<b>Waiting to start again.</b> ${esc(s.message || 'Android closed the network.')} Homedroid tries again every few seconds, then less often, up to once a minute.`,

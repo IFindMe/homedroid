@@ -253,17 +253,10 @@
     <!-- root feature: charge-limit -->
 
     <!-- end root feature: charge-limit -->
-    <string name="settings_services">服務與連線</string>
     <string name="settings_services_body">變更會重新啟動正在執行的服務。</string>
     <string name="settings_tailscale_body">隨時隨地從自己的裝置安全連線</string>
-    <string name="settings_tailscale_setup">Tailscale 設定</string>
     <string name="settings_tailscale_setup_body">裝置名稱與選填的驗證金鑰</string>
-    <string name="settings_repeater">無線基地台</string>
-    <string name="settings_repeater_network">無線基地台網路</string>
-    <string name="settings_repeater_network_body">名稱、密碼片語與 Proxy 位址</string>
-    <string name="settings_service_manager">服務管理器</string>
     <string name="settings_all_modules_body">AI、相機與進階網路選項</string>
-    <string name="settings_backups">模組備份</string>
     <string name="settings_backups_body">依排程將選定的模組備份到資料夾或 USB 磁碟</string>
     <string name="settings_app_lock">應用程式鎖定</string>
     <string name="settings_app_lock_body">開啟 Homedroid 前要求輸入 PIN 碼。</string>
@@ -297,30 +290,15 @@
     <string name="settings_burn_in_on_body">總覽畫面閒置時會變成暗色時鐘，每分鐘移動一次</string>
     <string name="settings_burn_in_off_body">關閉：螢幕開啟時，總覽畫面保持原樣</string>
     <string name="settings_minutes_short">%1$d 分鐘</string>
-    <string name="settings_repeater_on">已啟用 · %1$s · %2$d 台裝置已連線</string>
-    <string name="settings_repeater_off_body">透過 Proxy 將這支手機的網際網路連線分享給其他裝置</string>
-    <string name="settings_starting">啟動中…</string>
     <string name="settings_battery_ok">Homedroid 的電池最佳化已關閉</string>
     <string name="settings_battery_action">請允許在背景執行，讓螢幕關閉時伺服器仍持續運作</string>
     <string name="settings_allowed">已允許</string>
     <string name="settings_action_needed">需要處理</string>
-    <string name="settings_repeater_creating">正在建立 Wi-Fi 網路…</string>
-    <string name="settings_repeater_on_snackbar">已啟用。伺服器啟動時也會一併啟動。</string>
-    <string name="settings_repeater_permission">無線基地台需要建立 Wi-Fi 網路的權限</string>
-    <string name="settings_repeater_join">在其他裝置加入此網路，然後在該裝置設定 Proxy。</string>
-    <string name="settings_repeater_details">網路：%1$s\n密碼片語：%2$s\nProxy：%3$s\nSOCKS5：%4$s\n自動設定：%5$s\n\n網頁控制台（服務管理器 → 無線基地台）提供 QR code，以及各裝置的逐步說明。</string>
     <string name="settings_port">連接埠</string>
     <string name="settings_port_support">1024–65535。Homedroid 使用 8080、8800 和 8801。</string>
     <string name="settings_port_error">請選擇 1024 到 65535 之間且未被 Homedroid 使用的連接埠</string>
     <string name="settings_port_taken">手機上的其他應用程式已在使用連接埠 %1$d</string>
     <string name="settings_restarting_suffix">。正在重新啟動服務。</string>
-    <string name="settings_tailscale_sheet_body">若沒有驗證金鑰，請使用網頁控制台 **網路與存取 → Tailscale** 中的登入連結。</string>
-    <string name="settings_device_name">裝置名稱</string>
-    <string name="settings_auth_key">驗證金鑰（選填）</string>
-    <string name="settings_login_server">登入伺服器（選填）</string>
-    <string name="settings_login_server_support">留空即使用 Tailscale。若使用自行架設的 Headscale 伺服器，請輸入其 https:// 位址。變更後此手機會登出，需要重新登入。</string>
-    <string name="settings_login_server_error">請使用含主機的 https:// 位址，例如 https://headscale.example.com，且不含使用者名稱、查詢字串或 #。</string>
-    <string name="settings_hostname_error">請使用 1–63 個英文字母、數字或連字號；開頭和結尾須為英文字母或數字</string>
     <string name="settings_set_pin">設定 PIN 碼</string>
     <string name="settings_pin_sheet_body">請使用 4 到 8 位數。開啟這支手機上的 Homedroid 時需要輸入。</string>
     <string name="settings_current_pin">目前的 PIN 碼</string>
@@ -351,8 +329,6 @@
     <string name="apps_bytestash_resource_note">單一 Node 程序搭配 SQLite。瀏覽時很輕量；儲存或搜尋大量片段時會多一點 CPU 用量。</string>
     <string name="apps_frigate_description">IP 攝影機的網路錄影主機（NVR），提供即時畫面、物件偵測、錄影與網頁介面的回顧功能。在設定中加入攝影機；錄影會存放在可移動的儲存資料夾。Homedroid 無法使用 Coral 或 GPU，因此偵測在 CPU 上執行：請保持偵測串流解析度較低並少用幾台攝影機。</string>
     <string name="apps_frigate_resource_note">每台攝影機有多個 ffmpeg 程序，再加上 CPU 偵測器。幾台低解析度攝影機還可應付現代手機；攝影機一多，CPU 與記憶體用量會快速上升。</string>
-    <string name="settings_repeater_unsupported">這支手機不支援無線基地台所需的 Wi-Fi Direct 功能</string>
-    <string name="settings_repeater_error">無法建立 Wi-Fi 網路。請查看服務記錄以瞭解詳細資訊。</string>
     <string name="module_audiobookshelf_library">有聲書媒體庫</string>
     <string name="disclosure_continue">繼續</string>
     <string name="disclosure_not_now">暫時不要</string>

@@ -9,7 +9,6 @@ import android.os.Looper
 import android.os.PowerManager
 import android.provider.Settings
 import android.view.View
-import org.json.JSONObject
 import java.io.File
 import java.util.Locale
 
@@ -24,9 +23,6 @@ class SettingsActivity : MobileActivity() {
     private lateinit var standbyAfter: MobileUi.ListRow
     private lateinit var autostart: MobileUi.SwitchRow
     private lateinit var memoryLogs: MobileUi.SwitchRow
-    private lateinit var tailscale: MobileUi.SwitchRow
-    private lateinit var repeater: MobileUi.SwitchRow
-    private lateinit var repeaterInfo: MobileUi.ListRow
     private lateinit var lock: MobileUi.SwitchRow
     private lateinit var changePin: MobileUi.ListRow
     private var biometric: MobileUi.SwitchRow? = null
@@ -97,22 +93,6 @@ class SettingsActivity : MobileActivity() {
             ServerService.applyLogStorage(this, it)
         }
         server.item(memoryLogs.view)
-
-        // Services & connections
-        val services = design.group(page, getString(R.string.settings_services))
-        tailscale = design.switchRow(Icon.Nodes, getString(R.string.service_tailscale), null, cfg.tailscaleEnabled) { cfg.tailscaleEnabled = it; applyServices() }
-        services.item(tailscale.view)
-        services.item(design.listRow(Icon.Key, getString(R.string.settings_tailscale_setup), null) { editTailscale() }.view)
-        repeater = design.switchRow(Icon.Wifi, getString(R.string.settings_repeater), "", cfg.repeaterEnabled) { setRepeater(it) }
-        services.item(repeater.view)
-        repeaterInfo = design.listRow(Icon.Key, getString(R.string.settings_repeater_network), null) { repeaterSheet() }
-        services.item(repeaterInfo.view)
-        services.item(design.listRow(Icon.Tune, getString(R.string.settings_service_manager), null, Trailing.External) {
-            DashboardActivity.open(this, "services")
-        }.view)
-        services.item(design.listRow(Icon.Download, getString(R.string.settings_backups), null, Trailing.External) {
-            DashboardActivity.open(this, "backups")
-        }.view)
 
         // App lock
         val security = design.group(page, getString(R.string.settings_app_lock))
@@ -190,10 +170,6 @@ class SettingsActivity : MobileActivity() {
         standbyAfter.setValue(getString(R.string.settings_minutes_short, cfg.standbyMinutes))
         autostart.set(cfg.autostart, animate = false)
         memoryLogs.set(cfg.memoryOnlyLogs, animate = false)
-        tailscale.set(cfg.tailscaleEnabled, animate = false)
-        val rep = WifiRepeater.get(this).json()
-        repeater.set(cfg.repeaterEnabled, animate = false)
-        repeaterInfo.setVisible(cfg.repeaterEnabled)
 
         val locked = AppLock.enabled(this)
         lock.set(locked, animate = false)
@@ -259,64 +235,6 @@ class SettingsActivity : MobileActivity() {
         }
     }
 
-    private var repeaterPending = false
-
-    private fun setRepeater(on: Boolean) {
-        val r = WifiRepeater.get(this)
-        if (on && !r.hasPermission()) {
-            design.disclose(DisclosureCore.Kind.NEARBY_WIFI) {
-                repeaterPending = true
-                requestPermissions(arrayOf(WifiRepeater.permission()), REQUEST_REPEATER)
-            }
-            return
-        }
-        applyRepeater(on)
-    }
-
-    private fun repeaterStatus(rep: JSONObject): String = when (rep.getString("state")) {
-        "running" -> getString(R.string.settings_repeater_on, rep.getJSONObject("network").getString("name"), rep.getJSONObject("clients").getInt("count"))
-        "off" -> getString(if (cfg.repeaterEnabled) R.string.settings_repeater_on_snackbar else R.string.settings_repeater_off_body)
-        "waiting" -> getString(R.string.settings_repeater_on_snackbar)
-        "unsupported" -> getString(R.string.settings_repeater_unsupported)
-        "needs_permission" -> getString(R.string.settings_repeater_permission)
-        "starting" -> getString(R.string.settings_repeater_creating)
-        "error" -> getString(R.string.settings_repeater_error)
-        else -> getString(R.string.settings_starting)
-    }
-
-    private fun applyRepeater(on: Boolean) {
-        val repeater = WifiRepeater.get(this)
-        val problem = repeater.setEnabled(on)
-        if (problem != null) design.snackbar(repeaterStatus(repeater.json()))
-        else if (on) design.snackbar(if (ServerService.active) getString(R.string.settings_repeater_creating) else getString(R.string.settings_repeater_on_snackbar))
-        ui.postDelayed({ bind() }, 1500)
-        bind()
-    }
-
-    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode != REQUEST_REPEATER || !repeaterPending) return
-        repeaterPending = false
-        if (grantResults.firstOrNull() == android.content.pm.PackageManager.PERMISSION_GRANTED) applyRepeater(true)
-        else { repeater.set(false); design.snackbar(getString(R.string.settings_repeater_permission)) }
-    }
-
-    private fun repeaterSheet() {
-        val j = WifiRepeater.get(this).json()
-        val net = j.getJSONObject("network")
-        val proxy = j.getJSONObject("proxy")
-        val s = design.sheet(getString(R.string.settings_repeater_network), getString(R.string.settings_repeater_join))
-        val text = getString(R.string.settings_repeater_details, net.getString("name"), net.getString("passphrase"),
-            proxy.getString("http"), proxy.getString("socks"), proxy.getString("pac"))
-        s.body.addView(design.text(text, TypeStyle.BodyMedium, p.onSurface).apply {
-            setTextIsSelectable(true); background = design.shape(p.surfaceHighest, Shape.MD)
-            setPadding(design.dp(Space.MD), design.dp(Space.MD), design.dp(Space.MD), design.dp(Space.MD))
-        }, design.lp(top = Space.SM))
-        s.done(); s.show()
-    }
-
-    private fun applyServices() { if (ServerService.active) ServerService.reconcile(this) }
-
     private fun saved(message: String = getString(R.string.common_saved)) = design.snackbar(if (ServerService.active) getString(R.string.common_saved_restarting, message) else message)
 
     /** A bottom sheet with fields; [save] returns true when the input was valid and applied. */
@@ -328,29 +246,6 @@ class SettingsActivity : MobileActivity() {
     }
 
     private fun portFree(port: Int) = try { java.net.ServerSocket(port).close(); true } catch (_: java.io.IOException) { false }
-
-    private fun editTailscale() = editor(getString(R.string.settings_tailscale_setup), getString(R.string.settings_tailscale_sheet_body)) { s ->
-        val host = design.field(s.body, getString(R.string.settings_device_name), cfg.tailscaleHostname)
-        val key = design.field(s.body, getString(R.string.settings_auth_key), cfg.tailscaleAuthKey, secret = true)
-        val server = design.field(s.body, getString(R.string.settings_login_server), cfg.tailscaleLoginServer, supporting = getString(R.string.settings_login_server_support))
-        val save: () -> Boolean = {
-            host.error(null); server.error(null)
-            val value = host.value.trim().lowercase()
-            val loginServer = TailscaleLoginCore.normalize(server.value)
-            if (!PhoneSettings.validHostname(value)) { host.error(getString(R.string.settings_hostname_error)); false }
-            else if (loginServer == null) { server.error(getString(R.string.settings_login_server_error)); false }
-            else {
-                cfg.tailscaleHostname = value; cfg.tailscaleLoginServer = loginServer; cfg.tailscaleAuthKey = key.value.trim()
-                if (ServerService.active && cfg.tailscaleEnabled) {
-                    val appCtx = applicationContext
-                    Thread({ runCatching { Tailscale(Paths(appCtx), Config(appCtx)).apply() } }, "tailscale-up")
-                        .apply { isDaemon = true; start() }
-                }
-                design.snackbar(getString(R.string.common_saved)); bind(); true
-            }
-        }
-        save
-    }
 
     // --- app lock ---------------------------------------------------------------------------
 
@@ -414,7 +309,6 @@ class SettingsActivity : MobileActivity() {
     }
 
     private companion object {
-        const val REQUEST_REPEATER = 77
     }
 
     override fun onDestroy() { ui.removeCallbacksAndMessages(null); super.onDestroy() }

@@ -259,17 +259,10 @@
     <!-- root feature: charge-limit -->
 
     <!-- end root feature: charge-limit -->
-    <string name="settings_services">Службы и подключения</string>
     <string name="settings_services_body">Изменения перезапускают работающие службы.</string>
     <string name="settings_tailscale_body">Личный доступ с ваших устройств откуда угодно</string>
-    <string name="settings_tailscale_setup">Настройка Tailscale</string>
     <string name="settings_tailscale_setup_body">Имя устройства и необязательный ключ авторизации</string>
-    <string name="settings_repeater">Точка доступа</string>
-    <string name="settings_repeater_network">Сеть точки доступа</string>
-    <string name="settings_repeater_network_body">Имя, пароль и адрес прокси</string>
-    <string name="settings_service_manager">Диспетчер служб</string>
     <string name="settings_all_modules_body">ИИ, камера и продвинутые сетевые настройки</string>
-    <string name="settings_backups">Резервные копии модулей</string>
     <string name="settings_backups_body">Резервное копирование выбранных модулей по расписанию в папку или на USB-диск</string>
     <string name="settings_app_lock">Блокировка приложения</string>
     <string name="settings_app_lock_body">Запрашивать PIN, прежде чем кто-либо откроет Homedroid на этом телефоне.</string>
@@ -306,30 +299,15 @@
     <string name="settings_burn_in_on_body">Нетронутый Обзор превращается в тусклые часы, сдвигающиеся каждую минуту</string>
     <string name="settings_burn_in_off_body">Выключено: Обзор остаётся как есть, пока экран включён</string>
     <string name="settings_minutes_short">%1$d мин</string>
-    <string name="settings_repeater_on">Вкл · %1$s · подключено: %2$d</string>
-    <string name="settings_repeater_off_body">Раздавайте интернет телефона другим устройствам через прокси</string>
-    <string name="settings_starting">Запуск…</string>
     <string name="settings_battery_ok">Оптимизация батареи отключена для Homedroid</string>
     <string name="settings_battery_action">Разрешите, чтобы сервер продолжал работать с выключенным экраном</string>
     <string name="settings_allowed">Разрешено</string>
     <string name="settings_action_needed">Нужно действие</string>
-    <string name="settings_repeater_creating">Создаём сеть Wi-Fi…</string>
-    <string name="settings_repeater_on_snackbar">Включено. Запускается вместе с сервером.</string>
-    <string name="settings_repeater_permission">Точке доступа нужно разрешение на создание сети Wi-Fi</string>
-    <string name="settings_repeater_join">Подключитесь к этой сети с другого устройства и задайте там прокси.</string>
-    <string name="settings_repeater_details">Сеть: %1$s\nПароль: %2$s\nПрокси: %3$s\nSOCKS5: %4$s\nАвтонастройка: %5$s\n\nНа веб-панели (Диспетчер служб, Точка доступа) есть QR-код и пошаговая справка для каждого устройства.</string>
     <string name="settings_port">Порт</string>
     <string name="settings_port_support">1024–65535. Homedroid использует 8080, 8800 и 8801.</string>
     <string name="settings_port_error">Выберите порт от 1024 до 65535, не занятый Homedroid</string>
     <string name="settings_port_taken">Порт %1$d уже занят другим приложением на телефоне</string>
     <string name="settings_restarting_suffix">. Службы перезапускаются.</string>
-    <string name="settings_tailscale_sheet_body">Без ключа авторизации используйте ссылку входа в Dashboard → Сеть и доступ → Tailscale.</string>
-    <string name="settings_device_name">Имя устройства</string>
-    <string name="settings_auth_key">Ключ авторизации (необязательно)</string>
-    <string name="settings_login_server">Сервер входа (необязательно)</string>
-    <string name="settings_login_server_support">Оставьте пустым, чтобы использовать Tailscale. Для собственного сервера Headscale укажите его адрес https://. После изменения этот телефон выйдет из аккаунта, и нужно будет войти снова.</string>
-    <string name="settings_login_server_error">Укажите адрес https:// с хостом, например https://headscale.example.com, без имени пользователя, запроса и #.</string>
-    <string name="settings_hostname_error">Используйте 1–63 буквы, цифры или дефисы; начинайте и заканчивайте буквой или цифрой</string>
     <string name="settings_set_pin">Задать PIN</string>
     <string name="settings_pin_sheet_body">Используйте от 4 до 8 цифр. Он понадобится, чтобы открыть Homedroid на этом телефоне.</string>
     <string name="settings_current_pin">Текущий PIN</string>
@@ -360,8 +338,6 @@
     <string name="apps_bytestash_resource_note">Один процесс Node с SQLite. Немного ресурсов при просмотре; сохранение или поиск множества сниппетов добавляет нагрузку на процессор.</string>
     <string name="apps_frigate_description">Сетевой видеорегистратор для IP-камер с живым просмотром, распознаванием объектов, записью и просмотром архива в веб-интерфейсе. Камеры добавляются в конфигурации; записи хранятся в папке, которую можно перенести. Coral или GPU в Homedroid недоступны, поэтому детекция идёт на процессоре: держите поток детекции небольшим и подключайте немного камер.</string>
     <string name="apps_frigate_resource_note">Несколько процессов ffmpeg на камеру плюс детектор на процессоре. Несколько камер с низким разрешением посильны современному телефону; с каждой новой камерой нагрузка на процессор и память быстро растёт.</string>
-    <string name="settings_repeater_unsupported">Этот телефон не поддерживает Wi-Fi Direct, который нужен точке доступа</string>
-    <string name="settings_repeater_error">Не удалось создать сеть Wi-Fi. Подробности в журнале службы.</string>
     <string name="module_audiobookshelf_library">Библиотека аудиокниг</string>
     <string name="disclosure_continue">Продолжить</string>
     <string name="disclosure_not_now">Не сейчас</string>

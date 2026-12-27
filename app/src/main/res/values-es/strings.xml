@@ -255,17 +255,10 @@
     <!-- root feature: charge-limit -->
 
     <!-- end root feature: charge-limit -->
-    <string name="settings_services">Servicios y conexiones</string>
     <string name="settings_services_body">Los cambios reinician los servicios que estén en ejecución.</string>
     <string name="settings_tailscale_body">Acceso privado desde tus propios dispositivos, desde cualquier lugar</string>
-    <string name="settings_tailscale_setup">Configuración de Tailscale</string>
     <string name="settings_tailscale_setup_body">Nombre del dispositivo y clave de autenticación opcional</string>
-    <string name="settings_repeater">Punto de acceso</string>
-    <string name="settings_repeater_network">Red del punto de acceso</string>
-    <string name="settings_repeater_network_body">Nombre, contraseña y dirección del proxy</string>
-    <string name="settings_service_manager">Administrador de servicios</string>
     <string name="settings_all_modules_body">IA, cámara y opciones de red avanzadas</string>
-    <string name="settings_backups">Copias de seguridad de módulos</string>
     <string name="settings_backups_body">Copia programada de los módulos elegidos a una carpeta o unidad USB</string>
     <string name="settings_app_lock">Bloqueo de la app</string>
     <string name="settings_app_lock_body">Pide un PIN antes de que nadie pueda abrir Homedroid en este teléfono.</string>
@@ -300,30 +293,15 @@
     <string name="settings_burn_in_on_body">Si no tocas Resumen, se convierte en un reloj tenue que se mueve cada minuto</string>
     <string name="settings_burn_in_off_body">Desactivado: Resumen no cambia mientras la pantalla esté encendida</string>
     <string name="settings_minutes_short">%1$d min</string>
-    <string name="settings_repeater_on">Activado · %1$s · %2$d conectados</string>
-    <string name="settings_repeater_off_body">Comparte la conexión a internet de este teléfono con otros dispositivos mediante un proxy</string>
-    <string name="settings_starting">Iniciando…</string>
     <string name="settings_battery_ok">La optimización de batería está desactivada para Homedroid</string>
     <string name="settings_battery_action">Permítelo para que tu servidor siga funcionando con la pantalla apagada</string>
     <string name="settings_allowed">Permitido</string>
     <string name="settings_action_needed">Acción necesaria</string>
-    <string name="settings_repeater_creating">Creando la red Wi-Fi…</string>
-    <string name="settings_repeater_on_snackbar">Activado. Se inicia con el servidor.</string>
-    <string name="settings_repeater_permission">El punto de acceso necesita permiso para crear una red Wi-Fi</string>
-    <string name="settings_repeater_join">Únete a esta red desde otro dispositivo y configura allí un proxy.</string>
-    <string name="settings_repeater_details">Red: %1$s\nContraseña: %2$s\nProxy: %3$s\nSOCKS5: %4$s\nConfiguración automática: %5$s\n\nEl panel web (Administrador de servicios, Punto de acceso) tiene un código QR y ayuda paso a paso para cada dispositivo.</string>
     <string name="settings_port">Puerto</string>
     <string name="settings_port_support">1024–65535. Homedroid usa 8080, 8800 y 8801.</string>
     <string name="settings_port_error">Elige un puerto entre 1024 y 65535 que Homedroid no use</string>
     <string name="settings_port_taken">Otra app del teléfono ya está usando el puerto %1$d</string>
     <string name="settings_restarting_suffix">. Reiniciando servicios.</string>
-    <string name="settings_tailscale_sheet_body">Sin clave de autenticación, usa el enlace de inicio de sesión en Dashboard → Red y acceso → Tailscale.</string>
-    <string name="settings_device_name">Nombre del dispositivo</string>
-    <string name="settings_auth_key">Clave de autenticación (opcional)</string>
-    <string name="settings_login_server">Servidor de inicio de sesión (opcional)</string>
-    <string name="settings_login_server_support">Déjalo vacío para usar Tailscale. Para un servidor Headscale propio, escribe su dirección https://. Cambiarlo cierra la sesión de este teléfono, así que tendrás que iniciarla de nuevo.</string>
-    <string name="settings_login_server_error">Usa una dirección https:// con un host, como https://headscale.example.com, sin usuario, consulta ni #.</string>
-    <string name="settings_hostname_error">Usa 1–63 letras, números o guiones; empieza y termina con una letra o un número</string>
     <string name="settings_set_pin">Configurar un PIN</string>
     <string name="settings_pin_sheet_body">Usa de 4 a 8 dígitos. Lo necesitarás para abrir Homedroid en este teléfono.</string>
     <string name="settings_current_pin">PIN actual</string>
@@ -354,8 +332,6 @@
     <string name="apps_bytestash_resource_note">Un único proceso Node con SQLite. Ligero al navegar; guardar o buscar muchos fragmentos usa algo más de CPU.</string>
     <string name="apps_frigate_description">NVR para tus cámaras IP con vista en vivo, detección de objetos, grabación y revisión en una interfaz web. Añade cámaras en su configuración; las grabaciones van a una carpeta de almacenamiento que puedes mover. Sin Coral ni GPU en Homedroid, la detección usa la CPU: mantén pequeño el flujo de detección y usa pocas cámaras.</string>
     <string name="apps_frigate_resource_note">Varios procesos ffmpeg por cámara más el detector en la CPU. Unas pocas cámaras de baja resolución caben en un móvil moderno; más cámaras elevan rápido el uso de CPU y memoria.</string>
-    <string name="settings_repeater_unsupported">Este teléfono no admite la función Wi-Fi Direct que necesita el punto de acceso</string>
-    <string name="settings_repeater_error">No se pudo crear la red Wi-Fi. Consulta el registro del servicio para más detalles.</string>
     <string name="module_audiobookshelf_library">Biblioteca de audiolibros</string>
     <string name="disclosure_continue">Continuar</string>
     <string name="disclosure_not_now">Ahora no</string>

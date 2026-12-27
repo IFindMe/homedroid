@@ -264,17 +264,10 @@
     <!-- root feature: charge-limit -->
 
     <!-- end root feature: charge-limit -->
-    <string name="settings_services">الخدمات والاتصالات</string>
     <string name="settings_services_body">التغييرات تعيد تشغيل الخدمات العاملة.</string>
     <string name="settings_tailscale_body">وصول خاص من أجهزتك أينما كنت</string>
-    <string name="settings_tailscale_setup">إعداد Tailscale</string>
     <string name="settings_tailscale_setup_body">اسم الجهاز ومفتاح مصادقة اختياري</string>
-    <string name="settings_repeater">نقطة اتصال</string>
-    <string name="settings_repeater_network">شبكة نقطة الاتصال</string>
-    <string name="settings_repeater_network_body">الاسم وعبارة المرور وعنوان الوكيل (proxy)</string>
-    <string name="settings_service_manager">مدير الخدمات</string>
     <string name="settings_all_modules_body">الذكاء الاصطناعي والكاميرا وخيارات الشبكة المتقدمة</string>
-    <string name="settings_backups">النسخ الاحتياطي للوحدات</string>
     <string name="settings_backups_body">نسخ احتياطي مجدول لوحدات مختارة إلى مجلد أو قرص USB</string>
     <string name="settings_app_lock">قفل التطبيق</string>
     <string name="settings_app_lock_body">طلب رمز PIN قبل أن يتمكن أي شخص من فتح Homedroid على هذا الهاتف.</string>
@@ -313,30 +306,15 @@
     <string name="settings_burn_in_on_body">صفحة «نظرة عامة» غير الملموسة تتحول إلى ساعة خافتة تتحرك كل دقيقة</string>
     <string name="settings_burn_in_off_body">متوقفة: تبقى صفحة «نظرة عامة» كما هي ما دامت الشاشة مضاءة</string>
     <string name="settings_minutes_short">%1$d د</string>
-    <string name="settings_repeater_on">يعمل · %1$s · المتصلون: %2$d</string>
-    <string name="settings_repeater_off_body">مشاركة إنترنت هذا الهاتف مع أجهزة أخرى عبر وكيل (proxy)</string>
-    <string name="settings_starting">جارٍ البدء…</string>
     <string name="settings_battery_ok">تحسين البطارية متوقف لتطبيق Homedroid</string>
     <string name="settings_battery_action">اسمح به ليستمر خادمك في العمل والشاشة مطفأة</string>
     <string name="settings_allowed">مسموح</string>
     <string name="settings_action_needed">مطلوب إجراء</string>
-    <string name="settings_repeater_creating">جارٍ إنشاء شبكة Wi-Fi…</string>
-    <string name="settings_repeater_on_snackbar">يعمل. يبدأ مع الخادم.</string>
-    <string name="settings_repeater_permission">تحتاج نقطة الاتصال إلى إذن لإنشاء شبكة Wi-Fi</string>
-    <string name="settings_repeater_join">انضم إلى هذه الشبكة من جهاز آخر، ثم اضبط الوكيل (proxy) هناك.</string>
-    <string name="settings_repeater_details">الشبكة: %1$s\nعبارة المرور: %2$s\nالوكيل: %3$s\nSOCKS5: %4$s\nالإعداد التلقائي: %5$s\n\nفي لوحة التحكم على الويب (مدير الخدمات ثم نقطة الاتصال) رمز QR وتعليمات مفصّلة لكل جهاز.</string>
     <string name="settings_port">المنفذ</string>
     <string name="settings_port_support">من 1024 إلى 65535. يستخدم Homedroid المنافذ 8080 و8800 و8801.</string>
     <string name="settings_port_error">اختر منفذًا بين 1024 و65535 لا يستخدمه Homedroid</string>
     <string name="settings_port_taken">تطبيق آخر على الهاتف يستخدم المنفذ %1$d</string>
     <string name="settings_restarting_suffix">. جارٍ إعادة تشغيل الخدمات.</string>
-    <string name="settings_tailscale_sheet_body">بدون مفتاح مصادقة، استخدم رابط تسجيل الدخول في لوحة التحكم ثم الشبكة والوصول ثم Tailscale.</string>
-    <string name="settings_device_name">اسم الجهاز</string>
-    <string name="settings_auth_key">مفتاح المصادقة (اختياري)</string>
-    <string name="settings_login_server">خادم تسجيل الدخول (اختياري)</string>
-    <string name="settings_login_server_support">اتركه فارغًا لاستخدام Tailscale. لخادم Headscale مستضاف ذاتيًا، أدخل عنوانه https://. تغييره يسجّل خروج هذا الهاتف، لذا ستسجّل الدخول من جديد.</string>
-    <string name="settings_login_server_error">استخدم عنوان https:// مع مضيف، مثل https://headscale.example.com، بدون اسم مستخدم أو استعلام أو #.</string>
-    <string name="settings_hostname_error">استخدم من 1 إلى 63 حرفًا لاتينيًا أو رقمًا أو شرطة، على أن يبدأ وينتهي بحرف أو رقم</string>
     <string name="settings_set_pin">تعيين رمز PIN</string>
     <string name="settings_pin_sheet_body">استخدم من 4 إلى 8 أرقام. ستحتاج إليه لفتح Homedroid على هذا الهاتف.</string>
     <string name="settings_current_pin">رمز PIN الحالي</string>
@@ -361,8 +339,6 @@
     <string name="settings_password_error">استخدم من 12 إلى 128 حرفًا بلا رموز تحكّم</string>
     <string name="settings_password_mismatch">كلمتا المرور غير متطابقتين</string>
     <string name="settings_password_changed">تم تغيير كلمة المرور. سُجّل خروج المتصفحات.</string>
-    <string name="settings_repeater_unsupported">لا يدعم هذا الهاتف ميزة Wi-Fi Direct التي تحتاجها نقطة الاتصال</string>
-    <string name="settings_repeater_error">تعذّر إنشاء شبكة Wi-Fi. راجع سجل الخدمة لمعرفة التفاصيل.</string>
     <string name="apps_runwisp_description">مهام cron وخدمات طويلة التشغيل في مكان واحد، مع لوحة ويب وواجهة طرفية وواجهة REST. جدول المهام، وتابع السجل والسجلات المباشرة، واستقبل تنبيهات عند الفشل. سجّل الدخول بكلمة المرور في بيانات الاتصال؛ المهام محفوظة في runwisp.toml.</string>
     <string name="apps_runwisp_resource_note">نحو 30 MB دون مهام تعمل؛ وكل مهمة أو خدمة تضيف عمليتها الخاصة، والبث المباشر للسجلات يستهلك القليل إضافيًا.</string>
     <string name="module_audiobookshelf_library">مكتبة الكتب الصوتية</string>

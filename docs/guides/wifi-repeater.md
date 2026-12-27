@@ -28,12 +28,10 @@ A device that points its proxy setting at the phone gets to the internet through
 
 ## Turn it on
 
-On the phone: **Settings → Services & connections → Hotspot**. The first time,
-Android asks for the permission. The **Repeater network** row below it shows the network
-name, the passphrase and the proxy address.
-
-Or in the dashboard: **Modules → Hotspot**. The dashboard can't ask for the
-permission itself; if it is missing, grant it in the phone's Settings first.
+In the dashboard: **Network & Access → Hotspot**. The first time,
+Android needs the permission first; the dashboard can't ask for it, so grant it in
+**Android settings → Apps → Homedroid → Permissions** and turn the switch on again.
+The page shows the network name, the passphrase and the proxy address.
 
 Settings (in the dashboard, or through the API below): the network name (it always begins with
 `DIRECT-xy-`, which Android requires; the default is `DIRECT-hd-Homedroid`), the
@@ -80,7 +78,7 @@ https_proxy=http://192.168.49.1:8282`, or `curl --socks5-hostname 192.168.49.1:8
 ## What it shows
 
 Connected devices, the number of connections and the bytes relayed in each direction.
-It is in the dashboard (Modules → Hotspot) and `GET /api/repeater`.
+It is in the dashboard (Network & Access → Hotspot) and `GET /api/repeater`.
 
 ## Honest limits
 
