@@ -244,6 +244,8 @@ pre { margin: 0; background: var(--code); border-radius: var(--r-sm); padding: 1
 .mod-details { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .26s cubic-bezier(.4, 0, .2, 1); }
 .mod.open .mod-details { grid-template-rows: 1fr; }
 .mod-details-in { overflow: hidden; min-height: 0; display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+/* The margin would keep a sliver of the collapsed row alive; drop it until the card is open. */
+.mod:not(.open) .mod-details-in { margin-top: 0; }
 .mod [data-act="expandMod"] svg { transition: transform .26s cubic-bezier(.4, 0, .2, 1); }
 .mod.open [data-act="expandMod"] svg { transform: rotate(180deg); }
 .avatar { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; font-weight: 700; font-size: calc(15px * var(--fs)); color: #fff; flex: none; }
