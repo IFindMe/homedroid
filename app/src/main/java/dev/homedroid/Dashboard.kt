@@ -30,18 +30,13 @@ class Dashboard(private val ctx: Context) {
     private val mail = Mail(cfg, apps, alpine)
     private val repeater = WifiRepeater.get(ctx)
     private val databases = Databases(paths, files, apps, alpine)
-    private val firewall = Firewall(ctx)
-    private val ddns = Ddns(ctx)
     private val backups = Backups(ctx)
-    private val portForwards = PortForwards(ctx, { apps.catalog.map { it.port }.toSet() + cfg.dashboardPort }, { firewall.rules })
     private val uiPrefs = UiPrefs(java.io.File(paths.root, "ui-prefs.json"))
     private val directShare = DirectShare(lanNetworks = ::shareNetworks)
 
     fun start() {
         http.start()
         phoneInstance = this
-        ddns.start()
-        portForwards.start()
         repeater.resume()
         try {
             cluster.start()
@@ -53,8 +48,6 @@ class Dashboard(private val ctx: Context) {
     fun stop() {
         if (phoneInstance === this) phoneInstance = null
         repeater.suspend()
-        portForwards.stop()
-        ddns.stop()
         databases.close()
         cluster.stop()
         DesktopLink.closeIfInitialized()
@@ -68,14 +61,12 @@ class Dashboard(private val ctx: Context) {
             if (capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) != true &&
                 capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) != true) return@flatMap emptyList()
             connectivity.getLinkProperties(network)?.linkAddresses.orEmpty().mapNotNull { link ->
-                FirewallCore.parseCidr("${link.address.hostAddress}/${link.prefixLength}")?.takeIf { it.prefix > 0 }
+                NetAddresses.parseCidr("${link.address.hostAddress}/${link.prefixLength}")?.takeIf { it.prefix > 0 }
             }
         }
     }.getOrDefault(emptyList())
 
     private fun handle(r: Request): Response {
-        // Only the phone's own control panel is exempt from the firewall; see FirewallCore.allows.
-        if (!firewall.allows(r)) return Response.error(403, "This address is blocked by the dashboard firewall")
         if (r.path == DirectShare.API || r.path.startsWith("${DirectShare.API}/")) {
             return directShare.handle(r) { authorized(r) }
         }
@@ -207,10 +198,8 @@ class Dashboard(private val ctx: Context) {
             seg.firstOrNull() == "root" -> Root.get(ctx).handle(r, seg.drop(1), peer != null)
             seg.firstOrNull() == "mail" -> mail.handle(r, seg.drop(1))
             seg.firstOrNull() == "repeater" -> repeater.handle(r, seg.drop(1))
-            seg.firstOrNull() == "ddns" -> ddns.handle(r, seg.drop(1))
+
             seg.firstOrNull() == "backups" -> backups.handle(r, seg.drop(1))
-            seg.firstOrNull() == "firewall" -> firewall.handle(r, seg.drop(1))
-            seg.firstOrNull() == "port-forwards" -> portForwards.handle(r, seg.drop(1), peer != null)
             seg.firstOrNull() == "ui" && seg.getOrNull(1) == "prefs" -> uiPrefs.handle(r, seg.drop(2))
             r.method == "GET" && seg == listOf("status") -> Response.json(status())
             // Everything the overview shows, in one request instead of four.

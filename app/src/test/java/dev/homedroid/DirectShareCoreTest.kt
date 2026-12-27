@@ -186,7 +186,7 @@ class DirectShareCoreTest {
     }
 
     @Test fun discoveryUsesTheActualLanSubnetAndRejectsPublicOrSpoofedClients() {
-        val lan = listOf(FirewallCore.parseCidr("192.168.10.12/24")!!)
+        val lan = listOf(NetAddresses.parseCidr("192.168.10.12/24")!!)
         val http = mapOf("origin" to "http://192.168.10.12:8800", "host" to "192.168.10.12:8800", "x-homedroid-request" to "1")
         assertEquals("http://192.168.10.12:8800@192.168.10.0/24", DirectShareNetworkCore.scope("192.168.10.120", http, lan))
         assertNull(DirectShareNetworkCore.scope("192.168.11.120", http, lan))

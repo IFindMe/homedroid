@@ -10,39 +10,6 @@ const ctx = vm.createContext({bytes: n => n + ' B', URL, location: {hash: ''}});
 vm.runInContext(html.slice(a, b) + `\nthis.api = {${[...html.slice(a, b).matchAll(/^(?:async )?(?:function|const) (\w+)/gm)].map(m => m[1]).join(',')}};`, ctx);
 const H = ctx.api, run = s => vm.runInContext(s, ctx);
 test('markers are present', () => { assert.ok(a > 0 && b > a); });
-test('addresses and ranges, v4 and v6', () => {
-  assert.equal(H.parseIpAddr('192.168.1.5').bits, 32); assert.equal(H.parseIpAddr('192.168.01.5'), null); assert.equal(H.parseIpAddr('300.1.1.1'), null);
-  assert.equal(H.parseIpAddr('::ffff:10.0.0.1').bits, 32); assert.equal(H.parseIpAddr('2001:db8::1').bits, 128);
-  assert.ok(H.parseCidrText('10.0.0.0/8')); assert.equal(H.parseCidrText('10.0.0.0/33'), null); assert.equal(H.parseCidrText('nope'), null);
-  assert.equal(H.cidrHas(H.parseCidrText('192.168.0.0/16'), H.parseIpAddr('192.168.7.9')), true); assert.equal(H.cidrHas(H.parseCidrText('192.168.0.0/16'), H.parseIpAddr('192.169.0.1')), false);
-  assert.equal(H.cidrHas(H.parseCidrText('2001:db8::/32'), H.parseIpAddr('2001:db8:1::5')), true);
-});
-test('firewall: deny wins, allow lists, loopback and lock-out', () => {
-  const you = H.parseIpAddr('192.168.1.23');
-  assert.equal(H.fwAllows([], 'dashboard', you), true);
-  assert.equal(H.fwAllows([{action: 'allow', cidr: '10.0.0.0/8', scope: 'all'}], 'dashboard', you), false);
-  assert.equal(H.fwAllows([{action: 'allow', cidr: '192.168.0.0/16', scope: 'all'}, {action: 'deny', cidr: '192.168.1.23', scope: 'all'}], 'dashboard', you), false);
-  assert.equal(H.fwAllows([{action: 'deny', cidr: '192.168.0.0/16', scope: 'web'}], 'dashboard', you), true);
-  assert.equal(H.fwAllows([{action: 'deny', cidr: '0.0.0.0/0', scope: 'all'}], 'dashboard', H.parseIpAddr('127.0.0.1'), true), true, 'the control panel is always let in');
-  assert.equal(H.fwAllows([{action: 'deny', cidr: '0.0.0.0/0', scope: 'all'}], 'dashboard', H.parseIpAddr('127.0.0.1')), false, 'other loopback clients (tunnels, tailnet) follow the rules');
-  assert.equal(H.fwProblems([{action: 'allow', cidr: '10.0.0.0/8', scope: 'dashboard'}], '127.0.0.1', true).lockout, false);
-  assert.equal(H.fwProblems([{action: 'allow', cidr: '10.0.0.0/8', scope: 'dashboard'}], '127.0.0.1', false).lockout, true);
-  assert.equal(H.fwProblems([{action: 'deny', cidr: '192.168.0.0/16', scope: 'dashboard'}], '192.168.1.23').lockout, true);
-  // Existing allow-lists now also judge 127.0.0.1 (tunnels, Tailscale, a browser on the phone): warn, and one rule fixes it.
-  const lb = rules => H.fwProblems(rules, '192.168.1.23', false).loopbackBlocked;
-  assert.equal(lb([{action: 'allow', cidr: '192.168.0.0/16', scope: 'all'}]), true);
-  assert.equal(lb([{action: 'allow', cidr: '192.168.0.0/16', scope: 'web'}]), false, 'web-only rules do not affect the dashboard');
-  assert.equal(lb([{action: 'deny', cidr: '127.0.0.0/8', scope: 'dashboard'}]), true);
-  assert.equal(lb([]), false);
-  assert.equal(lb([{action: 'allow', cidr: '192.168.0.0/16', scope: 'all'}, {action: 'allow', cidr: '127.0.0.1', scope: 'dashboard'}]), false);
-  assert.equal(lb([{action: 'allow', cidr: 'bad', scope: 'all'}]), false);
-  const p = H.fwProblems([{action: 'allow', cidr: 'bad', scope: 'all'}], '192.168.1.23'); assert.equal(p.valid, false); assert.match(p.errors[0], /Enter an address/); assert.equal(p.lockout, false);
-  assert.deepEqual(JSON.parse(JSON.stringify(H.fwBody([{action: 'allow', cidr: ' 1.2.3.4 ', note: ' x '}]))), {rules: [{action: 'allow', cidr: '1.2.3.4', scope: 'all', note: 'x'}]});
-});
-test('ddns bodies keep a blank token and name entries', () => {
-  assert.equal(H.ddnsBody({provider: 'duckdns', domain: ' me ', token: ''}).token, ''); assert.equal(H.ddnsBody({provider: 'cloudflare', zone: 'a.com', record: 'h.a.com', proxied: 1}).proxied, true);
-  assert.equal(H.ddnsName({provider: 'duckdns', domain: 'a,b'}), 'a.duckdns.org, b.duckdns.org');
-});
 test('databases: cells, parameters and relation layout', () => {
   assert.equal(H.dbCell(null).kind, 'null'); assert.equal(H.dbCell(4).kind, 'num'); assert.equal(H.dbCell({blob: 9, hex: 'ff'}).kind, 'blob'); assert.equal(H.dbCell({text: 'a', size: 5000}).kind, 'long');
   assert.equal(H.hexDump('ff00ab'), 'ff 00 ab'); assert.deepEqual(JSON.parse(JSON.stringify(H.parseParams(''))), {ok: true, value: []}); assert.equal(H.parseParams('{}').ok, false); assert.equal(H.parseParams('[1').ok, false);
@@ -103,18 +70,6 @@ test('mock: documents CRUD and filters', async t => {
   assert.equal((await r(`docs/todo/${made.data._id}`, 'PUT', {title: 'y'})).data.title, 'y');
   assert.equal((await r(`docs/todo/${made.data._id}`, 'DELETE')).status, 200); assert.equal((await r(`docs/todo/${made.data._id}`)).status, 404);
   assert.equal((await r('docs/todo', 'DELETE')).status, 200);
-});
-test('mock: ddns and firewall', async t => {
-  const r = await mock(t);
-  const dd = (await r('ddns')).data.entries; assert.equal(dd[0].token, '***');
-  assert.equal((await r('ddns', 'POST', {provider: 'duckdns', domain: 'x'})).status, 400);
-  assert.equal((await r('ddns', 'POST', {id: dd[0].id, provider: 'duckdns', domain: 'myhome2', token: '***'})).data.domain, 'myhome2'); assert.equal((await r(`ddns/${dd[0].id}/update`, 'POST')).data.result, 'ok');
-  const fw = (await r('firewall')).data; assert.ok(fw.you);
-  assert.equal((await r('firewall', 'POST', {rules: [{action: 'deny', cidr: '192.168.0.0/16', scope: 'dashboard'}]})).status, 409);
-  assert.equal((await r('firewall', 'POST', {rules: [{action: 'allow', cidr: 'bad'}]})).status, 400);
-  assert.equal((await r('firewall', 'POST', {rules: [{action: 'allow', cidr: '192.168.1.0/24', scope: 'all'}]})).data.rules.length, 1);
-  const withLoop = (await r('firewall', 'POST', {rules: [{action: 'allow', cidr: '192.168.1.0/24', scope: 'all'}, {action: 'allow', cidr: '127.0.0.1', scope: 'dashboard', note: 'Tunnels, Tailscale and this phone'}]})).data;
-  assert.equal(withLoop.rules.length, 2); assert.equal(withLoop.rules[1].cidr, '127.0.0.1'); assert.equal(withLoop.panel, false);
 });
 test('mock: MacroPads deck, validation, press and pairing', async t => {
   const r = await mock(t), deck = (await r('macropads')).data; assert.ok(deck.computers.length); assert.equal(deck.version, 2);

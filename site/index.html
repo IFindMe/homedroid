@@ -78,7 +78,6 @@
     "Local AI with OpenAI-compatible API",
     "MCP server for AI assistants",
     "SQLite browser, SQL console and JSON document store",
-    "Domains, dynamic DNS, firewall and request logs",
         "Mail server (Stalwart) with guided setup",
     "Wi-Fi repeater through a built-in proxy",
     "Phone clusters"
@@ -311,7 +310,7 @@
 </div>
 <div class="privacy-points">
 <p><strong>Nothing is collected.</strong> Homedroid has no analytics, no tracking, no crash reporting and no account to sign up for. It doesn’t send anything about you, your phone or your files to us or anyone else. There is no “us” server to send it to.</p>
-<p><strong>It only goes online for things you turn on.</strong> Downloading an app or an AI model you picked, your own Cloudflare Tunnel, Tailscale or dynamic DNS, notifications you set up, and checking GitHub for a newer version when the dashboard shows updates. That check is a plain request for the public release list, with no ID attached.</p>
+<p><strong>It only goes online for things you turn on.</strong> Downloading an app or an AI model you picked,  and checking GitHub for a newer version when the dashboard shows updates. That check is a plain request for the public release list, with no ID attached.</p>
 <p><strong>You can check.</strong> Homedroid is GPL-3.0 software with no third-party libraries in the app. Every connection it makes is in the <a href="https://github.com/sudiptacmd/homedroid">source code</a>. The apps you install keep their own settings: Homedroid turns off the usage reporting of Radarr, Sonarr, Prowlarr and Syncthing for you.</p>
 <p><strong>Logs stay on the phone, or only in memory.</strong> Service and install logs are written to the phone in batches, not line by line. Turn on <em>Keep logs in memory only</em> in Settings and they are not written at all, sparing the phone's storage; they are gone after a restart.</p>
 </div>
@@ -331,7 +330,7 @@
 <p>
 <strong>Dock, MacroPads, Desktop.</strong> A standby clock, a custom button deck and a wireless webcam. Your server phone has a day job now.</p>
 <p>
-<strong>More hosting and control.</strong> Add your own domain, keep dynamic DNS updated, set firewall rules, read request logs, run build pipelines and browse SQLite databases. AI assistants can manage the server over MCP. PIN/biometric app lock and Keystore-encrypted secrets.</p>
+<strong>More control.</strong> PIN/biometric app lock and Keystore-encrypted secrets.</p>
 <p>
 <strong>Your own mail server.</strong> Install Stalwart, follow the guided setup, copy the DNS records and check the result. Home providers often block port 25, so a relay may be needed.</p>
 <p>
@@ -404,9 +403,9 @@
 <span class="eyebrow">10 / VERSION 2.0</span>
 <h3>What’s new in 2.0</h3>
 <p>Optional root features (off by default): keep-alive, ports 80 and 53, repeater routing without a proxy, USB disks, CPU profile, scheduled reboot, an experimental chroot mode. Homedroid never roots a phone.</p>
-<p>Scheduled module backups to a folder or USB drive with restore, port forwarding to devices on your network, optional automatic updates for the app (Android 12+) and for modules in a daily window, and a module start order.</p>
+<p>Scheduled module backups to a folder or USB drive with restore, an automatic module update window, and a module start order.</p>
 <p>Morning Briefing options, storage tiles in Dock mode, a login server for Headscale, and a fix for the Wi-Fi repeater’s Wi-Fi Direct group. A fix for the 32-bit clock problem is included but not yet confirmed on a 32-bit phone.</p>
-<span class="feature-meta">Backups · root (opt-in) · port forwarding · updates</span>
+
 </article>
 </div>
 <p class="fine">Guides: <a href="https://github.com/sudiptacmd/homedroid/blob/main/docs/guides/mcp.md">MCP setup</a>, <a href="https://github.com/sudiptacmd/homedroid/blob/main/docs/guides/mail.md">mail server</a> and <a href="https://github.com/sudiptacmd/homedroid/blob/main/docs/guides/wifi-repeater.md">Wi-Fi repeater</a>.</p>
@@ -732,8 +731,6 @@
 <button type="button" data-tab="network" aria-controls="panel-network">Network</button>
 <button type="button" data-tab="domains" aria-controls="panel-domains">Domains</button>
 <button type="button" data-tab="request-logs" aria-controls="panel-request-logs">Request logs</button>
-<button type="button" data-tab="ddns" aria-controls="panel-ddns">Dynamic DNS</button>
-<button type="button" data-tab="firewall" aria-controls="panel-firewall">Firewall</button>
 <button type="button" data-tab="repeater" aria-controls="panel-repeater">Wi-Fi repeater</button>
 </div>
 <figure id="panel-network" data-panel="network">
@@ -750,16 +747,6 @@
 <picture><source media="(max-width:600px)" srcset="/media/dashboard-request-logs-mobile.webp" width="390" height="844">
 <img src="/media/dashboard-request-logs.webp" alt="Homedroid dashboard: Request logs page" width="1440" height="900" loading="lazy" decoding="async"></picture>
 <figcaption><strong>Request logs</strong><p>Inspect web requests with their paths and response status. Filter the entries to narrow down errors or traffic to a particular site.</p></figcaption>
-</figure>
-<figure id="panel-ddns" data-panel="ddns">
-<picture><source media="(max-width:600px)" srcset="/media/dashboard-ddns-mobile.webp" width="390" height="844">
-<img src="/media/dashboard-ddns.webp" alt="Homedroid dashboard: Dynamic DNS page" width="1440" height="900" loading="lazy" decoding="async"></picture>
-<figcaption><strong>Dynamic DNS</strong><p>See the last update result for each DuckDNS or Cloudflare entry. Add a record and provider token so its address can follow changes to your public IP.</p><a href="/guides/domains/">Video guide: Dynamic DNS</a></figcaption>
-</figure>
-<figure id="panel-firewall" data-panel="firewall">
-<picture><source media="(max-width:600px)" srcset="/media/dashboard-firewall-mobile.webp" width="390" height="844">
-<img src="/media/dashboard-firewall.webp" alt="Homedroid dashboard: Firewall page" width="1440" height="900" loading="lazy" decoding="async"></picture>
-<figcaption><strong>Firewall</strong><p>Review Allow and Deny rules for the listed services and test how an address would be treated. Edit the rules and save them; a warning catches changes that would block your dashboard access.</p><a href="/guides/domains/">Video guide: Firewall</a></figcaption>
 </figure>
 <figure id="panel-repeater" data-panel="repeater">
 <picture><source media="(max-width:600px)" srcset="/media/dashboard-repeater-mobile.webp" width="390" height="844">
@@ -1066,7 +1053,7 @@
 </details>
 <details>
 <summary>Does Homedroid collect any data?</summary>
-<p>No. Homedroid has no analytics, tracking, crash reporting or accounts, and sends nothing about you, your phone or your files anywhere. It only connects to the internet for features you turn on, such as downloading apps or models, your own tunnel, Tailscale or dynamic DNS, and checking GitHub’s public release list for updates. The source code is open, so you can verify every connection. <a href="#privacy">More about privacy</a>.</p>
+<p>No. Homedroid has no analytics, tracking, crash reporting or accounts, and sends nothing about you, your phone or your files anywhere. It only connects to the internet for features you turn on, such as downloading apps or models,  for updates. The source code is open, so you can verify every connection. <a href="#privacy">More about privacy</a>.</p>
 </details>
 <details>
 <summary>Which Android versions are supported?</summary>

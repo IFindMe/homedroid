@@ -267,8 +267,6 @@
     <string name="settings_all_modules_body">AI, camera and advanced network options</string>
     <string name="settings_backups">Module backups</string>
     <string name="settings_backups_body">Back up chosen modules on a schedule to a folder or USB drive</string>
-    <string name="settings_port_forwarding">Port forwarding</string>
-    <string name="settings_port_forwarding_body">Relay a phone port to a device on your network</string>
     <string name="settings_app_lock">App lock</string>
     <string name="settings_app_lock_body">Ask for a PIN before anyone can open Homedroid on this phone.</string>
     <string name="settings_pin_lock">PIN lock</string>
@@ -319,7 +317,7 @@
     <string name="settings_port_error">Choose a port between 1024 and 65535 that Homedroid doesn\'t use</string>
     <string name="settings_port_taken">Another app on the phone is already using port %1$d</string>
     <string name="settings_restarting_suffix">. Restarting services.</string>
-    <string name="settings_tailscale_sheet_body">Without an auth key, use the login link in Dashboard → Service Manager → Tailscale.</string>
+    <string name="settings_tailscale_sheet_body">Without an auth key, use the login link in Dashboard → Network &amp; Access → Tailscale.</string>
     <string name="settings_device_name">Device name</string>
     <string name="settings_auth_key">Auth key (optional)</string>
     <string name="settings_login_server">Login server (optional)</string>

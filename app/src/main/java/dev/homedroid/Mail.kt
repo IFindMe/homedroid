@@ -330,12 +330,12 @@ class Mail(private val cfg: Config, private val apps: Apps, private val alpine: 
     }
 
     private fun publicIp(): String? {
-        for (url in DdnsCore.IPV4_SOURCES) {
+        for (url in NetAddresses.PUBLIC_IP_SOURCES) {
             try {
                 val c = URL(url).openConnection() as HttpURLConnection
                 c.connectTimeout = 4000; c.readTimeout = 4000
                 val text = c.inputStream.use { it.readBytes() }.toString(Charsets.UTF_8)
-                DdnsCore.parseIp(text, v6 = false)?.let { return it }
+                NetAddresses.publicIp(text, v6 = false)?.let { return it }
             } catch (_: Exception) { }
         }
         return null

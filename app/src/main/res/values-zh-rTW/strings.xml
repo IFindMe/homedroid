@@ -265,8 +265,6 @@
     <string name="settings_all_modules_body">AI、相機與進階網路選項</string>
     <string name="settings_backups">模組備份</string>
     <string name="settings_backups_body">依排程將選定的模組備份到資料夾或 USB 磁碟</string>
-    <string name="settings_port_forwarding">連接埠轉送</string>
-    <string name="settings_port_forwarding_body">將手機連接埠轉送到網路上的裝置</string>
     <string name="settings_app_lock">應用程式鎖定</string>
     <string name="settings_app_lock_body">開啟 Homedroid 前要求輸入 PIN 碼。</string>
     <string name="settings_pin_lock">PIN 碼鎖定</string>
@@ -316,7 +314,7 @@
     <string name="settings_port_error">請選擇 1024 到 65535 之間且未被 Homedroid 使用的連接埠</string>
     <string name="settings_port_taken">手機上的其他應用程式已在使用連接埠 %1$d</string>
     <string name="settings_restarting_suffix">。正在重新啟動服務。</string>
-    <string name="settings_tailscale_sheet_body">若沒有驗證金鑰，請使用網頁控制台 **服務管理器 → Tailscale** 中的登入連結。</string>
+    <string name="settings_tailscale_sheet_body">若沒有驗證金鑰，請使用網頁控制台 **網路與存取 → Tailscale** 中的登入連結。</string>
     <string name="settings_device_name">裝置名稱</string>
     <string name="settings_auth_key">驗證金鑰（選填）</string>
     <string name="settings_login_server">登入伺服器（選填）</string>

@@ -271,8 +271,6 @@
     <string name="settings_all_modules_body">ИИ, камера и продвинутые сетевые настройки</string>
     <string name="settings_backups">Резервные копии модулей</string>
     <string name="settings_backups_body">Резервное копирование выбранных модулей по расписанию в папку или на USB-диск</string>
-    <string name="settings_port_forwarding">Проброс портов</string>
-    <string name="settings_port_forwarding_body">Перенаправляйте порт телефона на устройство в сети</string>
     <string name="settings_app_lock">Блокировка приложения</string>
     <string name="settings_app_lock_body">Запрашивать PIN, прежде чем кто-либо откроет Homedroid на этом телефоне.</string>
     <string name="settings_pin_lock">PIN-блокировка</string>
@@ -325,7 +323,7 @@
     <string name="settings_port_error">Выберите порт от 1024 до 65535, не занятый Homedroid</string>
     <string name="settings_port_taken">Порт %1$d уже занят другим приложением на телефоне</string>
     <string name="settings_restarting_suffix">. Службы перезапускаются.</string>
-    <string name="settings_tailscale_sheet_body">Без ключа авторизации используйте ссылку входа в Dashboard → Диспетчер служб → Tailscale.</string>
+    <string name="settings_tailscale_sheet_body">Без ключа авторизации используйте ссылку входа в Dashboard → Сеть и доступ → Tailscale.</string>
     <string name="settings_device_name">Имя устройства</string>
     <string name="settings_auth_key">Ключ авторизации (необязательно)</string>
     <string name="settings_login_server">Сервер входа (необязательно)</string>

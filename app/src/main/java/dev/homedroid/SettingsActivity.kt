@@ -113,9 +113,6 @@ class SettingsActivity : MobileActivity() {
         services.item(design.listRow(Icon.Download, getString(R.string.settings_backups), null, Trailing.External) {
             DashboardActivity.open(this, "backups")
         }.view)
-        services.item(design.listRow(Icon.Nodes, getString(R.string.settings_port_forwarding), null, Trailing.External) {
-            DashboardActivity.open(this, "port-forwarding")
-        }.view)
 
         // App lock
         val security = design.group(page, getString(R.string.settings_app_lock))

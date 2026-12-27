@@ -52,7 +52,6 @@ still needs no root and never roots a phone.
   experimental chroot mode. See [Root features](#root-features-optional).
 - **Module backups and restore.** Back up chosen modules on a daily or weekly schedule to a folder or USB drive, and restore one
   from a backup file. See [Module backups](#module-backups-and-restore).
-- **Port forwarding.** Relay a port on the phone to a device on your home network. See [Port forwarding](#port-forwarding).
 - **Updates.** Optional silent install of Homedroid updates on Android 12+ (with an optional daily automatic update), and an
   optional daily window for automatic module updates. See [Updates](#automatic-updates).
 - **Module start order.** A module can wait for others to accept connections before its first start; Home Assistant now waits for
@@ -209,10 +208,9 @@ To run Linux tools beyond the built-in modules, see the [Alpine package guide](h
 If a module install fails after Alpine is unpacked, open a new Terminal or SSH session and
 run `PROOT_VERBOSE=2 alpine` to see where PRoot fails while starting the Alpine shell.
 
-For remote access, enable **Tailscale** and follow its login link, or set up a **Cloudflare
-Tunnel** with a hostname pointing to the service’s local port. Both work behind CGNAT without
-router port forwarding. Each module includes a setup guide. The direct LAN address is HTTP;
-use a trusted network or an encrypted tunnel. Other VPN services, such as ZeroTier, cannot run
+For remote access, enable **Tailscale** (Network & Access → Tailscale) and follow its login
+link. It works behind CGNAT without router port forwarding and includes a setup guide. The direct
+LAN address is HTTP; use a trusted network or an encrypted tunnel. Other VPN services, such as ZeroTier, cannot run
 the same way; see [Requirements and limitations](#requirements-and-limitations).
 
 To use a self-hosted Headscale server instead of Tailscale's own, enter its `https://` address as the **Login server** in the Tailscale settings (dashboard or phone). Changing it signs the phone out of the old server, so log in again afterwards; leave it empty for Tailscale.
@@ -834,33 +832,6 @@ Both are off by default, under **Settings → App updates** (dashboard or phone)
   and the days). If installed modules are outdated, it runs **Update all**. It waits while another job runs or the server is
   stopped, and it skips Alpine package updates that still need your confirmation.
 
-## Port forwarding
-
-The phone can relay a port to a device on your home network, without root or a module: for example
-`phone:12345` to `192.168.2.2:224`, reachable from outside through Tailscale or a Cloudflare Tunnel.
-Open **Port forwarding** in the dashboard's Network group (or **Settings → Services & connections →
-Port forwarding**) and add up to 32 rules, each with a listen port, a destination address and port,
-a protocol (TCP, UDP or both), an on/off switch and where to listen. Only changed rules restart, and
-each card shows whether it is listening (or why it could not, such as a port already in use) and its
-active connections.
-
-- **Listen port:** 1024 to 65535, not one used by Homedroid or a module, and not used twice for the
-  same protocol.
-- **Destination:** a private address only: `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`,
-  `169.254.0.0/16`, Tailscale's `100.64.0.0/10` or IPv6 `fc00::/7` and `fe80::/10`. A hostname is
-  looked up at each connection and must resolve to one of those. Loopback and this phone's own
-  addresses are refused, so a rule can never expose a service that only listens on the phone.
-- **Listen on:** *All networks* (the default); *This phone only* (127.0.0.1), which is what Tailscale
-  in Homedroid, a Cloudflare Tunnel or Caddy on the phone reach, while other devices on your Wi-Fi do
-  not; or *Tailscale address*, which needs a Tailscale that runs as a VPN on the phone (an interface named
-  `tailscale0` or `tun*` with a 100.64.0.0/10 address); Homedroid's own Tailscale is userspace and has
-  none, so use *This phone only* there.
-- **Firewall:** visitors are judged by the Firewall rules that apply to **Web sites** or **Everything**
-  (dashboard-only rules don't apply). Rules that listen on *This phone only* skip that check.
-- **Limits:** 64 connections per rule and 256 in total, idle connections close after 5 minutes, and
-  UDP clients expire after 1 minute. Only the signed-in admin can see or change the rules; the
-  other phones in a cluster cannot change them.
-
 ## Network services and phone clusters
 
 **AdGuard Home** answers on **1053** because unrooted Android apps cannot bind port 53.
@@ -966,7 +937,7 @@ its child servers behind.
 
 **No telemetry.** Homedroid has no analytics, tracking, crash reporting or accounts, and sends
 nothing about you, your phone or your files anywhere. It connects to the internet only for
-features you use: downloading apps and AI models, your own tunnel, Tailscale or dynamic DNS,
+features you use: downloading apps and AI models, your own tunnel, Tailscale,
 notifications you set up, and checking GitHub's public release list for updates (a plain
 request with no identifier). It turns off the usage reporting of Radarr, Sonarr, Prowlarr and Syncthing.
 

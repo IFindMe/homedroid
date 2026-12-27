@@ -41,7 +41,7 @@ for (const f of ['humanist', 'geometric', 'rounded', 'serif', 'mono']) jobs.push
 const DB = 'databases/alpine/srv/my-blog/data/app.sqlite';
 const consolePages = [
   {n: 'databases', hash: 'databases'}, {n: 'databases-schema', hash: DB}, {n: 'databases-data', hash: DB, steps: [`ACT.dbTab({dataset:{t:'data'}})`], wait: 900}, {n: 'databases-sql', hash: DB, steps: [`ACT.dbTab({dataset:{t:'sql'}})`, `ACT.dbQuick({dataset:{sql:'SELECT * FROM posts LIMIT 20;'}})`, `ACT.dbRun()`], wait: 900},
-  {n: 'documents', hash: 'documents/notes'}, {n: 'domains', hash: 'domains'}, {n: 'request-logs', hash: 'request-logs'}, {n: 'ddns', hash: 'ddns'}, {n: 'firewall', hash: 'firewall'},
+  {n: 'documents', hash: 'documents/notes'}, {n: 'tailscale', hash: 'tailscale'},
   {n: 'mcp', hash: 'mcp', steps: [`mcpAsk('Restart sshd')`], wait: 900}, {n: 'desktop', hash: 'desktop', steps: [`ACT.dkPair()`, `ACT.mpSelect({dataset:{id:'b-4'}})`], wait: 900},
 ];
 // Mail and Wi-Fi repeater: `pre` puts the mock in a state first (mock-only routes, see extras.cjs); `steps` walk the wizard and tabs.

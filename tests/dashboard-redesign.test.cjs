@@ -553,7 +553,7 @@ test('pending loginSetup shows Set up login, hides Open on both LAN and loopback
 });
 test('Tailscale settings list every installed app and save each app route', async () => {
   const start = script.indexOf('// ---- Tailscale');
-  const end = script.indexOf('// ---- Setup guides', start);
+  const end = script.indexOf('// ---- Tailscale page', start);
   const elements = {
     hostname: {value: '', oninput: null, focus() { this.focused = true; }}, authKey: {value: ''}, loginServer: {value: ''}, clearAuthKey: {checked: false},
     serve: {value: 'tailnet'}, exitNode: {checked: false}, routes: {value: ''}, tags: {value: ''}, proxy: {checked: false},
@@ -603,7 +603,7 @@ test('Tailscale settings list every installed app and save each app route', asyn
 
 test('the Tailscale card links each app route and warns about port conflicts', () => {
   const start = script.indexOf('// ---- Tailscale');
-  const end = script.indexOf('// ---- Setup guides', start);
+  const end = script.indexOf('// ---- Tailscale page', start);
   const ctx = vm.createContext({
     esc: s => String(s ?? ''), icon: name => `<i-${name}/>`, navigator: {language: 'en-US'},
     moduleConnectionLocale: () => 'en',
@@ -634,7 +634,7 @@ test('the Tailscale card links each app route and warns about port conflicts', (
 
 test('the Tailscale dialog offers Service and sends the API token', async () => {
   const start = script.indexOf('// ---- Tailscale');
-  const end = script.indexOf('// ---- Setup guides', start);
+  const end = script.indexOf('// ---- Tailscale page', start);
   const elements = {
     hostname: {value: 'homedroid', focus() {}}, authKey: {value: ''}, loginServer: {value: ''}, clearAuthKey: {checked: false},
     apiToken: {value: ' tskey-api-demo '}, clearApiToken: {checked: false},
@@ -685,7 +685,7 @@ test('the app route copy is translated for every dashboard locale', () => {
 
 test('turning an app Public asks first, in the dashboard language, and the hint warns about it', async () => {
   const start = script.indexOf('// ---- Tailscale');
-  const end = script.indexOf('// ---- Setup guides', start);
+  const end = script.indexOf('// ---- Tailscale page', start);
   const asked = [];
   let language = 'en';
   const tailscale = {appRoutes: {jellyfin: 'funnel', filex: 'tailnet'}};
@@ -923,7 +923,7 @@ test('stopping module state renders warning badge styling and hides Open and Set
 });
 test('the Tailscale card warns when another VPN app holds a tailnet address, in every dashboard language', () => {
   const start = script.indexOf('// ---- Tailscale');
-  const end = script.indexOf('// ---- Setup guides', start);
+  const end = script.indexOf('// ---- Tailscale page', start);
   const make = locale => {
     const ctx = vm.createContext({
       esc: s => String(s ?? ''), icon: name => `<i-${name}/>`, navigator: {language: locale},

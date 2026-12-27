@@ -267,8 +267,6 @@
     <string name="settings_all_modules_body">IA, cámara y opciones de red avanzadas</string>
     <string name="settings_backups">Copias de seguridad de módulos</string>
     <string name="settings_backups_body">Copia programada de los módulos elegidos a una carpeta o unidad USB</string>
-    <string name="settings_port_forwarding">Reenvío de puertos</string>
-    <string name="settings_port_forwarding_body">Reenvía un puerto del teléfono a un dispositivo de tu red</string>
     <string name="settings_app_lock">Bloqueo de la app</string>
     <string name="settings_app_lock_body">Pide un PIN antes de que nadie pueda abrir Homedroid en este teléfono.</string>
     <string name="settings_pin_lock">Bloqueo con PIN</string>
@@ -319,7 +317,7 @@
     <string name="settings_port_error">Elige un puerto entre 1024 y 65535 que Homedroid no use</string>
     <string name="settings_port_taken">Otra app del teléfono ya está usando el puerto %1$d</string>
     <string name="settings_restarting_suffix">. Reiniciando servicios.</string>
-    <string name="settings_tailscale_sheet_body">Sin clave de autenticación, usa el enlace de inicio de sesión en Dashboard → Administrador de servicios → Tailscale.</string>
+    <string name="settings_tailscale_sheet_body">Sin clave de autenticación, usa el enlace de inicio de sesión en Dashboard → Red y acceso → Tailscale.</string>
     <string name="settings_device_name">Nombre del dispositivo</string>
     <string name="settings_auth_key">Clave de autenticación (opcional)</string>
     <string name="settings_login_server">Servidor de inicio de sesión (opcional)</string>

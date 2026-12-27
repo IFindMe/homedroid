@@ -16,7 +16,7 @@ object LoopbackTrustCore {
     /** Random per app process; the panel is handed a fresh one every time it connects. */
     val panelSecret: String by lazy { ByteArray(32).also(SecureRandom()::nextBytes).joinToString("") { "%02x".format(it) } }
 
-    fun isLoopback(remote: String): Boolean = FirewallCore.parseIp(remote)?.let(FirewallCore::loopback) == true
+    fun isLoopback(remote: String): Boolean = NetAddresses.parseIp(remote)?.let(NetAddresses::loopback) == true
 
     /** True for a loopback connection that presents [secret] in [cookie] (constant-time compare). */
     fun isPanel(remote: String, cookie: String?, secret: String = panelSecret): Boolean =
@@ -35,8 +35,8 @@ object LoopbackTrustCore {
     fun clientKey(remote: String, panel: Boolean, cfConnectingIp: String? = null): String {
         if (panel) return "panel"
         if (!isLoopback(remote)) return remote
-        val ip = cfConnectingIp?.trim()?.let(FirewallCore::parseIp) ?: return remote
-        return "cf:" + FirewallCore.format(ip)
+        val ip = cfConnectingIp?.trim()?.let(NetAddresses::parseIp) ?: return remote
+        return "cf:" + NetAddresses.format(ip)
     }
 
     fun panelCookie(secret: String = panelSecret) = "$PANEL_COOKIE=$secret; Path=/; HttpOnly; SameSite=Strict"

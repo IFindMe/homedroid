@@ -16,7 +16,7 @@ const MIME = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.c
 // Direct links: a dashboard menu is also served on its own path (mirrors DirectLinksCore.kt).
 // "mcp" is left out because /mcp belongs to MCP clients, not to a dashboard page.
 const TAB_PATHS = ['dashboard', 'services', 'mail', 'files', 'databases', 'documents',
-  'ddns', 'firewall', 'port-forwarding', 'repeater', 'cluster', 'desktop', 'backups', 'terminal', 'settings'];
+  'repeater', 'tailscale', 'cluster', 'desktop', 'backups', 'terminal', 'settings'];
 const isTabPath = pathname => TAB_PATHS.includes(pathname.replace(/\/$/, '').slice(1));
 const fail = (code, message) => { throw Object.assign(new Error(message), {code}); };
 const need = (value, message = 'Not found') => value || fail(404, message);
@@ -593,8 +593,8 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
         F.release(p, s[1]); return send(res, ok);
       }
     }
-    // Console pages: databases, documents, domains, logs, DDNS, firewall, MacroPads, desktop.
-    if (['db', 'docs', 'ddns', 'firewall', 'port-forwards', 'macropads', 'desktop', 'mail', 'repeater'].includes(s[0])) {
+    // Console pages: databases, documents, domains, logs, MacroPads, desktop.
+    if (['db', 'docs', 'macropads', 'desktop', 'mail', 'repeater'].includes(s[0])) {
       const handled = await X.route(extras, p, s, method, b, raw, url, res, send, {later, stepMs: jobStepMs});
       if (handled !== false) return;
     }

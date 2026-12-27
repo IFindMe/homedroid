@@ -276,8 +276,6 @@
     <string name="settings_all_modules_body">الذكاء الاصطناعي والكاميرا وخيارات الشبكة المتقدمة</string>
     <string name="settings_backups">النسخ الاحتياطي للوحدات</string>
     <string name="settings_backups_body">نسخ احتياطي مجدول لوحدات مختارة إلى مجلد أو قرص USB</string>
-    <string name="settings_port_forwarding">إعادة توجيه المنافذ</string>
-    <string name="settings_port_forwarding_body">مرِّر منفذًا في الهاتف إلى جهاز في شبكتك</string>
     <string name="settings_app_lock">قفل التطبيق</string>
     <string name="settings_app_lock_body">طلب رمز PIN قبل أن يتمكن أي شخص من فتح Homedroid على هذا الهاتف.</string>
     <string name="settings_pin_lock">القفل برمز PIN</string>
@@ -332,7 +330,7 @@
     <string name="settings_port_error">اختر منفذًا بين 1024 و65535 لا يستخدمه Homedroid</string>
     <string name="settings_port_taken">تطبيق آخر على الهاتف يستخدم المنفذ %1$d</string>
     <string name="settings_restarting_suffix">. جارٍ إعادة تشغيل الخدمات.</string>
-    <string name="settings_tailscale_sheet_body">بدون مفتاح مصادقة، استخدم رابط تسجيل الدخول في لوحة التحكم ثم مدير الخدمات ثم Tailscale.</string>
+    <string name="settings_tailscale_sheet_body">بدون مفتاح مصادقة، استخدم رابط تسجيل الدخول في لوحة التحكم ثم الشبكة والوصول ثم Tailscale.</string>
     <string name="settings_device_name">اسم الجهاز</string>
     <string name="settings_auth_key">مفتاح المصادقة (اختياري)</string>
     <string name="settings_login_server">خادم تسجيل الدخول (اختياري)</string>
