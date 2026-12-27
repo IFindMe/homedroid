@@ -238,14 +238,14 @@ pre { margin: 0; background: var(--code); border-radius: var(--r-sm); padding: 1
 .two > * { min-width: 0; }
 
 /* Modules */
-.mod { display: flex; flex-direction: column; gap: 0; padding: 16px; }
+.mod { display: flex; flex-direction: column; gap: 10px; padding: 16px; }
 .mod-head { display: flex; align-items: center; gap: 12px; }
-/* Collapsed cards keep their details in the DOM but at zero height, so expanding animates. */
-.mod-details { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .26s cubic-bezier(.4, 0, .2, 1); }
-.mod.open .mod-details { grid-template-rows: 1fr; }
-.mod-details-in { overflow: hidden; min-height: 0; display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
-.mod [data-act="expandMod"] svg { transition: transform .26s cubic-bezier(.4, 0, .2, 1); }
-.mod.open [data-act="expandMod"] svg { transform: rotate(180deg); }
+.mod-details { display: flex; flex-direction: column; gap: 10px; }
+.mod-details.hidden { display: none; }
+/* The card slides open and shut when its details are toggled; the chevron turns with it. */
+.mod-details.animating { overflow: hidden; transition: height .22s ease; }
+.mod [data-act="expandMod"] svg { transition: transform .2s ease; }
+.mod [data-act="expandMod"][aria-expanded="true"] svg { transform: rotate(180deg); }
 .avatar { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; font-weight: 700; font-size: calc(15px * var(--fs)); color: #fff; flex: none; }
 .module-avatar { background: var(--accent-soft); color: var(--accent); }
 .module-avatar.module-logo { background: #fff; }
@@ -489,7 +489,7 @@ h3 { font-size: var(--text-lg); letter-spacing: -.02em; margin: 0 0 16px; }
 .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (min-width: 861px) and (max-width: 1100px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .grid { grid-template-columns: repeat(auto-fill, minmax(min(310px, 100%), 1fr)); }
-.mod-details-in { gap: 16px; margin-top: 16px; }
+.mod { gap: 16px; }
 .mod .desc { line-height: 1.65; }
 .mod-foot { border-top: 1px solid var(--line); padding-top: 16px; gap: 8px; }
 .avatar { border-radius: 12px; width: 40px; height: 40px; }
@@ -4674,14 +4674,14 @@ function modCard(x) {
   const needsLogin = x.installed && x.enabled && x.state === 'running' && !!x.loginSetup?.pending;
   const openable = x.installed && x.enabled && x.state === 'running' && x.port && x.id !== 'ai' && x.openable !== false && !needsLogin;
   const expanded = expandedMods.has(x.id);
-  return `<div class="card mod${expanded ? ' open' : ''}" data-mod="${esc(x.id)}">
+  return `<div class="card mod" data-mod="${esc(x.id)}">
     <div class="mod-head">
       ${moduleAvatar(x.id)}
       <div class="grow"><div class="title ellipsis"${localized?.name ? ` lang="${locale}"` : ''} translate="no">${esc(localized?.name || x.name)}</div>${state}</div>
       ${x.installed ? `<button class="switch" role="switch" aria-checked="${x.enabled}" aria-label="${esc(x.name)} on" title="Turn ${x.enabled ? 'off' : 'on'}" data-act="toggleMod" data-id="${esc(x.id)}"${x.available === false ? ' disabled' : ''}></button>` : ''}
       <button class="btn ghost sm icon" data-act="expandMod" data-id="${esc(x.id)}" aria-expanded="${expanded}" aria-label="${expanded ? 'Collapse' : 'Expand'} ${esc(x.name)}">${icon('chev-down')}</button>
     </div>
-    <div class="mod-details"><div class="mod-details-in">
+    <div class="mod-details${expanded ? '' : ' hidden'}">
     <div class="desc"${(x.id === 'mosquitto' || localized) ? ` lang="${locale}"` : ''}>${esc(x.id === 'mosquitto' ? copy.mosquitto : (localized?.description || x.description))}</div>
     ${chips.length ? `<div class="chips">${chips.join('')}</div>` : ''}
     ${x.storageLabel ? `<div class="mrow"><span class="ml">${esc(x.storageLabel)}</span><span class="mv ellipsis">${esc(x.storageDir || 'inside the app')}</span>${x.installed ? `<button class="btn sm" data-act="modStorage" data-id="${esc(x.id)}">${icon('disk')}Change</button>` : '<span></span>'}</div>` : ''}
@@ -4705,7 +4705,7 @@ function modCard(x) {
         <button class="btn ghost sm" data-act="startOrder" data-id="${esc(x.id)}">${icon('settings')}Start order</button>
         <button class="btn ghost sm" style="margin-left:auto" data-act="clearMod" data-id="${esc(x.id)}" ${busy ? 'disabled' : ''}>Clear data</button>
         <button class="btn ghost sm danger" data-act="removeMod" data-id="${esc(x.id)}" ${busy ? 'disabled' : ''}>${icon('trash')}Remove</button>` : ''}
-    </div></div></div></div>`;
+    </div></div></div>`;
 }
 // Typical memory and CPU use (assets/resources.json): one quiet line plus what drives it.
 function modResources(r, note = null) {
@@ -4714,6 +4714,22 @@ function modResources(r, note = null) {
     <span>${icon('memory')}Memory <b>${esc(r.ram)}</b></span>
     <span>${icon('cpu')}CPU <b class="lvl ${esc(r.cpu)}">${esc(r.cpu)}</b></span>
     ${note ? `<small lang="${note.locale}">${esc(note.text)}</small>` : r.note ? `<small>${esc(r.note)}</small>` : ''}</div>`;
+}
+/** Slides a card's details open or shut; with reduced motion it snaps instead. */
+function animateModDetails(details, open) {
+  const finish = () => { details.classList.toggle('hidden', !open); details.style.height = ''; details.classList.remove('animating'); };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { finish(); return; }
+  details.classList.add('animating');
+  details.addEventListener('transitionend', finish, {once: true});
+  if (open) {
+    details.classList.remove('hidden');
+    details.style.height = '0px';
+    requestAnimationFrame(() => { details.style.height = details.scrollHeight + 'px'; });
+  } else {
+    details.style.height = details.scrollHeight + 'px';
+    // Two frames: let the explicit height paint before collapsing to zero.
+    requestAnimationFrame(() => requestAnimationFrame(() => { details.style.height = '0px'; }));
+  }
 }
 function drawModuleList() {
   if (!modules) return;
@@ -5792,12 +5808,12 @@ const ACT = {
       run(api('tailscale/logout', {method: 'POST'}), 'Logged out of Tailscale');
   },
   expandMod(b) {
-    const card = b.closest('[data-mod]');
-    if (!card) return;
-    // The .open class animates the details open or shut (see the .mod-details grid transition).
-    const open = card.classList.toggle('open');
+    const card = b.closest('[data-mod]'), details = card?.querySelector('.mod-details');
+    if (!details) return;
+    const open = details.classList.contains('hidden');
     b.setAttribute('aria-expanded', open);
     if (open) expandedMods.add(b.dataset.id); else expandedMods.delete(b.dataset.id);
+    animateModDetails(details, open);
   },
   toggleJob(b) { const el = b.closest('#jobBox, #bkJob'); el._open = !el.querySelector('pre'); el._html = null; refresh(); },
   install(b) { const x = findMod(b.dataset.id); run(api(`modules/${x.id}/install`, {method: 'POST'}), `Installing ${x.name}`); },
