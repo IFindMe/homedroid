@@ -9,7 +9,6 @@ const crypto = require('node:crypto');
 const zlib = require('node:zlib');
 const F = require('./fixtures.cjs');
 const X = require('./extras.cjs');
-const S = require('./direct-share.cjs');
 const B = require('./backups.cjs');
 const CSP = "default-src 'self'; img-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'";
 const MIME = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.wav': 'audio/wav', '.webm': 'video/webm'};
@@ -60,7 +59,6 @@ function download(req, res, url, name, data, type) {
 }
 function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, stopMs = 1200} = {}) {
   const cluster = F.createCluster(), timers = new Set(), extras = X.createExtras();
-  const directShare = S.createDirectShare();
   const later = (fn, ms = delayMs) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); return t; };
   const phones = () => [cluster.self, ...cluster.members];
   const phoneById = id => need(phones().find(p => p.id === id), 'No such phone');
@@ -292,24 +290,6 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
   }
   async function route(req, res) {
     const url = new URL(req.url, 'http://localhost'), method = req.method;
-    const shareAsset = S.ASSETS[url.pathname];
-    if (shareAsset && method === 'GET') {
-      const body = fs.readFileSync(path.join(F.ASSETS, shareAsset));
-      return send(res, body, 200, {...S.PAGE_HEADERS, 'Content-Type': MIME[path.extname(shareAsset)]});
-    }
-    if (url.pathname === S.API || url.pathname.startsWith(`${S.API}/`)) {
-      const action = url.pathname.slice(S.API.length + 1);
-      if (method !== 'POST' || !S.ACTIONS.has(action)) fail(404, 'No such share endpoint');
-      if (!S.browserAllowed(req.headers)) fail(403, 'Use the share page from its own address');
-      const length = +req.headers['content-length'];
-      if (url.search || !(length >= 2 && length <= 64 * 1024) || req.headers['content-type']?.split(';')[0].trim().toLowerCase() !== 'application/json') {
-        fail(400, 'Expected a small JSON share request');
-      }
-      if (action === 'create' && !authorized(req)) fail(401, 'Log in first');
-      const {body} = await readBody(req);
-      const scope = S.LOBBY_ACTIONS.has(action) && !req.headers['cf-connecting-ip'] ? req.headers.origin : null;
-      return send(res, directShare(action, body, scope), 200, S.NO_STORE);
-    }
     if (!url.pathname.startsWith('/api/')) {
       if (method !== 'GET') fail(404, 'Not found');
       const rel = ['/', '/index.html', '/dashboard.html'].includes(url.pathname) || isTabPath(url.pathname) ? 'dashboard.html' : decodeURIComponent(url.pathname.slice(1));
@@ -661,8 +641,7 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
   function unknown(req, res) { log(`[dashboard-mock] Unhandled ${req.method} ${req.url}`); send(res, {error: 'No such mock endpoint'}, 404); }
   const server = http.createServer((req, res) => route(req, res).catch(e => {
     if (!e.code || typeof e.code !== 'number') log(e.stack);
-    if (!res.headersSent) send(res, {error: e.message || 'Mock server error', ...(e.slug ? {code: e.slug} : {})}, typeof e.code === 'number' ? e.code : 500,
-      req.url.startsWith(S.API) ? S.NO_STORE : undefined);
+    if (!res.headersSent) send(res, {error: e.message || 'Mock server error', ...(e.slug ? {code: e.slug} : {})}, typeof e.code === 'number' ? e.code : 500);
     else res.end();
   }));
   // Minimal RFC 6455 terminal simulation. No PTY or host shell is ever opened.

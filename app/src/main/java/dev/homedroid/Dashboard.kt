@@ -2,8 +2,6 @@ package dev.homedroid
 
 import android.app.ActivityManager
 import android.content.Context
-import android.net.ConnectivityManager
-import android.net.NetworkCapabilities
 import org.json.JSONObject
 import java.io.File
 import java.security.MessageDigest
@@ -32,7 +30,6 @@ class Dashboard(private val ctx: Context) {
     private val databases = Databases(paths, files, apps, alpine)
     private val backups = Backups(ctx)
     private val uiPrefs = UiPrefs(java.io.File(paths.root, "ui-prefs.json"))
-    private val directShare = DirectShare(lanNetworks = ::shareNetworks)
 
     fun start() {
         http.start()
@@ -54,26 +51,7 @@ class Dashboard(private val ctx: Context) {
         http.stop()
     }
 
-    private fun shareNetworks(): List<Cidr> = runCatching {
-        val connectivity = ctx.getSystemService(ConnectivityManager::class.java)
-        connectivity.allNetworks.flatMap { network ->
-            val capabilities = connectivity.getNetworkCapabilities(network)
-            if (capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) != true &&
-                capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) != true) return@flatMap emptyList()
-            connectivity.getLinkProperties(network)?.linkAddresses.orEmpty().mapNotNull { link ->
-                NetAddresses.parseCidr("${link.address.hostAddress}/${link.prefixLength}")?.takeIf { it.prefix > 0 }
-            }
-        }
-    }.getOrDefault(emptyList())
-
     private fun handle(r: Request): Response {
-        if (r.path == DirectShare.API || r.path.startsWith("${DirectShare.API}/")) {
-            return directShare.handle(r) { authorized(r) }
-        }
-        if (r.method == "GET") when (r.path) {
-            "/share", "/share/" -> return Response(200, sharePage, "text/html; charset=utf-8", DirectShare.PAGE_HEADERS)
-            "/share/app.js" -> return Response(200, shareScript, "text/javascript; charset=utf-8", DirectShare.PAGE_HEADERS)
-        }
         if (r.method == "GET" && (r.path == "/" || r.path == "/index.html")) return page(r)
         if (r.method == "GET" && r.path == "/favicon.svg") {
             val svg = ctx.assets.open("favicon.svg").use { it.readBytes() }
@@ -179,8 +157,6 @@ class Dashboard(private val ctx: Context) {
     }
 
     private val pageRaw by lazy { ctx.assets.open("dashboard.html").use { it.readBytes() } }
-    private val sharePage by lazy { ctx.assets.open("direct-share.html").use { it.readBytes() } }
-    private val shareScript by lazy { ctx.assets.open("direct-share.js").use { it.readBytes() } }
     private val pageGzip by lazy {
         java.io.ByteArrayOutputStream().also { out -> java.util.zip.GZIPOutputStream(out).use { it.write(pageRaw) } }.toByteArray()
     }

@@ -339,7 +339,7 @@ interface with a PIN or biometrics.
 screens are also available in Brazilian Portuguese, Arabic, Traditional Chinese (Taiwan), Spanish
 and Russian.
 Arabic uses a right-to-left layout. Choose **Settings → Language** to switch languages or follow
-the phone. English is the source catalogue and fallback. Direct Share, module search, selected module dialogs and the
+the phone. English is the source catalogue and fallback. Module search, selected module dialogs and the
 the Settings Diagnostics card and the "Keep logs in memory only" setting follow the browser language in English, Brazilian Portuguese, Arabic and Russian. Most of
 the dashboard, widget content and in-app help remain in English. The website has
 English, Brazilian Portuguese and Russian routes; the [Traditional Chinese README](README.zh-TW.md) covers
@@ -357,39 +357,6 @@ and choose **Copy direct link** to bookmark that page alone, such as `http://<ph
 `http://<phone-ip>:8800/files`. A direct link opens just that menu, with **Open dashboard** to get
 back to the whole dashboard, and asks for the dashboard password like the main address. MCP keeps
 `/mcp` for AI clients, so it has no direct link.
-
-### Direct Share
-
-Open **Files & Data → Direct Share** or go straight to `http://<phone-ip>:8800/share/` on each
-device. The page lists other browsers that have it open on the same LAN. Choose a device, choose
-up to 32 files, and let the recipient accept the batch once. The LAN device list needs no
-dashboard password.
-
-The phone exchanges connection setup messages. WebRTC sends file data directly between the
-browsers on an encrypted, reliable channel. On a plain HTTP address, the browser cannot verify
-the sharing page or the other device’s identity. Use HTTP on a network you trust. You can also
-open the page over a trusted HTTPS reverse proxy or the dashboard's private Tailscale HTTPS
-address. For large transfers on iPhone or iPad, open that HTTPS address in Safari on both devices
-and keep the pages open. Safari receives to temporary browser storage, then offers a download
-for each file. Save your files before clearing the downloads. Safari's storage quota and the
-space available on the device determine the maximum size. Browsers without disk storage can
-receive up to 128 MiB per transfer.
-
-<p>
-  <img src="docs/screenshots/dashboard-overview-light.png" width="440" alt="Homedroid web dashboard with top bar layout and light theme">
-  <img src="docs/screenshots/dashboard-customize.png" width="440" alt="Dashboard customization panel for themes, fonts and layouts">
-</p>
-
-The dashboard has pages for Domains, Databases, MCP, Mail and Desktop & MacroPads:
-
-<p>
-  <img src="docs/screenshots/dashboard-domains-dark.png" width="440" alt="Homedroid Domains page for custom domains with verification">
-  <img src="docs/screenshots/dashboard-desktop-dark.png" width="440" alt="Homedroid Desktop and MacroPads page with the deck editor">
-</p>
-
-[Watch the current short phone and dashboard recordings](https://homedroid.seltiv.com/#tour).
-The [older 0.9.4 walkthrough](https://github.com/sudiptacmd/homedroid/releases/download/v0.9.4-beta/homedroid-walkthrough.mp4)
-still demonstrates media, storage, AI and clusters, but its interface predates this release.
 
 ## Dock mode
 

@@ -1273,7 +1273,6 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
         <a title="Mail" href="#mail" data-tab="mail"><svg class="i"><use href="#i-mail"/></svg><span class="nav-label">Mail</span></a>
       </div></div>
       <div class="ng" data-group="data"><div class="nav-group" id="ng-data">Files &amp; Data</div><div class="ng-items" role="group" aria-labelledby="ng-data">
-        <a class="nav-ext" id="directShareLink" href="/share/" target="_blank" rel="noopener noreferrer"><svg class="i" aria-hidden="true"><use href="#i-net"/></svg><span class="nav-label"></span></a>
         <a title="Files" href="#files" data-tab="files"><svg class="i"><use href="#i-folder"/></svg><span class="nav-label">Files</span></a>
         <a title="Databases" href="#databases" data-tab="databases"><svg class="i"><use href="#i-db"/></svg><span class="nav-label">Databases</span></a>
         <a title="Documents" href="#documents" data-tab="documents"><svg class="i"><use href="#i-docs"/></svg><span class="nav-label">Documents</span></a>
@@ -1609,7 +1608,6 @@ const DASH_ROWS = [
   ['A job is running', 'Há uma tarefa em andamento', 'توجد مهمة قيد التنفيذ', 'Выполняется задача'],
   ['Mail', 'E-mail', 'البريد', 'Почта'],
   ['Files & Data', 'Arquivos e dados', 'الملفات والبيانات', 'Файлы и данные'],
-  ['Direct Share', 'Direct Share', 'Direct Share', 'Direct Share'],
   ['Files', 'Arquivos', 'الملفات', 'Файлы'],
   ['Databases', 'Bancos de dados', 'قواعد البيانات', 'Базы данных'],
   ['Documents', 'Documentos', 'المستندات', 'Документы'],
@@ -6949,11 +6947,6 @@ const moduleSearchCopy = {
 };
 const moduleSearchLocale = moduleConnectionLocale();
 const moduleSearchText = moduleSearchCopy[moduleSearchLocale];
-const directShareLabel = {en: 'Direct Share', 'pt-BR': 'Compartilhamento direto', ar: 'المشاركة المباشرة', ru: 'Прямой обмен'}[moduleSearchLocale];
-const directShareLink = $('#directShareLink');
-directShareLink.lang = moduleSearchLocale;
-directShareLink.title = directShareLabel;
-$('.nav-label', directShareLink).textContent = directShareLabel;
 $('#modSearch').placeholder = moduleSearchText.label;
 $('#modSearch').setAttribute('aria-label', moduleSearchText.label);
 $('#modSearch').lang = $('#modNoMatches').lang = moduleSearchLocale;
