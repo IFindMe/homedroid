@@ -7,19 +7,19 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class RootRepeaterRoutingCoreTest {
+class RootHotspotRoutingCoreTest {
     private fun fixture(name: String) = javaClass.classLoader!!.getResource("root-net/$name")!!.readText()
     private val routes get() = fixture("ip-route-show-table-all.txt")
     private val rules get() = fixture("ip-rule.txt")
-    private val wlan = RootRepeaterRoutingCore.Upstream("wlan0", "wlan0", "192.168.10.1")
+    private val wlan = RootHotspotRoutingCore.Upstream("wlan0", "wlan0", "192.168.10.1")
 
     @Test fun findsTheWifiTableFromARealPhone() {
         // Captured on a Galaxy S9+ running Android 15 (Wi-Fi connected, no mobile data).
-        val defaults = RootRepeaterRoutingCore.defaultRoutes(routes)
+        val defaults = RootHotspotRoutingCore.defaultRoutes(routes)
         assertEquals(listOf("dummy0", "wlan0"), defaults.map { it.iface })
-        assertEquals(wlan, RootRepeaterRoutingCore.upstream(routes, rules, "p2p-wlan0-0"))
-        assertEquals("wlan0", RootRepeaterRoutingCore.tableFromRules(rules, "wlan0"))
-        assertNull(RootRepeaterRoutingCore.tableFromRules(rules, "rmnet0"))
+        assertEquals(wlan, RootHotspotRoutingCore.upstream(routes, rules, "p2p-wlan0-0"))
+        assertEquals("wlan0", RootHotspotRoutingCore.tableFromRules(rules, "wlan0"))
+        assertNull(RootHotspotRoutingCore.tableFromRules(rules, "rmnet0"))
     }
 
     @Test fun prefersWifiOverMobileDataAndSkipsTheGroup() {
@@ -29,9 +29,9 @@ class RootRepeaterRoutingCoreTest {
             default via 192.168.10.1 dev wlan0 table 1017 proto static
             default via 192.168.49.9 dev p2p-wlan0-0 table 1030 proto static
         """.trimIndent()
-        assertEquals(RootRepeaterRoutingCore.Upstream("wlan0", "1017", "192.168.10.1"), RootRepeaterRoutingCore.upstream(r, "", "p2p-wlan0-0"))
+        assertEquals(RootHotspotRoutingCore.Upstream("wlan0", "1017", "192.168.10.1"), RootHotspotRoutingCore.upstream(r, "", "p2p-wlan0-0"))
         val mobile = "default dev rmnet1 table 1018 proto static scope link\ndefault dev dummy0 table dummy0 proto static scope link\n"
-        assertEquals(RootRepeaterRoutingCore.Upstream("rmnet1", "1018", null), RootRepeaterRoutingCore.upstream(mobile, "", "p2p0"))
+        assertEquals(RootHotspotRoutingCore.Upstream("rmnet1", "1018", null), RootHotspotRoutingCore.upstream(mobile, "", "p2p0"))
     }
 
     @Test fun shareVpnPrefersTheVpnTunnelAndFallsBack() {
@@ -39,62 +39,62 @@ class RootRepeaterRoutingCoreTest {
             default via 10.9.8.1 dev tun0 table 1020 proto static
             default via 192.168.10.1 dev wlan0 table 1017 proto static
         """.trimIndent()
-        assertEquals(RootRepeaterRoutingCore.Upstream("tun0", "1020", "10.9.8.1"), RootRepeaterRoutingCore.upstream(r, "", "p2p0", shareVpn = true))
+        assertEquals(RootHotspotRoutingCore.Upstream("tun0", "1020", "10.9.8.1"), RootHotspotRoutingCore.upstream(r, "", "p2p0", shareVpn = true))
         // Without the flag the tunnel never counts.
-        assertEquals(RootRepeaterRoutingCore.Upstream("wlan0", "1017", "192.168.10.1"), RootRepeaterRoutingCore.upstream(r, "", "p2p0"))
+        assertEquals(RootHotspotRoutingCore.Upstream("wlan0", "1017", "192.168.10.1"), RootHotspotRoutingCore.upstream(r, "", "p2p0"))
         // Share on but no VPN route: fall back to the normal upstream.
-        assertEquals(RootRepeaterRoutingCore.Upstream("wlan0", "1017", "192.168.10.1"), RootRepeaterRoutingCore.upstream("default via 192.168.10.1 dev wlan0 table 1017 proto static\n", "", "p2p0", shareVpn = true))
+        assertEquals(RootHotspotRoutingCore.Upstream("wlan0", "1017", "192.168.10.1"), RootHotspotRoutingCore.upstream("default via 192.168.10.1 dev wlan0 table 1017 proto static\n", "", "p2p0", shareVpn = true))
         // A Tailscale exit-node route counts as a VPN upstream too.
         val ts = "default via 100.100.1.1 dev tailscale0 table 52 proto static\ndefault via 192.168.10.1 dev wlan0 table 1017 proto static\n"
-        assertEquals(RootRepeaterRoutingCore.Upstream("tailscale0", "52", "100.100.1.1"), RootRepeaterRoutingCore.upstream(ts, "", "p2p0", shareVpn = true))
+        assertEquals(RootHotspotRoutingCore.Upstream("tailscale0", "52", "100.100.1.1"), RootHotspotRoutingCore.upstream(ts, "", "p2p0", shareVpn = true))
     }
 
     @Test fun noNetworkMeansNoUpstream() {
-        assertNull(RootRepeaterRoutingCore.upstream("default dev dummy0 table dummy0 proto static scope link\n", rules, "p2p0"))
-        assertNull(RootRepeaterRoutingCore.upstream("", "", "p2p0"))
-        assertNull(RootRepeaterRoutingCore.upstream("unreachable default dev lo proto kernel metric 4294967295 error -101\n", "", "p2p0"))
+        assertNull(RootHotspotRoutingCore.upstream("default dev dummy0 table dummy0 proto static scope link\n", rules, "p2p0"))
+        assertNull(RootHotspotRoutingCore.upstream("", "", "p2p0"))
+        assertNull(RootHotspotRoutingCore.upstream("unreachable default dev lo proto kernel metric 4294967295 error -101\n", "", "p2p0"))
     }
 
     @Test fun mainTableFallsBackToTheRuleThenMain() {
         val r = "default via 192.168.1.1 dev wlan0 proto static\n"
-        assertEquals("wlan0", RootRepeaterRoutingCore.upstream(r, "17000:\tfrom all iif lo oif wlan0 lookup wlan0 \n", "p2p0")!!.table)
-        assertEquals("main", RootRepeaterRoutingCore.upstream(r, "", "p2p0")!!.table)
+        assertEquals("wlan0", RootHotspotRoutingCore.upstream(r, "17000:\tfrom all iif lo oif wlan0 lookup wlan0 \n", "p2p0")!!.table)
+        assertEquals("main", RootHotspotRoutingCore.upstream(r, "", "p2p0")!!.table)
     }
 
     @Test fun dnsTargetOrder() {
         val dns = listOf("198.51.100.8")
-        assertEquals(RootRepeaterRoutingCore.Dns("192.168.49.1", 1053), RootRepeaterRoutingCore.dnsTarget(true, "192.168.49.1", wlan, dns))
-        assertEquals("192.168.10.1", RootRepeaterRoutingCore.dnsTarget(false, "192.168.49.1", wlan, dns)!!.target)
-        assertEquals("198.51.100.8", RootRepeaterRoutingCore.dnsTarget(false, "192.168.49.1", wlan.copy(gateway = null), dns)!!.target)
-        assertEquals("192.168.49.1:1053", RootRepeaterRoutingCore.dnsTarget(true, "192.168.49.1", wlan, emptyList())!!.target)
-        assertNull(RootRepeaterRoutingCore.dnsTarget(false, "192.168.49.1", wlan.copy(gateway = null), emptyList()))
+        assertEquals(RootHotspotRoutingCore.Dns("192.168.49.1", 1053), RootHotspotRoutingCore.dnsTarget(true, "192.168.49.1", wlan, dns))
+        assertEquals("192.168.10.1", RootHotspotRoutingCore.dnsTarget(false, "192.168.49.1", wlan, dns)!!.target)
+        assertEquals("198.51.100.8", RootHotspotRoutingCore.dnsTarget(false, "192.168.49.1", wlan.copy(gateway = null), dns)!!.target)
+        assertEquals("192.168.49.1:1053", RootHotspotRoutingCore.dnsTarget(true, "192.168.49.1", wlan, emptyList())!!.target)
+        assertNull(RootHotspotRoutingCore.dnsTarget(false, "192.168.49.1", wlan.copy(gateway = null), emptyList()))
     }
 
     @Test fun probeOutputIsParsed() {
         val props = fixture("getprop-dns.txt").lines().filter { it.startsWith("[net.dns") }.joinToString("\n") { it.substringAfter(": [").removeSuffix("]") }
         val out = "@@rule\n${rules}@@route\n${routes}@@forward\n0\n@@dns\n$props\n\n@@check\nmissing\n@@end\n"
-        val p = RootRepeaterRoutingCore.parseProbe(out)
+        val p = RootHotspotRoutingCore.parseProbe(out)
         assertEquals(false, p.forwarding); assertFalse(p.rulesInPlace)
         assertEquals(listOf("198.51.100.8", "198.51.100.4"), p.dns)
-        assertEquals(wlan, RootRepeaterRoutingCore.upstream(p.routes, p.rules, "p2p-wlan0-0"))
-        assertTrue(RootRepeaterRoutingCore.parseProbe("@@forward\n1\n@@check\nok\n@@end\n").let { it.forwarding == true && it.rulesInPlace })
-        assertNull(RootRepeaterRoutingCore.parseProbe("garbage").forwarding)
-        assertTrue(RootRepeaterRoutingCore.probeScript().contains("@@end"))
+        assertEquals(wlan, RootHotspotRoutingCore.upstream(p.routes, p.rules, "p2p-wlan0-0"))
+        assertTrue(RootHotspotRoutingCore.parseProbe("@@forward\n1\n@@check\nok\n@@end\n").let { it.forwarding == true && it.rulesInPlace })
+        assertNull(RootHotspotRoutingCore.parseProbe("garbage").forwarding)
+        assertTrue(RootHotspotRoutingCore.probeScript().contains("@@end"))
     }
 
     @Test fun planValidatesNames() {
-        assertEquals("192.168.49.0/24", RootRepeaterRoutingCore.subnetOf("192.168.49.1"))
-        assertNull(RootRepeaterRoutingCore.subnetOf("192.168.49.1; reboot"))
-        assertNotNull(RootRepeaterRoutingCore.plan("p2p-wlan0-0", "192.168.49.1", wlan, null))
-        assertNull(RootRepeaterRoutingCore.plan("p2p0; reboot", "192.168.49.1", wlan, null))
-        assertNull(RootRepeaterRoutingCore.plan("p2p0", "nope", wlan, null))
-        assertNull(RootRepeaterRoutingCore.plan("p2p0", "192.168.49.1", wlan.copy(iface = "wlan0 -j ACCEPT"), null))
+        assertEquals("192.168.49.0/24", RootHotspotRoutingCore.subnetOf("192.168.49.1"))
+        assertNull(RootHotspotRoutingCore.subnetOf("192.168.49.1; reboot"))
+        assertNotNull(RootHotspotRoutingCore.plan("p2p-wlan0-0", "192.168.49.1", wlan, null))
+        assertNull(RootHotspotRoutingCore.plan("p2p0; reboot", "192.168.49.1", wlan, null))
+        assertNull(RootHotspotRoutingCore.plan("p2p0", "nope", wlan, null))
+        assertNull(RootHotspotRoutingCore.plan("p2p0", "192.168.49.1", wlan.copy(iface = "wlan0 -j ACCEPT"), null))
     }
 
-    private fun plan(dns: RootRepeaterRoutingCore.Dns?) = RootRepeaterRoutingCore.plan("p2p-wlan0-0", "192.168.49.1", wlan, dns)!!
+    private fun plan(dns: RootHotspotRoutingCore.Dns?) = RootHotspotRoutingCore.plan("p2p-wlan0-0", "192.168.49.1", wlan, dns)!!
 
     @Test fun applyScriptRoutesAndMasquerades() {
-        val s = RootRepeaterRoutingCore.applyScript(plan(RootRepeaterRoutingCore.Dns("192.168.10.1", null)), "/data/user/0/dev.homedroid/files/flag")
+        val s = RootHotspotRoutingCore.applyScript(plan(RootHotspotRoutingCore.Dns("192.168.10.1", null)), "/data/user/0/dev.homedroid/files/flag")
         assertTrue(s.contains("echo 1 > /proc/sys/net/ipv4/ip_forward; rm -f '/data/user/0/dev.homedroid/files/flag'; ( set -C; : > '/data/user/0/dev.homedroid/files/flag' )"))
         assertTrue(s.contains("-A HD_RPT_POST -s 192.168.49.0/24 -o 'wlan0' -j MASQUERADE"))
         assertTrue(s.contains("-A HD_RPT_FWD -i 'p2p-wlan0-0' -o 'wlan0' -j ACCEPT"))
@@ -113,17 +113,17 @@ class RootRepeaterRoutingCoreTest {
     }
 
     @Test fun applyScriptVariants() {
-        val adguard = RootRepeaterRoutingCore.applyScript(plan(RootRepeaterRoutingCore.Dns("192.168.49.1", 1053)), "/m")
+        val adguard = RootHotspotRoutingCore.applyScript(plan(RootHotspotRoutingCore.Dns("192.168.49.1", 1053)), "/m")
         assertTrue(adguard.contains("--to-destination 192.168.49.1:1053"))
         assertFalse(adguard.contains("-j DROP")); assertFalse(adguard.contains("--dport 1053 -j ACCEPT"))
-        val none = RootRepeaterRoutingCore.applyScript(plan(null), "/m")
+        val none = RootHotspotRoutingCore.applyScript(plan(null), "/m")
         assertFalse(none.contains("DNAT"))
         // the home network is never blocked: no DROP rule in any variant
         assertFalse(none.contains("-j DROP")); assertFalse(adguard.contains("-j DROP"))
     }
 
     @Test fun revertScriptUndoesEverything() {
-        val s = RootRepeaterRoutingCore.revertScript("/m")
+        val s = RootHotspotRoutingCore.revertScript("/m")
         for (c in listOf("HD_RPT_PRE", "HD_RPT_POST", "HD_RPT_FWD")) assertTrue(c, s.contains(c))
         assertTrue(s.contains("-X ")); assertTrue(s.contains("-D ")); assertTrue(s.contains("ip rule del pref 12970")); assertTrue(s.contains("ip rule del pref 12971"))
         // forwarding goes back to 0 only if our marker exists
@@ -132,8 +132,8 @@ class RootRepeaterRoutingCoreTest {
     }
 
     @Test fun statusJson() {
-        assertEquals("waiting", RootRepeaterRoutingCore.statusJson("waiting", null).getString("state"))
-        val j = RootRepeaterRoutingCore.statusJson("routing", plan(RootRepeaterRoutingCore.Dns("192.168.10.1", null)))
+        assertEquals("waiting", RootHotspotRoutingCore.statusJson("waiting", null).getString("state"))
+        val j = RootHotspotRoutingCore.statusJson("routing", plan(RootHotspotRoutingCore.Dns("192.168.10.1", null)))
         assertEquals("wlan0", j.getString("upstream")); assertEquals("p2p-wlan0-0", j.getString("group")); assertEquals("192.168.10.1", j.getString("dns"))
     }
 
@@ -143,7 +143,7 @@ class RootRepeaterRoutingCoreTest {
             val victim = java.io.File(dir, "victim").apply { writeText("keep me") }
             val marker = java.io.File(dir, "marker")
             java.nio.file.Files.createSymbolicLink(marker.toPath(), victim.toPath())
-            val p = ProcessBuilder("/bin/sh", "-c", RootRepeaterRoutingCore.markerCreate(marker.path)).redirectErrorStream(true).start()
+            val p = ProcessBuilder("/bin/sh", "-c", RootHotspotRoutingCore.markerCreate(marker.path)).redirectErrorStream(true).start()
             p.inputStream.readBytes(); assertEquals(0, p.waitFor())
             assertEquals("keep me", victim.readText())
             assertFalse(java.nio.file.Files.isSymbolicLink(marker.toPath()))

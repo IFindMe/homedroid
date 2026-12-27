@@ -239,31 +239,6 @@
     <string name="settings_root_pending">بانتظار صلاحية الروت: أجب عن الطلب على الهاتف</string>
     <string name="settings_root_granted">مُنحت صلاحية الروت</string>
     <string name="settings_root_denied">رُفضت صلاحية الروت. اسمح لـ Homedroid في مدير الروت ثم حاول مجددًا</string>
-    <!-- root feature: keep-alive -->
-
-    <!-- end root feature: keep-alive -->
-    <!-- root feature: ports -->
-
-    <!-- end root feature: ports -->
-    <!-- root feature: repeater-routing -->
-
-    <!-- end root feature: repeater-routing -->
-    <!-- root feature: disks -->
-    <string name="storage_usb_disk">قرص USB %1$s</string>
-
-    <!-- end root feature: disks -->
-    <!-- root feature: cpu -->
-
-    <!-- end root feature: cpu -->
-    <!-- root feature: reboot -->
-
-    <!-- end root feature: reboot -->
-    <!-- root feature: chroot -->
-
-    <!-- end root feature: chroot -->
-    <!-- root feature: charge-limit -->
-
-    <!-- end root feature: charge-limit -->
     <string name="settings_services_body">التغييرات تعيد تشغيل الخدمات العاملة.</string>
     <string name="settings_tailscale_body">وصول خاص من أجهزتك أينما كنت</string>
     <string name="settings_tailscale_setup_body">اسم الجهاز ومفتاح مصادقة اختياري</string>

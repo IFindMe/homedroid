@@ -1,10 +1,10 @@
 package dev.homedroid
 
 /**
- * Pure logic of the Wi-Fi repeater: the group's name and passphrase, the Wi-Fi QR code, and the
- * retry/cleanup steps of hosting the group. Free of Android so it can be tested; [WifiRepeater] uses it.
+ * Pure logic of the Hotspot: the group's name and passphrase, the Wi-Fi QR code, and the
+ * retry/cleanup steps of hosting the group. Free of Android so it can be tested; [Hotspot] uses it.
  */
-object RepeaterCore {
+object HotspotCore {
     /** What Android's Wi-Fi Direct group owner uses unless the phone's maker changed it. */
     const val DEFAULT_ADDRESS = "192.168.49.1"
     const val DEFAULT_NAME = "DIRECT-hd-Homedroid"

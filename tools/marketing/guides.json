@@ -125,14 +125,14 @@
       "doc": "docs/guides/macropads.md"
     },
     {
-      "slug": "wifi-repeater",
-      "title": "Share the phone's internet with a Wi-Fi repeater",
-      "summary": "Start the repeater network, then join it from a laptop or phone with the QR code and proxy settings.",
-      "video": "guide-wifi-repeater.webm",
-      "poster": "guide-wifi-repeater.webp",
+      "slug": "hotspot",
+      "title": "Host a Wi-Fi network with Homedroid's Hotspot",
+      "summary": "Start the Hotspot network, then join it from a laptop or phone with the QR code.",
+      "video": "guide-hotspot.webm",
+      "poster": "guide-hotspot.webp",
       "kind": "dashboard",
       "source": "mock",
-      "doc": "docs/guides/wifi-repeater.md"
+      "doc": "docs/guides/hotspot.md"
     },
     {
       "slug": "adguard",
@@ -157,7 +157,7 @@
     "ddns",
     "firewall",
     "mail",
-    "repeater",
+    "hotspot",
     "network",
     "wol",
     "camera",

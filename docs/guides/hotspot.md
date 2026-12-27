@@ -1,6 +1,6 @@
 # Hotspot
 
-**Video:** [Watch the setup on the Homedroid website](https://homedroid.seltiv.com/guides/wifi-repeater/)
+**Video:** [Watch the setup on the Homedroid website](https://homedroid.seltiv.com/guides/hotspot/)
 
 The phone can host its own Wi-Fi network with other devices joining it: a Wi-Fi Direct
 group the phone creates while staying a client of its own Wi-Fi. On its own the network
@@ -46,7 +46,7 @@ connection until one is turned on.
 ## What it shows
 
 Connected devices, refreshed every few seconds.
-It is in the dashboard (Service Manager → Hotspot) and `GET /api/repeater`.
+It is in the dashboard (Service Manager → Hotspot) and `GET /api/hotspot`.
 
 ## Honest limits
 
@@ -67,6 +67,6 @@ It is in the dashboard (Service Manager → Hotspot) and `GET /api/repeater`.
 
 ## For scripts
 
-`GET /api/repeater` returns the status. `POST /api/repeater` with `{"enabled": true}` turns it
+`GET /api/hotspot` returns the status. `POST /api/hotspot` with `{"enabled": true}` turns it
 on or off, and accepts `name`, `passphrase`, `band` (`auto`, `2.4`, `5`), `shareVpn` and
 `"regenerate": true` for a new passphrase.

@@ -544,7 +544,7 @@ function logs(p, name) {
 
 // ---- Root features (Root.kt) ----
 /** Same ids and order as RootFeatures.all. */
-const ROOT_FEATURE_IDS = ['keep-alive', 'repeater-routing', 'cpu', 'chroot'];
+const ROOT_FEATURE_IDS = ['keep-alive', 'hotspot-routing', 'cpu', 'chroot'];
 /**
  * Per-feature mock behaviour, filled in by each feature's block below: {settings(posted, current) -> next (throw
  * {code: 400, slug, message} to reject), status(p, feature) -> object, apply(p, feature) -> outcome (optional, default ok),
@@ -560,10 +560,10 @@ ROOT_MOCK['keep-alive'] = {
 
 // ---- End root mock: ports ----
 
-// ---- Root mock: repeater-routing ----
-// The mock has no real Wi-Fi group (the repeater page's mock lives apart), so the feature routes through wlan0 as soon as it is on.
-// Mock-only: POST /api/root/repeater-routing/_mock {state: waiting|routing|no_upstream} shows the other states.
-ROOT_MOCK['repeater-routing'] = {
+// ---- Root mock: hotspot-routing ----
+// The mock has no real Wi-Fi group (the hotspot page's mock lives apart), so the feature routes through wlan0 as soon as it is on.
+// Mock-only: POST /api/root/hotspot-routing/_mock {state: waiting|routing|no_upstream} shows the other states.
+ROOT_MOCK['hotspot-routing'] = {
   status(p, f) {
     if (!f.enabled) return {state: 'waiting'};
     const state = f.mockState || 'routing';
@@ -576,7 +576,7 @@ ROOT_MOCK['repeater-routing'] = {
     return {ok: true, code: 'ok', detail: ''};
   },
 };
-// ---- End root mock: repeater-routing ----
+// ---- End root mock: hotspot-routing ----
 
 const CPU_GOVERNORS = ['schedutil', 'performance', 'powersave'];
 ROOT_MOCK.cpu = {

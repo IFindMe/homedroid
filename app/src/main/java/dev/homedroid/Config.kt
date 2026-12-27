@@ -54,33 +54,33 @@ class Config(ctx: Context) {
     fun rootFeatureSettings(id: String): String = prefs.getString("root_settings_$id", null) ?: "{}"
     fun setRootFeatureSettings(id: String, json: String) = prefs.edit().putString("root_settings_$id", json).apply()
 
-    /** The Wi-Fi repeater (see [WifiRepeater]); it starts and stops with the server while this is on. */
-    var repeaterEnabled: Boolean
-        get() = prefs.getBoolean("repeater", false)
-        set(v) = prefs.edit().putBoolean("repeater", v).apply()
+    /** The Hotspot (see [Hotspot]); it starts and stops with the server while this is on. */
+    var hotspotEnabled: Boolean
+        get() = prefs.getBoolean("hotspot", false)
+        set(v) = prefs.edit().putBoolean("hotspot", v).apply()
 
-    var repeaterName: String
-        get() = RepeaterCore.networkName(prefs.getString("repeater_name", "").orEmpty())
-        set(v) = prefs.edit().putString("repeater_name", RepeaterCore.networkName(v)).apply()
+    var hotspotName: String
+        get() = HotspotCore.networkName(prefs.getString("hotspot_name", "").orEmpty())
+        set(v) = prefs.edit().putString("hotspot_name", HotspotCore.networkName(v)).apply()
 
     /** The group's WPA2 passphrase, made on first use. */
-    var repeaterPassphrase: String
-        get() = secrets.get("repeater_passphrase")?.takeIf(RepeaterCore::validPassphrase)
-            ?: RepeaterCore.newPassphrase().also { secrets.put("repeater_passphrase", it) }
-        set(v) = secrets.put("repeater_passphrase", v)
+    var hotspotPassphrase: String
+        get() = secrets.get("hotspot_passphrase")?.takeIf(HotspotCore::validPassphrase)
+            ?: HotspotCore.newPassphrase().also { secrets.put("hotspot_passphrase", it) }
+        set(v) = secrets.put("hotspot_passphrase", v)
 
     /** "auto", "2.4" or "5". */
-    var repeaterBand: String
-        get() = prefs.getString("repeater_band", "auto")!!.let { RepeaterCore.bandName(RepeaterCore.bandCode(it) ?: 0) }
-        set(v) = prefs.edit().putString("repeater_band", RepeaterCore.bandName(RepeaterCore.bandCode(v) ?: 0)).apply()
+    var hotspotBand: String
+        get() = prefs.getString("hotspot_band", "auto")!!.let { HotspotCore.bandName(HotspotCore.bandCode(it) ?: 0) }
+        set(v) = prefs.edit().putString("hotspot_band", HotspotCore.bandName(HotspotCore.bandCode(v) ?: 0)).apply()
 
     /**
-     * Whether repeater clients' internet goes through the phone's VPN instead of its normal connection
+     * Whether hotspot clients' internet goes through the phone's VPN instead of its normal connection
      * (like hotspot tethering, which bypasses a VPN). Falls back to the normal connection while no VPN is active.
      */
-    var repeaterShareVpn: Boolean
-        get() = prefs.getBoolean("repeater_share_vpn", false)
-        set(v) = prefs.edit().putBoolean("repeater_share_vpn", v).apply()
+    var hotspotShareVpn: Boolean
+        get() = prefs.getBoolean("hotspot_share_vpn", false)
+        set(v) = prefs.edit().putBoolean("hotspot_share_vpn", v).apply()
     /** Set while an update from the dashboard installs, so the server comes back afterwards. */
     var resumeAfterUpdate: Boolean
         get() = prefs.getBoolean("resume_after_update", false)

@@ -42,7 +42,7 @@ const consolePages = [
   {n: 'tailscale', hash: 'tailscale'},
   {n: 'mcp', hash: 'mcp', steps: [`mcpAsk('Restart sshd')`], wait: 900}, {n: 'desktop', hash: 'desktop', steps: [`ACT.dkPair()`, `ACT.mpSelect({dataset:{id:'b-4'}})`], wait: 900},
 ];
-// Mail and Wi-Fi repeater: `pre` puts the mock in a state first (mock-only routes, see extras.cjs); `steps` walk the wizard and tabs.
+// Mail and Hotspot: `pre` puts the mock in a state first (mock-only routes, see extras.cjs); `steps` walk the wizard and tabs.
 const MAIL_READY = [['mail/_mock', {phase: 'ready'}]];
 const wiz = (n, extra = []) => [`mail.form.domain = 'example.com'; mail.form.hostname = 'mail.example.com'`, ...(n > 0 ? [`ACT.mailNext()`] : []), ...(n > 1 ? [`ACT.mailMode({dataset: {id: 'relay'}}); ACT.mailNext()`] : []),
   ...(n > 2 ? [`Object.assign(mail.form, {address: '203.0.113.42', spf: 'spf.mailgun.org', report: 'postmaster@example.com'}); Object.assign(mail.form.relay, {host: 'smtp.mailgun.org', username: 'postmaster@mg.example.com', password: 'key-demo'}); ACT.mailNext()`] : []), ...extra];
@@ -62,15 +62,15 @@ const mailPages = [
   {n: 'mail-apps', pre: MAIL_READY, steps: [`ACT.mailTab({dataset: {t: 'apps'}})`], wait: 1200},
   {n: 'mail-cert', pre: MAIL_READY, steps: [`ACT.mailTab({dataset: {t: 'cert'}})`], wait: 600},
 ];
-const RP_OK = {supported: true, permission: true, stationKept: true};
-const repeaterPages = [
-  {n: 'repeater-off', pre: [['repeater/_mock', {...RP_OK, state: 'off'}]]},
-  {n: 'repeater-running', pre: [['repeater/_mock', {...RP_OK, state: 'running'}]], wait: 4200, steps: [`rp.reveal = true; drawRepeater()`]},
-  {n: 'repeater-permission', pre: [['repeater/_mock', {...RP_OK, state: 'needs_permission', permission: false}]]},
-  {n: 'repeater-unsupported', pre: [['repeater/_mock', {...RP_OK, state: 'unsupported', supported: false}]]},
-  {n: 'repeater-error', pre: [['repeater/_mock', {...RP_OK, state: 'error'}]]},
+const HS_OK = {supported: true, permission: true, stationKept: true};
+const hotspotPages = [
+  {n: 'hotspot-off', pre: [['hotspot/_mock', {...HS_OK, state: 'off'}]]},
+  {n: 'hotspot-running', pre: [['hotspot/_mock', {...HS_OK, state: 'running'}]], wait: 4200, steps: [`hs.reveal = true; drawHotspot()`]},
+  {n: 'hotspot-permission', pre: [['hotspot/_mock', {...HS_OK, state: 'needs_permission', permission: false}]]},
+  {n: 'hotspot-unsupported', pre: [['hotspot/_mock', {...HS_OK, state: 'unsupported', supported: false}]]},
+  {n: 'hotspot-error', pre: [['hotspot/_mock', {...HS_OK, state: 'error'}]]},
 ];
-for (const pg of [...consolePages, ...mailPages.map(x => ({...x, hash: 'mail'})), ...repeaterPages.map(x => ({...x, hash: 'repeater'}))]) for (const [vp, w, h] of [['desktop', 1440, 900], ['mobile', 390, 844]]) for (const [tn, skin] of [['dark', 'homedroid-dark'], ['light', 'homedroid-light']])
+for (const pg of [...consolePages, ...mailPages.map(x => ({...x, hash: 'mail'})), ...hotspotPages.map(x => ({...x, hash: 'hotspot'}))]) for (const [vp, w, h] of [['desktop', 1440, 900], ['mobile', 390, 844]]) for (const [tn, skin] of [['dark', 'homedroid-dark'], ['light', 'homedroid-light']])
   jobs.push({name: `console-${pg.n}-${vp}-${tn}`, width: w, height: h, hash: pg.hash, prefs: {theme: {mode: 'fixed', skin}}, steps: pg.steps, wait: pg.wait, pre: pg.pre, full: true});
 (async () => {
   fs.mkdirSync(out, {recursive: true});

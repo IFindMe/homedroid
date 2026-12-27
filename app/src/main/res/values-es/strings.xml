@@ -230,31 +230,6 @@
     <string name="settings_root_pending">Esperando acceso root: responde a la solicitud en el teléfono</string>
     <string name="settings_root_granted">Acceso root concedido</string>
     <string name="settings_root_denied">Acceso root denegado. Permite Homedroid en tu gestor de root y vuelve a intentarlo</string>
-    <!-- root feature: keep-alive -->
-
-    <!-- end root feature: keep-alive -->
-    <!-- root feature: ports -->
-
-    <!-- end root feature: ports -->
-    <!-- root feature: repeater-routing -->
-
-    <!-- end root feature: repeater-routing -->
-    <!-- root feature: disks -->
-    <string name="storage_usb_disk">Disco USB %1$s</string>
-
-    <!-- end root feature: disks -->
-    <!-- root feature: cpu -->
-
-    <!-- end root feature: cpu -->
-    <!-- root feature: reboot -->
-
-    <!-- end root feature: reboot -->
-    <!-- root feature: chroot -->
-
-    <!-- end root feature: chroot -->
-    <!-- root feature: charge-limit -->
-
-    <!-- end root feature: charge-limit -->
     <string name="settings_services_body">Los cambios reinician los servicios que estén en ejecución.</string>
     <string name="settings_tailscale_body">Acceso privado desde tus propios dispositivos, desde cualquier lugar</string>
     <string name="settings_tailscale_setup_body">Nombre del dispositivo y clave de autenticación opcional</string>

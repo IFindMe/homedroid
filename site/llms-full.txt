@@ -37,7 +37,7 @@ Homedroid Desktop: Linux x86_64 and aarch64 tar.gz, Windows x86_64 zip, macOS un
 Hosting: add your own domain with verification, keep DuckDNS or Cloudflare dynamic DNS updated, set firewall rules and read request logs, all from dashboard pages..
 MCP: AI assistants such as Claude, Cursor and VS Code can check and manage the server over MCP. Separate token, off by default, read tools plus opt-in write tools and an audit log. The on-phone agent holds write actions for approval. Databases: a SQLite browser with schema diagram and SQL console (writes need confirmation and are refused while the owning app runs) and a JSON document store.
 Mail server: Mail server (Stalwart) from the app catalog, with a guided setup in the dashboard, DNS records to copy (A, MX, SPF, DKIM, DMARC), health checks, mailboxes and mail app settings. Home internet providers often block port 25 and some give no public address, so a relay (Amazon SES, Mailgun, Brevo, Postmark) or a small VPS may be needed. Phones with 2 GB of RAM or less may struggle. Guide: https://github.com/sudiptacmd/homedroid/blob/main/docs/guides/mail.md
-Wi-Fi repeater: the phone hosts a Wi-Fi Direct network other devices join with a QR code or the passphrase. On its own it only joins devices to the phone: carrying their traffic through it needs root, with the optional "Hotspot without a proxy" root feature. Guide: https://github.com/sudiptacmd/homedroid/blob/main/docs/guides/wifi-repeater.md
+Hotspot: the phone hosts a Wi-Fi Direct network other devices join with a QR code or the passphrase. On its own it only joins devices to the phone: carrying their traffic through it needs root, with the optional "Hotspot without a proxy" root feature. Guide: https://github.com/sudiptacmd/homedroid/blob/main/docs/guides/hotspot.md
 PIN/biometric app lock and Android Keystore-encrypted secrets. Fixes for DNS install failures, configurable SSH port, terminal without SSH, installed-app updates from phone/dashboard.
 Also in 0.9.5: camera controls for the PC webcam (zoom, torch, focus, exposure, white balance, rotation, presets) and a custom look for MacroPads (backgrounds, fonts, key styles, 88 icons, your own images). Windows virtual camera, macOS input and multi-physical-phone load balancing have not been hardware-verified in the release notes.
 
@@ -50,7 +50,7 @@ Typical memory while running and CPU while busy (idle figures measured on an emu
 - camera: memory 50–120 MB, CPU medium. Only while streaming or recording. Uses more battery and warms the phone.
 - ai: memory model size + 0.3–1 GB, CPU high. Every core while it answers, nothing in between. A 1.5B model needs about 1.5 GB in all, a 3B model about 2.5 GB.
 - battery: memory under 1 MB, CPU low. Checks the battery once a minute and sends one request when the plug has to switch.
-- repeater: memory 10–30 MB, CPU medium. Small and steady while the network is up.
+- hotspot: memory 10–30 MB, CPU medium. Small and steady while the network is up.
 - network: memory about 5 MB, CPU low. Scans and speed tests run only when you start them.
 - jellyfin: memory 200–450 MB, CPU high. Light when your devices play files as they are. Converting video decodes it in software and can use every core.
 - audiobookshelf: memory 115–125 MB, CPU low. Direct playback uses little CPU. Scans and audio conversion can use more.
@@ -115,7 +115,7 @@ Gitea: 8094 (64-bit phones; Git hosting with issues, pull requests and webhooks)
 Gramps Web: 8093 (64-bit phones; genealogy web app for Gramps family trees, with charts, maps and media). The first visit creates the owner account and can import a Gramps XML file; media files live in the Media files folder (/app/media). Self sign-up is off; the owner adds users from the Users page. Long imports run inside the web process and can take a while. Reach it over HTTPS via Domains or a tunnel.
 RunWisp: 9477 (64-bit phones; cron jobs and long-running services with a web dashboard, terminal UI and REST API, listening on 127.0.0.1 only). Sign in with the generated password under Connection details. Jobs and services are defined in runwisp.toml in the module data folder; run history, logs and the SQLite database live beside it. The upstream update check is off.
 Termix: 8092 (64-bit phones; server manager with SSH terminals, a file manager, remote desktop and other plugin tools). Open the port and create the administrator account on the first visit; everything it keeps lives in the module's data folder. Plugins bundled in the image work offline; the plugin store needs network access. Keep it on a trusted network or behind HTTPS via Domains or a tunnel.
-Wi-Fi repeater: no network ports; the Wi-Fi Direct network itself is the interface.
+Hotspot: no network ports; the Wi-Fi Direct network itself is the interface.
 Cluster: mutual TLS on 8801. Pair phones, manage services, move apps/data and copy files. No automatic general app failover.
 Homedroid Desktop: local control page 127.0.0.1:8891, MJPEG stream /stream. The computer connects to the phone on 8800.
 USB/SD NAS: browser files and SFTP; USB OTG and storage permission as needed. Databases stay on internal storage. FAT32 cannot hold files over 4 GB; Android 10 removable app folders are deleted on uninstall.
@@ -187,7 +187,7 @@ Android does not let an unrooted app bind port 53, so AdGuard Home listens on 10
 ### Can I run a mail server on an Android phone with Homedroid?
 Yes, with caveats. Install Mail server (Stalwart) from the app catalog and follow the guided setup in the dashboard. It lists the DNS records to copy, runs health checks and shows the IMAP and SMTP settings for your mail apps. Many home internet providers block port 25, and some give you no public address, so you may need to send through a relay such as Mailgun or Amazon SES, or receive through a small VPS. Phones with 2 GB of RAM or less may struggle.
 
-### Can the phone share its internet connection like a Wi-Fi repeater?
+### Can the phone share its internet connection like a Wi-Fi hotspot?
 Partly. The Hotspot creates a Wi-Fi Direct network other devices join with a QR code or the passphrase. On its own it only joins devices to the phone: carrying their traffic through it needs root, with the optional "Hotspot without a proxy" root feature. Speed is a fraction of your line speed.
 
 ## Guides and sources
@@ -200,7 +200,7 @@ https://homedroid.seltiv.com/faq/
 https://github.com/sudiptacmd/homedroid/blob/main/docs/guides/macropads.md
 https://github.com/sudiptacmd/homedroid/blob/main/docs/guides/mcp.md
 https://github.com/sudiptacmd/homedroid/blob/main/docs/guides/mail.md
-https://github.com/sudiptacmd/homedroid/blob/main/docs/guides/wifi-repeater.md
+https://github.com/sudiptacmd/homedroid/blob/main/docs/guides/hotspot.md
 https://github.com/sudiptacmd/homedroid/blob/main/desktop/README.md
 https://github.com/sudiptacmd/homedroid/blob/main/docs/desktop-protocol.md
 https://github.com/sudiptacmd/homedroid/blob/main/docs/releases/v1.3.0.md
@@ -222,5 +222,5 @@ Screenshots: phone captures from an emulator and actual dashboard UI with mock A
 - [Customize the dashboard: layouts, themes and fonts](https://homedroid.seltiv.com/guides/customize/): all six layouts, 13 themes, fonts and presets, in two videos.
 - [Let Claude, Cursor or VS Code manage the server](https://homedroid.seltiv.com/guides/mcp/): Turn on the MCP server, copy the connection settings, and decide which tools assistants may use.
 - [Pair Homedroid Desktop: MacroPads and the phone webcam](https://homedroid.seltiv.com/guides/desktop/): Pair your computer with a six-digit code, build a button deck, and use the phone as a webcam.
-- [Host a Wi-Fi network with Homedroid's Hotspot](https://homedroid.seltiv.com/guides/wifi-repeater/): Start the Hotspot network, then join it from a laptop or phone with the QR code.
+- [Host a Wi-Fi network with Homedroid's Hotspot](https://homedroid.seltiv.com/guides/hotspot/): Start the Hotspot network, then join it from a laptop or phone with the QR code.
 - [Block ads on every device with AdGuard Home](https://homedroid.seltiv.com/guides/adguard/): Install AdGuard Home, sign in, and point your devices or tailnet at the phone for DNS.

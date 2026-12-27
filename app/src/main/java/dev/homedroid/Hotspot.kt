@@ -21,7 +21,7 @@ import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
 /**
- * Wi-Fi repeater: a Wi-Fi Direct group the phone hosts while staying a client of its own Wi-Fi, so
+ * Hotspot: a Wi-Fi Direct group the phone hosts while staying a client of its own Wi-Fi, so
  * other devices can join a network the phone makes. Carrying the clients' traffic needs root (the
  * "Hotspot without a proxy" root feature routes them through the phone); without it the group is
  * only a local network.
@@ -29,9 +29,9 @@ import java.util.concurrent.TimeUnit
  * It starts and stops with the server (the dashboard calls [resume] and [suspend]); [setEnabled] is the
  * user's switch, which survives restarts.
  */
-class WifiRepeater private constructor(private val app: Context) {
+class Hotspot private constructor(private val app: Context) {
     private val cfg = Config(app)
-    private val worker = Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "repeater-control").apply { isDaemon = true } }
+    private val worker = Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "hotspot-control").apply { isDaemon = true } }
     private val manager: WifiP2pManager? get() = app.getSystemService(WifiP2pManager::class.java)
 
     private var channel: WifiP2pManager.Channel? = null
@@ -39,14 +39,14 @@ class WifiRepeater private constructor(private val app: Context) {
     // What the status shows; written by the worker, read by request threads.
     @Volatile private var state = "off"
     @Volatile private var message = ""
-    @Volatile private var address = RepeaterCore.DEFAULT_ADDRESS
+    @Volatile private var address = HotspotCore.DEFAULT_ADDRESS
     @Volatile private var iface = ""
     @Volatile private var clients: List<Pair<String, String>> = emptyList()
     @Volatile private var staKept: Boolean? = null
     /** The name and passphrase Android chose for the running group, on Android 9 where the app can't set them. */
     @Volatile private var assigned: Pair<String, String>? = null
     @Volatile private var running = false
-    @Volatile private var retryDelaySec = RepeaterCore.RETRY_FIRST_SEC
+    @Volatile private var retryDelaySec = HotspotCore.RETRY_FIRST_SEC
     @Volatile private var generation = 0
 
     val supported get() = app.packageManager.hasSystemFeature(PackageManager.FEATURE_WIFI_DIRECT) && manager != null
@@ -58,9 +58,9 @@ class WifiRepeater private constructor(private val app: Context) {
 
     // --- lifecycle -------------------------------------------------------------------------------------------
 
-    /** The server started: bring the repeater up if the user left it on. */
+    /** The server started: bring the hotspot up if the user left it on. */
     fun resume() {
-        if (cfg.repeaterEnabled) begin()
+        if (cfg.hotspotEnabled) begin()
         else {
             refreshIdle()
             // A group left running by a killed process or an older build is ours to remove.
@@ -76,7 +76,7 @@ class WifiRepeater private constructor(private val app: Context) {
      * Wi-Fi Direct); the setting is kept either way, so it starts when the problem is fixed.
      */
     fun setEnabled(on: Boolean): String? {
-        cfg.repeaterEnabled = on
+        cfg.hotspotEnabled = on
         if (!on) { end("off", ""); return null }
         refreshIdle()
         if (!supported) return message
@@ -88,18 +88,18 @@ class WifiRepeater private constructor(private val app: Context) {
 
     /** Applies new network settings; a running group is rebuilt with them. */
     fun configure(name: String?, passphrase: String?, band: String?, shareVpn: Boolean? = null) {
-        name?.let { cfg.repeaterName = it }
-        passphrase?.let { cfg.repeaterPassphrase = it }
-        band?.let { cfg.repeaterBand = it }
-        shareVpn?.let { cfg.repeaterShareVpn = it }
-        if (running && cfg.repeaterEnabled) { end("starting", "Applying the new settings"); begin() }
+        name?.let { cfg.hotspotName = it }
+        passphrase?.let { cfg.hotspotPassphrase = it }
+        band?.let { cfg.hotspotBand = it }
+        shareVpn?.let { cfg.hotspotShareVpn = it }
+        if (running && cfg.hotspotEnabled) { end("starting", "Applying the new settings"); begin() }
     }
 
     private fun refreshIdle() {
         when {
-            !supported -> { state = "unsupported"; message = "This phone doesn't support Wi-Fi Direct, which the repeater needs." }
-            !hasPermission() -> { state = "needs_permission"; message = "Allow \"${permissionLabel()}\" in the Homedroid app (Settings, Wi-Fi repeater) so the phone can create the network." }
-            !cfg.repeaterEnabled -> { state = "off"; message = "" }
+            !supported -> { state = "unsupported"; message = "This phone doesn't support Wi-Fi Direct, which the hotspot needs." }
+            !hasPermission() -> { state = "needs_permission"; message = "Allow \"${permissionLabel()}\" in the Homedroid app (Settings, Hotspot) so the phone can create the network." }
+            !cfg.hotspotEnabled -> { state = "off"; message = "" }
         }
     }
 
@@ -108,7 +108,7 @@ class WifiRepeater private constructor(private val app: Context) {
         if (!supported || !hasPermission()) return
         if (running) return
         running = true
-        retryDelaySec = RepeaterCore.RETRY_FIRST_SEC
+        retryDelaySec = HotspotCore.RETRY_FIRST_SEC
         val gen = ++generation
         state = "starting"; message = "Creating the Wi-Fi network…"
         worker.execute { try { create(gen) } catch (e: Exception) { fail(gen, e.message ?: "Couldn't create the network") } }
@@ -128,11 +128,11 @@ class WifiRepeater private constructor(private val app: Context) {
         teardown()
         state = "error"; message = why
         Root.get(app).refresh()
-        Jobs.line("Wi-Fi repeater: $why")
+        Jobs.line("Hotspot: $why")
         // Try again: Wi-Fi Direct is often busy for a moment, or Wi-Fi was off.
         val delay = retryDelaySec
-        retryDelaySec = RepeaterCore.nextBackoff(retryDelaySec)
-        worker.schedule({ if (RepeaterCore.shouldRetry(running, cfg.repeaterEnabled, gen, generation)) { try { create(gen) } catch (e: Exception) { fail(gen, e.message ?: why) } } }, delay, TimeUnit.SECONDS)
+        retryDelaySec = HotspotCore.nextBackoff(retryDelaySec)
+        worker.schedule({ if (HotspotCore.shouldRetry(running, cfg.hotspotEnabled, gen, generation)) { try { create(gen) } catch (e: Exception) { fail(gen, e.message ?: why) } } }, delay, TimeUnit.SECONDS)
     }
 
     // --- the group ------------------------------------------------------------------------------------------------------
@@ -170,10 +170,10 @@ class WifiRepeater private constructor(private val app: Context) {
         var failure: Int? = null
         assigned = null
         val ok = if (Build.VERSION.SDK_INT >= 29) {
-            val band = RepeaterCore.bandCode(cfg.repeaterBand) ?: 0
+            val band = HotspotCore.bandCode(cfg.hotspotBand) ?: 0
             val config = WifiP2pConfig.Builder()
-                .setNetworkName(cfg.repeaterName)
-                .setPassphrase(cfg.repeaterPassphrase)
+                .setNetworkName(cfg.hotspotName)
+                .setPassphrase(cfg.hotspotPassphrase)
                 .setGroupOperatingBand(when (band) { 1 -> WifiP2pConfig.GROUP_OWNER_BAND_2GHZ; 2 -> WifiP2pConfig.GROUP_OWNER_BAND_5GHZ; else -> WifiP2pConfig.GROUP_OWNER_BAND_AUTO })
                 .enablePersistentMode(false)
                 .build()
@@ -188,7 +188,7 @@ class WifiRepeater private constructor(private val app: Context) {
             // so the group is either used or removed by the teardown that follows, never forgotten.
             var formed = false
             for (i in 0 until 6) {
-                if (groupInfo(ch)?.let { it.isGroupOwner && RepeaterCore.isOurGroup(it.networkName, cfg.repeaterName) } == true) { formed = true; break }
+                if (groupInfo(ch)?.let { it.isGroupOwner && HotspotCore.isOurGroup(it.networkName, cfg.hotspotName) } == true) { formed = true; break }
                 Thread.sleep(500)
             }
             if (!formed) throw IllegalStateException(reason(failure ?: WifiP2pManager.ERROR))
@@ -201,7 +201,7 @@ class WifiRepeater private constructor(private val app: Context) {
         }
         group ?: throw IllegalStateException("The network was created but didn't come up. Try again.")
         if (gen != generation) return
-        val addr = addressOf(group) ?: InetAddress.getByName(RepeaterCore.DEFAULT_ADDRESS)
+        val addr = addressOf(group) ?: InetAddress.getByName(HotspotCore.DEFAULT_ADDRESS)
         address = addr.hostAddress.orEmpty(); iface = group.`interface`.orEmpty()
         if (Build.VERSION.SDK_INT < 29) {
             val name = group.networkName.orEmpty(); val pass = group.passphrase.orEmpty()
@@ -209,9 +209,9 @@ class WifiRepeater private constructor(private val app: Context) {
         }
         clients = clientsOf(group)
         state = "running"; message = ""
-        retryDelaySec = RepeaterCore.RETRY_FIRST_SEC
+        retryDelaySec = HotspotCore.RETRY_FIRST_SEC
         Root.get(app).refresh()
-        Jobs.line("Wi-Fi repeater: ${group.networkName} on $address")
+        Jobs.line("Hotspot: ${group.networkName} on $address")
         worker.schedule({ if (gen == generation) staKept = if (wifiBefore) wifiOnline() else null }, 5, TimeUnit.SECONDS)
         worker.schedule({ watch(gen) }, 5, TimeUnit.SECONDS)
     }
@@ -244,9 +244,9 @@ class WifiRepeater private constructor(private val app: Context) {
                     var attempt = 0
                     while (true) {
                         val g = groupInfo(ch)
-                        val step = RepeaterCore.cleanupStep(g != null, RepeaterCore.isOurGroup(g?.networkName, cfg.repeaterName), attempt)
-                        if (step != RepeaterCore.Cleanup.REMOVE) {
-                            if (step == RepeaterCore.Cleanup.GIVE_UP) Jobs.line("Wi-Fi repeater: couldn't remove the Wi-Fi Direct group \"${g?.networkName}\"; turn Wi-Fi off and on to clear it")
+                        val step = HotspotCore.cleanupStep(g != null, HotspotCore.isOurGroup(g?.networkName, cfg.hotspotName), attempt)
+                        if (step != HotspotCore.Cleanup.REMOVE) {
+                            if (step == HotspotCore.Cleanup.GIVE_UP) Jobs.line("Hotspot: couldn't remove the Wi-Fi Direct group \"${g?.networkName}\"; turn Wi-Fi off and on to clear it")
                             break
                         }
                         attempt++
@@ -287,14 +287,14 @@ class WifiRepeater private constructor(private val app: Context) {
         }
     }
 
-    // --- the API (/api/repeater) ----------------------------------------------------------------------------------------------
+    // --- the API (/api/hotspot) ----------------------------------------------------------------------------------------------
 
     private fun permissionLabel() = if (Build.VERSION.SDK_INT >= 33) "Nearby devices" else "Location"
 
     /** The status page's data. */
     fun json(): JSONObject {
-        val ssid = assigned?.first ?: cfg.repeaterName
-        val pass = assigned?.second ?: cfg.repeaterPassphrase
+        val ssid = assigned?.first ?: cfg.hotspotName
+        val pass = assigned?.second ?: cfg.hotspotPassphrase
         val addr = address
         val concurrent = JSONObject().put("stationKept", staKept ?: JSONObject.NULL).put("note", when (staKept) {
             true -> "The phone stayed connected to its own Wi-Fi while hosting the network."
@@ -302,15 +302,15 @@ class WifiRepeater private constructor(private val app: Context) {
             null -> "Whether the phone can stay on its Wi-Fi while hosting is checked a few seconds after the network starts."
         })
         return JSONObject()
-            .put("enabled", cfg.repeaterEnabled)
+            .put("enabled", cfg.hotspotEnabled)
             .put("state", state).put("message", message)
             .put("supported", supported)
             .put("permission", JSONObject().put("granted", hasPermission()).put("name", if (Build.VERSION.SDK_INT >= 33) "NEARBY_WIFI_DEVICES" else "ACCESS_FINE_LOCATION").put("label", permissionLabel()))
-            .put("network", JSONObject().put("name", ssid).put("passphrase", pass).put("band", cfg.repeaterBand)
+            .put("network", JSONObject().put("name", ssid).put("passphrase", pass).put("band", cfg.hotspotBand)
                 .put("interface", iface).put("address", addr))
-            .put("wifiQr", RepeaterCore.wifiQr(ssid, pass))
+            .put("wifiQr", HotspotCore.wifiQr(ssid, pass))
             .put("clients", JSONObject().put("count", clients.size).put("devices", JSONArray(clients.map { JSONObject().put("name", it.first).put("mac", it.second) })))
-            .put("vpn", JSONObject().put("shareVpn", cfg.repeaterShareVpn).put("active", vpnNetwork() != null))
+            .put("vpn", JSONObject().put("shareVpn", cfg.hotspotShareVpn).put("active", vpnNetwork() != null))
             .put("concurrent", concurrent)
             .put("limits", JSONArray(listOf(
                 "Without root the network only joins devices to the phone: carrying their traffic needs the root feature “Hotspot without a proxy”.",
@@ -319,17 +319,17 @@ class WifiRepeater private constructor(private val app: Context) {
     }
 
     fun handle(r: Request, seg: List<String>): Response {
-        if (seg.isNotEmpty()) return Response.error(404, "No such repeater endpoint")
+        if (seg.isNotEmpty()) return Response.error(404, "No such hotspot endpoint")
         return when (r.method) {
             "GET" -> Response.json(json())
             "POST" -> {
                 val b = r.json()
                 var error: String? = null
                 if (b.has("name") || b.has("passphrase") || b.has("band") || b.has("shareVpn") || b.optBoolean("regenerate")) {
-                    val pass = if (b.optBoolean("regenerate")) RepeaterCore.newPassphrase() else b.optString("passphrase").takeIf { b.has("passphrase") && it.isNotEmpty() }
-                    if (pass != null && !RepeaterCore.validPassphrase(pass)) return Response.error(400, "The passphrase needs 8 to 63 letters, digits or symbols")
+                    val pass = if (b.optBoolean("regenerate")) HotspotCore.newPassphrase() else b.optString("passphrase").takeIf { b.has("passphrase") && it.isNotEmpty() }
+                    if (pass != null && !HotspotCore.validPassphrase(pass)) return Response.error(400, "The passphrase needs 8 to 63 letters, digits or symbols")
                     val band = b.optString("band").takeIf { b.has("band") }
-                    if (band != null && RepeaterCore.bandCode(band) == null) return Response.error(400, "Band must be auto, 2.4 or 5")
+                    if (band != null && HotspotCore.bandCode(band) == null) return Response.error(400, "Band must be auto, 2.4 or 5")
                     configure(b.optString("name").takeIf { b.has("name") }, pass, band, if (b.has("shareVpn")) b.optBoolean("shareVpn") else null)
                 }
                 if (b.has("enabled")) error = setEnabled(b.optBoolean("enabled"))
@@ -342,10 +342,10 @@ class WifiRepeater private constructor(private val app: Context) {
     companion object {
         // Holds the application context only.
         @SuppressLint("StaticFieldLeak")
-        @Volatile private var instance: WifiRepeater? = null
+        @Volatile private var instance: Hotspot? = null
 
-        fun get(ctx: Context): WifiRepeater = instance ?: synchronized(this) {
-            instance ?: WifiRepeater(ctx.applicationContext).also { instance = it }
+        fun get(ctx: Context): Hotspot = instance ?: synchronized(this) {
+            instance ?: Hotspot(ctx.applicationContext).also { instance = it }
         }
 
         /** The runtime permission creating the group needs: nearby devices on Android 13+, location before. */

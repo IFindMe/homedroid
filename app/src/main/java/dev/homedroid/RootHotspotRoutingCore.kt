@@ -5,7 +5,7 @@ import org.json.JSONObject
 /**
  * Hotspot without a proxy (root): the Wi-Fi Direct group's clients are routed through the phone like
  * a router would. Pure parsing and command building for
- * [RootRepeaterRouting]; nothing here touches Android or runs a command.
+ * [RootHotspotRouting]; nothing here touches Android or runs a command.
  *
  * What it sets up for group interface G (p2p-*, the phone is 192.168.49.1) and upstream interface U
  * (the phone's Wi-Fi, usually wlan0):
@@ -19,7 +19,7 @@ import org.json.JSONObject
  * - nat PREROUTING: the clients' DNS (they get 192.168.49.1 from DHCP) goes to the phone's upstream
  *   DNS, or to AdGuard Home on this phone when it runs (chain [PRE_CHAIN]).
  */
-object RootRepeaterRoutingCore {
+object RootHotspotRoutingCore {
     const val PRE_CHAIN = "HD_RPT_PRE"
     const val POST_CHAIN = "HD_RPT_POST"
     const val FWD_CHAIN = "HD_RPT_FWD"

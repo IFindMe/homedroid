@@ -15,9 +15,9 @@ const ctx = vm.createContext({});
 vm.runInContext(html.slice(a, b) + `\nthis.api = {${names(html.slice(a, b))}};`, ctx);
 const H = ctx.api, plain = x => JSON.parse(JSON.stringify(x));
 const COPY = H.rootCopy, EN = COPY.en, LOCALES = ['en', 'pt-BR', 'ar', 'ru'];
-const FEATURES = ['keep-alive', 'repeater-routing', 'cpu', 'chroot'];
+const FEATURES = ['keep-alive', 'hotspot-routing', 'cpu', 'chroot'];
 // Features with their own block and settings UI; chroot is a plain card since it was compacted.
-const BLOCKED = ['keep-alive', 'repeater-routing', 'cpu'];
+const BLOCKED = ['keep-alive', 'hotspot-routing', 'cpu'];
 const placeholders = text => [...String(text).matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort().join(',');
 
 /** Same keys and placeholders in every locale, nested objects included. */

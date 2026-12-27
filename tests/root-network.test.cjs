@@ -1,6 +1,6 @@
 'use strict';
-// Root feature "repeater-routing" (Hotspot without a proxy): the dashboard block and the mock.
-// The phone's side (rules, scripts, parsing of ip rule/route) is covered by RootRepeaterRoutingCoreTest.
+// Root feature "hotspot-routing" (Hotspot without a proxy): the dashboard block and the mock.
+// The phone's side (rules, scripts, parsing of ip rule/route) is covered by RootHotspotRoutingCoreTest.
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -10,7 +10,7 @@ const {rootPage, STATUS, COPY} = require('./root-dashboard.test.cjs');
 
 const html = fs.readFileSync('app/src/main/assets/dashboard.html', 'utf8').replace(/\r\n/g, '\n');
 const LOCALES = ['en', 'pt-BR', 'ar', 'ru'];
-const IDS = ['repeater-routing'];
+const IDS = ['hotspot-routing'];
 const placeholders = text => [...String(text).matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort().join(',');
 const plain = x => JSON.parse(JSON.stringify(x));
 
@@ -49,29 +49,29 @@ test('the blocks are present and their catalogues match in every locale', async 
 });
 
 
-test('repeater-routing: shows waiting, routing and no-network states and says devices just join', async () => {
-  const waiting = await draw('en', {'repeater-routing': {enabled: true, status: {state: 'waiting'}}});
-  assert.ok(card(waiting, 'repeater-routing').includes('Waiting for the hotspot'));
-  const routing = await draw('en', {'repeater-routing': {enabled: true, status: {state: 'routing', group: 'p2p-wlan0-0', address: '192.168.49.1', upstream: 'wlan0', dns: '192.168.1.1'}}});
-  const h = card(routing, 'repeater-routing');
+test('hotspot-routing: shows waiting, routing and no-network states and says devices just join', async () => {
+  const waiting = await draw('en', {'hotspot-routing': {enabled: true, status: {state: 'waiting'}}});
+  assert.ok(card(waiting, 'hotspot-routing').includes('Waiting for the hotspot'));
+  const routing = await draw('en', {'hotspot-routing': {enabled: true, status: {state: 'routing', group: 'p2p-wlan0-0', address: '192.168.49.1', upstream: 'wlan0', dns: '192.168.1.1'}}});
+  const h = card(routing, 'hotspot-routing');
   assert.ok(h.includes('<bdi dir="ltr" translate="no">p2p-wlan0-0</bdi> → <bdi dir="ltr" translate="no">wlan0</bdi>'));
   assert.ok(h.includes('192.168.1.1')); assert.ok(h.includes('the phone routes their traffic'));
-  const none = await draw('en', {'repeater-routing': {enabled: true, status: {state: 'no_upstream'}}});
-  assert.match(card(none, 'repeater-routing'), /class="notice warn"/);
-  const off = await draw('en', {'repeater-routing': {enabled: false, status: {state: 'waiting'}}});
-  assert.ok(!card(off, 'repeater-routing').includes('Waiting for the repeater'));
-  const mobile = await draw('en', {'repeater-routing': {enabled: true, status: {state: 'routing', group: 'p2p0', upstream: 'rmnet1', dns: null}}});
-  assert.ok(card(mobile, 'repeater-routing').includes('rmnet1'));
+  const none = await draw('en', {'hotspot-routing': {enabled: true, status: {state: 'no_upstream'}}});
+  assert.match(card(none, 'hotspot-routing'), /class="notice warn"/);
+  const off = await draw('en', {'hotspot-routing': {enabled: false, status: {state: 'waiting'}}});
+  assert.ok(!card(off, 'hotspot-routing').includes('Waiting for the hotspot'));
+  const mobile = await draw('en', {'hotspot-routing': {enabled: true, status: {state: 'routing', group: 'p2p0', upstream: 'rmnet1', dns: null}}});
+  assert.ok(card(mobile, 'hotspot-routing').includes('rmnet1'));
 });
 
-test('repeater-routing: interface names from the phone are escaped', async () => {
-  const p = await draw('en', {'repeater-routing': {enabled: true, status: {state: 'routing', group: '<img src=x>', upstream: 'wlan0', dns: null}}});
-  assert.ok(!card(p, 'repeater-routing').includes('<img'));
+test('hotspot-routing: interface names from the phone are escaped', async () => {
+  const p = await draw('en', {'hotspot-routing': {enabled: true, status: {state: 'routing', group: '<img src=x>', upstream: 'wlan0', dns: null}}});
+  assert.ok(!card(p, 'hotspot-routing').includes('<img'));
 });
 
 test('both blocks render in every locale (right to left in Arabic) without raw placeholders', async () => {
   const over = {ports: {enabled: true, settings: {}, status: {mappings: [{proto: 'tcp', from: 80, to: 8080}], skipped: [{key: 'dns', reason: 'dns_off'}], applied: true, https: true}},
-    'repeater-routing': {enabled: true, status: {state: 'routing', group: 'p2p0', upstream: 'wlan0', dns: '10.0.0.1'}}};
+    'hotspot-routing': {enabled: true, status: {state: 'routing', group: 'p2p0', upstream: 'wlan0', dns: '10.0.0.1'}}};
   for (const language of ['en-US', 'pt-BR', 'ar-SA', 'ru-RU']) {
     const p = await draw(language, over);
     for (const id of IDS) assert.doesNotMatch(card(p, id), /\{(from|to|proto|group|upstream|dns)\}/, `${language} ${id}`);
@@ -90,16 +90,16 @@ async function mock(t) {
 }
 
 
-test('mock repeater-routing: waiting until on, then routing; the mock-only action shows other states', async t => {
+test('mock hotspot-routing: waiting until on, then routing; the mock-only action shows other states', async t => {
   const r = await mock(t);
   await r('root', 'POST', {enabled: true});
-  assert.equal((await r('root')).data.features['repeater-routing'].status.state, 'waiting');
-  const on = (await r('root/repeater-routing', 'POST', {enabled: true})).data.features['repeater-routing'];
+  assert.equal((await r('root')).data.features['hotspot-routing'].status.state, 'waiting');
+  const on = (await r('root/hotspot-routing', 'POST', {enabled: true})).data.features['hotspot-routing'];
   assert.equal(on.status.state, 'routing'); assert.equal(on.status.upstream, 'wlan0'); assert.equal(on.status.group, 'p2p-wlan0-0');
-  const none = await r('root/repeater-routing/_mock', 'POST', {state: 'no_upstream'});
-  assert.equal(none.data.features['repeater-routing'].status.state, 'no_upstream');
-  assert.equal((await r('root/repeater-routing/_mock', 'POST', {state: 'bogus'})).status, 400);
-  assert.equal((await r('root/repeater-routing/other', 'POST', {})).status, 404);
-  const off = (await r('root/repeater-routing', 'POST', {enabled: false})).data.features['repeater-routing'];
+  const none = await r('root/hotspot-routing/_mock', 'POST', {state: 'no_upstream'});
+  assert.equal(none.data.features['hotspot-routing'].status.state, 'no_upstream');
+  assert.equal((await r('root/hotspot-routing/_mock', 'POST', {state: 'bogus'})).status, 400);
+  assert.equal((await r('root/hotspot-routing/other', 'POST', {})).status, 404);
+  const off = (await r('root/hotspot-routing', 'POST', {enabled: false})).data.features['hotspot-routing'];
   assert.equal(off.status.state, 'waiting');
 });

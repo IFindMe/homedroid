@@ -26,14 +26,14 @@ class Dashboard(private val ctx: Context) {
     private val http = Http(cfg.dashboardPort, threads = 32, handler = ::handle)
     private val cluster = Cluster(ctx) { r, peer -> route(r, peer) }
     private val mail = Mail(cfg, apps, alpine)
-    private val repeater = WifiRepeater.get(ctx)
+    private val hotspot = Hotspot.get(ctx)
     private val backups = Backups(ctx)
     private val uiPrefs = UiPrefs(java.io.File(paths.root, "ui-prefs.json"))
 
     fun start() {
         http.start()
         phoneInstance = this
-        repeater.resume()
+        hotspot.resume()
         try {
             cluster.start()
         } catch (e: java.io.IOException) {
@@ -43,7 +43,7 @@ class Dashboard(private val ctx: Context) {
 
     fun stop() {
         if (phoneInstance === this) phoneInstance = null
-        repeater.suspend()
+        hotspot.suspend()
         cluster.stop()
         DesktopLink.closeIfInitialized()
         http.stop()
@@ -171,7 +171,7 @@ class Dashboard(private val ctx: Context) {
             }
             seg.firstOrNull() == "root" -> Root.get(ctx).handle(r, seg.drop(1), peer != null)
             seg.firstOrNull() == "mail" -> mail.handle(r, seg.drop(1))
-            seg.firstOrNull() == "repeater" -> repeater.handle(r, seg.drop(1))
+            seg.firstOrNull() == "hotspot" -> hotspot.handle(r, seg.drop(1))
 
             seg.firstOrNull() == "backups" -> backups.handle(r, seg.drop(1))
             seg.firstOrNull() == "ui" && seg.getOrNull(1) == "prefs" -> uiPrefs.handle(r, seg.drop(2))
@@ -370,10 +370,10 @@ class Dashboard(private val ctx: Context) {
             o.put("services", jsonArray(a.serviceNames))
             appState(o, a)
         })
-        core.put(JSONObject().put("id", "repeater").put("name", "Hotspot")
+        core.put(JSONObject().put("id", "hotspot").put("name", "Hotspot")
             .put("description", "Broadcast a Wi-Fi network (Wi-Fi Direct) other devices can join. With the root feature \"Hotspot without a proxy\", clients are routed through the phone.")
-            .put("kind", "core").put("installed", true).put("enabled", cfg.repeaterEnabled)
-            .put("state", repeater.json().getString("state")))
+            .put("kind", "core").put("installed", true).put("enabled", cfg.hotspotEnabled)
+            .put("state", hotspot.json().getString("state")))
         // Typical memory and CPU use, shown on each module card.
         val resources = ModuleResources.all(ctx)
         for (list in listOf(core, catalog)) for (i in 0 until list.length()) {
@@ -722,9 +722,9 @@ class Dashboard(private val ctx: Context) {
     }
 
     private fun moduleAction(id: String, action: String, r: Request): Response {
-        if (id == "repeater") {
+        if (id == "hotspot") {
             if (action !in setOf("enable", "disable")) return Response.error(400, "The hotspot can only be turned on or off")
-            return repeater.setEnabled(action == "enable")?.let { Response.error(409, it) } ?: Response.ok()
+            return hotspot.setEnabled(action == "enable")?.let { Response.error(409, it) } ?: Response.ok()
         }
         CORE.firstOrNull { it.id == id }?.let { m ->
             val wasTailscaleEnabled = cfg.tailscaleEnabled

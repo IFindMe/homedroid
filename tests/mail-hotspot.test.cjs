@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const html = fs.readFileSync('app/src/main/assets/dashboard.html', 'utf8');
-const a = html.indexOf('// ---- Mail and repeater helpers'), b = html.indexOf('// ---- End mail and repeater helpers');
+const a = html.indexOf('// ---- Mail and hotspot helpers'), b = html.indexOf('// ---- End mail and hotspot helpers');
 const ctx = vm.createContext({});
 vm.runInContext(html.slice(a, b) + `\nthis.api = {${[...html.slice(a, b).matchAll(/^(?:async )?(?:function|const) (\w+)/gm)].map(m => m[1]).join(',')}};`, ctx);
 const H = ctx.api, plain = x => JSON.parse(JSON.stringify(x));
@@ -70,12 +70,12 @@ test('grouping records and checks, and splitting long TXT values', () => {
   assert.deepEqual(plain(H.mailChunks('a'.repeat(600))).map(s => s.length), [255, 255, 90]); assert.deepEqual(plain(H.mailChunks('short')), ['short']); assert.deepEqual(plain(H.mailChunks('')), ['']);
 });
 
-// ---- the repeater ----
-test('repeater names and passphrases', () => {
-  assert.equal(H.repeaterName(''), 'DIRECT-hd-Homedroid'); assert.equal(H.repeaterName('Guest net'), 'DIRECT-hd-Guest net'); assert.equal(H.repeaterName('DIRECT-ab-Mine'), 'DIRECT-ab-Mine');
-  assert.equal(H.repeaterName('DIRECT-Mine'), 'DIRECT-hd-Mine'); assert.equal(H.repeaterName('x'.repeat(40)), 'DIRECT-hd-' + 'x'.repeat(22)); assert.equal(H.repeaterName('Café'), 'DIRECT-hd-Caf');
-  assert.equal(H.repeaterPassOk('abcd-efgh-jkmn'), true); assert.equal(H.repeaterPassOk('short'), false); assert.equal(H.repeaterPassOk('x'.repeat(64)), false); assert.equal(H.repeaterPassOk('pässword12'), false);
-  for (const s of ['off', 'waiting', 'starting', 'running', 'needs_permission', 'unsupported', 'error']) assert.ok(H.REPEATER_STATES[s].label, s);
+// ---- the hotspot ----
+test('hotspot names and passphrases', () => {
+  assert.equal(H.hotspotName(''), 'DIRECT-hd-Homedroid'); assert.equal(H.hotspotName('Guest net'), 'DIRECT-hd-Guest net'); assert.equal(H.hotspotName('DIRECT-ab-Mine'), 'DIRECT-ab-Mine');
+  assert.equal(H.hotspotName('DIRECT-Mine'), 'DIRECT-hd-Mine'); assert.equal(H.hotspotName('x'.repeat(40)), 'DIRECT-hd-' + 'x'.repeat(22)); assert.equal(H.hotspotName('Café'), 'DIRECT-hd-Caf');
+  assert.equal(H.hotspotPassOk('abcd-efgh-jkmn'), true); assert.equal(H.hotspotPassOk('short'), false); assert.equal(H.hotspotPassOk('x'.repeat(64)), false); assert.equal(H.hotspotPassOk('pässword12'), false);
+  for (const s of ['off', 'waiting', 'starting', 'running', 'needs_permission', 'unsupported', 'error']) assert.ok(H.HOTSPOT_STATES[s].label, s);
 });
 
 // ---- QR code ----
@@ -227,17 +227,17 @@ test('mock mail: accounts, passwords and the certificate', async t => {
   assert.equal((await r('mail/check', 'POST')).data.checks.find(x => x.id === 'tls').status, 'ok');
   assert.equal((await r('mail/_mock', 'POST', {phase: 'bogus'})).status, 400);
 });
-test('mock repeater: switch, permission and settings', async t => {
-  const r = await mock(t), s = (await r('repeater')).data;
+test('mock hotspot: switch, permission and settings', async t => {
+  const r = await mock(t), s = (await r('hotspot')).data;
   assert.equal(s.state, 'off'); assert.equal(s.enabled, false); assert.equal(s.network.name, 'DIRECT-hd-Homedroid'); assert.ok(s.limits.length >= 2);
   assert.equal(s.wifiQr, `WIFI:T:WPA;S:${s.network.name};P:${s.network.passphrase};;`);
-  assert.equal((await r('repeater', 'POST', {passphrase: 'short'})).status, 400); assert.equal((await r('repeater', 'POST', {band: '6'})).status, 400);
-  const set = (await r('repeater', 'POST', {name: 'Guest', band: '5', shareVpn: true})).data; assert.equal(set.network.name, 'DIRECT-hd-Guest'); assert.equal(set.network.band, '5'); assert.equal(set.vpn.shareVpn, true); assert.equal(set.vpn.active, false);
+  assert.equal((await r('hotspot', 'POST', {passphrase: 'short'})).status, 400); assert.equal((await r('hotspot', 'POST', {band: '6'})).status, 400);
+  const set = (await r('hotspot', 'POST', {name: 'Guest', band: '5', shareVpn: true})).data; assert.equal(set.network.name, 'DIRECT-hd-Guest'); assert.equal(set.network.band, '5'); assert.equal(set.vpn.shareVpn, true); assert.equal(set.vpn.active, false);
 
-  const regen = (await r('repeater', 'POST', {regenerate: true})).data; assert.notEqual(regen.network.passphrase, s.network.passphrase); assert.ok(H.repeaterPassOk(regen.network.passphrase));
-  await r('repeater/_mock', 'POST', {state: 'needs_permission'}); const denied = await r('repeater', 'POST', {enabled: true}); assert.equal(denied.status, 409); assert.match(denied.data.error, /Nearby devices/);
-  await r('repeater/_mock', 'POST', {state: 'unsupported'}); assert.equal((await r('repeater', 'POST', {enabled: true})).status, 409); assert.equal((await r('repeater')).data.state, 'unsupported');
-  const m = await mock(t); assert.equal((await m('repeater', 'POST', {enabled: true})).data.state, 'starting'); await sleep(1700);
-  const run = (await m('repeater')).data; assert.equal(run.state, 'running'); assert.equal(run.network.address, '192.168.49.1'); assert.equal(run.clients.count, 2);
-  assert.equal((await m('repeater', 'POST', {enabled: false})).data.state, 'off'); assert.equal((await m('repeater')).data.clients.count, 0);
+  const regen = (await r('hotspot', 'POST', {regenerate: true})).data; assert.notEqual(regen.network.passphrase, s.network.passphrase); assert.ok(H.hotspotPassOk(regen.network.passphrase));
+  await r('hotspot/_mock', 'POST', {state: 'needs_permission'}); const denied = await r('hotspot', 'POST', {enabled: true}); assert.equal(denied.status, 409); assert.match(denied.data.error, /Nearby devices/);
+  await r('hotspot/_mock', 'POST', {state: 'unsupported'}); assert.equal((await r('hotspot', 'POST', {enabled: true})).status, 409); assert.equal((await r('hotspot')).data.state, 'unsupported');
+  const m = await mock(t); assert.equal((await m('hotspot', 'POST', {enabled: true})).data.state, 'starting'); await sleep(1700);
+  const run = (await m('hotspot')).data; assert.equal(run.state, 'running'); assert.equal(run.network.address, '192.168.49.1'); assert.equal(run.clients.count, 2);
+  assert.equal((await m('hotspot', 'POST', {enabled: false})).data.state, 'off'); assert.equal((await m('hotspot')).data.clients.count, 0);
 });

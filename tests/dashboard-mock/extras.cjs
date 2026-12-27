@@ -149,16 +149,16 @@ function macroRoute(x, H, route, method, b, res, send, raw, url, ctx = {}) {
   return false;
 }
 
-// ---- Mail (Stalwart) and the Wi-Fi repeater --------------------------------------------------------------------
+// ---- Mail (Stalwart) and the Hotspot --------------------------------------------------------------------
 // The Mail page's phases follow the module: install Stalwart from Modules (the same job as any app), answer the setup, then it "starts" for
 // a few seconds and is ready. Nothing listens, resolves or sends: DNS records and checks are made up from the saved setup.
-// Mock-only: POST /api/mail/_mock {phase: not_installed|needs_setup|starting|ready|stopped} and POST /api/repeater/_mock {state, ...} set
+// Mock-only: POST /api/mail/_mock {phase: not_installed|needs_setup|starting|ready|stopped} and POST /api/hotspot/_mock {state, ...} set
 // a state directly (the screenshots use them); the real phone has no such routes.
 function dashboardPageHelpers() {
   const html = fs.readFileSync(path.join(F.ASSETS, 'dashboard.html'), 'utf8');
-  const a = html.indexOf('// ---- Mail and repeater helpers'), b = html.indexOf('// ---- End mail and repeater helpers');
+  const a = html.indexOf('// ---- Mail and hotspot helpers'), b = html.indexOf('// ---- End mail and hotspot helpers');
   const ctx = vm.createContext({});
-  vm.runInContext(html.slice(a, b) + '\nthis.api = {mailAllErrors, mailFormFrom, mailPemProblem, mailChunks, repeaterName, repeaterPassOk};', ctx);
+  vm.runInContext(html.slice(a, b) + '\nthis.api = {mailAllErrors, mailFormFrom, mailPemProblem, mailChunks, hotspotName, hotspotPassOk};', ctx);
   return ctx.api;
 }
 const MAIL_PORT_LIST = [['SMTP: mail from other servers', 'smtp', 2525, 25], ['Submission (STARTTLS): sending from mail apps', 'smtp', 2587, 587], ['Submission over TLS: sending from mail apps', 'smtp', 4650, 465],
@@ -328,14 +328,14 @@ function mailRoute(x, p, rest, method, b, res, send, ctx) {
   return false;
 }
 
-function repeaterState() {
+function hotspotState() {
   return {enabled: false, state: 'off', message: '', name: 'DIRECT-hd-Homedroid', passphrase: 'k3Fm-9tQw-Zx7R', band: 'auto', shareVpn: false, vpnActive: false, permission: true, supported: true, stationKept: true,
 
     clients: [], timer: null};
 }
 const escapeWifi = s => s.replace(/([\;,:"])/g, '\\$1');
-function repeaterJson(x) {
-  const r = x.repeater, running = r.state === 'running', addr = running ? '192.168.49.1' : '';
+function hotspotJson(x) {
+  const r = x.hotspot, running = r.state === 'running', addr = running ? '192.168.49.1' : '';
   return {enabled: r.enabled, state: r.state, message: r.message, supported: r.supported, permission: {granted: r.permission, name: 'NEARBY_WIFI_DEVICES', label: 'Nearby devices'},
     network: {name: r.name, passphrase: r.passphrase, band: r.band, interface: running ? 'p2p-wlan0-0' : '', address: addr}, wifiQr: `WIFI:T:WPA;S:${escapeWifi(r.name)};P:${escapeWifi(r.passphrase)};;`,
     clients: {count: running ? r.clients.length : 0, devices: running ? r.clients : []},
@@ -346,47 +346,47 @@ function repeaterJson(x) {
     limits: ['Without root the network only joins devices to the phone: carrying their traffic needs the root feature “Hotspot without a proxy”.',
       'Speed is limited by Wi-Fi Direct and the phone\'s radio.']};
 }
-function repeaterRoute(x, rest, method, b, res, send, ctx) {
-  const r = x.repeater, H = x.pageHelpers, later = ctx.later;
+function hotspotRoute(x, rest, method, b, res, send, ctx) {
+  const r = x.hotspot, H = x.pageHelpers, later = ctx.later;
   if (rest[0] === '_mock' && method === 'POST') {
     const {state, clients, ...more} = b; Object.assign(r, more);
-    if (state) { r.state = state; r.enabled = !['off', 'unsupported'].includes(state); r.message = {needs_permission: 'Allow "Nearby devices" in the Homedroid app (Settings, Wi-Fi repeater) so the phone can create the network.', unsupported: 'This phone doesn\'t support Wi-Fi Direct, which the repeater needs.',
+    if (state) { r.state = state; r.enabled = !['off', 'unsupported'].includes(state); r.message = {needs_permission: 'Allow "Nearby devices" in the Homedroid app (Settings, Hotspot) so the phone can create the network.', unsupported: 'This phone doesn\'t support Wi-Fi Direct, which the hotspot needs.',
       error: 'Android couldn\'t create the network. Make sure Wi-Fi is on.', waiting: 'Android closed the Wi-Fi network (Wi-Fi was turned off, or another app took Wi-Fi Direct).', starting: 'Creating the Wi-Fi network…'}[state] || ''; if (state === 'unsupported') r.supported = false; if (state === 'needs_permission') r.permission = false; }
     if (clients !== undefined) r.clients = clients; else if (state === 'running') r.clients = [{name: 'Sudipta\'s Pixel 7', mac: '9a:3f:21:c4:7b:08'}, {name: 'MacBook Air', mac: '4e:11:b9:60:d2:5c'}];
-    return send(res, repeaterJson(x));
+    return send(res, hotspotJson(x));
   }
   if (rest.length) return false;
-  if (method === 'GET') return send(res, repeaterJson(x));
+  if (method === 'GET') return send(res, hotspotJson(x));
   if (method !== 'POST') fail(405, 'GET or POST only');
   if (['name', 'passphrase', 'band', 'shareVpn'].some(k => k in b) || b.regenerate) {
     const pass = b.regenerate ? Array.from({length: 3}, () => Array.from({length: 4}, () => 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'[crypto.randomInt(54)]).join('')).join('-') : ('passphrase' in b && b.passphrase ? b.passphrase : null);
-    if (pass && !H.repeaterPassOk(pass)) fail(400, 'The passphrase needs 8 to 63 letters, digits or symbols');
+    if (pass && !H.hotspotPassOk(pass)) fail(400, 'The passphrase needs 8 to 63 letters, digits or symbols');
     if ('band' in b && !['', 'auto', '2.4', '5'].includes(String(b.band).toLowerCase())) fail(400, 'Band must be auto, 2.4 or 5');
-    if ('name' in b) r.name = H.repeaterName(b.name); if (pass) r.passphrase = pass; if ('band' in b) r.band = b.band || 'auto'; if ('shareVpn' in b) r.shareVpn = !!b.shareVpn;
+    if ('name' in b) r.name = H.hotspotName(b.name); if (pass) r.passphrase = pass; if ('band' in b) r.band = b.band || 'auto'; if ('shareVpn' in b) r.shareVpn = !!b.shareVpn;
 
   }
   if ('enabled' in b) {
     clearTimeout(r.timer);
     if (b.enabled) {
       r.enabled = true;
-      if (!r.supported) { r.state = 'unsupported'; fail(409, 'This phone doesn\'t support Wi-Fi Direct, which the repeater needs.'); }
-      if (!r.permission) { r.state = 'needs_permission'; fail(409, 'Allow "Nearby devices" in the Homedroid app (Settings, Wi-Fi repeater) so the phone can create the network.'); }
+      if (!r.supported) { r.state = 'unsupported'; fail(409, 'This phone doesn\'t support Wi-Fi Direct, which the hotspot needs.'); }
+      if (!r.permission) { r.state = 'needs_permission'; fail(409, 'Allow "Nearby devices" in the Homedroid app (Settings, Hotspot) so the phone can create the network.'); }
       r.state = 'starting'; r.message = 'Creating the Wi-Fi network…';
       r.timer = later(() => { r.state = 'running'; r.message = ''; r.clients = [{name: 'Sudipta\'s Pixel 7', mac: '9a:3f:21:c4:7b:08'}, {name: 'MacBook Air', mac: '4e:11:b9:60:d2:5c'}]; }, 1500);
     } else { r.enabled = false; r.state = 'off'; r.message = ''; r.clients = []; }
   }
-  return send(res, repeaterJson(x));
+  return send(res, hotspotJson(x));
 }
 
 function createExtras() {
   return {
-    runs: {}, desktop: desktopState(), helpers: dashboardHelpers(), pageHelpers: dashboardPageHelpers(), mail: mailState(), repeater: repeaterState()};
+    runs: {}, desktop: desktopState(), helpers: dashboardHelpers(), pageHelpers: dashboardPageHelpers(), mail: mailState(), hotspot: hotspotState()};
 }
 /** Handles a console-page request, or returns false. [s] is the path after /api/ (node prefix removed). */
 function route(x, p, s, method, b, raw, url, res, send, ctx) {
   const area = s[0], rest = s.slice(1);
   if (area === 'mail') return mailRoute(x, p, rest, method, b, res, send, {...ctx, url});
-  if (area === 'repeater') return repeaterRoute(x, rest, method, b, res, send, ctx);
+  if (area === 'hotspot') return hotspotRoute(x, rest, method, b, res, send, ctx);
   if (area === 'macropads' || area === 'desktop') return macroRoute(x, x.helpers, s.join('/'), method, b, res, send, raw, url, ctx);
   return false;
 }

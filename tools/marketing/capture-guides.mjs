@@ -189,15 +189,11 @@ const GUIDES = {
     ['click', '[data-act=mpLookScope]', 'This profile', {pause: 1600}],
     ['click', '#mpSave', {pause: 1800}],
   ]},
-  'wifi-repeater': {steps: [
-    ['go', 'repeater'],
-    ['click', '[data-act=rpToggle]', {pause: 2500}],
-    ['click', '[data-act=rpReveal]', {pause: 1500}],
-    ['click', '[data-act=rpBand]', '5 GHz', {pause: 1500}],
-    ['scroll', '[data-act=rpOs]'],
-    ['click', '[data-act=rpOs]', 'iPhone', {pause: 2000}],
-    ['click', '[data-act=rpOs]', 'Windows 11', {pause: 2000}],
-    ['click', '[data-act=rpOs]', 'macOS', {pause: 2000}],
+  hotspot: {steps: [
+    ['go', 'hotspot'],
+    ['click', '[data-act=hsToggle]', {pause: 2500}],
+    ['click', '[data-act=hsReveal]', {pause: 1500}],
+    ['click', '[data-act=hsBand]', '5 GHz', {pause: 1500}],
   ]},
   adguard: {
     setup: [['go', 'modules'], ['eval', `api('modules/adguard/remove', {method: 'POST', body: {deleteData: false, deleteLibrary: false}})`],
