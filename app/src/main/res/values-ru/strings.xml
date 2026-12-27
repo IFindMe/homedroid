@@ -267,8 +267,6 @@
     <string name="settings_repeater">Wi-Fi-ретранслятор</string>
     <string name="settings_repeater_network">Сеть ретранслятора</string>
     <string name="settings_repeater_network_body">Имя, пароль и адрес прокси</string>
-    <string name="settings_dns">DNS-серверы для приложений</string>
-    <string name="settings_dns_body">Чинит установку приложений при ошибках DNS</string>
     <string name="settings_service_manager">Диспетчер служб</string>
     <string name="settings_all_modules_body">ИИ, камера и продвинутые сетевые настройки</string>
     <string name="settings_backups">Резервные копии модулей</string>
@@ -313,7 +311,6 @@
     <string name="settings_repeater_on">Вкл · %1$s · подключено: %2$d</string>
     <string name="settings_repeater_off_body">Раздавайте интернет телефона другим устройствам через прокси</string>
     <string name="settings_starting">Запуск…</string>
-    <string name="settings_automatic">Автоматически</string>
     <string name="settings_battery_ok">Оптимизация батареи отключена для Homedroid</string>
     <string name="settings_battery_action">Разрешите, чтобы сервер продолжал работать с выключенным экраном</string>
     <string name="settings_allowed">Разрешено</string>
@@ -328,12 +325,6 @@
     <string name="settings_port_error">Выберите порт от 1024 до 65535, не занятый Homedroid</string>
     <string name="settings_port_taken">Порт %1$d уже занят другим приложением на телефоне</string>
     <string name="settings_restarting_suffix">. Службы перезапускаются.</string>
-    <string name="settings_dns_sheet_body">Если установка приложений падает с ошибками DNS (\"could not resolve host\", \"temporary error\"), DNS вашей сети может не работать внутри приложений. Укажите здесь публичные серверы.</string>
-    <string name="settings_dns_servers">DNS-серверы</string>
-    <string name="settings_dns_support">До трёх IP-адресов через запятую. Оставьте пустым для автоматического выбора.</string>
-    <string name="settings_dns_error">Введите до трёх IP-адресов, например 1.1.1.1, 9.9.9.9</string>
-    <string name="settings_dns_auto_saved">Используются DNS-серверы вашей сети</string>
-    <string name="settings_dns_saved">Приложения теперь используют %1$s</string>
     <string name="settings_tailscale_sheet_body">Без ключа авторизации используйте ссылку входа в Dashboard → Диспетчер служб → Tailscale.</string>
     <string name="settings_device_name">Имя устройства</string>
     <string name="settings_auth_key">Ключ авторизации (необязательно)</string>

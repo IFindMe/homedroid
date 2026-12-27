@@ -1377,7 +1377,7 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
         <label class="check"><input id="settingsMemoryLogs" type="checkbox" style="width:auto"> <span id="memoryLogsLabel">Keep logs in memory only</span></label>
         <h2>Connections</h2>
         <div class="ai-row">
-          <label class="field">App DNS servers<input id="settingsAppsDns" placeholder="Automatic" spellcheck="false" autocomplete="off"></label>
+
         </div>
         <h2>Dashboard password</h2>
         <label class="field">Current password<input id="currentPassword" type="password" autocomplete="current-password"></label>
@@ -1825,9 +1825,6 @@ const DASH_ROWS = [
   ['Connections', 'Conexões', 'الاتصالات', 'Подключения'],
   ['SSH port', 'Porta SSH', 'منفذ SSH', 'Порт SSH'],
   ['1024–65535. Changing this restarts SSH; reconnect with the new port.', '1024–65535. Alterar reinicia o SSH; reconecte-se com a nova porta.', '1024–65535. يؤدي التغيير إلى إعادة تشغيل SSH؛ أعد الاتصال بالمنفذ الجديد.', '1024–65535. Изменение перезапускает SSH; подключитесь заново с новым портом.'],
-  ['App DNS servers', 'Servidores DNS dos apps', 'خوادم DNS للتطبيقات', 'DNS-серверы приложений'],
-  ['Automatic', 'Automático', 'تلقائي', 'Автоматически'],
-  ['If app installs fail with DNS errors, try 1.1.1.1, 9.9.9.9. Up to three IP addresses, separated by commas. Leave empty for automatic DNS.', 'Se a instalação de apps falhar com erros de DNS, tente 1.1.1.1, 9.9.9.9. Até três endereços IP, separados por vírgulas. Deixe vazio para DNS automático.', 'إذا فشل تثبيت التطبيقات بأخطاء DNS، جرّب 1.1.1.1 و9.9.9.9. حتى ثلاثة عناوين IP مفصولة بفواصل. اتركه فارغًا لاستخدام DNS تلقائي.', 'Если установка приложений завершается ошибками DNS, попробуйте 1.1.1.1, 9.9.9.9. До трёх IP-адресов через запятую. Оставьте пустым для автоматического DNS.'],
   ['Dashboard password', 'Senha do painel', 'كلمة مرور لوحة التحكم', 'Пароль панели'],
   ['Current password', 'Senha atual', 'كلمة المرور الحالية', 'Текущий пароль'],
   ['New password', 'Nova senha', 'كلمة المرور الجديدة', 'Новый пароль'],
@@ -9609,7 +9606,7 @@ async function renderSettings() {
     connectionSettings = data;
     if (!settingsDirty.has('settingsAutostart')) $('#settingsAutostart').checked = data.autostart;
     if (!settingsDirty.has('settingsMemoryLogs')) $('#settingsMemoryLogs').checked = !!data.memoryOnlyLogs;
-    if (!settingsDirty.has('settingsAppsDns')) $('#settingsAppsDns').value = data.appsDns || '';
+
     $('#settingsConnections').textContent = `Dashboard: ${data.dashboardPort}`;
     globalThis.renderViewerStatus?.(data); // defined by the Viewer access section below
     settingsLoaded = true;
@@ -9624,7 +9621,7 @@ $('#settingsForm').onsubmit = async e => {
   }
   $('#saveSettings').disabled = true;
   try {
-    await api('settings', {method: 'POST', body: {autostart: $('#settingsAutostart').checked, memoryOnlyLogs: $('#settingsMemoryLogs').checked, appsDns: $('#settingsAppsDns').value.trim(), password, currentPassword: $('#currentPassword').value}});
+    await api('settings', {method: 'POST', body: {autostart: $('#settingsAutostart').checked, memoryOnlyLogs: $('#settingsMemoryLogs').checked, password, currentPassword: $('#currentPassword').value}});
     $('#currentPassword').value = ''; $('#newPassword').value = ''; $('#confirmPassword').value = '';
     settingsDirty.clear(); settingsLoaded = false; await renderSettings();
     $('#settingsMessage').textContent = password ? 'Settings saved. Other sessions have been signed out. The phone now shows the new password.' : 'Settings saved';

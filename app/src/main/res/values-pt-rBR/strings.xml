@@ -254,8 +254,6 @@
     <string name="settings_repeater">Repetidor Wi-Fi</string>
     <string name="settings_repeater_network">Rede do repetidor</string>
     <string name="settings_repeater_network_body">Nome, senha e endereço do proxy</string>
-    <string name="settings_dns">Servidores DNS dos apps</string>
-    <string name="settings_dns_body">Corrige instalações de apps que falham com erros de DNS</string>
     <string name="settings_service_manager">Gerenciador de serviços</string>
     <string name="settings_all_modules_body">IA, câmera e opções avançadas de rede</string>
     <string name="settings_backups">Backups de módulos</string>
@@ -298,7 +296,6 @@
     <string name="settings_repeater_on">Ativado · %1$s · %2$d conectados</string>
     <string name="settings_repeater_off_body">Compartilhe a internet deste celular com outros dispositivos por um proxy</string>
     <string name="settings_starting">Iniciando…</string>
-    <string name="settings_automatic">Automático</string>
     <string name="settings_battery_ok">A otimização de bateria está desligada para o Homedroid</string>
     <string name="settings_battery_action">Permita para o servidor continuar rodando com a tela desligada</string>
     <string name="settings_allowed">Permitido</string>
@@ -313,12 +310,6 @@
     <string name="settings_port_error">Escolha uma porta entre 1024 e 65535 que o Homedroid não use</string>
     <string name="settings_port_taken">Outro app no celular já usa a porta %1$d</string>
     <string name="settings_restarting_suffix">. Reiniciando os serviços.</string>
-    <string name="settings_dns_sheet_body">Se instalar apps falhar com erros de DNS (\"não foi possível resolver o host\", \"erro temporário\"), o DNS da sua rede pode não funcionar dentro dos apps. Defina servidores públicos aqui.</string>
-    <string name="settings_dns_servers">Servidores DNS</string>
-    <string name="settings_dns_support">Até três endereços IP, separados por vírgulas. Deixe vazio para automático.</string>
-    <string name="settings_dns_error">Digite até três endereços IP, como 1.1.1.1, 9.9.9.9</string>
-    <string name="settings_dns_auto_saved">Usando os servidores DNS da sua rede</string>
-    <string name="settings_dns_saved">Os apps agora usam %1$s</string>
     <string name="settings_tailscale_sheet_body">Sem uma chave de autenticação, use o link de login em Dashboard → Gerenciador de serviços → Tailscale.</string>
     <string name="settings_device_name">Nome do dispositivo</string>
     <string name="settings_auth_key">Chave de autenticação (opcional)</string>

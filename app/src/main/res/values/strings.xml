@@ -263,8 +263,6 @@
     <string name="settings_repeater">Wi-Fi repeater</string>
     <string name="settings_repeater_network">Repeater network</string>
     <string name="settings_repeater_network_body">Name, passphrase and proxy address</string>
-    <string name="settings_dns">App DNS servers</string>
-    <string name="settings_dns_body">Fixes app installs that fail with DNS errors</string>
     <string name="settings_service_manager">Service Manager</string>
     <string name="settings_all_modules_body">AI, camera and advanced network options</string>
     <string name="settings_backups">Module backups</string>
@@ -307,7 +305,6 @@
     <string name="settings_repeater_on">On · %1$s · %2$d connected</string>
     <string name="settings_repeater_off_body">Share this phone\'s internet with other devices through a proxy</string>
     <string name="settings_starting">Starting…</string>
-    <string name="settings_automatic">Automatic</string>
     <string name="settings_battery_ok">Battery optimization is off for Homedroid</string>
     <string name="settings_battery_action">Allow it so your server keeps running with the screen off</string>
     <string name="settings_allowed">Allowed</string>
@@ -322,12 +319,6 @@
     <string name="settings_port_error">Choose a port between 1024 and 65535 that Homedroid doesn\'t use</string>
     <string name="settings_port_taken">Another app on the phone is already using port %1$d</string>
     <string name="settings_restarting_suffix">. Restarting services.</string>
-    <string name="settings_dns_sheet_body">If installing apps fails with DNS errors (\"could not resolve host\", \"temporary error\"), your network\'s DNS may not work inside apps. Set public servers here.</string>
-    <string name="settings_dns_servers">DNS servers</string>
-    <string name="settings_dns_support">Up to three IP addresses, separated by commas. Leave empty for automatic.</string>
-    <string name="settings_dns_error">Enter up to three IP addresses, like 1.1.1.1, 9.9.9.9</string>
-    <string name="settings_dns_auto_saved">Using your network\'s DNS servers</string>
-    <string name="settings_dns_saved">Apps now use %1$s</string>
     <string name="settings_tailscale_sheet_body">Without an auth key, use the login link in Dashboard → Service Manager → Tailscale.</string>
     <string name="settings_device_name">Device name</string>
     <string name="settings_auth_key">Auth key (optional)</string>

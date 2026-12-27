@@ -247,10 +247,7 @@ class Config(ctx: Context) {
 
     val dashboardPort: Int get() = 8800
 
-    /** DNS servers for Alpine and apps, comma-separated; empty uses the network's (see [DnsConfig]). */
-    var appsDns: String
-        get() = prefs.getString("apps_dns", "")!!
-        set(v) = prefs.edit().putString("apps_dns", v).apply()
+
 
     companion object {
 

@@ -16,26 +16,20 @@ object DnsConfig {
     private const val FALLBACK_V6 = "2606:4700:4700::1111"
 
     /**
-     * [system] are the network's servers (without %scope), [custom] the user's own choice,
-     * which replaces them; [ipv4] is false on IPv6-only networks (some mobile carriers).
+     * [system] are the network's servers (without %scope); [ipv4] is false on IPv6-only
+     * networks (some mobile carriers). Public fallbacks are appended only when the network
+     * hands out fewer usable servers than musl can ask.
      */
-    fun servers(system: List<String>, custom: List<String> = emptyList(), ipv4: Boolean = true): List<String> {
-        if (custom.isNotEmpty()) return custom.filter(::usable).distinct().take(MAX)
+    fun servers(system: List<String>, ipv4: Boolean = true): List<String> {
         val own = system.filter(::usable).distinct().take(MAX - 1)
         val fallback = if (ipv4) FALLBACK_V4 else listOf(FALLBACK_V6) + FALLBACK_V4
         return (own + fallback.filterNot { it in own }).take(maxOf(MAX, own.size + 1)).take(MAX)
     }
 
     fun resolvConf(servers: List<String>): String =
-        "# Written by Homedroid on every start; set your own servers in Settings.\n" +
+        "# Written by Homedroid on every start from the phone's network settings.\n" +
             servers.joinToString("") { "nameserver $it\n" } +
             "options timeout:2 attempts:3\n"
-
-    /** Parses a comma- or space-separated list from settings; null if any entry isn't an IP address. */
-    fun parseCustom(text: String): List<String>? {
-        val items = text.split(',', ' ', '\n').map { it.trim() }.filter { it.isNotEmpty() }
-        return items.takeIf { it.size <= MAX && it.all(::usable) }
-    }
 
     /** A literal IPv4 or global IPv6 address that works without an interface scope. */
     fun usable(address: String): Boolean {

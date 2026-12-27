@@ -157,12 +157,8 @@ test('mock validates and persists the memory-only logs setting (off by default)'
   await f.request('settings', 'POST', {memoryOnlyLogs: false});
   assert.equal((await f.request('settings')).data.memoryOnlyLogs, false);
 });
-test('mock validates and persists DNS settings, including server errors and password sessions', async t => {
+test('mock validates password changes and session handling', async t => {
   const f = await fixture(t);
-  assert.equal((await f.request('settings', 'POST', {appsDns: 'not-an-ip'})).status, 400);
-  assert.equal((await f.request('settings', 'POST', {appsDns: '1.1.1.1, 9.9.9.9'})).status, 200);
-  const settings = (await f.request('settings')).data; assert.equal(settings.appsDns, '1.1.1.1, 9.9.9.9');
-  await f.request('settings', 'POST', {appsDns: ''}); assert.equal((await f.request('settings')).data.appsDns, '');
   assert.equal((await f.request('settings', 'POST', {password: 'new-demo-password', currentPassword: 'wrong'})).status, 403);
   const changed = await f.request('settings', 'POST', {password: 'new-demo-password', currentPassword: 'demo'}); assert.equal(changed.status, 200); assert.ok(changed.headers.get('set-cookie'));
   assert.equal((await f.request('status')).status, 401);

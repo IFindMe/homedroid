@@ -6,7 +6,6 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const net = require('node:net');
 const zlib = require('node:zlib');
 const F = require('./fixtures.cjs');
 const X = require('./extras.cjs');
@@ -87,11 +86,6 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
     if (b.password && b.password === p.viewerPassword) fail(400, 'The dashboard password must differ from the viewer password');
     if ('autostart' in b && typeof b.autostart !== 'boolean') fail(400, 'Invalid startup preference');
     if ('memoryOnlyLogs' in b && typeof b.memoryOnlyLogs !== 'boolean') fail(400, 'Invalid log storage preference');
-    if ('appsDns' in b) {
-      const ips = String(b.appsDns).trim().split(/[,\s]+/).filter(Boolean);
-      if (ips.length > 3 || ips.some(ip => !net.isIP(ip))) fail(400, 'Enter up to three IP addresses, like 1.1.1.1, 9.9.9.9');
-      p.appsDns = ips.join(', ');
-    }
     for (const k of ['autostart', 'memoryOnlyLogs']) if (k in b) p[k] = b[k];
     if (b.password) {
       p.password = b.password;

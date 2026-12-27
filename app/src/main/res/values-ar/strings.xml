@@ -272,8 +272,6 @@
     <string name="settings_repeater">مكرّر Wi-Fi</string>
     <string name="settings_repeater_network">شبكة المكرّر</string>
     <string name="settings_repeater_network_body">الاسم وعبارة المرور وعنوان الوكيل (proxy)</string>
-    <string name="settings_dns">خوادم DNS للتطبيقات</string>
-    <string name="settings_dns_body">يحل مشكلة فشل تثبيت التطبيقات بسبب أخطاء DNS</string>
     <string name="settings_service_manager">مدير الخدمات</string>
     <string name="settings_all_modules_body">الذكاء الاصطناعي والكاميرا وخيارات الشبكة المتقدمة</string>
     <string name="settings_backups">النسخ الاحتياطي للوحدات</string>
@@ -320,7 +318,6 @@
     <string name="settings_repeater_on">يعمل · %1$s · المتصلون: %2$d</string>
     <string name="settings_repeater_off_body">مشاركة إنترنت هذا الهاتف مع أجهزة أخرى عبر وكيل (proxy)</string>
     <string name="settings_starting">جارٍ البدء…</string>
-    <string name="settings_automatic">تلقائي</string>
     <string name="settings_battery_ok">تحسين البطارية متوقف لتطبيق Homedroid</string>
     <string name="settings_battery_action">اسمح به ليستمر خادمك في العمل والشاشة مطفأة</string>
     <string name="settings_allowed">مسموح</string>
@@ -335,12 +332,6 @@
     <string name="settings_port_error">اختر منفذًا بين 1024 و65535 لا يستخدمه Homedroid</string>
     <string name="settings_port_taken">تطبيق آخر على الهاتف يستخدم المنفذ %1$d</string>
     <string name="settings_restarting_suffix">. جارٍ إعادة تشغيل الخدمات.</string>
-    <string name="settings_dns_sheet_body">إذا فشل تثبيت التطبيقات بأخطاء DNS (\"could not resolve host\" أو \"temporary error\")، فقد لا يعمل DNS شبكتك داخل التطبيقات. اضبط خوادم عامة هنا.</string>
-    <string name="settings_dns_servers">خوادم DNS</string>
-    <string name="settings_dns_support">حتى ثلاثة عناوين IP تفصل بينها فاصلة إنجليزية (,). اتركه فارغًا للإعداد التلقائي.</string>
-    <string name="settings_dns_error">أدخل حتى ثلاثة عناوين IP، مثل 1.1.1.1, 9.9.9.9</string>
-    <string name="settings_dns_auto_saved">تُستخدم خوادم DNS الخاصة بشبكتك</string>
-    <string name="settings_dns_saved">التطبيقات تستخدم الآن %1$s</string>
     <string name="settings_tailscale_sheet_body">بدون مفتاح مصادقة، استخدم رابط تسجيل الدخول في لوحة التحكم ثم مدير الخدمات ثم Tailscale.</string>
     <string name="settings_device_name">اسم الجهاز</string>
     <string name="settings_auth_key">مفتاح المصادقة (اختياري)</string>

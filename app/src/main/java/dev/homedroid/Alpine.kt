@@ -432,14 +432,13 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
     }
 
     private fun dnsServers(): List<String> {
-        val custom = DnsConfig.parseCustom(Config(ctx).appsDns).orEmpty()
         val cm = ctx.getSystemService(ConnectivityManager::class.java)
         val link = cm.activeNetwork?.let { cm.getLinkProperties(it) }
         val found = link?.dnsServers.orEmpty().mapNotNull { it.hostAddress?.substringBefore('%') }
         // IPv6-only mobile networks reach IPv4 servers only through 464XLAT, which may be missing.
         val ipv4 = link == null || link.linkAddresses.any { it.address is java.net.Inet4Address } ||
             link.routes.any { it.destination.address is java.net.Inet4Address }
-        return DnsConfig.servers(found, custom, ipv4)
+        return DnsConfig.servers(found, ipv4)
     }
 
     /**

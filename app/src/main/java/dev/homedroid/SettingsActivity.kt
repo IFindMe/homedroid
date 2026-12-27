@@ -27,7 +27,6 @@ class SettingsActivity : MobileActivity() {
     private lateinit var tailscale: MobileUi.SwitchRow
     private lateinit var repeater: MobileUi.SwitchRow
     private lateinit var repeaterInfo: MobileUi.ListRow
-    private lateinit var dns: MobileUi.ListRow
     private lateinit var lock: MobileUi.SwitchRow
     private lateinit var changePin: MobileUi.ListRow
     private var biometric: MobileUi.SwitchRow? = null
@@ -108,8 +107,6 @@ class SettingsActivity : MobileActivity() {
         services.item(repeater.view)
         repeaterInfo = design.listRow(Icon.Key, getString(R.string.settings_repeater_network), null) { repeaterSheet() }
         services.item(repeaterInfo.view)
-        dns = design.listRow(Icon.Server, getString(R.string.settings_dns), null) { editDns() }
-        services.item(dns.view)
         services.item(design.listRow(Icon.Tune, getString(R.string.settings_service_manager), null, Trailing.External) {
             DashboardActivity.open(this, "services")
         }.view)
@@ -202,7 +199,6 @@ class SettingsActivity : MobileActivity() {
         val rep = WifiRepeater.get(this).json()
         repeater.set(cfg.repeaterEnabled, animate = false)
         repeaterInfo.setVisible(cfg.repeaterEnabled)
-        dns.setValue(cfg.appsDns.ifEmpty { getString(R.string.settings_automatic) })
 
         val locked = AppLock.enabled(this)
         lock.set(locked, animate = false)
@@ -337,27 +333,6 @@ class SettingsActivity : MobileActivity() {
     }
 
     private fun portFree(port: Int) = try { java.net.ServerSocket(port).close(); true } catch (_: java.io.IOException) { false }
-
-    private fun editDns() = editor(getString(R.string.settings_dns),
-        getString(R.string.settings_dns_sheet_body)) { s ->
-        val field = design.field(s.body, getString(R.string.settings_dns_servers), cfg.appsDns, hint = getString(R.string.settings_automatic),
-            supporting = getString(R.string.settings_dns_support))
-        val presets = FlowLayout(this, design.dp(Space.SM), 0)
-        listOf("Cloudflare" to "1.1.1.1, 1.0.0.1", "Google" to "8.8.8.8, 8.8.4.4", "Quad9" to "9.9.9.9, 149.112.112.112", getString(R.string.settings_automatic) to "").forEach { (name, value) ->
-            presets.addView(design.chip(name, if (value.isEmpty()) Icon.Refresh else Icon.Server) { field.edit.setText(value); field.error(null) })
-        }
-        s.body.addView(presets, design.lp(top = Space.SM))
-        val save: () -> Boolean = save@{
-            field.error(null)
-            val list = DnsConfig.parseCustom(field.value) ?: run { field.error(getString(R.string.settings_dns_error)); return@save false }
-            cfg.appsDns = list.joinToString(", ")
-            val ctx = applicationContext
-            Thread({ runCatching { Alpine(ctx, Paths(ctx)).refresh() } }, "dns").start()
-            design.snackbar(if (list.isEmpty()) getString(R.string.settings_dns_auto_saved) else getString(R.string.settings_dns_saved, cfg.appsDns))
-            bind(); true
-        }
-        save
-    }
 
     private fun editTailscale() = editor(getString(R.string.settings_tailscale_setup), getString(R.string.settings_tailscale_sheet_body)) { s ->
         val host = design.field(s.body, getString(R.string.settings_device_name), cfg.tailscaleHostname)

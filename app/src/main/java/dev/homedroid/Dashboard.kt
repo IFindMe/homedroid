@@ -1129,7 +1129,7 @@ class Dashboard(private val ctx: Context) {
 
     private fun settings() = JSONObject().put("autostart", cfg.autostart)
         .put("dashboardPort", cfg.dashboardPort)
-        .put("appsDns", cfg.appsDns).put("memoryOnlyLogs", cfg.memoryOnlyLogs)
+        .put("memoryOnlyLogs", cfg.memoryOnlyLogs)
         .put("viewerPasswordSet", cfg.viewerPasswordHash.isNotEmpty())
 
     private fun saveSettings(r: Request): Response = synchronized(auth) {
@@ -1150,12 +1150,6 @@ class Dashboard(private val ctx: Context) {
             ?: return Response.error(400, "Invalid log storage preference") else null
         if (body.has("autostart")) cfg.autostart = body.getBoolean("autostart")
         memoryOnlyLogs?.let { ServerService.applyLogStorage(ctx, it) }
-        if (body.has("appsDns")) {
-            val dns = DnsConfig.parseCustom(body.optString("appsDns"))
-                ?: return Response.error(400, "Enter up to three IP addresses, like 1.1.1.1, 9.9.9.9")
-            cfg.appsDns = dns.joinToString(", ")
-            Thread({ runCatching { Alpine(ctx, paths).refresh() } }, "dns").start()
-        }
         if (password.isNotEmpty()) {
             synchronized(auth) {
                 cfg.dashboardPassword = password

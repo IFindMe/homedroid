@@ -108,7 +108,7 @@ function createPhone({id, name, model, ips, variant = 'self', online = true, and
     battery: self ? 82 : 64, charging: self,
     storageTotalMb: 228_000, storageFreeMb: self ? 93_760 : 140_200,
     metrics: {cpu: 6, cpuTemp: 41, batteryTemp: 33.5, rx: 42_000, tx: 9_000, cores: 8},
-    autostart: true, memoryOnlyLogs: false, appsDns: '',
+    autostart: true, memoryOnlyLogs: false,
     root: {enabled: false, granted: null, detail: '', features: Object.fromEntries(ROOT_FEATURE_IDS.map(id => [id, {enabled: false, settings: {}, last: null}]))},
     core: {tailscale: self},
     tailscale: {hostname: id === 'self' ? 'homedroid' : name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), hasAuthKey: false, hasApiToken: false, loginServer: '', exitNode: false,
@@ -524,7 +524,7 @@ function diagnostics(p, stamp = new Date()) {
   return lines.join('\n') + '\n';
 }
 
-const settings = p => ({autostart: p.autostart, memoryOnlyLogs: p.memoryOnlyLogs, dashboardPort: 8800, appsDns: p.appsDns, viewerPasswordSet: Boolean(p.viewerPassword)});
+const settings = p => ({autostart: p.autostart, memoryOnlyLogs: p.memoryOnlyLogs, dashboardPort: 8800, viewerPasswordSet: Boolean(p.viewerPassword)});
 
 const LOG_LINES = {
   terminal: () => pick(['session started', 'shell exited', 'session ended']),
