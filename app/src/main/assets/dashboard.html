@@ -1082,7 +1082,8 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--ba
 .vol-opt { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); cursor: pointer; color: var(--text); }
 .vol-opt:hover { border-color: var(--line-2); }
 .vol-opt:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 2px var(--accent-soft), 0 0 0 3px var(--accent); }
-.vol-opt input { flex: none; margin: 0; accent-color: var(--accent); }
+/* The global input rule (width:100%, padding, border) must not stretch radios. */
+.vol-opt input { flex: none; margin: 0; accent-color: var(--accent); width: 16px; height: 16px; min-height: 0; padding: 0; border: 0; background: none; }
 .vol-opt .vol-label { font-weight: 550; }
 .vol-opt .vol-sub { display: block; color: var(--muted); font-size: var(--text-xs); margin-top: 2px; }
 .ports { display: grid; }
