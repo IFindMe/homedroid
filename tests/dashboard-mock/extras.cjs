@@ -66,114 +66,6 @@ function cellFor(t, c, i) {
   if (/INT/.test(c.type)) return (n * 37) % 1000;
   return `${c.name}-${n}`;
 }
-function dbFiles() {
-  const now = Date.now();
-  return [
-    {root: 'alpine', rootLabel: 'Alpine (app settings and databases)', path: 'home/homeassistant/.config/home-assistant_v2.db', name: 'home-assistant_v2.db', size: 184 * 1048576, walSize: 4 * 1048576, modified: now - 40000, wal: true, app: 'Home Assistant', inUse: true, key: 'ha'},
-    {root: 'alpine', rootLabel: 'Alpine (app settings and databases)', path: 'var/lib/jellyfin/data/library.db', name: 'library.db', size: 96 * 1048576, walSize: 0, modified: now - 3600000, wal: false, app: 'Jellyfin', inUse: true, key: 'jf'},
-    {root: 'alpine', rootLabel: 'Alpine (app settings and databases)', path: 'srv/my-blog/data/app.sqlite', name: 'app.sqlite', size: 2.4 * 1048576, walSize: 32768, modified: now - 86400000, wal: true, app: 'my-blog', inUse: false, key: 'blog'},
-    {root: 'homedroid', rootLabel: 'Homedroid documents', path: 'docs.sqlite', name: 'docs.sqlite', size: 28672, walSize: 0, modified: now - 7200000, wal: false, app: null, inUse: false, key: 'docs'},
-  ];
-}
-const sqlOf = t => `CREATE TABLE ${t.name} (${t.cols.map(c => `${c.name} ${c.type}${c.pk ? ' PRIMARY KEY' : ''}${c.notnull ? ' NOT NULL' : ''}`).join(', ')}${t.fks.map(([f, to]) => `, FOREIGN KEY (${f}) REFERENCES ${to}`).join('')})`;
-function dbSchema(file) {
-  const spec = DB_SPECS[file.key];
-  const tables = spec.map(t => ({name: t.name, type: 'table', sql: sqlOf(t), internal: false,
-    columns: t.cols.map(c => ({name: c.name, type: c.type, notnull: !!c.notnull, default: null, pk: c.pk})),
-    indexes: [...(t.cols.some(c => c.pk && c.type !== 'INTEGER') ? [{name: `sqlite_autoindex_${t.name}_1`, unique: true, origin: 'pk', partial: false, columns: t.cols.filter(c => c.pk).map(c => c.name)}] : []),
-      ...t.fks.map(([f]) => ({name: `idx_${t.name}_${f}`, unique: false, origin: 'c', partial: false, columns: [f]}))],
-    foreignKeys: t.fks.map(([f, to]) => ({table: to, from: [f], to: null, onUpdate: 'NO ACTION', onDelete: f === 'post_id' ? 'CASCADE' : 'NO ACTION'})),
-    rows: t.total, rowsCapped: t.total > 100000}));
-  tables.push({name: 'sqlite_sequence', type: 'table', sql: 'CREATE TABLE sqlite_sequence(name,seq)', internal: true, columns: [{name: 'name', type: '', notnull: false, default: null, pk: 0}, {name: 'seq', type: '', notnull: false, default: null, pk: 0}], indexes: [], foreignKeys: [], rows: spec.length, rowsCapped: false});
-  const relations = spec.flatMap(t => t.fks.map(([f, to]) => ({from: t.name, fromColumns: [f], to, toColumns: ['id']})));
-  const f = {...file}; delete f.key;
-  return {file: f, sqlite: '3.45.1', journal: file.wal ? 'wal' : 'delete', userVersion: 7, tables, relations, triggers: []};
-}
-
-function dbRoute(x, s, method, b, url, res, send) {
-  const q = Object.fromEntries(url.searchParams);
-  const files = dbFiles();
-  const target = () => files.find(f => f.root === q.root && f.path === q.path) || fail(404, 'No such database');
-  if (method === 'GET' && !s.length) return send(res, files.map(({key, ...f}) => f));
-  if (method === 'GET' && s[0] === 'schema') return send(res, dbSchema(target()));
-  if (method === 'GET' && s[0] === 'rows') {
-    const file = target(), t = DB_SPECS[file.key].find(x => x.name === q.table) || fail(400, `No table ${q.table}`);
-    const limit = Math.min(1000, Math.max(1, +q.limit || 100)), offset = Math.max(0, +q.offset || 0);
-    const idx = Array.from({length: Math.max(0, Math.min(limit, t.total - offset))}, (_, k) => offset + k);
-    if (q.order && t.cols.some(c => c.name === q.order) && q.dir === 'desc') idx.reverse();
-    return send(res, {table: t.name, columns: t.cols.map(c => c.name), types: t.cols.map(c => c.type), offset, limit, total: t.total, totalCapped: false, rows: idx.map(i => t.cols.map(c => cellFor(t, c, i)))});
-  }
-  if (method === 'POST' && s[0] === 'query') {
-    const file = files.find(f => f.root === b.root && f.path === b.path) || fail(404, 'No such database');
-    const sql = String(b.sql || '').trim().replace(/;$/, ''), read = /^\s*(select|with|pragma|explain)\b/i.test(sql);
-    if (!sql) fail(400, 'Enter a statement');
-    if (/;\s*\S/.test(sql)) fail(400, 'Run one statement at a time');
-    if (!b.write && !read) fail(400, 'Only SELECT, WITH, PRAGMA and EXPLAIN run read-only; turn on writing to change the database');
-    if (b.write && !b.confirm) fail(400, 'Writing changes the database: confirm it first');
-    if (b.write && file.inUse) fail(409, `${file.app} is running and uses this database; stop it before writing to it`);
-    if (/sleep|recursive.*select.*select/i.test(sql)) fail(408, 'Stopped after 10 seconds; narrow the query down');
-    const started = Date.now(), done = r => send(res, {rowsAffected: null, truncated: false, ...r, ms: 1.5 + (Date.now() - started) + (sql.length % 7)});
-    if (!read) return done({columns: [], rows: [], rowsAffected: 3, ms: 4});
-    const spec = DB_SPECS[file.key], tm = /from\s+"?(\w+)"?/i.exec(sql), t = tm && spec.find(x => x.name === tm[1]);
-    if (tm && !t && !/sqlite_master/.test(sql)) fail(400, `no such table: ${tm[1]}`);
-    if (/pragma\s+integrity_check/i.test(sql)) return done({columns: ['integrity_check'], rows: [['ok']]});
-    if (/pragma\s+table_info/i.test(sql) && t) return done({columns: ['cid', 'name', 'type', 'notnull', 'dflt_value', 'pk'], rows: t.cols.map((c, i) => [i, c.name, c.type, c.notnull, null, c.pk])});
-    if (/sqlite_master/i.test(sql)) return done({columns: ['name', 'type'], rows: [...spec.map(x => [x.name, 'table']), ['sqlite_sequence', 'table']].sort()});
-    if (/count\s*\(\s*\*\s*\)/i.test(sql) && t) return done({columns: ['rows'], rows: [[t.total]]});
-    if (/sqlite_version/i.test(sql)) return done({columns: ['sqlite_version()'], rows: [['3.45.1']]});
-    if (t) {
-      const lim = /limit\s+(\d+)/i.exec(sql), want = lim ? +lim[1] : 1e9, n = Math.min(want, t.total, 1000);
-      const params = Array.isArray(b.params) ? b.params : [];
-      return done({columns: t.cols.map(c => c.name), rows: Array.from({length: n}, (_, i) => t.cols.map(c => cellFor(t, c, i + (params.length ? +params[0] || 0 : 0)))), truncated: want > 1000 && t.total > 1000});
-    }
-    return done({columns: ['result'], rows: [[1]]});
-  }
-  return false;
-}
-
-// ---- Documents -------------------------------------------------------------------------------
-function docState() {
-  const t = Date.now();
-  const mk = (col, o, i) => ({_id: o._id || hex(12), ...o, _created: t - (20 - i) * 3600000, _updated: t - (10 - i) * 600000});
-  return {
-    notes: [{title: 'Replace the router', status: 'open', tags: ['home'], priority: 2}, {title: 'Back up photos', status: 'done', tags: ['backup'], priority: 1}, {title: 'Renew domain', status: 'open', tags: ['dns'], priority: 3},
-      {_id: 'groceries', title: 'Groceries', status: 'open', items: ['milk', 'bread', 'coffee']}, {title: 'Call mum', status: 'done', priority: 1}].map((o, i) => mk('notes', o, i)),
-    bookmarks: Array.from({length: 12}, (_, i) => mk('bookmarks', {title: 'Bookmark ' + (i + 1), url: `https://example.com/${i + 1}`, visits: i * 3}, i)),
-    settings: [mk('settings', {_id: 'theme', mode: 'dark', accent: '#6366f1'}, 0), mk('settings', {_id: 'locale', language: 'en', timezone: 'Europe/London'}, 1)],
-  };
-}
-function docsRoute(x, s, method, b, url, res, send) {
-  const docs = x.docs, col = s[0], id = s[1];
-  const idOk = v => /^[A-Za-z0-9_.:-]{1,128}$/.test(v), nameOk = v => /^[A-Za-z0-9_-]{1,64}$/.test(v);
-  const clean = o => { const c = {...o}; for (const k of ['_id', '_created', '_updated']) delete c[k]; return c; };
-  if (!col) return method === 'GET' ? send(res, Object.entries(docs).map(([name, list]) => ({name, count: list.length}))) : false;
-  if (!nameOk(col)) fail(400, 'Collection names use letters, digits, - and _ (up to 64)');
-  if (method === 'POST' && !id) {
-    const doc = docs[col] ||= [], _id = b._id || hex(24);
-    if (!idOk(_id)) fail(400, 'Ids use letters, digits and . _ : - (up to 128)');
-    if (doc.some(d => d._id === _id)) fail(409, `A document ${_id} already exists in ${col}`);
-    const d = {...clean(b), _id, _created: Date.now(), _updated: Date.now()}; doc.push(d); return send(res, d, 201);
-  }
-  if (!docs[col]) fail(404, `No collection ${col}`);
-  if (method === 'GET' && !id) {
-    let filter = {}; try { filter = url.searchParams.get('q') ? JSON.parse(url.searchParams.get('q')) : {}; } catch { fail(400, 'Unexpected token in JSON'); }
-    for (const v of Object.values(filter)) if (v && typeof v === 'object') fail(400, 'Filter values must be strings, numbers, booleans or null');
-    const all = docs[col].filter(d => Object.entries(filter).every(([k, v]) => d[k] === v)), limit = Math.min(1000, +url.searchParams.get('limit') || 50), offset = +url.searchParams.get('offset') || 0;
-    return send(res, {collection: col, total: all.length, offset, limit, items: all.slice(offset, offset + limit)});
-  }
-  if (method === 'DELETE' && !id) { delete docs[col]; return send(res, ok); }
-  const d = docs[col].find(x => x._id === id);
-  if (method === 'GET') return send(res, d || fail(404, `No document ${id}`));
-  if (!d) fail(404, `No document ${id}`);
-  if (method === 'PUT') { Object.keys(d).forEach(k => delete d[k]); Object.assign(d, clean(b), {_id: id, _created: d._created || Date.now(), _updated: Date.now()}); return send(res, d); }
-  if (method === 'DELETE') { docs[col] = docs[col].filter(x => x !== d); return send(res, ok); }
-  return false;
-}
-
-
-const need = (v, m = 'Not found') => v || fail(404, m);
-
-// ---- MacroPads and paired computers ----------------------------------------------------------
 function starterDeck() {
   const a = (label, icon, action, color = '#285A78') => ({label, icon, action, color, textColor: '#FFFFFF', disabled: false});
   const media = k => ({kind: 'media', key: k}), hot = (...keys) => ({kind: 'hotkey', keys});
@@ -501,14 +393,11 @@ function repeaterRoute(x, rest, method, b, res, send, ctx) {
 
 function createExtras() {
   return {
-    docs: docState(),
     runs: {}, desktop: desktopState(), helpers: dashboardHelpers(), pageHelpers: dashboardPageHelpers(), mail: mailState(), repeater: repeaterState()};
 }
 /** Handles a console-page request, or returns false. [s] is the path after /api/ (node prefix removed). */
 function route(x, p, s, method, b, raw, url, res, send, ctx) {
   const area = s[0], rest = s.slice(1);
-  if (area === 'db') return dbRoute(x, rest, method, b, url, res, send);
-  if (area === 'docs') return docsRoute(x, rest, method, b, url, res, send);
   if (area === 'mail') return mailRoute(x, p, rest, method, b, res, send, {...ctx, url});
   if (area === 'repeater') return repeaterRoute(x, rest, method, b, res, send, ctx);
   if (area === 'macropads' || area === 'desktop') return macroRoute(x, x.helpers, s.join('/'), method, b, res, send, raw, url, ctx);

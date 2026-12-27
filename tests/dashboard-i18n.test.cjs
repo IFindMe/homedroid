@@ -103,19 +103,19 @@ const text = data => ({nodeType: 3, data, parentNode: null});
 
 test('user data inside translate="no" stays as typed, while the same word in the chrome is translated', () => {
   const pt = load('pt-BR');
-  assert.equal(pt.t('Documents'), 'Documentos');
-  const row = text('Documents'), label = text('Documents');
-  const files = fake('div', {}, [fake('a', {translate: 'no', title: 'Documents'}, [row]), fake('span', {}, [text('Home')])]);
-  const nav = fake('a', {'aria-label': 'Documents'}, [label]);
+  assert.equal(pt.t('Files'), 'Arquivos');
+  const row = text('Files'), label = text('Files');
+  const files = fake('div', {}, [fake('a', {translate: 'no', title: 'Files'}, [row]), fake('span', {}, [text('Home')])]);
+  const nav = fake('a', {'aria-label': 'Files'}, [label]);
   pt.i18nTree(files); pt.i18nTree(nav);
-  assert.equal(row.data, 'Documents', 'a folder called Documents is not translated');
-  assert.equal(files.childNodes[0].attrs.title, 'Documents');
-  assert.equal(label.data, 'Documentos', 'the navigation label is');
-  assert.equal(nav.attrs['aria-label'], 'Documentos');
+  assert.equal(row.data, 'Files', 'a folder called Files is not translated');
+  assert.equal(files.childNodes[0].attrs.title, 'Files');
+  assert.equal(label.data, 'Arquivos', 'the navigation label is');
+  assert.equal(nav.attrs['aria-label'], 'Arquivos');
   // A node added deep inside a data container is skipped through its ancestors, not only its own element.
-  const inner = text('Documents'), deep = fake('i', {}, [inner]);
+  const inner = text('Files'), deep = fake('i', {}, [inner]);
   fake('div', {translate: 'no'}, [deep]);
-  pt.i18nTree(deep); assert.equal(inner.data, 'Documents');
+  pt.i18nTree(deep); assert.equal(inner.data, 'Files');
 });
 
 test('the render templates for user data carry translate="no"', () => {
@@ -129,10 +129,7 @@ test('the render templates for user data carry translate="no"', () => {
   assert.ok((script.match(/translate="no"/g) || []).length >= 60);
 });
 
-test('database grids, query results, table names and login notices are never translated', () => {
+test('login notices are never translated', () => {
   const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'app', 'src', 'main', 'assets', 'dashboard.html'), 'utf8');
-  assert.match(html, /id="dbxGrid" translate="no"/);
-  assert.match(html, /id="dbxResult" style="margin-top:16px" translate="no"/);
-  assert.match(html, /<option value="\$\{esc\(t\.name\)\}" translate="no"/);
   assert.match(html, /translate="no">\$\{esc\(notice\)\}<\/p>/);
 });

@@ -952,46 +952,6 @@ details > summary { cursor: pointer; }
 .guide-cols { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); margin-top: 14px; }
 .guide-cols h4 { margin: 0 0 8px; }
 .guide-cols ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; color: var(--text-2); }
-/* Databases */
-.dbfile { color: var(--text); text-decoration: none; }
-.dbfile:hover { background: var(--surface-2); text-decoration: none; }
-.dbsize { white-space: nowrap; font-variant-numeric: tabular-nums; }
-.dbtable { margin-bottom: 10px; }
-.dbtable > summary { display: flex; align-items: center; gap: 12px; padding: 12px 16px; list-style: none; }
-.dbtable > summary::-webkit-details-marker { display: none; }
-.dbtable-body { border-top: 1px solid var(--line); }
-.dbtable-body h4 { margin: 16px 0 8px; font-size: var(--text-sm); }
-.dgrid td { max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-mono); font-size: calc(12.5px * var(--fs)); }
-.dgrid th small { display: block; font-weight: 400; color: var(--muted); opacity: .8; }
-.dgrid th[data-act] { cursor: pointer; user-select: none; }
-.dgrid th[data-act]:hover { color: var(--text); }
-.dgrid .rn { color: var(--muted); text-align: right; width: 1%; font-variant-numeric: tabular-nums; }
-.c-null { color: var(--muted); font-style: italic; }
-.c-num { text-align: right; color: var(--accent); font-variant-numeric: tabular-nums; }
-.cellbtn { border: 0; background: var(--code); border-radius: 6px; padding: 1px 8px; font: inherit; color: var(--text-2); cursor: pointer; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cellbtn:hover { color: var(--accent); }
-.cellbtn i { color: var(--accent); font-style: normal; }
-.dbstats { padding: 12px 16px; border-bottom: 1px solid var(--line); }
-.reldiag { display: block; }
-.rel-box { fill: var(--surface-2); stroke: var(--line-2); stroke-width: 1; }
-.rel-node { cursor: pointer; outline: none; }
-.rel-node:hover .rel-box, .rel-node:focus-visible .rel-box { stroke: var(--accent); stroke-width: 2; }
-.rel-line { stroke: var(--line); fill: none; }
-.rel-title { fill: var(--text); font: 650 13px var(--font-sans); }
-.rel-col { fill: var(--text-2); font: 12px var(--font-mono); } .rel-col.pk { fill: var(--accent); } .rel-col.fk { fill: var(--warn); }
-.rel-type { fill: var(--muted); font: 11px var(--font-mono); }
-.rel-edge { fill: none; stroke: var(--line-2); stroke-width: 1.5; } .rel-arrow { fill: var(--line-2); }
-.doxcols { display: flex; flex-direction: column; padding: 6px; }
-.doxcol { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: var(--r-sm); color: var(--text-2); font-weight: 550; text-decoration: none; }
-.doxcol:hover { background: var(--hover); text-decoration: none; }
-.doxcol[aria-current] { background: var(--accent-soft); color: var(--accent); }
-.dox { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 16px; align-items: start; }
-@media (max-width: 760px) { .dox { grid-template-columns: minmax(0, 1fr); } .doxcols { flex-direction: row; overflow-x: auto; } .doxcol { white-space: nowrap; } }
-.doc { margin-bottom: 10px; overflow: hidden; }
-.doc-head { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 16px; border-bottom: 1px solid var(--line); background: var(--surface-2); }
-.docjson { border-radius: 0; max-height: 260px; background: none; white-space: pre; }
-textarea.jsoned { min-height: 220px; resize: vertical; white-space: pre; overflow: auto; }
-.rows .skeleton { margin: 0; }
 /* MCP */
 .dim { opacity: .55; }
 .steps { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
@@ -1043,7 +1003,6 @@ textarea.jsoned { min-height: 220px; resize: vertical; white-space: pre; overflo
 .fwrule select.act-allow { color: var(--ok); font-weight: 650; } .fwrule select.act-deny { color: var(--bad); font-weight: 650; }
 .fwerr:empty { display: none; }
 @media (max-width: 760px) { .fwhead { display: none; } .fwrule { grid-template-columns: 1fr 1fr; padding: 12px 0; border-top: 1px solid var(--line); } .fwrule:first-child { border-top: 0; } .fw-addr { grid-column: 1 / -1; order: 3; } .fwrule > input[data-input="fwNote"] { grid-column: 1 / -1; order: 4; } .fwrule > .btn { order: 2; justify-self: end; } }
-@media (max-width: 640px) { .dbfile { flex-wrap: wrap; } .dbfile .grow { flex: 1 1 calc(100% - 60px); } .dbfile .dbsize { margin-left: 42px; } }
 /* Mail and Hotspot */
 .stepper { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
 .stepper button { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--surface); border-radius: 99px; padding: 5px 14px 5px 6px; font-weight: 600; font-size: var(--text-sm); color: var(--muted); cursor: pointer; }
@@ -1274,8 +1233,6 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
       </div></div>
       <div class="ng" data-group="data"><div class="nav-group" id="ng-data">Files &amp; Data</div><div class="ng-items" role="group" aria-labelledby="ng-data">
         <a title="Files" href="#files" data-tab="files"><svg class="i"><use href="#i-folder"/></svg><span class="nav-label">Files</span></a>
-        <a title="Databases" href="#databases" data-tab="databases"><svg class="i"><use href="#i-db"/></svg><span class="nav-label">Databases</span></a>
-        <a title="Documents" href="#documents" data-tab="documents"><svg class="i"><use href="#i-docs"/></svg><span class="nav-label">Documents</span></a>
       </div></div>
       <div class="ng" data-group="network" ><div class="nav-group" id="ng-network">Network &amp; Access</div><div class="ng-items" role="group" aria-labelledby="ng-network">
         <a title="Hotspot" href="#repeater" data-tab="repeater"><svg class="i"><use href="#i-wifi"/></svg><span class="nav-label">Hotspot</span></a>
@@ -1458,17 +1415,6 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
       </div>
     </section>
 
-    <section data-view="databases" class="hidden">
-      <div class="page-head"><div class="grow"><h1>Databases</h1><div class="sub">Browse the SQLite databases your apps keep: tables and relations, rows, and a SQL console. Read-only unless you switch changes on.</div></div></div>
-      <div id="dbxBody"></div>
-    </section>
-
-    <section data-view="documents" class="hidden">
-      <div class="page-head"><div class="grow"><h1>Documents</h1><div class="sub">A built-in store of free-form JSON documents in collections, for scripts and apps that need somewhere to keep data.</div></div>
-        <button class="btn primary" data-act="docNewCol">New collection</button></div>
-      <div class="dox"><aside class="card" id="doxCols"><div class="pad"><div class="skeleton" style="width:70%"></div></div></aside><div id="doxMain"></div></div>
-    </section>
-
     <section data-view="desktop" class="hidden">
       <div class="page-head"><div class="grow"><h1>Desktop &amp; MacroPads</h1><div class="sub">Pair your computers with the phone: run MacroPads keys on them, and use the phone’s camera as a webcam.</div></div><a class="btn ghost sm" href="https://homedroid.seltiv.com/guides/desktop/" target="_blank" rel="noopener">Video guide</a>
         <button class="btn primary" data-act="dkPair"><svg class="i"><use href="#i-plus"/></svg>Pair a computer</button></div>
@@ -1566,10 +1512,10 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
 <script>
  'use strict';
 /* How to add a page:
- * 1. Add <section data-view="databases" class="hidden"> with .page-head and shared
+ * 1. Add <section data-view="example" class="hidden"> with .page-head and shared
  *    .card/.pad/.grid/.field/.btn/.empty components inside main.
  * 2. Add one <a href="#databases" data-tab="databases"> in its sidebar group.
- * 3. Define async function renderDatabases() and registerPage('databases', renderDatabases, 0).
+ * 3. Define async function renderExample() and registerPage('example', renderExample, 0).
  *    Register before the initial api('status') call. Poll milliseconds: 0 for on-demand.
  * Use api() for selected-phone requests, esc() for data, setHTML() to avoid redraws.
  * The router and command palette discover registered pages automatically. Use data-act
@@ -1609,8 +1555,6 @@ const DASH_ROWS = [
   ['Mail', 'E-mail', 'البريد', 'Почта'],
   ['Files & Data', 'Arquivos e dados', 'الملفات والبيانات', 'Файлы и данные'],
   ['Files', 'Arquivos', 'الملفات', 'Файлы'],
-  ['Databases', 'Bancos de dados', 'قواعد البيانات', 'Базы данных'],
-  ['Documents', 'Documentos', 'المستندات', 'Документы'],
   ['Network & Access', 'Rede e acesso', 'الشبكة والوصول', 'Сеть и доступ'],
   ['Network', 'Rede', 'الشبكة', 'Сеть'],
   ['Domains', 'Domínios', 'النطاقات', 'Домены'],
@@ -6616,66 +6560,6 @@ function timeAgo(ms, now = Date.now()) {
 const clock = ms => new Date(ms).toLocaleTimeString(undefined, {hour12: false});
 
 // Databases
-function dbCell(c) {
-  if (c === null || c === undefined) return {kind: 'null', text: 'NULL'};
-  if (typeof c === 'number') return {kind: 'num', text: String(c)};
-  if (typeof c === 'string') return {kind: 'text', text: c};
-  if (typeof c === 'object' && 'blob' in c) return {kind: 'blob', text: 'BLOB · ' + bytes(c.blob), hex: c.hex, size: c.blob};
-  if (typeof c === 'object' && 'text' in c) return {kind: 'long', text: c.text, size: c.size};
-  return {kind: 'text', text: JSON.stringify(c)};
-}
-const hexDump = hex => (String(hex).match(/../g) || []).join(' ');
-/** A parameter list typed as JSON for the SQL console: [] when empty, or an error. */
-function parseParams(text) {
-  const t = String(text || '').trim();
-  if (!t) return {ok: true, value: []};
-  try { const v = JSON.parse(t); return Array.isArray(v) ? {ok: true, value: v} : {ok: false, error: 'Parameters are a JSON list, like [1, "text", null]'}; }
-  catch (e) { return {ok: false, error: 'Parameters are not valid JSON: ' + e.message}; }
-}
-/** Does this statement need write mode? (The phone decides for real; this only picks the default button.) */
-const sqlIsRead = sql => /^\s*(?:--[^\n]*\n\s*)*(select|with|pragma|explain)\b/i.test(sql || '');
-/** Boxes and arrows for the relations diagram: tables joined by foreign keys, laid out in a grid. */
-function relLayout(tables, relations) {
-  const W = 176, ROW = 19, HEAD = 28, GX = 76, GY = 40, MAXC = 7;
-  const names = [...new Set(relations.flatMap(r => [r.from, r.to]))].filter(n => tables.some(t => t.name === n));
-  if (!names.length) return {width: 0, height: 0, nodes: [], edges: []};
-  const cols = Math.min(3, Math.max(1, Math.ceil(Math.sqrt(names.length))));
-  const fkOf = n => new Set(relations.filter(r => r.from === n).flatMap(r => r.fromColumns || []));
-  const nodes = names.map(n => {
-    const t = tables.find(x => x.name === n), fk = fkOf(n), list = (t.columns || []).slice(0, MAXC);
-    return {name: n, w: W, h: HEAD + ROW * list.length + 10 + ((t.columns || []).length > MAXC ? ROW : 0), more: Math.max(0, (t.columns || []).length - MAXC),
-      columns: list.map(c => ({name: c.name, type: c.type, pk: c.pk > 0, fk: fk.has(c.name)}))};
-  });
-  const rowH = [];
-  nodes.forEach((n, i) => { const r = Math.floor(i / cols); rowH[r] = Math.max(rowH[r] || 0, n.h); });
-  nodes.forEach((n, i) => { const r = Math.floor(i / cols), c = i % cols; n.col = c; n.row = r; n.x = 12 + c * (W + GX); n.y = 12 + rowH.slice(0, r).reduce((a, h) => a + h + GY, 0); });
-  const by = Object.fromEntries(nodes.map(n => [n.name, n]));
-  const edges = relations.filter(r => by[r.from] && by[r.to]).map(r => {
-    const a = by[r.from], b = by[r.to], label = (r.fromColumns || []).join(', ');
-    let d;
-    if (a === b) { const x = a.x + a.w, y = a.y + 14; d = `M${x} ${y} C${x + 46} ${y - 10} ${x + 46} ${y + 26} ${x} ${y + 16}`; }
-    else if (a.row === b.row && Math.abs(a.col - b.col) > 1) {
-      const x1 = a.x + a.w / 2, x2 = b.x + b.w / 2, y = a.y, top = y - 22;
-      d = `M${x1} ${y} C${x1} ${top} ${x2} ${top} ${x2} ${y}`;
-    } else if (a.row === b.row) {
-      const right = b.x > a.x, x1 = right ? a.x + a.w : a.x, x2 = right ? b.x : b.x + b.w, y1 = a.y + HEAD / 2 + 4, y2 = b.y + HEAD / 2 + 4, m = (x2 - x1) / 2;
-      d = `M${x1} ${y1} C${x1 + m} ${y1} ${x2 - m} ${y2} ${x2} ${y2}`;
-    } else {
-      const down = b.y > a.y, x1 = a.x + a.w / 2, y1 = down ? a.y + a.h : a.y, x2 = b.x + b.w / 2, y2 = down ? b.y : b.y + b.h, m = (y2 - y1) / 2;
-      d = `M${x1} ${y1} C${x1} ${y1 + m} ${x2} ${y2 - m} ${x2} ${y2}`;
-    }
-    return {from: r.from, to: r.to, d, label};
-  });
-  return {width: 12 + cols * (W + GX) - GX + 60, height: 12 + rowH.reduce((a, h) => a + h + GY, 0) - GY + 12, nodes, edges};
-}
-/** A JSON filter or document typed in a box: the parsed object, or an error to show. */
-function parseJsonObject(text, allowEmpty = true) {
-  const t = String(text || '').trim();
-  if (!t) return allowEmpty ? {ok: true, value: {}} : {ok: false, error: 'Enter a JSON object, like {"name": "Ada"}'};
-  try { const v = JSON.parse(t); return v && typeof v === 'object' && !Array.isArray(v) ? {ok: true, value: v} : {ok: false, error: 'This has to be a JSON object: {"field": value}'}; }
-  catch (e) { return {ok: false, error: e.message.replace(/^JSON\.parse: /, '')}; }
-}
-const docBody = d => { const o = {...d}; delete o._created; delete o._updated; return o; };
 
 // Desktop & MacroPads
 const pairCommand = (hostPort, code) => `homedroid-desktop pair ${hostPort} ${code}`;
@@ -7021,323 +6905,6 @@ Object.assign(ACT, {
 });
 // ---- End console UI -----------------------------------------------------------------------
 
-// ---- Databases -------------------------------------------------------------------------
-// Files: the SQLite files apps keep. A database opens read-only; writing is a deliberate, confirmed step in the SQL console.
-const dbx = {list: null, q: '', mode: '', cur: null, tab: 'schema', table: '', offset: 0, limit: 100, order: '', dir: 'asc', rows: null, rowsErr: '',
-  sql: stored('dbSql') || 'SELECT name, type FROM sqlite_master ORDER BY name;', params: '', write: false, result: null, error: null, running: false};
-const dbxQuery = (root, path) => `root=${encodeURIComponent(root)}&path=${encodeURIComponent(path)}`;
-async function renderDatabases() {
-  const [, root, ...rest] = hashParts(), path = rest.join('/');
-  if (!root) {
-    if (dbx.mode !== 'list') { dbx.mode = 'list'; dbx.cur = null; setHTML($('#dbxBody'), ''); $('#dbxBody')._html = null; $('#dbxBody').innerHTML = `<div class="toolbar">
-      <input id="dbxSearch" type="search" placeholder="Search databases" aria-label="Search databases" data-input="dbSearch" style="max-width:320px" value="${esc(dbx.q)}">
-      <div class="grow"></div><button class="btn" data-act="dbRescan">${icon('sync')}Scan again</button></div><div id="dbxItems">${skeletons(3)}</div>`; }
-    await dbLoadList(false);
-    return;
-  }
-  if (dbx.mode === 'db' && dbx.cur?.root === root && dbx.cur.path === path) return;
-  dbx.mode = 'db';
-  $('#dbxBody')._html = null; $('#dbxBody').innerHTML = skeletons(2);
-  try {
-    const q = dbxQuery(root, path), schema = await api('db/schema?' + q);
-    const known = dbx.list?.find(f => f.root === root && f.path === path);
-    dbx.cur = {root, path, schema, file: known || schema.file};
-    const first = schema.tables.find(t => !t.internal && t.type !== 'virtual') || schema.tables[0];
-    dbx.table = first?.name || ''; dbx.offset = 0; dbx.order = ''; dbx.dir = 'asc'; dbx.rows = null; dbx.result = null; dbx.error = null; dbx.write = false;
-    dbx.tab = ['schema', 'data', 'sql'].includes(dbx.tab) ? dbx.tab : 'schema';
-    drawDb();
-    if (dbx.tab === 'data') dbLoadRows();
-  } catch (e) {
-    dbx.mode = ''; dbx.cur = null;
-    $('#dbxBody').innerHTML = `${pageHeadBack('All databases', '#databases')}<div style="height:12px"></div>${errCard(e)}`;
-  }
-}
-async function dbLoadList(refresh) {
-  try { dbx.list = await api('db' + (refresh ? '?refresh=1' : '')); drawDbList(); }
-  catch (e) { if ($('#dbxItems')) $('#dbxItems').innerHTML = errCard(e); }
-}
-function drawDbList() {
-  const el = $('#dbxItems'); if (!el) return;
-  const q = dbx.q.trim().toLowerCase(), all = dbx.list || [];
-  const list = all.filter(f => !q || [f.name, f.path, f.app, f.rootLabel].some(x => String(x || '').toLowerCase().includes(q)));
-  setHTML(el, list.length ? `<div class="card">${list.map(f => `<a class="item dbfile" href="${hashOf('databases', f.root, ...f.path.split('/'))}">
-      <span class="ficon">${icon('db')}</span>
-      <span class="grow"><span class="name ellipsis" style="display:block" translate="no">${esc(f.name)}</span><span class="hint ellipsis" style="display:block">${esc(f.rootLabel)} · ${esc(f.path)}</span></span>
-      ${f.app ? `<span class="badge plain" style="background:var(--accent-soft);color:var(--accent)">${esc(f.app)}</span>` : ''}
-      ${f.inUse ? '<span class="badge running" title="The app is running and uses this file; changes are refused until it stops">In use</span>' : ''}
-      <span class="hint dbsize">${bytes(f.size)}${f.wal && f.walSize ? ` <span title="Write-ahead log">+ ${bytes(f.walSize)} WAL</span>` : ''}</span></a>`).join('')}</div>
-    <p class="hint" style="margin-top:10px">Databases open read-only and are never copied. ${all.length} found in your file locations${dbx.q ? ` (${list.length} match)` : ''}.</p>`
-    : emptyState('db', all.length ? 'No database matches your search.' : 'No SQLite databases found in your file locations yet. Apps such as Home Assistant and Jellyfin create theirs once they have run.'));
-}
-function drawDb() {
-  const c = dbx.cur; if (!c) return;
-  const s = c.schema, f = c.file || {};
-  const inUse = f.inUse, name = f.name || c.path.split('/').pop();
-  setHTML($('#dbxBody'), `<div class="dbx-head">${pageHeadBack('All databases', '#databases')}
-      <div class="row" style="flex-wrap:wrap;margin-top:10px"><h2 class="grow" style="margin:0;font-size:var(--text-xl)">${esc(name)}</h2>
-      ${f.app ? `<span class="badge plain" style="background:var(--accent-soft);color:var(--accent)">${esc(f.app)}</span>` : ''}${inUse ? '<span class="badge running">In use</span>' : ''}</div>
-      <div class="hint" style="margin-top:4px">${esc(f.rootLabel || c.root)} · ${esc(c.path)} · SQLite ${esc(s.sqlite)} · ${esc(s.journal || '')} journal${f.size ? ' · ' + bytes(f.size) : ''} · ${s.tables.filter(t => !t.internal).length} tables</div></div>
-    <div style="height:16px"></div>${tabsHtml('dbTab', [['schema', 'Schema'], ['data', 'Data'], ['sql', 'SQL console']], dbx.tab, 'Database sections')}
-    <div id="dbxPane"></div>`);
-  drawDbPane();
-}
-function drawDbPane() {
-  const pane = $('#dbxPane'); if (!pane) return;
-  pane._html = null;
-  $$('.tabs [data-t]', $('#dbxBody')).forEach(b => b.setAttribute('aria-selected', b.dataset.t === dbx.tab));
-  if (dbx.tab === 'schema') pane.innerHTML = dbSchemaHtml();
-  else if (dbx.tab === 'data') { pane.innerHTML = dbDataShell(); drawDbRows(); }
-  else { pane.innerHTML = dbSqlShell(); drawDbResult(); }
-}
-// Schema
-function dbSchemaHtml() {
-  const s = dbx.cur.schema, user = s.tables.filter(t => !t.internal), internal = s.tables.filter(t => t.internal);
-  const lay = relLayout(s.tables, s.relations || []);
-  const diagram = lay.nodes.length ? `<h2>Relations</h2><div class="card pad" style="overflow:auto"><svg class="reldiag" viewBox="0 0 ${lay.width} ${lay.height}" width="${lay.width}" height="${lay.height}" role="img" aria-label="Tables connected by foreign keys">
-    <defs><marker id="relArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="rel-arrow"/></marker></defs>
-    ${lay.edges.map(e => `<path d="${e.d}" class="rel-edge" marker-end="url(#relArrow)"><title>${esc(e.from)} (${esc(e.label)}) references ${esc(e.to)}</title></path>`).join('')}
-    ${lay.nodes.map(n => `<g class="rel-node" transform="translate(${n.x} ${n.y})" data-act="dbOpenTable" data-table="${esc(n.name)}" tabindex="0" role="button" aria-label="Open ${esc(n.name)}">
-      <rect width="${n.w}" height="${n.h}" rx="8" class="rel-box"/><path d="M0 28h${n.w}" class="rel-line"/><text x="12" y="19" class="rel-title">${esc(clip(n.name, 22))}</text>
-      ${n.columns.map((c, i) => `<text x="12" y="${28 + 19 * i + 15}" class="rel-col${c.pk ? ' pk' : ''}${c.fk ? ' fk' : ''}">${c.pk ? '◆ ' : c.fk ? '→ ' : ''}${esc(clip(c.name, 20))}</text><text x="${n.w - 10}" y="${28 + 19 * i + 15}" text-anchor="end" class="rel-type">${esc(clip(c.type, 10))}</text>`).join('')}
-      ${n.more ? `<text x="12" y="${28 + 19 * n.columns.length + 15}" class="rel-type">+ ${n.more} more</text>` : ''}</g>`).join('')}</svg></div>
-    <p class="hint" style="margin-top:6px">◆ primary key · → foreign key. Click a table to browse its rows.</p>` : '';
-  const tableCard = t => {
-    const fks = t.foreignKeys || [], idx = t.indexes || [];
-    return `<details class="card dbtable"><summary><span class="ficon">${icon('db')}</span><span class="grow"><b translate="no">${esc(t.name)}</b> <span class="badge plain">${esc(t.type)}</span></span>
-      <span class="hint">${t.error ? 'unreadable' : (t.rows == null ? '' : (t.rows.toLocaleString() + (t.rowsCapped ? '+' : '') + ' rows · ')) + (t.columns?.length ?? 0) + ' columns'}</span></summary>
-      <div class="pad dbtable-body">${t.error ? notice('bad', esc(t.error)) : `<div style="overflow-x:auto"><table class="dtable"><thead><tr><th>Column</th><th>Type</th><th>Constraints</th><th>Default</th></tr></thead><tbody>${(t.columns || []).map(c => `<tr>
-        <td class="mono">${esc(c.name)}</td><td class="mono muted">${esc(c.type || '—')}</td>
-        <td>${c.pk ? '<span class="chip">primary key</span> ' : ''}${c.notnull ? '<span class="chip">not null</span>' : ''}</td><td class="mono muted">${c.default == null ? '' : esc(c.default)}</td></tr>`).join('')}</tbody></table></div>
-        ${idx.length ? `<h4>Indexes</h4><div class="chips">${idx.map(i => `<span class="chip" title="${esc(i.origin)}">${i.unique ? 'unique ' : ''}${esc(i.name)} (${esc((i.columns || []).join(', '))})${i.partial ? ' partial' : ''}</span>`).join('')}</div>` : ''}
-        ${fks.length ? `<h4>Foreign keys</h4><div class="chips">${fks.map(k => `<span class="chip">${esc((k.from || []).join(', '))} → ${esc(k.table)}${k.to?.length ? ' (' + esc(k.to.join(', ')) + ')' : ''}${k.onDelete && k.onDelete !== 'NO ACTION' ? ' · on delete ' + esc(k.onDelete.toLowerCase()) : ''}</span>`).join('')}</div>` : ''}
-        ${t.sql ? `<details style="margin-top:10px"><summary class="hint" style="cursor:pointer">Definition</summary><pre style="margin-top:8px">${esc(t.sql)}</pre></details>` : ''}
-        <div class="row" style="margin-top:12px"><button class="btn sm" type="button" data-act="dbOpenTable" data-table="${esc(t.name)}">${icon('eye')}Browse rows</button>
-          <button class="btn sm" type="button" data-act="dbQueryTable" data-table="${esc(t.name)}">${icon('terminal')}Query</button></div>`}</div></details>`;
-  };
-  return `${diagram}<h2>Tables</h2>${user.map(tableCard).join('') || emptyState('db', 'This database has no tables.')}
-    ${internal.length ? `<details style="margin-top:16px"><summary class="hint" style="cursor:pointer">${internal.length} internal SQLite tables</summary><div style="margin-top:10px">${internal.map(tableCard).join('')}</div></details>` : ''}
-    ${s.triggers?.length ? `<p class="hint" style="margin-top:12px">${s.triggers.length} triggers.</p>` : ''}`;
-}
-// Data
-const dbTableOptions = () => dbx.cur.schema.tables.filter(t => t.type !== 'virtual' && !t.error).map(t => `<option value="${esc(t.name)}" translate="no" ${t.name === dbx.table ? 'selected' : ''}>${esc(t.name)}${t.internal ? ' (internal)' : ''}${t.type === 'view' ? ' (view)' : ''}</option>`).join('');
-function dbDataShell() {
-  return `<div class="toolbar"><select id="dbxTable" data-change="dbTable" aria-label="Table" style="min-width:180px">${dbTableOptions()}</select>
-    <select data-change="dbLimit" aria-label="Rows per page" style="width:auto">${[50, 100, 250, 500].map(n => `<option value="${n}" ${n === dbx.limit ? 'selected' : ''}>${n} rows</option>`).join('')}</select>
-    <span class="hint grow" id="dbxRange"></span>
-    <button class="btn" data-act="dbPage" data-d="-1" id="dbxPrev" aria-label="Previous page">${icon('back')}Previous</button>
-    <button class="btn" data-act="dbPage" data-d="1" id="dbxNext" aria-label="Next page">Next${icon('chev-right')}</button></div>
-    <div class="card" id="dbxGrid" translate="no"></div>`;
-}
-async function dbLoadRows() {
-  const c = dbx.cur; if (!c || !dbx.table) { dbx.rows = null; drawDbRows(); return; }
-  dbx.rowsErr = ''; dbx.rows = null; drawDbRows();
-  const my = dbx.table + '|' + dbx.offset + '|' + dbx.limit + '|' + dbx.order + dbx.dir;
-  try {
-    const r = await api(`db/rows?${dbxQuery(c.root, c.path)}&table=${encodeURIComponent(dbx.table)}&offset=${dbx.offset}&limit=${dbx.limit}&order=${encodeURIComponent(dbx.order)}&dir=${dbx.dir}`);
-    if (dbx.table + '|' + dbx.offset + '|' + dbx.limit + '|' + dbx.order + dbx.dir !== my) return;
-    dbx.rows = r;
-  } catch (e) { dbx.rowsErr = e.message; }
-  drawDbRows();
-}
-function drawDbRows() {
-  const el = $('#dbxGrid'); if (!el) return;
-  const r = dbx.rows;
-  if (dbx.rowsErr) { el.innerHTML = `<div class="pad">${notice('bad', esc(dbx.rowsErr), '<button class="btn sm" data-act="dbReload">Try again</button>')}</div>`; return; }
-  if (!r) { el.innerHTML = `<div class="pad"><div class="skeleton" style="height:240px"></div></div>`; return; }
-  const total = r.total, shown = r.rows.length;
-  $('#dbxRange').textContent = shown ? `${(r.offset + 1).toLocaleString()}–${(r.offset + shown).toLocaleString()} of ${total == null ? 'many' : total.toLocaleString() + (r.totalCapped ? '+' : '')}` : 'No rows';
-  $('#dbxPrev').disabled = r.offset <= 0;
-  $('#dbxNext').disabled = shown < r.limit || (total != null && !r.totalCapped && r.offset + shown >= total);
-  el.innerHTML = shown ? dbGrid(r.columns, r.types, r.rows, 'rows', r.offset, true) : `<div class="empty">${icon('db')}<div>This table is empty.</div></div>`;
-}
-function dbGrid(columns, types, rows, src, offset = 0, sortable = false) {
-  const td = (c, ri, ci) => {
-    const x = dbCell(c);
-    if (x.kind === 'null') return '<td class="c-null">NULL</td>';
-    if (x.kind === 'num') return `<td class="c-num">${esc(x.text)}</td>`;
-    if (x.kind === 'blob') return `<td><button type="button" class="cellbtn" data-act="dbCell" data-src="${src}" data-r="${ri}" data-c="${ci}" title="${esc(hexDump(x.hex))}${x.size > 32 ? ' …' : ''}">${esc(x.text)}</button></td>`;
-    if (x.kind === 'long') return `<td class="c-text"><button type="button" class="cellbtn" data-act="dbCell" data-src="${src}" data-r="${ri}" data-c="${ci}" title="Show all ${x.size.toLocaleString()} characters">${esc(clip(x.text.replace(/\s+/g, ' '), 80))} <i>more (${x.size.toLocaleString()})</i></button></td>`;
-    return `<td class="c-text" title="${esc(clip(x.text, 400))}">${x.text.length > 200 ? `<button type="button" class="cellbtn" data-act="dbCell" data-src="${src}" data-r="${ri}" data-c="${ci}">${esc(clip(x.text.replace(/\s+/g, ' '), 80))}</button>` : esc(x.text)}</td>`;
-  };
-  return `<div class="gridwrap"><table class="dtable dgrid"><thead><tr><th class="rn">#</th>${columns.map((c, i) => {
-    const sort = sortable ? ` data-act="dbSort" data-col="${esc(c)}" tabindex="0" role="button" aria-label="Sort by ${esc(c)}"` : '', on = sortable && dbx.order === c;
-    return `<th${sort}${on ? ` aria-sort="${dbx.dir === 'asc' ? 'ascending' : 'descending'}"` : ''}>${esc(c)}${on ? ` <span class="sortmark">${dbx.dir === 'asc' ? '▲' : '▼'}</span>` : ''}${types?.[i] ? `<small>${esc(types[i])}</small>` : ''}</th>`;
-  }).join('')}</tr></thead><tbody>${rows.map((r, ri) => `<tr><td class="rn">${(offset + ri + 1).toLocaleString()}</td>${r.map((c, ci) => td(c, ri, ci)).join('')}</tr>`).join('')}</tbody></table></div>`;
-}
-// SQL console
-const SQL_QUICK = t => [[`SELECT * FROM "${t}" LIMIT 100;`, 'First 100 rows'], [`SELECT count(*) AS rows FROM "${t}";`, 'Count rows'], [`PRAGMA table_info("${t}");`, 'Columns'], ['PRAGMA integrity_check;', 'Integrity check']];
-function dbSqlShell() {
-  const f = dbx.cur.file || {};
-  return `<div class="card pad ipcam-stack">
-    ${f.inUse ? notice('info', `${esc(f.app || 'An app')} is running and uses this database. Reading is safe, but the phone refuses changes until you stop it in Modules.`) : ''}
-    <label class="field">SQL <span class="hint">One statement. Ctrl+Enter runs it.</span><textarea id="dbxSql" class="mono" rows="6" spellcheck="false" autocomplete="off" data-input="dbSql" aria-label="SQL">${esc(dbx.sql)}</textarea></label>
-    <div class="chips">${SQL_QUICK(dbx.table || 'table').map(([q, l]) => `<button type="button" class="chip chipbtn" data-act="dbQuick" data-sql="${esc(q)}">${esc(l)}</button>`).join('')}</div>
-    <label class="field">Parameters <span class="hint">Optional JSON list for ? placeholders, like [42, "text", null]. A blob is {"hex": "ff00"}.</span><input id="dbxParams" class="mono" value="${esc(dbx.params)}" data-input="dbParams" placeholder="[]" spellcheck="false" autocomplete="off"></label>
-    <div class="row" style="flex-wrap:wrap;gap:12px"><button class="btn primary" id="dbxRun" data-act="dbRun">${icon('play')}<span>Run</span></button>
-      <label class="row" style="gap:10px;cursor:pointer">${switchBtn('dbWrite', dbx.write, 'Allow changes to this database')}<span><b>Allow changes</b><br><span class="hint">Off: only reads (SELECT, WITH, PRAGMA, EXPLAIN).</span></span></label></div>
-    <div id="dbxWriteWarn"></div></div><div id="dbxResult" style="margin-top:16px" translate="no"></div>`;
-}
-function drawDbRunBar() {
-  const b = $('#dbxRun'); if (!b) return;
-  b.classList.toggle('danger', dbx.write); b.classList.toggle('solid', dbx.write); b.classList.toggle('primary', !dbx.write);
-  b.disabled = dbx.running;
-  $('span', b).textContent = dbx.running ? 'Running…' : dbx.write ? 'Run and change' : 'Run';
-  const w = $('#dbxWriteWarn');
-  if (w) w.innerHTML = dbx.write ? notice('', 'Changes are saved the moment the statement runs and can’t be undone. Back up the file first (Files → Download), and stop the app that uses it if it is running.') : '';
-}
-function drawDbResult() {
-  drawDbRunBar();
-  const el = $('#dbxResult'); if (!el) return;
-  const r = dbx.result, e = dbx.error;
-  if (dbx.running) { el.innerHTML = '<div class="card pad row"><span class="spinner"></span><span>Running…</span></div>'; return; }
-  if (e) {
-    const title = e.status === 408 ? 'Stopped: it took too long' : e.status === 409 ? 'The database can’t be changed right now' : e.status === 400 ? 'The statement didn’t run' : 'Something went wrong';
-    el.innerHTML = `<div class="card pad">${notice('bad', `<b>${title}</b><br>${esc(e.message)}`)}</div>`; return;
-  }
-  if (!r) { el.innerHTML = ''; return; }
-  if (r.rowsAffected != null && !r.columns.length) { el.innerHTML = `<div class="card pad">${notice('info', `<b>Done.</b> ${r.rowsAffected.toLocaleString()} ${r.rowsAffected === 1 ? 'row' : 'rows'} changed in ${fmtMs(r.ms)}.`)}</div>`; return; }
-  el.innerHTML = `<div class="card"><div class="row dbstats"><b>${r.rows.length.toLocaleString()} ${r.rows.length === 1 ? 'row' : 'rows'}</b><span class="hint">${fmtMs(r.ms)}</span><div class="grow"></div>
-    <button class="btn ghost sm" data-act="dbCopyResult">${icon('copy')}Copy as TSV</button></div>
-    ${r.truncated ? `<div class="pad" style="padding-block:0 12px">${notice('', 'Showing the first 1,000 rows only. Add a WHERE or LIMIT to narrow the query down.')}</div>` : ''}
-    ${r.rows.length ? dbGrid(r.columns, null, r.rows, 'result') : `<div class="empty">${icon('db')}<div>The query returned no rows.</div></div>`}</div>`;
-}
-async function dbRunSql(confirmed = false) {
-  const c = dbx.cur; if (!c || dbx.running) return;
-  const sql = $('#dbxSql')?.value ?? dbx.sql, ps = parseParams($('#dbxParams')?.value ?? dbx.params);
-  dbx.sql = sql; store('dbSql', sql.slice(0, 8000));
-  if (!sql.trim()) { dbx.error = {status: 400, message: 'Type a statement first.'}; drawDbResult(); return; }
-  if (!ps.ok) { dbx.error = {status: 400, message: ps.error}; drawDbResult(); return; }
-  if (dbx.write && !confirmed) {
-    const r = await ask({title: 'Change this database?', text: `This runs on ${dbx.cur.file?.name || 'the database'} and is saved immediately. There is no undo.`, html: `<pre>${esc(clip(sql, 600))}</pre>`, confirm: 'Run and change', danger: true});
-    if (!r) return;
-  }
-  dbx.running = true; dbx.error = null; drawDbResult();
-  try {
-    dbx.result = await api('db/query', {method: 'POST', body: {root: c.root, path: c.path, sql, params: ps.value, write: dbx.write, confirm: dbx.write}});
-    if (dbx.write) { dbx.list = null; dbLoadList(true).catch(() => {}); }
-  } catch (e) { dbx.result = null; dbx.error = {status: e.status, message: e.message}; }
-  dbx.running = false; drawDbResult();
-}
-INP.dbSearch = t => { dbx.q = t.value; drawDbList(); };
-INP.dbSql = t => { dbx.sql = t.value; };
-INP.dbParams = t => { dbx.params = t.value; };
-CHG.dbTable = t => { dbx.table = t.value; dbx.offset = 0; dbx.order = ''; dbx.dir = 'asc'; dbLoadRows(); };
-CHG.dbLimit = t => { dbx.limit = +t.value; dbx.offset = 0; dbLoadRows(); };
-$('#dbxBody').addEventListener('keydown', e => {
-  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && e.target.id === 'dbxSql') { e.preventDefault(); dbRunSql(); }
-  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('th[data-act="dbSort"], .rel-node')) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', {bubbles: true})); }
-});
-Object.assign(ACT, {
-  dbRescan() { $('#dbxItems').innerHTML = skeletons(3); dbLoadList(true); },
-  dbTab(b) {
-    dbx.tab = b.dataset.t; drawDbPane();
-    if (dbx.tab === 'data' && !dbx.rows) dbLoadRows();
-  },
-  dbOpenTable(b) { dbx.table = b.dataset.table; dbx.offset = 0; dbx.order = ''; dbx.dir = 'asc'; dbx.rows = null; dbx.tab = 'data'; drawDbPane(); dbLoadRows(); window.scrollTo({top: 0}); },
-  dbQueryTable(b) { dbx.table = b.dataset.table; dbx.sql = `SELECT * FROM "${b.dataset.table}" LIMIT 100;`; dbx.tab = 'sql'; drawDbPane(); window.scrollTo({top: 0}); },
-  dbSort(b) { const c = b.dataset.col; dbx.dir = dbx.order === c && dbx.dir === 'asc' ? 'desc' : 'asc'; dbx.order = c; dbx.offset = 0; dbLoadRows(); },
-  dbPage(b) { dbx.offset = Math.max(0, dbx.offset + +b.dataset.d * dbx.limit); dbLoadRows(); },
-  dbReload: () => dbLoadRows(),
-  dbCell(b) {
-    const src = b.dataset.src === 'rows' ? dbx.rows : dbx.result, x = dbCell(src.rows[+b.dataset.r][+b.dataset.c]), col = src.columns[+b.dataset.c];
-    showText(`${col} · row ${+b.dataset.r + 1 + (b.dataset.src === 'rows' ? dbx.rows.offset : 0)}`, x.kind === 'blob'
-      ? `Binary value, ${x.size.toLocaleString()} bytes.\nFirst ${x.hex.length / 2} bytes:\n\n${hexDump(x.hex)}`
-      : x.kind === 'long' ? `${x.text}\n\n… (first ${x.text.length.toLocaleString()} of ${x.size.toLocaleString()} characters; the phone sends a preview. Use SUBSTR in the SQL console to read the rest.)` : x.text);
-  },
-  dbQuick(b) { dbx.sql = b.dataset.sql; const t = $('#dbxSql'); t.value = dbx.sql; t.focus(); },
-  dbWrite(b) { dbx.write = !isOn(b); setSwitch(b, dbx.write); drawDbRunBar(); },
-  dbRun: () => dbRunSql(),
-  dbCopyResult() { const r = dbx.result; copyText([r.columns.join('\t'), ...r.rows.map(row => row.map(c => { const x = dbCell(c); return x.kind === 'blob' ? x.text : x.text.replace(/[\t\n\r]+/g, ' '); }).join('\t'))].join('\n'), 'Result copied'); },
-});
-registerPage('databases', renderDatabases, 0);
-
-// ---- Documents -------------------------------------------------------------------------
-// The JSON document store: collections of free-form documents, filtered by field equality.
-const dox = {cols: null, col: '', filter: '', filterErr: '', offset: 0, limit: 20, data: null, error: ''};
-async function renderDocuments() {
-  const [, hc] = hashParts();
-  if (hc && hc !== dox.col) { dox.col = hc; dox.offset = 0; dox.data = null; }
-  try { dox.cols = await api('docs'); } catch (e) { $('#doxCols').innerHTML = errCard(e); return; }
-  if (!dox.cols.some(c => c.name === dox.col)) { dox.col = dox.cols[0]?.name || ''; dox.offset = 0; }
-  drawDocCols();
-  if (!dox.col) { setHTML($('#doxMain'), emptyState('docs', 'No collections yet. A collection holds free-form JSON documents; apps and scripts can use it through <span class="mono">/api/docs</span>.', `<div><button class="btn primary" data-act="docNewCol">${icon('plus')}New collection</button></div>`)); return; }
-  await docLoad();
-}
-function drawDocCols() {
-  setHTML($('#doxCols'), `<div class="doxcols">${dox.cols.map(c => `<a class="doxcol" href="${hashOf('documents', c.name)}" ${c.name === dox.col ? 'aria-current="true"' : ''}><span class="ellipsis grow">${esc(c.name)}</span><span class="badge plain">${c.count.toLocaleString()}</span></a>`).join('') || '<div class="hint" style="padding:12px">No collections yet</div>'}</div>`);
-}
-async function docLoad() {
-  const f = parseJsonObject(dox.filter);
-  dox.filterErr = f.ok ? '' : f.error;
-  const main = $('#doxMain');
-  if (!$('#doxFilter')) main.innerHTML = `<div class="toolbar"><input id="doxFilter" class="mono" data-input="docFilter" placeholder='Filter, e.g. {"status": "open"}' aria-label="Filter as JSON" spellcheck="false" autocomplete="off" style="flex:1 1 260px" value="${esc(dox.filter)}">
-    <select data-change="docLimit" aria-label="Documents per page" style="width:auto">${[10, 20, 50, 100].map(n => `<option value="${n}" ${n === dox.limit ? 'selected' : ''}>${n} per page</option>`).join('')}</select>
-    <button class="btn" data-act="docDropCol" title="Delete the whole collection" aria-label="Delete the collection">${icon('trash')}</button></div><div id="doxErr"></div><div id="doxList"></div>`;
-  $('#doxErr').innerHTML = dox.filterErr ? notice('bad', 'Filter: ' + esc(dox.filterErr)) : '';
-  if (!f.ok) return;
-  try {
-    dox.data = await api(`docs/${encodeURIComponent(dox.col)}?q=${encodeURIComponent(JSON.stringify(f.value))}&limit=${dox.limit}&offset=${dox.offset}`);
-    dox.error = '';
-  } catch (e) { dox.error = e.message; dox.data = null; }
-  drawDocs();
-}
-function drawDocs() {
-  const d = dox.data, el = $('#doxList'); if (!el) return;
-  if (dox.error) { el.innerHTML = `<div class="card pad">${notice('bad', esc(dox.error))}</div>`; return; }
-  if (!d) return;
-  const last = Math.min(d.total, d.offset + d.items.length);
-  setHTML(el, `<div class="row" style="margin-bottom:10px;flex-wrap:wrap"><span class="hint grow" style="min-width:160px">${d.total ? `${(d.offset + 1).toLocaleString()}–${last.toLocaleString()} of ${d.total.toLocaleString()} in <b class="mono">${esc(d.collection)}</b>` : 'No documents match.'}</span>
-      <span class="row" style="margin-left:auto"><button class="btn sm" data-act="docPage" data-d="-1" ${d.offset <= 0 ? 'disabled' : ''}>${icon('back')}Previous</button>
-      <button class="btn sm" data-act="docPage" data-d="1" ${last >= d.total ? 'disabled' : ''}>Next${icon('chev-right')}</button>
-      <button class="btn primary sm" data-act="docNew">${icon('plus')}New document</button></span></div>
-    ${d.items.map(x => `<div class="card doc"><div class="doc-head"><b class="mono ellipsis grow" title="${esc(x._id)}" translate="no">${esc(x._id)}</b>
-      <span class="hint" title="Created ${esc(dateFmt.format(x._created))}">updated ${esc(timeAgo(x._updated))}</span>
-      <button class="btn ghost sm icon" data-act="docEdit" data-id="${esc(x._id)}" title="Edit" aria-label="Edit ${esc(x._id)}">${icon('edit')}</button>
-      <button class="btn ghost sm icon danger" data-act="docDelete" data-id="${esc(x._id)}" title="Delete" aria-label="Delete ${esc(x._id)}">${icon('trash')}</button></div>
-      <pre class="docjson">${esc(JSON.stringify(docBody(x), null, 2))}</pre></div>`).join('') || (d.total ? '' : emptyState('docs', 'This collection has no documents yet.', `<div><button class="btn primary" data-act="docNew">${icon('plus')}New document</button></div>`))}`);
-}
-const jsonEditorBody = (label, value, hint) => `<label class="field">${esc(label)}<textarea name="json" class="mono jsoned" rows="14" spellcheck="false" autocomplete="off" data-input="docJson">${esc(value)}</textarea></label>
-  <div class="hint" id="jsonHint">${hint}</div>`;
-INP.docJson = t => {
-  const r = parseJsonObject(t.value, false), h = $('#jsonHint');
-  h.textContent = r.ok ? 'Valid JSON.' : r.error; h.style.color = r.ok ? '' : 'var(--bad)';
-};
-INP.docFilter = t => { dox.filter = t.value; clearTimeout(INP._t); INP._t = setTimeout(() => { dox.offset = 0; docLoad(); }, 350); };
-CHG.docLimit = t => { dox.limit = +t.value; dox.offset = 0; docLoad(); };
-function docDialog(title, doc, save) {
-  formDialog({title, wide: true, confirm: 'Save', body: jsonEditorBody('Document (JSON)', JSON.stringify(doc, null, 2), 'Fields starting with _ are managed by the store, except <span class="mono">_id</span> when you add a document.'),
-    submit: async form => {
-      const r = parseJsonObject(form.elements.json.value, false);
-      if (!r.ok) throw new Error(r.error);
-      await save(r.value); refresh();
-    }});
-}
-Object.assign(ACT, {
-  docPage(b) { dox.offset = Math.max(0, dox.offset + +b.dataset.d * dox.limit); docLoad(); },
-  docNew: () => docDialog('New document in ' + dox.col, {}, async v => { await api('docs/' + encodeURIComponent(dox.col), {method: 'POST', body: v}); toast('Document added'); }),
-  docEdit(b) {
-    const d = dox.data.items.find(x => x._id === b.dataset.id);
-    docDialog('Edit ' + d._id, docBody(d), async v => { v._id = d._id; await api(`docs/${encodeURIComponent(dox.col)}/${encodeURIComponent(d._id)}`, {method: 'PUT', body: v}); toast('Saved'); });
-  },
-  async docDelete(b) { if (await ask({title: `Delete ${b.dataset.id}?`, text: 'The document is removed from the collection for good.', confirm: 'Delete', danger: true})) run(api(`docs/${encodeURIComponent(dox.col)}/${encodeURIComponent(b.dataset.id)}`, {method: 'DELETE'}), 'Deleted'); },
-  async docDropCol() {
-    if (await ask({title: `Delete the collection ${dox.col}?`, text: `All ${dox.data?.total ?? ''} documents in it are deleted for good.`, confirm: 'Delete collection', danger: true})) {
-      const c = dox.col; dox.col = ''; dox.data = null; $('#doxMain')._html = null; $('#doxMain').innerHTML = '';
-      run(api('docs/' + encodeURIComponent(c), {method: 'DELETE'}), 'Collection deleted');
-    }
-  },
-  docNewCol() {
-    formDialog({title: 'New collection', confirm: 'Create', wide: true,
-      body: `<label class="field">Name<input name="name" required pattern="[A-Za-z0-9_\\-]{1,64}" placeholder="notes" autocomplete="off" spellcheck="false"><span class="hint">Letters, digits, - and _ (up to 64).</span></label>${jsonEditorBody('First document (JSON)', '{\n  "title": "Hello"\n}', 'A collection exists once it has a document.')}`,
-      submit: async form => {
-        const r = parseJsonObject(form.elements.json.value, false); if (!r.ok) throw new Error(r.error);
-        const name = form.elements.name.value.trim();
-        await api('docs/' + encodeURIComponent(name), {method: 'POST', body: r.value});
-        dox.col = name; dox.offset = 0; dox.data = null; location.hash = hashOf('documents', name); toast('Collection created'); refresh();
-      }});
-  },
-});
-registerPage('documents', renderDocuments, 0);
 // ---- End Databases ---------------------------------------------------------------------
 
 

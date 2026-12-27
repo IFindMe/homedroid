@@ -10,15 +10,6 @@ const ctx = vm.createContext({bytes: n => n + ' B', URL, location: {hash: ''}});
 vm.runInContext(html.slice(a, b) + `\nthis.api = {${[...html.slice(a, b).matchAll(/^(?:async )?(?:function|const) (\w+)/gm)].map(m => m[1]).join(',')}};`, ctx);
 const H = ctx.api, run = s => vm.runInContext(s, ctx);
 test('markers are present', () => { assert.ok(a > 0 && b > a); });
-test('databases: cells, parameters and relation layout', () => {
-  assert.equal(H.dbCell(null).kind, 'null'); assert.equal(H.dbCell(4).kind, 'num'); assert.equal(H.dbCell({blob: 9, hex: 'ff'}).kind, 'blob'); assert.equal(H.dbCell({text: 'a', size: 5000}).kind, 'long');
-  assert.equal(H.hexDump('ff00ab'), 'ff 00 ab'); assert.deepEqual(JSON.parse(JSON.stringify(H.parseParams(''))), {ok: true, value: []}); assert.equal(H.parseParams('{}').ok, false); assert.equal(H.parseParams('[1').ok, false);
-  assert.equal(H.sqlIsRead('  -- c\n select 1'), true); assert.equal(H.sqlIsRead('DELETE FROM x'), false);
-  const tables = [{name: 'a', columns: [{name: 'id', type: 'INT', pk: 1}]}, {name: 'b', columns: [{name: 'a_id', type: 'INT', pk: 0}]}, {name: 'c', columns: []}];
-  const lay = H.relLayout(tables, [{from: 'b', fromColumns: ['a_id'], to: 'a', toColumns: ['id']}]);
-  assert.equal(lay.nodes.length, 2); assert.equal(lay.edges.length, 1); assert.ok(lay.width > 0 && lay.nodes.find(n => n.name === 'b').columns[0].fk); assert.equal(H.relLayout(tables, []).nodes.length, 0);
-  assert.equal(H.parseJsonObject('').ok, true); assert.equal(H.parseJsonObject('', false).ok, false); assert.equal(H.parseJsonObject('[1]').ok, false); assert.equal(H.parseJsonObject('{"a":1}').value.a, 1);
-});
 test('macropads: key capture, validation, moving and resizing', () => {
   assert.deepEqual(JSON.parse(JSON.stringify(H.mpCombo({ctrlKey: true, shiftKey: true, code: 'KeyM', key: 'M'}))), ['ctrl', 'shift', 'm']);
   assert.deepEqual(JSON.parse(JSON.stringify(H.mpCombo({metaKey: true, key: 'Meta', code: 'MetaLeft'}))), ['meta']); assert.deepEqual(JSON.parse(JSON.stringify(H.mpCombo({key: 'F5', code: 'F5'}))), ['f5']);
@@ -46,31 +37,6 @@ async function mock(t) {
   const call = async (route, method = 'GET', body, raw) => { const res = await fetch(base + '/api/' + route, {method, headers: {Authorization: 'Bearer demo', ...(raw ? {'Content-Type': 'application/octet-stream'} : body === undefined ? {} : {'Content-Type': 'application/json'})}, body: raw || (body === undefined ? undefined : JSON.stringify(body))}); return {status: res.status, data: await res.json()}; };
   call.base = base; return call;
 }
-test('mock: databases, rows and the SQL console errors', async t => {
-  const r = await mock(t), list = (await r('db')).data, blog = list.find(f => f.name === 'app.sqlite'), q = `root=${blog.root}&path=${encodeURIComponent(blog.path)}`;
-  const schema = (await r('db/schema?' + q)).data; assert.ok(schema.tables.some(x => x.foreignKeys.length)); assert.ok(schema.relations.length);
-  const rows = (await r('db/rows?' + q + '&table=posts&limit=5')).data; assert.equal(rows.rows.length, 5); assert.equal(rows.columns.length, rows.types.length);
-  assert.equal((await r('db/rows?' + q + '&table=nope')).status, 400);
-  const body = {root: blog.root, path: blog.path, sql: 'SELECT * FROM users LIMIT 3'};
-  assert.equal((await r('db/query', 'POST', body)).data.rows.length, 3);
-  assert.equal((await r('db/query', 'POST', {...body, sql: 'DELETE FROM users'})).status, 400);
-  assert.equal((await r('db/query', 'POST', {...body, sql: 'SELECT * FROM bogus'})).status, 400);
-  assert.equal((await r('db/query', 'POST', {...body, sql: 'select sleep(99)'})).status, 408);
-  assert.equal((await r('db/query', 'POST', {...body, sql: 'DELETE FROM users', write: true})).status, 400);
-  assert.equal((await r('db/query', 'POST', {...body, sql: 'DELETE FROM users', write: true, confirm: true})).data.rowsAffected, 3);
-  const ha = list.find(f => f.inUse); assert.equal((await r('db/query', 'POST', {root: ha.root, path: ha.path, sql: 'DELETE FROM states', write: true, confirm: true})).status, 409);
-});
-test('mock: documents CRUD and filters', async t => {
-  const r = await mock(t);
-  assert.ok((await r('docs')).data.some(c => c.name === 'notes'));
-  assert.equal((await r('docs/notes?q=' + encodeURIComponent('{"status":"done"}'))).data.total, 2);
-  assert.equal((await r('docs/notes?q=%7Bbad')).status, 400);
-  const made = await r('docs/todo', 'POST', {title: 'x'}); assert.equal(made.status, 201);
-  assert.equal((await r('docs/todo', 'POST', {_id: made.data._id})).status, 409);
-  assert.equal((await r(`docs/todo/${made.data._id}`, 'PUT', {title: 'y'})).data.title, 'y');
-  assert.equal((await r(`docs/todo/${made.data._id}`, 'DELETE')).status, 200); assert.equal((await r(`docs/todo/${made.data._id}`)).status, 404);
-  assert.equal((await r('docs/todo', 'DELETE')).status, 200);
-});
 test('mock: MacroPads deck, validation, press and pairing', async t => {
   const r = await mock(t), deck = (await r('macropads')).data; assert.ok(deck.computers.length); assert.equal(deck.version, 2);
   const {computers, ...model} = deck; model.profiles[0].pages[0].buttons[0].action = {kind: 'media', key: 'nope'};

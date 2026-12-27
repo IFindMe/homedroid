@@ -27,7 +27,6 @@ class Dashboard(private val ctx: Context) {
     private val cluster = Cluster(ctx) { r, peer -> route(r, peer) }
     private val mail = Mail(cfg, apps, alpine)
     private val repeater = WifiRepeater.get(ctx)
-    private val databases = Databases(paths, files, apps, alpine)
     private val backups = Backups(ctx)
     private val uiPrefs = UiPrefs(java.io.File(paths.root, "ui-prefs.json"))
 
@@ -45,7 +44,6 @@ class Dashboard(private val ctx: Context) {
     fun stop() {
         if (phoneInstance === this) phoneInstance = null
         repeater.suspend()
-        databases.close()
         cluster.stop()
         DesktopLink.closeIfInitialized()
         http.stop()
@@ -216,8 +214,6 @@ class Dashboard(private val ctx: Context) {
             }
             r.method == "GET" && seg == listOf("job") -> Response.json(job())
             r.method == "GET" && seg == listOf("services") -> Response.json(servicesJson())
-            seg.firstOrNull() == "db" -> databases.handle(r, seg.drop(1).filter { it.isNotEmpty() })
-            seg.firstOrNull() == "docs" -> databases.handleDocs(r, seg.drop(1).filter { it.isNotEmpty() })
             seg[0] == "files" -> files.handle(r, seg.drop(1).filter { it.isNotEmpty() })
             r.method == "GET" && seg == listOf("terminal") ->
                 if (peer != null) Terminal.open(r, ServerService.running, fromPeer = true) { cluster.state.byFingerprint(r.peer) != null }

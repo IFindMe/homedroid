@@ -704,7 +704,7 @@ Assistant's MQTT integration or another MQTT client, use the phone's LAN or Tail
 port `18830`. The broker requires authentication and keeps retained messages across restarts.
 The default MQTT listener uses plain TCP, so use it on your trusted LAN or encrypted tailnet.
 
-## Local AI, MCP and databases
+## Local AI and MCP
 
 **Local AI:** install llama.cpp and a GGUF model on a 64-bit phone with Android 10 or newer. Benchmark CPU and GPU to
 pick the faster; GPU support depends on drivers. Chat locally or expose the keyed,
@@ -723,13 +723,7 @@ article (200 to 20000), an optional processing timeout (30 to 1800 seconds), a s
 long feed is cut to fit the model), and editable prompts for the final step and for the intermediate summaries. Leave a prompt empty
 to use the built-in one. How much the model reads follows its context size; routines saved without options behave as before.
 
-**Databases:** the **Databases** page lists the SQLite files your apps keep, draws the schema
-with its foreign keys, shows rows and has a SQL console. Reads are the default; writes need
-explicit confirmation and are refused while the owning app is running. A JSON document store
-sits next to it under **Documents**.
-
 <p>
-  <img src="docs/screenshots/dashboard-databases-dark.png" width="440" alt="Homedroid Databases page with a SQLite schema diagram of tables and foreign keys">
   <img src="docs/screenshots/dashboard-mcp-dark.png" width="440" alt="Homedroid MCP page with server addresses, token and write-access switch for AI assistants">
 </p>
 

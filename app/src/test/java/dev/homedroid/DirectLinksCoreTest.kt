@@ -8,7 +8,7 @@ import org.junit.Test
 class DirectLinksCoreTest {
     // The nav's data-tab values in dashboard.html.
     private val navTabs = setOf(
-        "dashboard", "services", "mail", "files", "databases", "documents",
+        "dashboard", "services", "mail", "files",
          "repeater", "tailscale",
         "cluster", "desktop", "backups", "terminal", "root", "settings",
     )

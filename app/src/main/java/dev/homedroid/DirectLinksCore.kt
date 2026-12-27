@@ -11,7 +11,7 @@ package dev.homedroid
 object DirectLinksCore {
     /** The menu ids reachable as a path, mirroring the nav's `data-tab` values in dashboard.html. */
     val TABS = setOf(
-        "dashboard", "services", "mail", "files", "databases", "documents",
+        "dashboard", "services", "mail", "files",
          "repeater", "tailscale",
         "cluster", "desktop", "backups", "terminal", "root", "settings",
     )
