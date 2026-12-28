@@ -42,7 +42,7 @@ android {
         minSdk = 26
         targetSdk = 36
         // Reserve ten Android version codes per release (2.0.2 = 20020, 0.9.9 = 9090).
-        versionCode = 20020
+        versionCode = 20021
         versionName = "2.0.2"
         testInstrumentationRunner = "dev.homedroid.CameraHardwareTest"
     }
