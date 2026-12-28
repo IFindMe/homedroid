@@ -228,7 +228,6 @@
     <string name="settings_root_body">Для телефонов с root через Magisk, KernelSU или APatch. По умолчанию выключено; Homedroid никогда сам не получает root на телефоне</string>
     <string name="settings_root_switch">Функции root</string>
     <string name="settings_root_manage">Управление функциями root</string>
-    <string name="settings_root_manage_body">Модули без завершения, стандартные порты, USB-диски и другое</string>
     <string name="settings_root_unavailable">Root не найден. Всё равно включите, если используете KernelSU или APatch</string>
     <string name="settings_root_off">Выключено. При включении менеджер root запросит разрешение</string>
     <string name="settings_root_pending">Ожидание доступа root: ответьте на запрос на телефоне</string>

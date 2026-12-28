@@ -222,7 +222,6 @@
     <string name="settings_root_body">適用於以 Magisk、KernelSU 或 APatch 取得 Root 的手機。預設關閉；Homedroid 絕不會自行 Root 手機</string>
     <string name="settings_root_switch">Root 功能</string>
     <string name="settings_root_manage">管理 Root 功能</string>
-    <string name="settings_root_manage_body">讓模組保持執行、標準連接埠、USB 磁碟等</string>
     <string name="settings_root_unavailable">找不到 Root。若使用 KernelSU 或 APatch，仍可開啟</string>
     <string name="settings_root_off">已關閉。開啟時會向 Root 管理工具要求權限</string>
     <string name="settings_root_pending">正在等待 Root 權限：請在手機上回應提示</string>

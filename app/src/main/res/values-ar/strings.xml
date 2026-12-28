@@ -233,7 +233,6 @@
     <string name="settings_root_body">للهواتف المروّتة عبر Magisk أو KernelSU أو APatch. متوقف افتراضيًا، ولا يقوم Homedroid بعمل روت للهاتف بنفسه أبدًا</string>
     <string name="settings_root_switch">ميزات الروت</string>
     <string name="settings_root_manage">إدارة ميزات الروت</string>
-    <string name="settings_root_manage_body">إبقاء الوحدات تعمل، والمنافذ القياسية، وأقراص USB والمزيد</string>
     <string name="settings_root_unavailable">لم يُعثر على روت. شغّله على أي حال إذا كنت تستخدم KernelSU أو APatch</string>
     <string name="settings_root_off">متوقف. التشغيل يطلب الصلاحية من مدير الروت</string>
     <string name="settings_root_pending">بانتظار صلاحية الروت: أجب عن الطلب على الهاتف</string>

@@ -224,7 +224,6 @@
     <string name="settings_root_body">For phones rooted with Magisk, KernelSU or APatch. Off by default; Homedroid never roots a phone itself</string>
     <string name="settings_root_switch">Root features</string>
     <string name="settings_root_manage">Manage root features</string>
-    <string name="settings_root_manage_body">Keep modules alive, standard ports, USB disks and more</string>
     <string name="settings_root_unavailable">No root found. Turn on anyway if you use KernelSU or APatch</string>
     <string name="settings_root_off">Off. Turning on asks your root manager for access</string>
     <string name="settings_root_pending">Waiting for root access: answer the prompt on the phone</string>

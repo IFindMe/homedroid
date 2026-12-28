@@ -215,7 +215,6 @@
     <string name="settings_root_body">Para celulares com root via Magisk, KernelSU ou APatch. Desligado por padrão; o Homedroid nunca faz root no celular sozinho</string>
     <string name="settings_root_switch">Recursos root</string>
     <string name="settings_root_manage">Gerenciar recursos root</string>
-    <string name="settings_root_manage_body">Manter módulos vivos, portas padrão, discos USB e mais</string>
     <string name="settings_root_unavailable">Root não encontrado. Ligue mesmo assim se você usa KernelSU ou APatch</string>
     <string name="settings_root_off">Desligado. Ao ligar, o gerenciador de root pede permissão</string>
     <string name="settings_root_pending">Aguardando acesso root: responda ao pedido no celular</string>
