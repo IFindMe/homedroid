@@ -1322,18 +1322,17 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
     </section>
 
     <section data-view="settings" class="hidden">
-      <div class="page-head"><div><h1>Settings</h1><div class="sub">Connection preferences, startup and dashboard access.</div></div></div>
+      <div class="page-head"><div><h1>Settings</h1><div class="sub">Startup, password, appearance, updates and diagnostics.</div></div></div>
       <form class="card pad ipcam-stack" id="settingsForm">
         <label class="check"><input id="settingsAutostart" type="checkbox" style="width:auto"> Start server when the phone boots</label>
         <label class="check"><input id="settingsMemoryLogs" type="checkbox" style="width:auto"> <span id="memoryLogsLabel">Keep logs in memory only</span></label>
-        <h2>Connections</h2>
-        <div class="ai-row">
-
-        </div>
-        <h2>Dashboard password</h2>
+        <div class="hint" id="settingsConnections"></div>
+        <h2 style="margin:8px 0 0;padding-top:14px;border-top:1px solid var(--line)">Dashboard password</h2>
         <label class="field">Current password<input id="currentPassword" type="password" autocomplete="current-password"></label>
-        <label class="field">New password<input id="newPassword" type="password" minlength="12" maxlength="128" autocomplete="new-password" placeholder="Leave blank to keep current password"></label>
-        <label class="field">Confirm new password<input id="confirmPassword" type="password" maxlength="128" autocomplete="new-password"></label>
+        <div class="row" style="gap:12px;flex-wrap:wrap">
+          <label class="field" style="flex:1 1 220px">New password<input id="newPassword" type="password" minlength="12" maxlength="128" autocomplete="new-password" placeholder="Leave blank to keep current password"></label>
+          <label class="field" style="flex:1 1 220px">Confirm new password<input id="confirmPassword" type="password" maxlength="128" autocomplete="new-password"></label>
+        </div>
         <div class="row ipcam-actions"><button class="btn primary" id="saveSettings" type="submit">Save settings</button></div>
         <div id="settingsMessage" role="status"></div>
       </form>
@@ -1352,9 +1351,6 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
           <button class="btn primary" type="button" id="diagCopyBtn" data-act="diagCopy">Copy report</button>
           <button class="btn" type="button" id="diagDownloadBtn" data-act="diagDownload">Download</button></div>
       </div>
-      <input type="file" id="aiRuntimePick" accept=".gz,application/gzip" class="hidden">
-      <h2>Connections</h2>
-      <div class="card pad hint" id="settingsConnections"></div>
     </section>
 
     <section data-view="files" class="hidden">
@@ -8488,7 +8484,7 @@ async function renderSettings() {
     if (!settingsDirty.has('settingsAutostart')) $('#settingsAutostart').checked = data.autostart;
     if (!settingsDirty.has('settingsMemoryLogs')) $('#settingsMemoryLogs').checked = !!data.memoryOnlyLogs;
 
-    $('#settingsConnections').textContent = `Dashboard: ${data.dashboardPort}`;
+    $('#settingsConnections').textContent = `Dashboard port: ${data.dashboardPort}`;
       settingsLoaded = true;
   } catch (e) { $('#settingsMessage').textContent = e.message; }
 }

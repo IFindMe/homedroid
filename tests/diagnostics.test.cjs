@@ -31,8 +31,8 @@ const reply = (text, {status = 200, name = 'homedroid-diagnostics-20261210-12000
 });
 
 test('the Settings page has a Diagnostics card after App updates with copy and download buttons', () => {
-  const update = html.indexOf('id="updateBox"'), card = html.indexOf('id="diagBox"'), connections = html.indexOf('id="settingsConnections"');
-  assert.ok(update > 0 && card > update && card < connections);
+  const update = html.indexOf('id="updateBox"'), card = html.indexOf('id="diagBox"'), port = html.indexOf('id="settingsConnections"');
+  assert.ok(update > 0 && card > update && port > 0 && port < update, 'the dashboard port hint sits in the server card, above the update box');
   assert.match(html, /<h2 id="diagTitle">Diagnostics<\/h2>/);
   // diagChrome() writes into #diagHint at load; a missing element throws and halts the whole dashboard script.
   assert.match(html, /<div class="hint" id="diagHint">[^<]*Passwords, keys, tokens, public IP addresses, emails and device IDs are removed; check it before sharing\.<\/div>/);
