@@ -15,7 +15,7 @@ const MIME = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.c
 // Direct links: a dashboard menu is also served on its own path (mirrors DirectLinksCore.kt).
 // "mcp" is left out because /mcp belongs to MCP clients, not to a dashboard page.
 const TAB_PATHS = ['dashboard', 'services', 'mail', 'files',
-  'hotspot', 'tailscale', 'cluster', 'desktop', 'export-import', 'terminal', 'settings'];
+  'hotspot', 'ethernet', 'tailscale', 'cluster', 'desktop', 'export-import', 'terminal', 'settings'];
 const isTabPath = pathname => TAB_PATHS.includes(pathname.replace(/\/$/, '').slice(1));
 const fail = (code, message) => { throw Object.assign(new Error(message), {code}); };
 const need = (value, message = 'Not found') => value || fail(404, message);
@@ -596,6 +596,28 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
       else if (s[1] === 'login') p.tailscale.loggedOut = false;
       else if (s[1] === 'logout') p.tailscale.loggedOut = true;
       else return unknown(req, res); return send(res, ok);
+    }
+    if (s[0] === 'ethernet') {
+      // Same rules as Ethernet.kt: save credentials, then connect/disconnect a PPPoE session.
+      const rootReady = p.root.enabled && p.root.granted === true;
+      if (method === 'GET') return send(res, F.ethernetJson(p));
+      if (method !== 'POST') return unknown(req, res);
+      const e = p.ethernet;
+      const credOk = v => !v || (/^[!-~]+$/.test(v) && !v.includes('"') && !v.includes('\\'));
+      if ('user' in b) { const u = String(b.user ?? ''); if (!credOk(u)) fail(400, 'The PPPoE username holds a character this phone cannot use (letters, digits and symbols, no spaces or quotes)'); e.user = u; }
+      if ('pass' in b) { const pw = String(b.pass ?? ''); if (!credOk(pw)) fail(400, 'The PPPoE password holds a character this phone cannot use (printable symbols, no spaces or quotes)'); e.pass = pw; }
+      if ('autoReconnect' in b) e.autoReconnect = !!b.autoReconnect;
+      if (b.connect) {
+        if (!rootReady) fail(409, 'Turn on root features and grant root access first');
+        if (!e.user) fail(400, 'Set the PPPoE username first');
+        if (!e.engine) fail(502, 'The PPPoE engine (pppd with the rp-pppoe plugin) was not found in the Alpine rootfs');
+        e.sessionUp = true; return send(res, {ok: true});
+      }
+      if (b.disconnect) {
+        if (!rootReady) fail(409, 'Turn on root features and grant root access first');
+        e.sessionUp = false; return send(res, {ok: true});
+      }
+      return send(res, F.ethernetJson(p));
     }
     if (s[0] === 'root') {
       // Same codes as Root.kt. The mock's root manager grants at once.

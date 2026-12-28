@@ -109,6 +109,10 @@ function createPhone({id, name, model, ips, variant = 'self', online = true, and
     autostart: true, memoryOnlyLogs: false,
     root: {enabled: false, granted: null, detail: '', features: Object.fromEntries(ROOT_FEATURE_IDS.map(id => [id, {enabled: false, settings: {}, last: null}]))},
     core: {tailscale: self},
+    // Ethernet page (see Ethernet.kt): a USB adapter on eth0 and an optional PPPoE session.
+    // Root availability follows p.root (the mock's root manager grants at once).
+    ethernet: {user: '', pass: '', autoReconnect: false, engine: true, sessionUp: false,
+      address: self ? '192.168.1.31/24' : '192.168.1.32/24', gateway: '192.168.1.1', pppAddress: '100.64.12.34/32'},
     tailscale: {hostname: id === 'self' ? 'homedroid' : name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), hasAuthKey: false, hasApiToken: false, loginServer: '', exitNode: false,
       routes: '', tags: '', serve: 'tailnet', proxy: false,
       // One saved app route on the phone serving the dashboard, so the card and dialog show one.
@@ -327,6 +331,22 @@ function minecraftVersions(p) {
   const m = p.minecraft;
   const currentVersion = m.version ? String(m.version).split('-')[0] : null;
   return {current: m.version || null, currentVersion, javaMajor: m.javaMajor, hasWorld: !!m.hasWorld, versions: PAPER_VERSIONS};
+}
+
+/** The GET /api/ethernet payload, mirroring EthernetCore.statusJson. */
+function ethernetJson(p) {
+  const e = p.ethernet;
+  const rootReady = p.root.enabled && p.root.granted === true;
+  const interfaces = [
+    {name: 'eth0', up: true, carrier: true, address: e.address, ...(e.sessionUp ? {} : {default: true})},
+    {name: 'wlan0', up: true, carrier: true},
+    ...(e.sessionUp ? [{name: 'ppp0', up: true, carrier: true, address: e.pppAddress, default: true}] : []),
+  ];
+  const def = e.sessionUp ? {iface: 'ppp0', gateway: null} : {iface: 'eth0', gateway: e.gateway};
+  const pppoe = rootReady ? {rootReady: true, configured: !!e.user, user: e.user, autoReconnect: e.autoReconnect,
+    pppd: e.engine, plugin: e.engine ? '/usr/lib/pppd/2.5.1/rp-pppoe.so' : '', devPpp: true,
+    session: {up: e.sessionUp, address: e.sessionUp ? e.pppAddress : null, defaultIface: e.sessionUp ? 'ppp0' : null, running: e.sessionUp}} : null;
+  return {interfaces, default: def, pppoe};
 }
 
 function tailscaleJson(p) {
@@ -724,7 +744,7 @@ module.exports = {
   MACRO_ASSET_IDS, macroAssets, macroLooks,
   LOGIN_NOTICES, loginNotice, ASSETS, VERSION, CORE, now, rand, pick, hex, clamp,
   createPhone, createCluster, startJob, installLines, jobProgress, MOCK_DOWNLOAD_BYTES, bump, halt, isStopping, walk, treeSize,
-  status, ALPINE_REFUSED, alpineMigration, services, serviceList, daemon, hold, release, modules, job, diagnostics, settings, logs, tailscaleJson,
+  status, ALPINE_REFUSED, alpineMigration, services, serviceList, daemon, hold, release, modules, job, diagnostics, settings, logs, tailscaleJson, ethernetJson,
   minecraftServer, minecraftState, minecraftLoad, minecraftVersions, MINECRAFT_PRESETS, PAPER_VERSIONS, paperJavaForVersion,
   tailscaleServeRoutes, tailscaleRouteConflicts, saveAppRoutes, FUNNEL_PORTS,
   rootJson, ROOT_MOCK, ROOT_FEATURE_IDS, maskUrl,

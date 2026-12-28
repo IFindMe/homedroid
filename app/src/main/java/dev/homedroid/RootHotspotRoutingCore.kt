@@ -71,9 +71,11 @@ object RootHotspotRoutingCore {
     data class Upstream(val iface: String, val table: String, val gateway: String?)
 
     private fun rank(iface: String) = when {
-        Regex("wlan\\d+").matches(iface) -> 0
-        Regex("(eth|en)\\d+").matches(iface) -> 1
-        else -> 2
+        // A PPPoE session (ppp0) is a login the user set up on purpose: it wins over Wi-Fi and Ethernet.
+        Regex("ppp\\d+").matches(iface) -> 0
+        Regex("wlan\\d+").matches(iface) -> 1
+        Regex("(eth|en)\\d+").matches(iface) -> 2
+        else -> 3
     }
 
     /** The IPv4 default routes of `ip -4 route show table all`, in order: (interface, table, gateway). */
@@ -95,9 +97,10 @@ object RootHotspotRoutingCore {
     }
 
     /**
-     * The way out for the group: the phone's Wi-Fi when it has a default route, else any other network that has one
-     * (mobile data). [group] and VPN/dummy interfaces never count. With [shareVpn] on, a VPN tunnel's default route
-     * wins instead (clients' traffic leaves through the VPN); without one, the normal upstream is used.
+     * The way out for the group, best first: a PPPoE session (ppp*), the phone's Wi-Fi, then any
+     * other network that has a default route (Ethernet, mobile data). [group] and VPN/dummy
+     * interfaces never count. With [shareVpn] on, a VPN tunnel's default route wins instead (clients'
+     * traffic leaves through the VPN); without one, the normal upstream is used.
      * Null when the phone has no network.
      */
     fun upstream(routes: String, rules: String, group: String, shareVpn: Boolean = false): Upstream? {

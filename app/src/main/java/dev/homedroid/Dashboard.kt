@@ -172,6 +172,7 @@ class Dashboard(private val ctx: Context) {
             seg.firstOrNull() == "root" -> Root.get(ctx).handle(r, seg.drop(1), peer != null)
             seg.firstOrNull() == "mail" -> mail.handle(r, seg.drop(1))
             seg.firstOrNull() == "hotspot" -> hotspot.handle(r, seg.drop(1))
+            seg.firstOrNull() == "ethernet" -> Ethernet.get(ctx).handle(r, seg.drop(1))
 
             seg.firstOrNull() == "export-import" -> exportImport.handle(r, seg.drop(1))
             seg.firstOrNull() == "ui" && seg.getOrNull(1) == "prefs" -> uiPrefs.handle(r, seg.drop(2))

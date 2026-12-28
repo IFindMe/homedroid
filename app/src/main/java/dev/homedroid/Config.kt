@@ -81,6 +81,20 @@ class Config(ctx: Context) {
     var hotspotShareVpn: Boolean
         get() = prefs.getBoolean("hotspot_share_vpn", false)
         set(v) = prefs.edit().putBoolean("hotspot_share_vpn", v).apply()
+
+    /** The PPPoE login for the USB Ethernet adapter (see [Ethernet]); encrypted like the hotspot passphrase. */
+    var pppoeUser: String
+        get() = secrets.get("pppoe_user") ?: ""
+        set(v) = run { if (v.isEmpty()) secrets.remove("pppoe_user") else secrets.put("pppoe_user", v) }
+
+    var pppoePass: String
+        get() = secrets.get("pppoe_pass") ?: ""
+        set(v) = run { if (v.isEmpty()) secrets.remove("pppoe_pass") else secrets.put("pppoe_pass", v) }
+
+    /** Re-establish the PPPoE session automatically: on server start and whenever root features re-apply. */
+    var pppoeAuto: Boolean
+        get() = prefs.getBoolean("pppoe_auto", false)
+        set(v) = prefs.edit().putBoolean("pppoe_auto", v).apply()
     /** Set while an update from the dashboard installs, so the server comes back afterwards. */
     var resumeAfterUpdate: Boolean
         get() = prefs.getBoolean("resume_after_update", false)

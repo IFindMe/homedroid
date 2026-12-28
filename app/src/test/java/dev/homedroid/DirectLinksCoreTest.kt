@@ -9,7 +9,7 @@ class DirectLinksCoreTest {
     // The nav's data-tab values in dashboard.html.
     private val navTabs = setOf(
         "dashboard", "services", "mail", "files",
-         "hotspot", "tailscale",
+         "hotspot", "ethernet", "tailscale",
         "cluster", "desktop", "export-import", "terminal", "root", "settings",
     )
 

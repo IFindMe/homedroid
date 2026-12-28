@@ -257,6 +257,7 @@ On Tailscale's own server, an app's HTTPS address can also be set to **Service**
 | RunWisp | Cron jobs and long-running services with a web dashboard, terminal UI and REST API (64-bit phones) | 9477 |
 | Termix | Server manager with SSH terminals, a file manager, remote desktop and other plugin tools (64-bit phones) | 8092 |
 | Hotspot | A Wi-Fi Direct network other devices join; routing their traffic needs root | — |
+| Ethernet | Wired USB Ethernet adapter status and a PPPoE login (root) | — |
 | Tailscale | Private remote access | Service-dependent |
 
 Nothing you turn off needs to keep running. A foreground service supervises enabled processes,
@@ -751,6 +752,16 @@ join with a QR code or the passphrase. On its own the network only joins devices
 carrying their traffic through it needs root — the **Hotspot routing** root feature
 routes clients through the phone with iptables. Turn it on from **Hotspot** in the dashboard's
 Service Manager. [Hotspot guide](docs/guides/hotspot.md).
+
+## Ethernet
+
+Plug a USB Ethernet adapter into the phone and open **Ethernet** in the dashboard's Network &
+Access group: the page shows the wired interface, its address and whether it carries the default
+route. When your internet provider hands out a PPPoE account, the same page (with root granted)
+logs the phone in: it runs `pppd` with the rp-pppoe plugin from the Alpine rootfs, so the phone
+itself uses the connection and — with **Hotspot routing** on — the hotspot's clients share it too.
+The PPPoE username and password stay on the phone; **Reconnect automatically** re-establishes the
+session when the server starts or the link drops.
 
 ## Import & Export
 
