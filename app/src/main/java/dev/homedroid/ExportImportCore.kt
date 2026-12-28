@@ -33,22 +33,84 @@ object ExportImportCore {
     private val MODULE_ID = Regex("[a-z0-9][a-z0-9-]{0,63}")
     private const val MARGIN_BYTES = 64L shl 20
 
+    // --- programs (the module's Alpine packages, as .apk files) ------------------------------
+
+    /** Where the export stages the .apk files inside Alpine, and the tar root name they travel under. */
+    const val PROG_DIR = "/opt/homedroid-programs"
+    const val PROG_ROOT = "rootfs"
+
+    /** One package the export captured, at its installed version. */
+    data class Program(val name: String, val version: String)
+
+    /** The programs section of an export's metadata: which phone's CPU they fit and which packages they are. */
+    data class Programs(val arch: String, val packages: List<Program>)
+
+    /** The packages an export's "programs" option can capture: an apk-kind module's, or null. */
+    fun programsOf(kind: String, packages: List<String>): List<String>? =
+        if (kind == "apk" && packages.isNotEmpty()) packages else null
+
+    /**
+     * The script the export runs in Alpine to collect [packages] as .apk files under [PROG_DIR],
+     * each at the version installed on this phone: the version comes from apk's database, the file
+     * name from the package index, and the download from the configured repositories. One "PROG
+     * name version" line per package on stdout (see [progLine]); a non-zero exit with a message on
+     * stderr when a package is missing, absent from the index or not downloadable.
+     */
+    fun stageScript(packages: List<String>): String {
+        require(packages.isNotEmpty()) { "no packages to stage" }
+        val names = packages.joinToString(" ") { "'${it.replace("'", "'\\''")}'" }
+        return """
+            set -eu
+            dir=$PROG_DIR
+            rm -rf "${'$'}dir"
+            mkdir -p "${'$'}dir"
+            apk update >/dev/null 2>&1 || true # offline: fall back to the index already on the phone
+            for p in $names; do
+              ver=${'$'}(awk -v P="${'$'}p" 'index(${'$'}0,"P:")==1{n=substr(${'$'}0,3)} index(${'$'}0,"V:")==1{if(n==P){print substr(${'$'}0,3);exit}}' /lib/apk/db/installed)
+              if [ -z "${'$'}ver" ]; then echo "The package ${'$'}p is not installed on this phone" >&2; exit 3; fi
+              f=${'$'}(tar -xzOf /etc/apk/APKINDEX.tar.gz APKINDEX 2>/dev/null | awk -v P="${'$'}p" -v V="${'$'}ver" 'index(${'$'}0,"P:")==1{n=substr(${'$'}0,3)} index(${'$'}0,"V:")==1{v=substr(${'$'}0,3)} index(${'$'}0,"F:")==1{if(n==P&&v==V){print substr(${'$'}0,3);exit}}')
+              if [ -z "${'$'}f" ]; then echo "The apk index holds no file for ${'$'}p ${'$'}ver; update the module and try again" >&2; exit 4; fi
+              ok=
+              for repo in ${'$'}(cat /etc/apk/repositories 2>/dev/null); do
+                case "${'$'}repo" in http*) ;; *) continue ;; esac
+                base=${'$'}{repo%%/v*}
+                if wget -q -T 60 -O "${'$'}dir/${'$'}{f##*/}" "${'$'}base/${'$'}f"; then ok=1; break; fi
+              done
+              if [ -z "${'$'}ok" ]; then echo "Could not download ${'$'}p ${'$'}ver from the apk repositories" >&2; exit 5; fi
+              echo "PROG ${'$'}p ${'$'}ver"
+            done
+        """.trimIndent()
+    }
+
+    /** One "PROG name version" line the [stageScript] prints, or null for any other line. */
+    fun progLine(line: String): Program? {
+        val parts = line.trim().split(' ')
+        return if (parts.size == 3 && parts[0] == "PROG" && validModuleId(parts[1]) && parts[2].isNotEmpty()) Program(parts[1], parts[2]) else null
+    }
+
     fun validModuleId(id: String) = MODULE_ID.matches(id)
 
     // --- metadata -----------------------------------------------------------------------------
 
-    /** The metadata JSON written as the first entry of every export tar. */
-    fun metaJson(module: String, name: String, at: Instant, library: Boolean, roots: List<String>): JSONObject =
-        JSONObject()
+    /** The metadata JSON written as the first entry of every export tar; [programs] only when the export captured them. */
+    fun metaJson(module: String, name: String, at: Instant, library: Boolean, roots: List<String>, programs: Programs? = null): JSONObject {
+        val o = JSONObject()
             .put("format", FORMAT)
             .put("module", module)
             .put("name", name)
             .put("time", at.toEpochMilli())
             .put("library", library)
             .put("roots", JSONArray(roots))
+        programs?.let { prog ->
+            o.put("programs", JSONObject()
+                .put("arch", prog.arch)
+                .put("packages", JSONArray(prog.packages.map { JSONObject().put("name", it.name).put("version", it.version) })))
+        }
+        return o
+    }
 
     /** The metadata of an export, or an error text when the file is not one of ours. */
-    class Meta(val module: String, val name: String, val at: Instant, val library: Boolean, val roots: Set<String>)
+    class Meta(val module: String, val name: String, val at: Instant, val library: Boolean, val roots: Set<String>, val programs: Programs? = null)
 
     /** Parses [json] (the metadata file of an upload); null when it is missing or malformed. */
     fun parseMeta(json: String?): Meta? {
@@ -57,18 +119,28 @@ object ExportImportCore {
         val module = o.optString("module")
         if (!validModuleId(module)) return null
         val roots = o.optJSONArray("roots")?.let { a -> (0 until a.length()).map { a.optString(it) }.toSet() } ?: emptySet()
-        return Meta(module, o.optString("name"), Instant.ofEpochMilli(o.optLong("time")), o.optBoolean("library"), roots)
+        val programs = o.optJSONObject("programs")?.let { po ->
+            val arch = po.optString("arch")
+            val packages = po.optJSONArray("packages")?.let { a -> (0 until a.length()).mapNotNull { i ->
+                a.optJSONObject(i)?.let { p -> Program(p.optString("name"), p.optString("version")) }
+            } }.orEmpty().filter { it.name.isNotEmpty() && it.version.isNotEmpty() }
+            if (arch.isEmpty() && packages.isEmpty()) null else Programs(arch, packages)
+        }
+        return Meta(module, o.optString("name"), Instant.ofEpochMilli(o.optLong("time")), o.optBoolean("library"), roots, programs)
     }
 
     /**
      * Checks an import's metadata against module [module]: it must name that module, and its
-     * roots must be folders [module] can hold ([dataCount] settings folders, "appdata", and
-     * "library" only when the module has one). Returns an error, or null when it fits.
+     * roots must be folders [module] can hold ([dataCount] settings folders, "appdata",
+     * "library" only when the module has one, and "rootfs" only when the file carries programs).
+     * Returns an error, or null when it fits.
      */
     fun checkMeta(meta: Meta?, module: String, dataCount: Int, hasLibrary: Boolean): String? {
         if (meta == null) return "This file is not a Homedroid export (no ${META_NAME} inside)"
         if (meta.module != module) return "This export belongs to ${meta.name.ifBlank { meta.module }}, not to this module"
-        val allowed = (0 until dataCount).map { "data$it" } + "appdata" + (if (hasLibrary) listOf("library") else emptyList())
+        val allowed = (0 until dataCount).map { "data$it" } + "appdata" +
+            (if (hasLibrary) listOf("library") else emptyList()) +
+            (if (meta.programs != null) listOf(PROG_ROOT) else emptyList())
         val extra = meta.roots.filter { it !in allowed }
         return if (extra.isEmpty()) null else "This export doesn't fit ${module} (it holds ${extra.first()})"
     }

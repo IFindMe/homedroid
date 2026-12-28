@@ -315,6 +315,38 @@ object TarCore {
         }
     }
 
+    /**
+     * Extracts only the entries under [prefix] (the prefix is stripped) into [dest], creating the
+     * folder when missing. Same safety rules as [unpackInto]: no `..`, no writing through a link.
+     * Entries outside the prefix are skipped; used by [ExportImport] to restore the programs.
+     */
+    fun extractPrefixed(gzip: InputStream, prefix: String, dest: File, progress: (Long) -> Unit = {}) {
+        var written = 0L
+        val base = dest.toPath()
+        Files.createDirectories(base)
+        read(GZIPInputStream(gzip.buffered(1 shl 16))) { entry, body ->
+            if (!entry.name.startsWith("$prefix/")) return@read
+            val target = resolveSafely(base, entry.name.removePrefix("$prefix/"))
+            when (entry) {
+                is Entry.Dir -> Files.createDirectories(target)
+                is Entry.Link -> {
+                    target.parent?.let(Files::createDirectories)
+                    Files.deleteIfExists(target)
+                    Files.createSymbolicLink(target, java.nio.file.Paths.get(entry.target))
+                }
+                is Entry.File -> {
+                    Files.createDirectories(target.parent)
+                    Files.deleteIfExists(target)
+                    body().use { input -> Files.newOutputStream(target).use { input.copyTo(it) } }
+                    setMode(target, entry.mode)
+                    if (entry.mtime > 0) Files.setLastModifiedTime(target, java.nio.file.attribute.FileTime.fromMillis(entry.mtime * 1000))
+                    written += entry.size
+                    progress(written)
+                }
+            }
+        }
+    }
+
     /** Reads the metadata file from a `.tar.gz` stream without extracting anything else. Stops at the first match. */
     fun readMetadata(gzip: InputStream, entryName: String = "homedroid-export.json"): String? {
         var result: String? = null

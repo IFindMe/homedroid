@@ -6,6 +6,7 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
+const zlib = require('node:zlib');
 const {createMockServer} = require('./dashboard-mock/server.cjs');
 const html = fs.readFileSync('app/src/main/assets/dashboard.html', 'utf8').replace(/\r\n/g, '\n');
 const slice = (from, to) => html.slice(html.indexOf(from), html.indexOf(to));
@@ -19,9 +20,9 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({'&': '&amp;', '<': 
 function load(language) {
   const body = {nodeType: 1, matches: () => false, closest: () => null, getAttribute: () => null, childNodes: [], firstElementChild: null};
   class MutationObserver { observe() {} takeRecords() { return []; } }
-  const ctx = vm.createContext({navigator: {language}, localStorage: {getItem: () => null}, MutationObserver, Intl, Date,
+  const ctx = vm.createContext({navigator: {language}, localStorage: {getItem: () => null}, MutationObserver, Intl, Date, esc,
     document: {documentElement: {lang: 'en', dir: 'ltr'}, body, title: 'Homedroid'}});
-  vm.runInContext(`${copySection}\n${helpers}\nthis.api = {DASH, t, eiSplit, eiDest, eiAgo, eiWhen};`, ctx);
+  vm.runInContext(`${copySection}\n${helpers}\nthis.api = {DASH, t, eiSplit, eiDest, eiAgo, eiWhen, eiChecklistHtml, eiReadMeta};`, ctx);
   return ctx.api;
 }
 const EN = load('en');
@@ -58,6 +59,7 @@ test('every phrase the page can show has a row in all four languages', () => {
   for (const m of pageCode.matchAll(/(?:toast|notice|ask)\(\s*(?:'(?:info|bad|warn)',\s*)?'((?:[^'\\]|\\.)*)'/g)) add(m[1].replace(/\\'/g, "'"));
   for (const m of pageCode.matchAll(/\bt\('((?:[^'\\]|\\.)*)'/g)) add(m[1].replace(/\\'/g, "'"));
   for (const m of helpers.matchAll(/return '((?:[^'\\]|\\.)*)';/g)) add(m[1].replace(/\\'/g, "'"));
+  for (const m of helpers.matchAll(/\bt\('((?:[^'\\]|\\.)*)'/g)) add(m[1].replace(/\\'/g, "'"));
   for (const m of pageCode.matchAll(/>([A-Z][^<>${}]{2,200})</g)) add(m[1].replace(/&amp;/g, '&'));
   for (const k of ['Import & Export', 'Export', 'Module', 'Include the library', 'Drive', 'Import', 'Choose file', 'Show exports',
     'Type the module’s name to confirm', 'Import started', 'Export started', 'Upload a .tar.gz file from this computer']) add(k);
@@ -88,6 +90,52 @@ test('times and relative dates follow the page language, with Western digits in 
   assert.match(EN.eiWhen(now, 'en'), /Dec/);
 });
 
+test('the confirmation checklist shows what the file holds, and stays open when it is unknown', () => {
+  const withProgs = EN.eiChecklistHtml({library: false, programs: [{name: 'jellyfin', version: '10.10.6-r0'}]});
+  assert.match(withProgs, /Data — settings and database replaced from the file/);
+  assert.match(withProgs, /Programs — restored from the file/);
+  assert.match(withProgs, /jellyfin 10\.10\.6-r0/);
+  assert.doesNotMatch(withProgs, /Library — merged/);
+  const bare = EN.eiChecklistHtml({library: true, programs: []});
+  assert.match(bare, /Programs — none in this file/);
+  assert.match(bare, /Library — merged into the module’s library/);
+  const unknown = EN.eiChecklistHtml(null);
+  assert.match(unknown, /The phone reads the file to check what it holds/);
+  assert.doesNotMatch(unknown, /restored from the file|none in this file/);
+  for (const h of [withProgs, bare, unknown]) {
+    assert.match(h, /If the module isn’t installed, it is installed first\./);
+    assert.doesNotMatch(h, /undefined/);
+  }
+});
+
+test('eiReadMeta reads the metadata from the first tar entry, and nothing else', async () => {
+  // A real gzipped tar with the metadata as its first entry, exactly what an export writes.
+  const tarEntry = (name, body) => {
+    const head = Buffer.alloc(512);
+    head.write(name, 0);
+    head.write(body.length.toString(8).padStart(11, '0') + '\0', 124);
+    head[156] = 0x30;
+    return Buffer.concat([head, body, Buffer.alloc((512 - (body.length % 512)) % 512)]);
+  };
+  const asFile = buf => ({stream: () => new Blob([buf]).stream()});
+  const meta = JSON.stringify({format: 1, module: 'jellyfin', name: 'Jellyfin', time: 1, library: true, roots: ['data0', 'rootfs'],
+    programs: {arch: 'aarch64', packages: [{name: 'jellyfin', version: '10.10.6-r0'}]}});
+  const good = zlib.gzipSync(Buffer.concat([tarEntry('homedroid-export.json', Buffer.from(meta)), tarEntry('data0/db.sqlite', Buffer.from('rows'))]));
+  const ctx = vm.createContext({DecompressionStream, TextDecoder, Uint8Array, JSON});
+  vm.runInContext(helpers, ctx);
+  const read = (buf, metaName) => vm.runInContext(`eiReadMeta(this.f, ${JSON.stringify(metaName || null)})`, Object.assign(ctx, {f: asFile(buf)}));
+  const got = await read(good);
+  assert.equal(got.module, 'jellyfin');
+  assert.deepEqual(plain(got.programs.packages), [{name: 'jellyfin', version: '10.10.6-r0'}]);
+  assert.equal(await read(zlib.gzipSync(tarEntry('other.txt', Buffer.from('x')))), null, 'not our metadata first');
+  assert.equal(await read(good.subarray(0, 100)), null, 'truncated file');
+  assert.equal(await read(Buffer.from('not a gzip')), null, 'not a gzip at all');
+  // A browser without DecompressionStream answers null instead of throwing.
+  const bare = vm.createContext({TextDecoder, Uint8Array, JSON});
+  vm.runInContext(helpers, bare);
+  assert.equal(await vm.runInContext('eiReadMeta(this.f, null)', Object.assign(bare, {f: asFile(good)})), null);
+});
+
 /** The page section in node:vm with a small stand-in DOM, talking to [calls] instead of the phone. */
 const FILES = [{name: 'jellyfin-20261216T033000Z.tar.gz', time: Date.UTC(2026, 11, 16, 3, 30), bytes: 25165824},
   {name: 'jellyfin-20261215T033000Z.tar.gz', time: Date.UTC(2026, 11, 15, 3, 30), bytes: 24117248}];
@@ -95,7 +143,7 @@ function page(language, {fail, running = false, modules, files, job, uploadError
   const calls = [], toasts = [], asks = [], uploads = [], listeners = {}, nodes = new Proxy({}, {get: (t, k) => t[k] ||= {innerHTML: '', _html: null, textContent: '', style: {}, click() {}}});
   const state = {
     names: {jellyfin: 'Jellyfin', filex: 'filex', ntfy: 'ntfy', sonarr: 'Sonarr'},
-    modules: modules ?? [{id: 'jellyfin', name: 'Jellyfin', library: true}, {id: 'filex', name: 'filex', library: false}, {id: 'ntfy', name: 'ntfy', library: false}],
+    modules: modules ?? [{id: 'jellyfin', name: 'Jellyfin', library: true, programs: true}, {id: 'filex', name: 'filex', library: false}, {id: 'ntfy', name: 'ntfy', library: false}],
     volumes: [{label: 'Phone storage', path: '/storage/emulated/0', removable: false, free: 98e9, needsAccess: false},
       {label: 'USB drive', path: '/storage/7A1B-22F0', removable: true, free: 12e9, needsAccess: true}],
     folder: 'Homedroid exports', ext: 'tar.gz', metaName: 'homedroid-export.json', format: 1, running,
@@ -127,8 +175,8 @@ function page(language, {fail, running = false, modules, files, job, uploadError
   return {box, nodes, calls, toasts, asks, uploads, listeners, P: box.P, ACT: box.ACT, CHG: box.CHG, state};
 }
 /** The stand-in form elements the page reads when an action runs. */
-function forms(p, {module = 'jellyfin', library = false, volume = '/storage/7A1B-22F0', folder = 'exports'} = {}) {
-  p.nodes['#eiExportForm'] = {elements: {module: {value: module}, library: {checked: library}, volume: {value: volume}, folder: {value: folder}}};
+function forms(p, {module = 'jellyfin', library = false, programs = false, volume = '/storage/7A1B-22F0', folder = 'exports'} = {}) {
+  p.nodes['#eiExportForm'] = {elements: {module: {value: module}, library: {checked: library}, programs: {checked: programs}, volume: {value: volume}, folder: {value: folder}}};
   p.nodes['#eiImportForm'] = {elements: {module: {value: module}, volume: {value: volume}, folder: {value: folder}}};
 }
 
@@ -141,6 +189,7 @@ test('the page is drawn in each language: export form, import form and how it wo
     assert.deepEqual(plain(p.box.registered), ['export-import', 4000]);
     assert.match(ex, /name="module"/); assert.match(ex, /<option value="jellyfin" selected translate="no">Jellyfin<\/option>/);
     assert.match(ex, /id="eiExLib" style="">/); assert.match(ex, /name="library"/);
+    assert.match(ex, /id="eiExProg" style="">/); assert.match(ex, /name="programs"/);
     assert.match(ex, /<option value="\/storage\/emulated\/0" selected translate="no">Phone storage · /);
     assert.match(ex, /<option value="\/storage\/7A1B-22F0"  translate="no">USB drive · [\d.]+ MB/);
     if (locale === 'en') assert.match(ex, /USB drive · [\d.]+ MB free · needs All files access/);
@@ -174,13 +223,20 @@ test('a running job shows the notice; no modules shows how to start', async () =
   assert.doesNotMatch(none.nodes['#eiImport'].innerHTML, /eiImportForm/);
 });
 
-test('switching the module shows or hides the library checkbox, and changing the import form clears the file list', async () => {
+test('switching the module shows or hides the library and programs checkboxes, and changing the import form clears the file list', async () => {
   const p = page('en'); await p.P.renderExportImport();
-  p.nodes['#eiExLib'] = {style: {}};
-  p.CHG.eiExChange({elements: {module: {value: 'filex'}, library: {checked: true}}});
+  p.nodes['#eiExLib'] = {style: {}}; p.nodes['#eiExProg'] = {style: {}};
+  p.CHG.eiExChange({elements: {module: {value: 'filex'}, library: {checked: true}, programs: {checked: true}}});
   assert.equal(p.nodes['#eiExLib'].style.display, 'none');
-  p.CHG.eiExChange({elements: {module: {value: 'jellyfin'}, library: {checked: false}}});
+  assert.equal(p.nodes['#eiExProg'].style.display, 'none', 'filex has no programs');
+  p.CHG.eiExChange({elements: {module: {value: 'jellyfin'}, library: {checked: false}, programs: {checked: true}}});
   assert.equal(p.nodes['#eiExLib'].style.display, '');
+  assert.equal(p.nodes['#eiExProg'].style.display, '', 'jellyfin is an Alpine module');
+  // An older state without the programs field must not break the switch.
+  const old = page('en', {modules: [{id: 'jellyfin', name: 'Jellyfin'}]}); await old.P.renderExportImport();
+  old.nodes['#eiExProg'] = {style: {}};
+  old.CHG.eiExChange({elements: {module: {value: 'jellyfin'}, library: {checked: false}, programs: {checked: false}}});
+  assert.equal(old.nodes['#eiExProg'].style.display, 'none');
   p.P.ei.showFiles = true; p.P.ei.files = FILES;
   p.CHG.eiImChange();
   assert.equal(p.P.ei.showFiles, false); assert.equal(p.P.ei.files, null); assert.equal(p.nodes['#eiFiles'].innerHTML, '');
@@ -189,13 +245,13 @@ test('switching the module shows or hides the library checkbox, and changing the
 test('Export posts the form to the phone and Download points the browser at the stream', async () => {
   const p = page('pt-BR'); await p.P.renderExportImport(); forms(p);
   await p.ACT.eiExport();
-  assert.deepEqual(plain(p.calls.findLast(c => c[0] === 'export-import/export')), ['export-import/export', 'POST', {module: 'jellyfin', library: false, destination: '/storage/7A1B-22F0/exports'}]);
+  assert.deepEqual(plain(p.calls.findLast(c => c[0] === 'export-import/export')), ['export-import/export', 'POST', {module: 'jellyfin', library: false, programs: false, destination: '/storage/7A1B-22F0/exports'}]);
   assert.deepEqual(p.toasts.at(-1), ['Exportação iniciada', false]);
   assert.ok(p.calls.some(c => c[0] === 'refresh'));
   p.ACT.eiDownload();
-  assert.equal(p.box.location.href, '/api/export-import/download?module=jellyfin&library=0');
-  forms(p, {library: true}); p.ACT.eiDownload();
-  assert.equal(p.box.location.href, '/api/export-import/download?module=jellyfin&library=1');
+  assert.equal(p.box.location.href, '/api/export-import/download?module=jellyfin&library=0&programs=0');
+  forms(p, {library: true, programs: true}); p.ACT.eiDownload();
+  assert.equal(p.box.location.href, '/api/export-import/download?module=jellyfin&library=1&programs=1');
   // Missing values are caught before anything is sent.
   const before = p.calls.length;
   forms(p, {module: ''}); await p.ACT.eiExport(); p.ACT.eiDownload();
@@ -214,6 +270,8 @@ test('Show exports lists the folder, and Import of a listed file asks for the ty
   const b = {dataset: {file: 'jellyfin-20261216T033000Z.tar.gz'}};
   await p.ACT.eiImportFile(b);
   assert.equal(p.asks.length, 1); assert.equal(p.asks[0].danger, true); assert.equal(p.asks[0].title, 'Import Jellyfin?'); assert.equal(p.asks[0].input.placeholder, 'Jellyfin');
+  assert.match(p.asks[0].html, /Data — settings and database replaced from the file/);
+  assert.match(p.asks[0].html, /The phone reads the file to check what it holds/, 'the fixture listing carries no metadata: the checklist stays open');
   assert.ok(!p.calls.some(c => c[0] === 'export-import/import-file'), 'cancelled: nothing sent');
   p.box.answer = {value: 'jellyfin'};
   await p.ACT.eiImportFile(b);
@@ -222,6 +280,24 @@ test('Show exports lists the folder, and Import of a listed file asks for the ty
   const ru = page('ru-RU'); forms(ru); ru.box.answer = null; await ru.P.renderExportImport();
   await ru.ACT.eiShowFiles(); await ru.ACT.eiImportFile(b);
   assert.equal(ru.asks[0].title, 'Импортировать «Jellyfin»?');
+});
+
+test('the confirmation lists what the chosen file holds: programs, library or neither', async () => {
+  const withProgs = [{name: 'jellyfin-20261216T033000Z.tar.gz', time: Date.UTC(2026, 11, 16, 3, 30), bytes: 25165824, library: true,
+    programs: [{name: 'jellyfin', version: '10.10.6-r0'}, {name: 'jellyfin-web', version: '10.10.6-r0'}]}];
+  const p = page('en', {files: withProgs}); forms(p); await p.P.renderExportImport();
+  await p.ACT.eiShowFiles();
+  await p.ACT.eiImportFile({dataset: {file: withProgs[0].name}});
+  assert.match(p.asks[0].html, /Programs — restored from the file/);
+  assert.match(p.asks[0].html, /jellyfin 10\.10\.6-r0, jellyfin-web 10\.10\.6-r0/, 'the packages are shown as data');
+  assert.match(p.asks[0].html, /Library — merged into the module’s library/);
+  assert.doesNotMatch(p.asks[0].html, /none in this file/);
+  // A file without programs says so instead.
+  const bare = page('en', {files: [{...withProgs[0], programs: [], library: false}]}); forms(bare); await bare.P.renderExportImport();
+  await bare.ACT.eiShowFiles();
+  await bare.ACT.eiImportFile({dataset: {file: withProgs[0].name}});
+  assert.match(bare.asks[0].html, /Programs — none in this file/);
+  assert.doesNotMatch(bare.asks[0].html, /Library — merged/);
 });
 
 test('an empty folder and a failed listing are shown as such', async () => {
@@ -240,6 +316,7 @@ test('the upload goes from the file picker straight to the phone as the request 
   const file = {name: 'jellyfin-20261216T033000Z.tar.gz', size: 1024};
   await p.listeners.change({target: {id: 'eiFile', files: [file]}});
   assert.equal(p.asks.length, 1); assert.equal(p.asks[0].title, 'Import Jellyfin?');
+  assert.match(p.asks[0].html, /The phone reads the file to check what it holds/, 'the stand-in file cannot be read here; the checklist stays open');
   assert.ok(!p.uploads.length, 'cancelled: nothing uploaded');
   p.box.answer = {value: 'jellyfin'};
   await p.listeners.change({target: {id: 'eiFile', files: [file]}});
@@ -293,6 +370,14 @@ test('mock: defaults, then exports are validated like ExportImportCore does', as
   assert.equal(first.folder, 'Homedroid exports'); assert.equal(first.ext, 'tar.gz'); assert.equal(first.metaName, 'homedroid-export.json'); assert.equal(first.format, 1);
   assert.ok(first.volumes.some(v => v.path === '/storage/7A1B-22F0' && v.removable)); assert.ok(first.modules.some(x => x.id === 'jellyfin'));
   assert.equal(first.names.jellyfin, 'Jellyfin');
+  // The programs flag follows the catalog: apk-kind modules have them, others do not.
+  const cat = JSON.parse(fs.readFileSync('app/src/main/assets/apps.json', 'utf8'));
+  for (const m of first.modules) {
+    const def = cat.find(a => a.id === m.id);
+    assert.equal(m.programs, def.update?.kind === 'apk' && !!def.update.packages?.length, m.id);
+  }
+  assert.equal(first.modules.find(x => x.id === 'jellyfin').programs, true);
+  assert.equal(first.modules.find(x => x.id === 'minecraft').programs, false);
   for (const [patch, code, text] of [[{module: 'nope'}, 404, /no module called nope/], [{module: 'sonarr'}, 409, /isn't installed/],
     [{destination: ''}, 400, /where to save/], [{destination: '/etc'}, 409, /isn't on a drive/], [{destination: 'relative'}, 409, /isn't on a drive/],
     [{destination: '/storage/7A1B-22F0/../emulated/0'}, 409, /isn't on a drive/], [{destination: '/storage/7A1B-22F0/gone'}, 409, /drive connected/],
@@ -315,6 +400,26 @@ test('mock: an export runs as a job and its file is listed', async t => {
   const files = (await m.request('export-import/files?module=jellyfin&destination=' + encodeURIComponent(EXPORT.destination))).data.files;
   assert.equal(files.length, 1); assert.match(files[0].name, /^jellyfin-\d{8}T\d{6}Z\.tar\.gz$/); assert.ok(files[0].bytes > 0);
   assert.ok(files[0].time > 0);
+  assert.deepEqual(files[0].programs, [], 'a data-only export carries no programs');
+});
+
+test('mock: exporting with programs collects the packages and lists them with the file', async t => {
+  const m = await mock(t);
+  assert.equal((await m.request('export-import/export', 'POST', {...EXPORT, programs: true})).status, 200);
+  await m.idle();
+  const log = (await m.request('job')).data.log;
+  assert.ok(log.some(l => /Collecting Jellyfin's programs/.test(l)), 'the job collects the packages');
+  const files = (await m.request('export-import/files?module=jellyfin&destination=' + encodeURIComponent(EXPORT.destination))).data.files;
+  assert.deepEqual(files[0].programs, ['jellyfin', 'jellyfin-web', 'jellyfin-ffmpeg', 'fontconfig', 'font-dejavu', 'harfbuzz']
+    .map(name => ({name, version: `${name}-1.0-r0`})));
+  assert.equal(files[0].library, false);
+  // A module whose programs are not Alpine packages refuses.
+  const cat = JSON.parse(fs.readFileSync('app/src/main/assets/apps.json', 'utf8'));
+  const apkIds = new Set(cat.filter(a => a.update?.kind === 'apk').map(a => a.id));
+  const nonApk = (await m.request('export-import')).data.modules.find(x => !apkIds.has(x.id));
+  assert.ok(nonApk, 'the mock has a non-apk module installed');
+  const r = await m.request('export-import/export', 'POST', {module: nonApk.id, programs: true, destination: EXPORT.destination});
+  assert.equal(r.status, 409); assert.match(r.data.error, /not Alpine packages/);
 });
 
 test('mock: a full drive fails the job; the download streams a gzip and checks the module', async t => {
@@ -335,6 +440,24 @@ test('mock: a full drive fails the job; the download streams a gzip and checks t
   assert.equal((await m.request(`export-import/download?module=${spare.id}`)).status, 409);
 });
 
+test('mock: the download with programs carries them in its metadata', async t => {
+  const m = await mock(t);
+  const grab = async url => JSON.parse(zlib.gunzipSync(Buffer.from(await (await fetch(m.base + url, {headers: {cookie: m.cookie}})).arrayBuffer())));
+  const plainMeta = await grab('/api/export-import/download?module=jellyfin');
+  assert.equal(plainMeta.programs, undefined);
+  assert.deepEqual(plainMeta.roots, ['data0']);
+  const progMeta = await grab('/api/export-import/download?module=jellyfin&programs=1');
+  assert.ok(progMeta.programs.arch);
+  assert.deepEqual(progMeta.programs.packages.map(x => x.name), ['jellyfin', 'jellyfin-web', 'jellyfin-ffmpeg', 'fontconfig', 'font-dejavu', 'harfbuzz']);
+  assert.ok(progMeta.roots.includes('rootfs'));
+  // A module without Alpine packages refuses to stream them.
+  const cat = JSON.parse(fs.readFileSync('app/src/main/assets/apps.json', 'utf8'));
+  const apkIds = new Set(cat.filter(a => a.update?.kind === 'apk').map(a => a.id));
+  const nonApk = (await m.request('export-import')).data.modules.find(x => !apkIds.has(x.id));
+  const res = await fetch(m.base + `/api/export-import/download?module=${nonApk.id}&programs=1`, {headers: {cookie: m.cookie}});
+  assert.equal(res.status, 409);
+});
+
 test('mock: import-file needs the typed name and a listed file, then runs as a job', async t => {
   const m = await mock(t);
   await m.request('export-import/export', 'POST', EXPORT); await m.idle();
@@ -350,6 +473,17 @@ test('mock: import-file needs the typed name and a listed file, then runs as a j
   await m.idle();
   const mods = (await m.request('modules')).data.apps;
   assert.ok(mods.find(a => a.id === 'jellyfin').installed, 'the module is still installed after the import');
+});
+
+test('mock: importing a file with programs restores them first', async t => {
+  const m = await mock(t);
+  await m.request('export-import/export', 'POST', {...EXPORT, programs: true}); await m.idle();
+  const files = (await m.request('export-import/files?module=jellyfin&destination=' + encodeURIComponent(EXPORT.destination))).data.files;
+  assert.equal((await m.request('export-import/import-file', 'POST', {module: 'jellyfin', destination: EXPORT.destination, file: files[0].name, confirm: 'jellyfin'})).status, 200);
+  await m.idle();
+  const log = (await m.request('job')).data.log;
+  assert.ok(log.some(l => /^Restoring Jellyfin's programs: jellyfin /.test(l)), 'the job restores the packages');
+  assert.ok(log.findIndex(l => /Restoring/.test(l)) < log.findIndex(l => /Replacing/.test(l)), 'programs go back before the data');
 });
 
 test('mock: an uploaded import checks the confirm and streams the body through', async t => {

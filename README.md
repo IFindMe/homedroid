@@ -768,13 +768,16 @@ session when the server starts or the link drops.
 Move a module's settings and data between drives or phones without root. Open **Import & Export** in the dashboard's System
 group, pick a module and a drive, and press **Export**: Homedroid writes a plain `.tar.gz` to
 `Homedroid exports/<module>/<module>-<time>.tar.gz` on the drive, or streams it straight to the browser as a download. The
-archive holds the module's settings and database, and its library when you tick **Include the library**; the module is stopped
-only while its file is written.
+archive holds the module's settings and database, its library when you tick **Include the library**, and — for modules whose
+programs are Alpine packages — the installed packages themselves at their exact versions when you tick **Include the module's
+programs**; the module is stopped only while its file is written.
 
 To import, upload a `.tar.gz` from your computer or pick one already on a drive, press **Import** and type the module's name to
-confirm. Homedroid refuses any file that is not a Homedroid export of that module, installs the module first when it is missing
-(and keeps it off until the data is in place), replaces its settings and database, and merges its library — never empties it.
-Exports are plain files, not encrypted: they can hold passwords, so keep the drive private.
+confirm. The confirmation shows a checklist of what the file holds: data, programs (with their versions) and library. Homedroid
+refuses any file that is not a Homedroid export of that module, installs the module first when it is missing (and keeps it off
+until the data is in place), puts the exported programs back with `apk add` so their exact versions run without re-downloading,
+replaces its settings and database, and merges its library — never empties it. Exported programs only fit a phone with the same
+CPU; Homedroid refuses them otherwise. Exports are plain files, not encrypted: they can hold passwords, so keep the drive private.
 
 ## Module start order
 
