@@ -775,16 +775,13 @@ updating the module you depend on does not restart the one that waits.
 
 ## Automatic updates
 
-Both are off by default, under **Settings → App updates** (dashboard or phone).
+Off by default, under **Settings → App updates** (dashboard or phone).
 
-- **Install app updates without asking** (Android 12+) lets Homedroid install its own update without Android's confirmation
-  screen, and **Check for app updates daily** then installs a new version by itself. Android applies this only when Homedroid
-  installed the version being replaced and the update is signed with the same key; otherwise it still asks, and the dashboard
-  says "Confirm the update on the phone". Homedroid never installs a downgrade, a differently signed APK, or a release without a
-  matching `SHA256SUMS`. Leave both off to approve every update yourself.
 - **Update modules automatically** runs the normal update check once a day inside a window you choose (a start time, 1 to 6 hours,
   and the days). If installed modules are outdated, it runs **Update all**. It waits while another job runs or the server is
   stopped, and it skips Alpine package updates that still need your confirmation.
+
+Homedroid never updates itself; you install new releases yourself, like any other app.
 
 ## Network services and phone clusters
 
