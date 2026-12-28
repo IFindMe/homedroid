@@ -58,6 +58,11 @@ object TarCore {
             if (pad > 0) tar.write(ByteArray(pad))
         }
         for (root in roots) {
+            // A module may never have created one of its folders (e.g. appdata/ for an app that
+            // keeps no secret and no library): there is nothing to archive, so skip it, exactly
+            // like AppArchive.walk does for a cluster move. A path that exists but is not a
+            // directory is still an error worth reporting.
+            if (!Files.exists(root.dir.toPath(), LinkOption.NOFOLLOW_LINKS)) continue
             require(root.dir.isDirectory) { "not a directory: ${root.dir}" }
             walk(root) { name, path, attrs ->
                 val entryName = if (root.prefix.isEmpty()) name else "${root.prefix}/$name"

@@ -142,6 +142,28 @@ class TarCoreTest {
     }
 
     @Test
+    fun skipsRootsThatWereNeverCreated() {
+        // A module's appdata folder may not exist yet (Vaultwarden keeps no secret and no library);
+        // the export must skip it like a cluster move does instead of failing on it.
+        val src = tmp.newFolder("data")
+        File(src, "db.sqlite").writeText("rows")
+        val missing = File(tmp.root, "appdata/vaultwarden") // never created
+        val bytes = gzBytesOfRoots(TarCore.Root("data0", src), TarCore.Root("appdata", missing))
+        val out = tmp.newFolder("out5")
+        TarCore.unpack(ByteArrayInputStream(bytes), out.toPath())
+        assertEquals("rows", File(out, "data0/db.sqlite").readText())
+        assertFalse(File(out, "appdata").exists())
+        // A path that exists but is not a directory is still refused.
+        val asFile = File(tmp.root, "appdata-file").also { it.writeText("x") }
+        try {
+            TarCore.writeGz(listOf(TarCore.Root("appdata", asFile)), ByteArrayOutputStream())
+            fail("expected refusal")
+        } catch (e: IllegalArgumentException) {
+            assertTrue(e.message!!.contains("not a directory"))
+        }
+    }
+
+    @Test
     fun emptyDirectoryRoundTrips() {
         val src = tmp.newFolder("emptydir")
         File(src, "sub").mkdirs()
