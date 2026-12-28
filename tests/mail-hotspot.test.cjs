@@ -229,7 +229,7 @@ test('mock mail: accounts, passwords and the certificate', async t => {
 });
 test('mock hotspot: switch, permission and settings', async t => {
   const r = await mock(t), s = (await r('hotspot')).data;
-  assert.equal(s.state, 'off'); assert.equal(s.enabled, false); assert.equal(s.network.name, 'DIRECT-hd-Homedroid'); assert.ok(s.limits.length >= 2);
+  assert.equal(s.state, 'off'); assert.equal(s.enabled, false); assert.equal(s.network.name, 'DIRECT-hd-Homedroid');
   assert.equal(s.wifiQr, `WIFI:T:WPA;S:${s.network.name};P:${s.network.passphrase};;`);
   assert.equal((await r('hotspot', 'POST', {passphrase: 'short'})).status, 400); assert.equal((await r('hotspot', 'POST', {band: '6'})).status, 400);
   const set = (await r('hotspot', 'POST', {name: 'Guest', band: '5', shareVpn: true})).data; assert.equal(set.network.name, 'DIRECT-hd-Guest'); assert.equal(set.network.band, '5'); assert.equal(set.vpn.shareVpn, true); assert.equal(set.vpn.active, false);

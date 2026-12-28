@@ -1,5 +1,5 @@
 'use strict';
-// Root feature "hotspot-routing" (Hotspot without a proxy): the dashboard block and the mock.
+// Root feature "hotspot-routing" (Hotspot routing): the dashboard block and the mock.
 // The phone's side (rules, scripts, parsing of ip rule/route) is covered by RootHotspotRoutingCoreTest.
 const {test} = require('node:test');
 const assert = require('node:assert/strict');

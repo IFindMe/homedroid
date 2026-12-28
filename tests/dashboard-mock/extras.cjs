@@ -342,9 +342,7 @@ function hotspotJson(x) {
     vpn: {shareVpn: r.shareVpn, active: r.vpnActive},
 
     concurrent: {stationKept: running ? r.stationKept : null, note: !running || r.stationKept === null ? 'Whether the phone can stay on its Wi-Fi while hosting is checked a few seconds after the network starts.'
-      : r.stationKept ? 'The phone stayed connected to its own Wi-Fi while hosting the network.' : 'The phone\'s own Wi-Fi dropped when the network started: this phone can\'t do both at once, so it has no internet source other than mobile data.'},
-    limits: ['Without root the network only joins devices to the phone: carrying their traffic needs the root feature “Hotspot without a proxy”.',
-      'Speed is limited by Wi-Fi Direct and the phone\'s radio.']};
+      : r.stationKept ? 'The phone stayed connected to its own Wi-Fi while hosting the network.' : 'The phone\'s own Wi-Fi dropped when the network started: this phone can\'t do both at once, so it has no internet source other than mobile data.'}};
 }
 function hotspotRoute(x, rest, method, b, res, send, ctx) {
   const r = x.hotspot, H = x.pageHelpers, later = ctx.later;

@@ -371,7 +371,7 @@ class Dashboard(private val ctx: Context) {
             appState(o, a)
         })
         core.put(JSONObject().put("id", "hotspot").put("name", "Hotspot")
-            .put("description", "Broadcast a Wi-Fi network (Wi-Fi Direct) other devices can join. With the root feature \"Hotspot without a proxy\", clients are routed through the phone.")
+            .put("description", "Broadcast a Wi-Fi network (Wi-Fi Direct) other devices can join. With the root feature \"Hotspot routing\", clients are routed through the phone.")
             .put("kind", "core").put("installed", true).put("enabled", cfg.hotspotEnabled)
             .put("state", hotspot.json().getString("state")))
         // Typical memory and CPU use, shown on each module card.

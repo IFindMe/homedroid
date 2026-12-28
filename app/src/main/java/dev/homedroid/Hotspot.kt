@@ -23,7 +23,7 @@ import java.util.concurrent.TimeUnit
 /**
  * Hotspot: a Wi-Fi Direct group the phone hosts while staying a client of its own Wi-Fi, so
  * other devices can join a network the phone makes. Carrying the clients' traffic needs root (the
- * "Hotspot without a proxy" root feature routes them through the phone); without it the group is
+ * "Hotspot routing" root feature routes them through the phone); without it the group is
  * only a local network.
  *
  * It starts and stops with the server (the dashboard calls [resume] and [suspend]); [setEnabled] is the
@@ -312,10 +312,6 @@ class Hotspot private constructor(private val app: Context) {
             .put("clients", JSONObject().put("count", clients.size).put("devices", JSONArray(clients.map { JSONObject().put("name", it.first).put("mac", it.second) })))
             .put("vpn", JSONObject().put("shareVpn", cfg.hotspotShareVpn).put("active", vpnNetwork() != null))
             .put("concurrent", concurrent)
-            .put("limits", JSONArray(listOf(
-                "Without root the network only joins devices to the phone: carrying their traffic needs the root feature “Hotspot without a proxy”.",
-                "Speed is limited by Wi-Fi Direct and the phone's radio.",
-            )))
     }
 
     fun handle(r: Request, seg: List<String>): Response {

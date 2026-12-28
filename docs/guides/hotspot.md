@@ -5,7 +5,7 @@
 The phone can host its own Wi-Fi network with other devices joining it: a Wi-Fi Direct
 group the phone creates while staying a client of its own Wi-Fi. On its own the network
 only joins devices to the phone; carrying their traffic through it needs root (see
-[Root features](root.md) — the **Hotspot without a proxy** feature).
+[Root features](root.md) — the **Hotspot routing** feature).
 
 ## What you need
 
@@ -39,7 +39,7 @@ connection until one is turned on.
 1. Join the Wi-Fi network named on the page, with the passphrase, or scan its QR code (the
    code encodes `WIFI:T:WPA;S:<name>;P:<passphrase>;;`).
    If Android warns that the network has no internet, choose to stay connected.
-2. To reach anything beyond the phone itself, turn on the **Hotspot without a proxy** root
+2. To reach anything beyond the phone itself, turn on the **Hotspot routing** root
    feature (Settings → Root features). Clients are then routed through the phone
    automatically — no per-device setup.
 

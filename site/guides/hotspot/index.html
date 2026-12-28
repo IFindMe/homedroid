@@ -34,7 +34,7 @@
   "@context": "https://schema.org",
   "@type": "HowTo",
   "name": "How to host a Wi-Fi network with Homedroid’s Hotspot",
-  "description": "Host a Wi-Fi network from an Android phone with Homedroid’s Hotspot. Other devices join the Wi-Fi Direct network with its QR code or passphrase. Carrying their traffic through the phone needs the optional “Hotspot without a proxy” root feature.",
+  "description": "Host a Wi-Fi network from an Android phone with Homedroid’s Hotspot. Other devices join the Wi-Fi Direct network with its QR code or passphrase. Carrying their traffic through the phone needs the optional “Hotspot routing” root feature.",
   "url": "https://homedroid.seltiv.com/guides/hotspot/",
   "video": {
     "@id": "https://homedroid.seltiv.com/guides/hotspot/#video"
@@ -61,7 +61,7 @@
     {
       "@type": "HowToStep",
       "name": "Route traffic through the phone (optional, needs root)",
-      "text": "The network by itself only joins devices to the phone. To carry their traffic through it, root the phone and turn on the “Hotspot without a proxy” root feature; clients are then routed through the phone automatically.",
+      "text": "The network by itself only joins devices to the phone. To carry their traffic through it, root the phone and turn on the “Hotspot routing” root feature; clients are then routed through the phone automatically.",
       "url": "https://homedroid.seltiv.com/guides/hotspot/#step-4"
     },
     {
@@ -111,7 +111,7 @@
 <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Homedroid</a><span>/</span><a href="/guides/">Guides</a><span>/</span>Host a Wi-Fi network with Homedroid’s Hotspot</nav>
 <span class="eyebrow">VIDEO GUIDE / DASHBOARD</span>
 <h1>How to host a Wi-Fi network with Homedroid’s Hotspot</h1>
-<p class="lead">Host a Wi-Fi network from an Android phone with Homedroid’s Hotspot. Other devices join its Wi-Fi Direct network with a QR code or the passphrase. Carrying their traffic through the phone needs the optional “Hotspot without a proxy” root feature.</p>
+<p class="lead">Host a Wi-Fi network from an Android phone with Homedroid’s Hotspot. Other devices join its Wi-Fi Direct network with a QR code or the passphrase. Carrying their traffic through the phone needs the optional “Hotspot routing” root feature.</p>
 <figure class="guide-video" id="video">
 <video controls playsinline preload="none" poster="/media/guide-hotspot.webp" width="1280" height="800" aria-label="Host a Wi-Fi network with Homedroid’s Hotspot">
 <source src="/media/guide-hotspot.webm" type="video/webm">
@@ -126,14 +126,14 @@
 <li id="step-1"><h3>Enable the Hotspot</h3><p>Open Hotspot in the dashboard’s Service Manager, grant the permission it names and turn the switch on.</p></li>
 <li id="step-2"><h3>Read the network details</h3><p>Check the network name, passphrase and band on the Hotspot page. Change the name, passphrase or band if needed.</p></li>
 <li id="step-3"><h3>Join the network</h3><p>On the second device, scan the QR code or join the listed network with its passphrase. If Android says it has no internet, choose to stay connected.</p></li>
-<li id="step-4"><h3>Route traffic through the phone (optional, needs root)</h3><p>The network by itself only joins devices to the phone. To carry their traffic through it, root the phone and turn on the “Hotspot without a proxy” root feature; clients are then routed through the phone automatically.</p></li>
+<li id="step-4"><h3>Route traffic through the phone (optional, needs root)</h3><p>The network by itself only joins devices to the phone. To carry their traffic through it, root the phone and turn on the “Hotspot routing” root feature; clients are then routed through the phone automatically.</p></li>
 <li id="step-5"><h3>Check the joined devices</h3><p>The Hotspot page lists every device that joined the network, updated every few seconds.</p></li>
 </ol>
 <h2>Typical memory and CPU</h2>
 <p>These are the estimates shown by Homedroid, from its module resource data. Memory is resident process memory; CPU describes use while busy. Actual use depends on the phone and workload.</p>
 <div class="table-scroll"><table class="needs"><caption>Typical running resources, not download or disk sizes</caption><thead><tr><th scope="col">Module</th><th scope="col">Memory</th><th scope="col">CPU</th><th scope="col">What affects it</th></tr></thead><tbody><tr><th scope="row">Hotspot</th><td>10–30 MB</td><td><span class="cpu medium">medium</span></td><td>Small and steady while the network is up.</td></tr></tbody></table></div>
 <h2>Good to know and troubleshooting</h2>
-<ul><li>The network by itself only joins devices to the phone: carrying their traffic needs the “Hotspot without a proxy” root feature on a rooted phone.</li><li>Some phones drop their upstream Wi-Fi when Wi-Fi Direct starts. The page tells you when that happens.</li><li>Anyone with the Wi-Fi passphrase can join the network. Use a strong passphrase and regenerate it if it leaks.</li></ul>
+<ul><li>The network by itself only joins devices to the phone: carrying their traffic needs the “Hotspot routing” root feature on a rooted phone.</li><li>Some phones drop their upstream Wi-Fi when Wi-Fi Direct starts. The page tells you when that happens.</li><li>Anyone with the Wi-Fi passphrase can join the network. Use a strong passphrase and regenerate it if it leaks.</li></ul>
 <p><a href="https://github.com/sudiptacmd/homedroid/blob/main/docs/guides/hotspot.md">Read the written guide on GitHub</a> for more detail.</p>
 <aside class="article-cta"><h2>Related guides</h2><ul><li><a href="/guides/getting-started/">Set up Homedroid on an old phone</a></li>
 <li><a href="/guides/remote-access/">Reach your server from anywhere</a></li>

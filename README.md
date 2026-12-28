@@ -748,7 +748,7 @@ another provider to confirm.
 
 The phone can host its own Wi-Fi network: it creates a Wi-Fi Direct group that other devices
 join with a QR code or the passphrase. On its own the network only joins devices to the phone;
-carrying their traffic through it needs root — the **Hotspot without a proxy** root feature
+carrying their traffic through it needs root — the **Hotspot routing** root feature
 routes clients through the phone with iptables. Turn it on from **Hotspot** in the dashboard's
 Service Manager. [Hotspot guide](docs/guides/hotspot.md).
 

@@ -37,7 +37,7 @@ Homedroid Desktop: Linux x86_64 and aarch64 tar.gz, Windows x86_64 zip, macOS un
 Hosting: add your own domain with verification, keep DuckDNS or Cloudflare dynamic DNS updated, set firewall rules and read request logs, all from dashboard pages..
 MCP: AI assistants such as Claude, Cursor and VS Code can check and manage the server over MCP. Separate token, off by default, read tools plus opt-in write tools and an audit log. The on-phone agent holds write actions for approval. Databases: a SQLite browser with schema diagram and SQL console (writes need confirmation and are refused while the owning app runs) and a JSON document store.
 Mail server: Mail server (Stalwart) from the app catalog, with a guided setup in the dashboard, DNS records to copy (A, MX, SPF, DKIM, DMARC), health checks, mailboxes and mail app settings. Home internet providers often block port 25 and some give no public address, so a relay (Amazon SES, Mailgun, Brevo, Postmark) or a small VPS may be needed. Phones with 2 GB of RAM or less may struggle. Guide: https://github.com/sudiptacmd/homedroid/blob/main/docs/guides/mail.md
-Hotspot: the phone hosts a Wi-Fi Direct network other devices join with a QR code or the passphrase. On its own it only joins devices to the phone: carrying their traffic through it needs root, with the optional "Hotspot without a proxy" root feature. Guide: https://github.com/sudiptacmd/homedroid/blob/main/docs/guides/hotspot.md
+Hotspot: the phone hosts a Wi-Fi Direct network other devices join with a QR code or the passphrase. On its own it only joins devices to the phone: carrying their traffic through it needs root, with the optional "Hotspot routing" root feature. Guide: https://github.com/sudiptacmd/homedroid/blob/main/docs/guides/hotspot.md
 PIN/biometric app lock and Android Keystore-encrypted secrets. Fixes for DNS install failures, configurable SSH port, terminal without SSH, installed-app updates from phone/dashboard.
 Also in 0.9.5: camera controls for the PC webcam (zoom, torch, focus, exposure, white balance, rotation, presets) and a custom look for MacroPads (backgrounds, fonts, key styles, 88 icons, your own images). Windows virtual camera, macOS input and multi-physical-phone load balancing have not been hardware-verified in the release notes.
 
@@ -188,7 +188,7 @@ Android does not let an unrooted app bind port 53, so AdGuard Home listens on 10
 Yes, with caveats. Install Mail server (Stalwart) from the app catalog and follow the guided setup in the dashboard. It lists the DNS records to copy, runs health checks and shows the IMAP and SMTP settings for your mail apps. Many home internet providers block port 25, and some give you no public address, so you may need to send through a relay such as Mailgun or Amazon SES, or receive through a small VPS. Phones with 2 GB of RAM or less may struggle.
 
 ### Can the phone share its internet connection like a Wi-Fi hotspot?
-Partly. The Hotspot creates a Wi-Fi Direct network other devices join with a QR code or the passphrase. On its own it only joins devices to the phone: carrying their traffic through it needs root, with the optional "Hotspot without a proxy" root feature. Speed is a fraction of your line speed.
+Partly. The Hotspot creates a Wi-Fi Direct network other devices join with a QR code or the passphrase. On its own it only joins devices to the phone: carrying their traffic through it needs root, with the optional "Hotspot routing" root feature. Speed is a fraction of your line speed.
 
 ## Guides and sources
 https://homedroid.seltiv.com/desktop/

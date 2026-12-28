@@ -3,7 +3,7 @@ package dev.homedroid
 import org.json.JSONObject
 
 /**
- * Hotspot without a proxy (root): the Wi-Fi Direct group's clients are routed through the phone like
+ * Hotspot routing (root): the Wi-Fi Direct group's clients are routed through the phone like
  * a router would. Pure parsing and command building for
  * [RootHotspotRouting]; nothing here touches Android or runs a command.
  *

@@ -1435,7 +1435,7 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
       <div class="page-head"><h1>Hotspot</h1></div>
       <div class="stack"><div id="hsHead"><div class="card pad"><div class="skeleton" style="height:18px;width:50%"></div></div></div>
         <div class="hsgrid"><div class="stack"><div id="hsNet"></div></div><div class="stack"><div id="hsQr"></div><div id="hsClients"></div></div></div>
-        <div id="hsLimits"></div></div>
+      </div>
     </section>
 
     <section data-view="tailscale" class="hidden">
@@ -2224,14 +2224,9 @@ const DASH_ROWS = [
   ['Show the text in the code', 'Mostrar o texto do código', 'إظهار النص في الرمز', 'Показать текст кода'],
   ['Shown while the network is running.', 'Exibido enquanto a rede está em execução.', 'يظهر أثناء تشغيل الشبكة.', 'Показывается, пока сеть работает.'],
   ['No devices.', 'Nenhum dispositivo.', 'لا توجد أجهزة.', 'Устройств нет.'],
-  ['What it can’t do', 'O que ele não faz', 'ما لا يستطيع فعله', 'Чего он не умеет'],
-  ['The phone\'s radio and battery work harder: keep it charging.', 'O rádio e a bateria do celular trabalham mais: mantenha-o carregando.', 'يعمل راديو الهاتف وبطاريته بجهد أكبر: أبقِه موصولًا بالشاحن.', 'Радиомодуль и батарея телефона работают интенсивнее: держите его на зарядке.'],
-  ['More in <a>the Hotspot guide</a>.', 'Mais no <a>guia do ponto de acesso</a>.', 'المزيد في <a>دليل نقطة الاتصال</a>.', 'Подробнее в <a>руководстве по точке доступа</a>.'],
-  ['Broadcast a Wi-Fi network (Wi-Fi Direct) other devices can join. With the root feature “Hotspot without a proxy”, clients are routed through the phone.', 'Transmite uma rede Wi-Fi (Wi-Fi Direct) que outros dispositivos podem entrar. Com o recurso root “Ponto de acesso sem proxy”, os clientes são roteados pelo celular.', 'يبث شبكة Wi-Fi (Wi-Fi Direct) يمكن للأجهزة الأخرى الانضمام إليها. مع ميزة الجذر «نقطة وصول بدون بروكسي»، يُوجَّه عملاء الشبكة عبر الهاتف.', 'Транслирует сеть Wi-Fi (Wi-Fi Direct), к которой могут подключиться другие устройства. С root-функцией «Точка доступа без прокси» клиенты направляются через телефон.'],
+  ['Broadcast a Wi-Fi network (Wi-Fi Direct) other devices can join. With the root feature “Hotspot routing”, clients are routed through the phone.', 'Transmite uma rede Wi-Fi (Wi-Fi Direct) que outros dispositivos podem entrar. Com o recurso root “Roteamento do ponto de acesso”, os clientes são roteados pelo celular.', 'يبث شبكة Wi-Fi (Wi-Fi Direct) يمكن للأجهزة الأخرى الانضمام إليها. مع ميزة الجذر «توجيه نقطة الاتصال»، يُوجَّه عملاء الشبكة عبر الهاتف.', 'Транслирует сеть Wi-Fi (Wi-Fi Direct), к которой могут подключиться другие устройства. С root-функцией «Маршрутизация точки доступа» клиенты направляются через телефон.'],
   ['The code holds the passphrase, so keep it off shared screens.', 'O código guarda a senha da rede, então evite mostrá-lo em telas compartilhadas.', 'يحتوي الرمز على عبارة المرور، لذا لا تعرضه على الشاشات المشتركة.', 'Код содержит пароль сети, поэтому не показывайте его на общих экранах.'],
   ['No device has joined yet. Join the network from another device.', 'Nenhum dispositivo entrou ainda. Entre na rede a partir de outro dispositivo.', 'لم ينضم أي جهاز بعد. انضم إلى الشبكة من جهاز آخر.', 'Устройства ещё не подключились. Подключитесь к сети с другого устройства.'],
-  ['Without root the network only joins devices to the phone: carrying their traffic needs the root feature “Hotspot without a proxy”.', 'Sem root, a rede apenas conecta os dispositivos ao celular: para levar o tráfego deles é preciso o recurso root “Ponto de acesso sem proxy”.', 'بدون صلاحيات الجذر، تتيح الشبكة ربط الأجهزة بالهاتف فقط: ونقل حركة البيانات يتطلب ميزة الجذر «نقطة وصول بدون بروكسي».', 'Без root сеть лишь подключает устройства к телефону: для перенаправления их трафика нужна root-функция «Точка доступа без прокси».',],
-  ['Speed is limited by Wi-Fi Direct and the phone\'s radio.', 'A velocidade é limitada pelo Wi-Fi Direct e pelo rádio do celular.', 'السرعة محدودة بشبكة Wi-Fi Direct وبراديو الهاتف.', 'Скорость ограничена Wi-Fi Direct и радиомодулем телефона.'],
   ['%1 newest requests · %2 2xx · %3 3xx · %4 4xx · %5 5xx', '%1 requisições mais recentes · %2 2xx · %3 3xx · %4 4xx · %5 5xx', 'أحدث %1 طلب · %2 2xx · %3 3xx · %4 4xx · %5 5xx', 'Последних запросов: %1 · %2 2xx · %3 3xx · %4 4xx · %5 5xx'],
   ['Time', 'Hora', 'الوقت', 'Время'],
   ['Request', 'Requisição', 'الطلب', 'Запрос'],
@@ -7901,7 +7896,6 @@ registerPage('mail', renderMail, 0);
 
 // ---- Hotspot --------------------------------------------------------------------------
 // A Wi-Fi Direct network the phone hosts, so other devices can join. Polls while open for the clients.
-const HOTSPOT_GUIDE = 'https://github.com/sudiptacmd/homedroid/blob/main/docs/guides/hotspot.md';
 const hs = {s: null, reveal: false, qrFor: '', qrSvg: '', qrErr: ''};
 async function renderHotspot() {
   const s = await api('hotspot');
@@ -7921,7 +7915,6 @@ function drawHotspot() {
   setHTML($('#hsNet'), hsNetHtml(s));
   setHTML($('#hsQr'), hsQrHtml(s, running));
   setHTML($('#hsClients'), hsClientsHtml(s, running));
-  setHTML($('#hsLimits'), `<div class="card pad"><h3 style="margin:0 0 6px">What it can’t do</h3>${mailBullets((s.limits || []).map(esc))}<p class="hint" style="margin:10px 0 0">More in ${extLink(HOTSPOT_GUIDE, 'the Hotspot guide')}.</p></div>`);
 }
 function hsHeadHtml(s) {
   const st = HOTSPOT_STATES[s.state] || {badge: '', label: s.state, tone: ''}, label = s.permission?.label || 'Nearby devices';
@@ -8193,7 +8186,7 @@ const rootCopy = {
     askOffTitle: 'Turn off root features?', askOffText: 'Every root feature is undone and Homedroid stops using root.', askOffConfirm: 'Turn off', cancel: 'Cancel', save: 'Save',
     f: {
       'keep-alive': {t: 'Keep modules alive', d: 'Stops Android’s phantom process limit and battery optimization from killing module processes.'},
-      'hotspot-routing': {t: 'Hotspot without a proxy', d: 'Routes Hotspot clients through the phone, so they don’t have to set a proxy.'},
+      'hotspot-routing': {t: 'Hotspot routing', d: 'Routes Hotspot clients through the phone, so they reach the internet without any per-device setup.'},
       cpu: {t: 'CPU power profile', d: 'Chooses how the processor trades speed for heat and power use.'},
       chroot: {t: 'Run modules with chroot (experimental)', d: 'Runs modules in a real chroot instead of proot: faster, but modules then run as root on the phone. Modules that need System V IPC stay on proot.'},
     },
@@ -8215,7 +8208,7 @@ const rootCopy = {
     askOffTitle: 'Desligar os recursos root?', askOffText: 'Todos os recursos root são desfeitos e o Homedroid para de usar root.', askOffConfirm: 'Desligar', cancel: 'Cancelar', save: 'Salvar',
     f: {
       'keep-alive': {t: 'Manter módulos vivos', d: 'Impede que o limite de processos fantasmas e a otimização de bateria do Android encerrem os processos dos módulos.'},
-      'hotspot-routing': {t: 'Ponto de acesso sem proxy', d: 'Roteia os clientes do ponto de acesso pelo celular, sem que precisem configurar um proxy.'},
+      'hotspot-routing': {t: 'Roteamento do ponto de acesso', d: 'Roteia os clientes do ponto de acesso pelo celular, para que acessem a internet sem configuração em cada dispositivo.'},
       cpu: {t: 'Perfil de energia da CPU', d: 'Escolhe como o processador equilibra velocidade, calor e consumo.'},
       chroot: {t: 'Rodar módulos com chroot (experimental)', d: 'Roda os módulos num chroot real em vez do proot: mais rápido, mas os módulos passam a rodar como root no celular. Módulos que precisam de System V IPC continuam no proot.'},
     },
@@ -8237,7 +8230,7 @@ const rootCopy = {
     askOffTitle: 'إيقاف ميزات الروت؟', askOffText: 'تُلغى كل ميزات الروت ويتوقف Homedroid عن استخدام الروت.', askOffConfirm: 'إيقاف', cancel: 'إلغاء', save: 'حفظ',
     f: {
       'keep-alive': {t: 'إبقاء الوحدات تعمل', d: 'يمنع حدّ العمليات الشبحية في Android وتحسين البطارية من إنهاء عمليات الوحدات.'},
-      'hotspot-routing': {t: 'نقطة اتصال دون وكيل', d: 'يوجّه أجهزة نقطة الاتصال عبر الهاتف، فلا تحتاج إلى ضبط وكيل.'},
+      'hotspot-routing': {t: 'توجيه نقطة الاتصال', d: 'يوجّه أجهزة نقطة الاتصال عبر الهاتف، لتصل إلى الإنترنت دون أي إعداد على كل جهاز.'},
       cpu: {t: 'ملف طاقة المعالج', d: 'يختار كيف يوازن المعالج بين السرعة والحرارة واستهلاك الطاقة.'},
       chroot: {t: 'تشغيل الوحدات عبر chroot (تجريبي)', d: 'يشغّل الوحدات في chroot حقيقي بدل proot: أسرع، لكن الوحدات تعمل حينها بصلاحية الروت على الهاتف. تبقى الوحدات التي تحتاج System V IPC على proot.'},
     },
@@ -8259,7 +8252,7 @@ const rootCopy = {
     askOffTitle: 'Выключить функции root?', askOffText: 'Все функции root будут отменены, и Homedroid перестанет использовать root.', askOffConfirm: 'Выключить', cancel: 'Отмена', save: 'Сохранить',
     f: {
       'keep-alive': {t: 'Не давать модулям завершаться', d: 'Не позволяет ограничению фантомных процессов и оптимизации батареи Android завершать процессы модулей.'},
-      'hotspot-routing': {t: 'Точка доступа без прокси', d: 'Маршрутизирует клиентов точки доступа через телефон, чтобы им не нужно было настраивать прокси.'},
+      'hotspot-routing': {t: 'Маршрутизация точки доступа', d: 'Маршрутизирует клиентов точки доступа через телефон, чтобы они выходили в интернет без настройки на каждом устройстве.'},
       cpu: {t: 'Профиль питания процессора', d: 'Определяет, как процессор балансирует скорость, нагрев и энергопотребление.'},
       chroot: {t: 'Запуск модулей через chroot (экспериментально)', d: 'Запускает модули в настоящем chroot вместо proot: быстрее, но модули тогда работают от root на телефоне. Модули, которым нужен System V IPC, остаются на proot.'},
     },

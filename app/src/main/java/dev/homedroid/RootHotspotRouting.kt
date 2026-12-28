@@ -5,8 +5,8 @@ import org.json.JSONObject
 import java.io.File
 
 /**
- * Hotspot without a proxy (root): routes the Hotspot's clients through the phone (forwarding,
- * NAT, policy routing, DNS) instead of making them use the proxy. The commands and the parsing of
+ * Hotspot routing (root): routes the Hotspot's clients through the phone (forwarding,
+ * NAT, policy routing, DNS). The commands and the parsing of
  * `ip rule` / `ip route` are in [RootHotspotRoutingCore]. The group's interface name is dynamic, so
  * [Hotspot] calls [Root.refresh] when the group comes up or goes down, and apply waits (and does
  * nothing) while there is no group.
