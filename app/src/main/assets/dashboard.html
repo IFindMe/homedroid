@@ -1283,13 +1283,11 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
     <div class="notice info wrap node-banner hidden" id="nodeBanner" role="status"></div>
     <section data-view="cluster" class="hidden">
       <div class="page-head">
-        <div class="grow"><h1>Cluster</h1><div class="sub">Several phones, one dashboard. Each phone runs its own modules; manage any of them from here.</div></div>
+        <div class="grow"><h1>Cluster</h1><div class="sub">Several phones, one dashboard.</div></div>
         <button class="btn primary" data-act="addPhone"><svg class="i"><use href="#i-plus"/></svg>Add a phone</button>
       </div>
       <div id="clRequests"></div>
-      <h2 style="margin-top:0">This phone</h2>
-      <div class="card pad" id="clSelf"><div class="skeleton" style="width:40%"></div></div>
-      <h2>Phones in the cluster</h2>
+      <h2 style="margin-top:0">Phones</h2>
       <div class="grid" id="clMembers"></div>
       <div id="clPlacementBox" class="hidden">
         <h2>Where apps run</h2>
@@ -1586,10 +1584,9 @@ const DASH_ROWS = [
   ['Live inspector', 'Inspetor ao vivo', 'المراقب المباشر', 'Живой инспектор'],
   ['Live status', 'Status ao vivo', 'الحالة المباشرة', 'Состояние в реальном времени'],
   ['Built-in services', 'Serviços integrados', 'الخدمات المدمجة', 'Встроенные службы'],
-  ['Several phones, one dashboard. Each phone runs its own modules; manage any of them from here.', 'Vários celulares, um só painel. Cada celular executa seus próprios módulos; gerencie qualquer um deles aqui.', 'عدة هواتف في لوحة واحدة. يشغّل كل هاتف وحداته الخاصة، ويمكنك إدارة أي منها من هنا.', 'Несколько телефонов, одна панель. Каждый телефон запускает свои модули; управлять любым из них можно отсюда.'],
+  ['Several phones, one dashboard.', 'Vários celulares, um só painel.', 'عدة هواتف في لوحة واحدة.', 'Несколько телефонов, одна панель.'],
   ['Add a phone', 'Adicionar um celular', 'إضافة هاتف', 'Добавить телефон'],
-  ['This phone', 'Este celular', 'هذا الهاتف', 'Этот телефон'],
-  ['Phones in the cluster', 'Celulares no cluster', 'الهواتف في المجموعة', 'Телефоны в кластере'],
+  ['Phones', 'Celulares', 'الهواتف', 'Телефоны'],
   ['Where apps run', 'Onde os apps rodam', 'أين تعمل التطبيقات', 'Где работают приложения'],
   ['Move an app to run it on another phone: its settings and database go with it, and its library if you choose.', 'Mova um app para rodar em outro celular: as configurações e o banco de dados vão junto, e a biblioteca também, se você quiser.', 'انقل تطبيقًا ليعمل على هاتف آخر: تنتقل إعداداته وقاعدة بياناته معه، ومكتبته أيضًا إن اخترت ذلك.', 'Перенесите приложение, чтобы оно работало на другом телефоне: его настройки и база данных переедут вместе с ним, а медиатека — по вашему выбору.'],
   ['Leave the cluster', 'Sair do cluster', 'مغادرة المجموعة', 'Покинуть кластер'],
@@ -5524,13 +5521,16 @@ async function renderCluster() {
       <button class="btn ${o.state === 'waiting' ? '' : 'ghost'} sm" data-act="pairCancel">${o.state === 'waiting' ? 'Cancel' : 'Dismiss'}</button></div>`);
   }
   setHTML($('#clRequests'), requests.join(''));
-  setHTML($('#clSelf'), `<div class="row" style="flex-wrap:wrap;gap:6px 14px">
-      <div class="grow"><div class="ipcam-title" translate="no">${esc(self.name)}</div>
-        <div class="hint">${esc(self.model)} · Homedroid ${esc(self.version)} · ${self.ips.map(ip => `<span class="mono" translate="no">${esc(ip)}</span>`).join(', ') || 'no network'}</div></div>
-      <button class="btn sm" data-act="renameNode">${icon('edit')}Rename</button></div>`);
-  setHTML($('#clMembers'), c.members.map(memberCard).join('') || `<div class="card empty" style="grid-column:1/-1">${icon('cluster')}
+  const selfTile = `<div class="card mod member">
+    <div class="mod-head"><div class="avatar" style="background:#334155">${icon('cluster')}</div>
+      <div class="grow"><div class="title ellipsis" translate="no">${esc(self.name)}</div>
+        <span class="badge running">this phone</span></div></div>
+    <div class="hint">${esc(self.model)} · Homedroid ${esc(self.version)} · ${self.ips.map(ip => `<span class="mono" translate="no">${esc(ip)}</span>`).join(', ') || 'no network'}</div>
+    <div class="mod-foot">
+      <button class="btn sm" data-act="renameNode">${icon('edit')}Rename</button></div></div>`;
+  setHTML($('#clMembers'), selfTile + (c.members.length ? c.members.map(memberCard).join('') : `<div class="card empty" style="grid-column:1/-1">${icon('cluster')}
       <div>No other phones yet. Install Homedroid on another phone on this network and add it here.</div>
-      <div style="margin-top:12px"><button class="btn primary" data-act="addPhone">${icon('plus')}Add a phone</button></div></div>`);
+      <div style="margin-top:12px"><button class="btn primary" data-act="addPhone">${icon('plus')}Add a phone</button></div></div>`));
   $('#clLeave').classList.toggle('hidden', !c.members.length);
   await renderPlacement(c);
 }
