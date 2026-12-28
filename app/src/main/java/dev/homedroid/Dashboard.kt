@@ -27,7 +27,7 @@ class Dashboard(private val ctx: Context) {
     private val cluster = Cluster(ctx) { r, peer -> route(r, peer) }
     private val mail = Mail(cfg, apps, alpine)
     private val hotspot = Hotspot.get(ctx)
-    private val backups = Backups(ctx)
+    private val exportImport = ExportImport(ctx)
     private val uiPrefs = UiPrefs(java.io.File(paths.root, "ui-prefs.json"))
 
     fun start() {
@@ -173,7 +173,7 @@ class Dashboard(private val ctx: Context) {
             seg.firstOrNull() == "mail" -> mail.handle(r, seg.drop(1))
             seg.firstOrNull() == "hotspot" -> hotspot.handle(r, seg.drop(1))
 
-            seg.firstOrNull() == "backups" -> backups.handle(r, seg.drop(1))
+            seg.firstOrNull() == "export-import" -> exportImport.handle(r, seg.drop(1))
             seg.firstOrNull() == "ui" && seg.getOrNull(1) == "prefs" -> uiPrefs.handle(r, seg.drop(2))
             r.method == "GET" && seg == listOf("status") -> Response.json(status())
             // Everything the overview shows, in one request instead of four.

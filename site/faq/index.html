@@ -153,10 +153,10 @@
     },
     {
       "@type": "Question",
-      "name": "Can Homedroid back up my modules and restore them?",
+      "name": "Can Homedroid export my modules and import them on another phone?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes. Backups in the dashboard (or Settings → Module backups) copies chosen modules' settings and data to a folder or USB drive on a daily or weekly schedule, keeping the newest 1 to 50 per module. Each module is stopped only while its own archive is written. To restore, open the module's backups, press Restore and type its name; the current state is kept as a pre-restore file first. Backups are ordinary files on your drive, not encrypted, and a drive in the same phone is not an off-site copy."
+        "text": "Yes. Import & Export in the dashboard's System group writes a module's settings and data as a plain .tar.gz file to a folder or USB drive — or downloads it straight to your computer — and reads one back. The module is stopped only while its file is written or replaced. An import is refused unless the file is a Homedroid export of that module; Homedroid installs the module first when it is missing, replaces its settings and database, and merges its library. Exports are ordinary files on your drive, not encrypted, and a drive in the same phone is not an off-site copy."
       }
     },
     {
@@ -328,8 +328,8 @@
 <p>Play Protect scores apps on signals, and Homedroid has several: camera, microphone, boot, full-screen and install permissions in one app, downloaded Linux tools, installation from outside Google Play and a small install base. Each permission has a visible use and Homedroid explains it before Android asks. Check the APK first: compare its sha256sum with the matching line in the release's SHA256SUMS file. Then tap More details and Install anyway, or pause Play Protect scanning while you install. The full list is in the permissions document on GitHub.</p>
 </details>
 <details>
-<summary>Can Homedroid back up my modules and restore them?</summary>
-<p>Yes. Backups in the dashboard (or Settings → Module backups) copies chosen modules' settings and data to a folder or USB drive on a daily or weekly schedule, keeping the newest 1 to 50 per module. Each module is stopped only while its own archive is written. To restore, open the module's backups, press Restore and type its name; the current state is kept as a pre-restore file first. Backups are ordinary files on your drive, not encrypted, and a drive in the same phone is not an off-site copy.</p>
+<summary>Can Homedroid export my modules and import them on another phone?</summary>
+<p>Yes. Import &amp; Export in the dashboard's System group writes a module's settings and data as a plain .tar.gz file to a folder or USB drive — or downloads it straight to your computer — and reads one back. The module is stopped only while its file is written or replaced. An import is refused unless the file is a Homedroid export of that module; Homedroid installs the module first when it is missing, replaces its settings and database, and merges its library. Exports are ordinary files on your drive, not encrypted, and a drive in the same phone is not an off-site copy.</p>
 </details>
 <details>
 <summary>Can the phone forward a port to another device on my network?</summary>

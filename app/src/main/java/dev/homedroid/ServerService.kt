@@ -35,11 +35,12 @@ class ServerService : Service() {
         private const val ACTION_UPDATE = "dev.homedroid.UPDATE"
         private const val ACTION_UPDATE_ALL = "dev.homedroid.UPDATE_ALL"
         private const val ACTION_MINECRAFT_VERSION = "dev.homedroid.MINECRAFT_VERSION"
-        private const val ACTION_BACKUP = "dev.homedroid.BACKUP"
-        private const val ACTION_RESTORE_BACKUP = "dev.homedroid.RESTORE_BACKUP"
+        private const val ACTION_EXPORT = "dev.homedroid.EXPORT"
+        private const val ACTION_IMPORT = "dev.homedroid.IMPORT"
         private const val EXTRA_FILE = "file"
-        private const val EXTRA_SCHEDULED = "scheduled"
-        private const val BACKUP_CHECK_SECONDS = 30L
+        private const val EXTRA_LIBRARY = "library"
+        private const val EXTRA_DESTINATION = "destination"
+        private const val EXTRA_STAGED = "staged"
         private const val EXTRA_APP = "app"
         private const val EXTRA_APPS = "apps"
         private const val EXTRA_SERVICES = "services"
@@ -82,6 +83,16 @@ class ServerService : Service() {
         }
 
         /**
+         * Runs [block] with only [app]'s services stopped and starts them again afterwards, from a
+         * dashboard thread (an export download writes its temp file this way). Does nothing extra
+         * when the server is not running or the module is off.
+         */
+        fun withModuleStopped(app: AppDef, block: () -> Unit) {
+            val svc = current ?: return block()
+            svc.pauseOnly()(app, block)
+        }
+
+        /**
          * Saves the "keep logs in memory only" setting and applies it without a full restart:
          * service and job logs follow [LogStore] at once, the shell startup file is rewritten
          * (new shells only), and a reconcile restarts just the terminal daemon (its session-log argument changes).
@@ -112,18 +123,19 @@ class ServerService : Service() {
             )
         }
 
-        /** Backs up modules [ids] now, as one job queued behind any install or update running. */
-        fun backup(ctx: Context, ids: List<String>, scheduled: Boolean) {
+        /** Exports [module] as a `.tar.gz` to a folder on a drive, as one job queued behind any install or update. */
+        fun exportModule(ctx: Context, module: String, library: Boolean, destination: String) {
             ctx.startForegroundService(
-                Intent(ctx, ServerService::class.java).setAction(ACTION_BACKUP)
-                    .putStringArrayListExtra(EXTRA_APPS, ArrayList(ids)).putExtra(EXTRA_SCHEDULED, scheduled)
+                Intent(ctx, ServerService::class.java).setAction(ACTION_EXPORT)
+                    .putExtra(EXTRA_APP, module).putExtra(EXTRA_LIBRARY, library).putExtra(EXTRA_DESTINATION, destination)
             )
         }
 
-        /** Restores module [id] from its backup file [file] (a name in its backup folder), as a job. */
-        fun restoreBackup(ctx: Context, id: String, file: String) {
+        /** Imports the `.tar.gz` at [file] into [module]; a staged upload ([staged]) is deleted after the job. */
+        fun importModule(ctx: Context, module: String, file: String, staged: Boolean) {
             ctx.startForegroundService(
-                Intent(ctx, ServerService::class.java).setAction(ACTION_RESTORE_BACKUP).putExtra(EXTRA_APP, id).putExtra(EXTRA_FILE, file)
+                Intent(ctx, ServerService::class.java).setAction(ACTION_IMPORT)
+                    .putExtra(EXTRA_APP, module).putExtra(EXTRA_FILE, file).putExtra(EXTRA_STAGED, staged)
             )
         }
 
@@ -225,8 +237,6 @@ class ServerService : Service() {
         worker.execute(::launch)
         // Home-screen widgets, if any are placed. A failure must not cancel the schedule.
         scheduler.scheduleWithFixedDelay({ runCatching { StatusWidget.refresh(this) } }, 5, 60, TimeUnit.SECONDS)
-        // Scheduled module backups: only queues the job; it runs behind installs and updates. Stops with the server.
-        scheduler.scheduleWithFixedDelay(::checkBackups, 45, BACKUP_CHECK_SECONDS, TimeUnit.SECONDS)
         // Opt-in automatic updates (both off by default); stops with the service like the other schedules.
         scheduler.scheduleWithFixedDelay(::autoUpdateTick, 90, 60, TimeUnit.SECONDS)
     }
@@ -257,15 +267,17 @@ class ServerService : Service() {
                 val removeSource = intent.getBooleanExtra(EXTRA_DELETE_DATA, false)
                 installer.execute { runMoveApp(id, from, library, removeSource) }
             }
-            ACTION_BACKUP -> {
-                val ids = intent.getStringArrayListExtra(EXTRA_APPS).orEmpty()
-                val scheduled = intent.getBooleanExtra(EXTRA_SCHEDULED, false)
-                installer.execute { runBackupJob(ids, scheduled) }
+            ACTION_EXPORT -> {
+                val module = intent.getStringExtra(EXTRA_APP) ?: return START_STICKY
+                val destination = intent.getStringExtra(EXTRA_DESTINATION) ?: return START_STICKY
+                val library = intent.getBooleanExtra(EXTRA_LIBRARY, false)
+                installer.execute { runExportJob(module, library, destination) }
             }
-            ACTION_RESTORE_BACKUP -> {
-                val id = intent.getStringExtra(EXTRA_APP) ?: return START_STICKY
+            ACTION_IMPORT -> {
+                val module = intent.getStringExtra(EXTRA_APP) ?: return START_STICKY
                 val file = intent.getStringExtra(EXTRA_FILE) ?: return START_STICKY
-                installer.execute { runRestoreJob(id, file) }
+                val staged = intent.getBooleanExtra(EXTRA_STAGED, false)
+                installer.execute { runImportJob(module, file, staged) }
             }
             ACTION_MINECRAFT_VERSION -> {
                 val version = intent.getStringExtra(EXTRA_VERSION) ?: return START_STICKY
@@ -566,16 +578,24 @@ class ServerService : Service() {
         block()
     }
 
-    /** Queues the scheduled backups that are due; each slot is marked handled first, so it runs once. */
-    private fun checkBackups() {
-        if (stopping) return
-        val due = runCatching { Backups(this).due() }.getOrDefault(emptyList())
-        if (due.isNotEmpty()) try { installer.execute { runBackupJob(due, true) } } catch (_: java.util.concurrent.RejectedExecutionException) {}
+    /** Exports [module]; its own services are stopped only while its `.tar.gz` is written, and always started again. */
+    private fun runExportJob(module: String, library: Boolean, destination: String) {
+        val app = Apps(this, Paths(this)).catalog.firstOrNull { it.id == module } ?: return
+        ExportImport(this).export(app, library, destination, pauseOnly())
     }
 
-    /** Backs up [ids]; each module's own services are stopped only while its archive is written, and always started again. */
-    private fun runBackupJob(ids: List<String>, scheduled: Boolean) {
-        Backups(this).run(ids, scheduled, pauseOnly())
+    /** Imports a `.tar.gz` into [module]; its own services are stopped only while its data is replaced. */
+    private fun runImportJob(module: String, file: String, staged: Boolean) {
+        val cfg = Config(this)
+        ExportImport(this).importFrom(module, java.io.File(file), staged, pauseOnly(),
+            install = { app ->
+                val paths = Paths(this)
+                installApp(app, Apps(this, paths), Alpine(this, paths), paths)?.let { throw java.io.IOException(it) }
+                // Off while the data is put in place, so it never starts on a fresh install's defaults.
+                cfg.setDisabled(app.id, true)
+                reconcileSync()
+            },
+            enable = { app -> cfg.setDisabled(app.id, false); reconcileSync() })
     }
 
     /** Runs a block with only that module's services stopped, and starts them again however it ends; a module turned off stays off. */
@@ -589,19 +609,6 @@ class ServerService : Service() {
                 runCatching { reconcileSync() }.onFailure { Jobs.line("Couldn't restart ${app.name}: ${it.message ?: it.javaClass.simpleName}") }
             }
         }
-    }
-
-    private fun runRestoreJob(id: String, file: String) {
-        val cfg = Config(this)
-        Backups(this).restore(id, file, pauseOnly(),
-            install = { app ->
-                val paths = Paths(this)
-                installApp(app, Apps(this, paths), Alpine(this, paths), paths)?.let { throw java.io.IOException(it) }
-                // Off while the data is put in place, so it never starts on a fresh install's defaults.
-                cfg.setDisabled(app.id, true)
-                reconcileSync()
-            },
-            enable = { app -> cfg.setDisabled(app.id, false); reconcileSync() })
     }
 
     private fun runMinecraftVersionJob(version: String) {

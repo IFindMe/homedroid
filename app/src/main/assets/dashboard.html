@@ -1241,9 +1241,9 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
       <div class="ng" data-group="devices"><div class="nav-group" id="ng-devices">Devices</div><div class="ng-items" role="group" aria-labelledby="ng-devices">
         <a title="Cluster" href="#cluster" data-tab="cluster"><svg class="i"><use href="#i-cluster"/></svg><span class="nav-label">Cluster</span><span class="count hidden" data-pairdot title="A phone asks to join"></span></a>
         <a title="Desktop & MacroPads" href="#desktop" data-tab="desktop"><svg class="i"><use href="#i-desktop"/></svg><span class="nav-label">Desktop &amp; MacroPads</span></a>
-        <a title="Backups" href="#backups" data-tab="backups"><svg class="i"><use href="#i-archive"/></svg><span class="nav-label">Backups</span></a>
       </div></div>
       <div class="ng" data-group="system"><div class="nav-group" id="ng-system">System</div><div class="ng-items" role="group" aria-labelledby="ng-system">
+        <a title="Import & Export" href="#export-import" data-tab="export-import"><svg class="i"><use href="#i-archive"/></svg><span class="nav-label">Import &amp; Export</span></a>
         <a title="Terminal" href="#terminal" data-tab="terminal"><svg class="i"><use href="#i-terminal"/></svg><span class="nav-label">Terminal</span></a>
         <a title="Root" href="#root" data-tab="root"><svg class="i"><use href="#i-shield"/></svg><span class="nav-label">Root</span></a>
         <a title="Settings" href="#settings" data-tab="settings"><svg class="i"><use href="#i-settings"/></svg><span class="nav-label">Settings</span></a>
@@ -1443,10 +1443,10 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
       <div class="stack"><div id="tsHead"></div><div id="tsStatus"></div><div id="tsForm"></div></div>
     </section>
 
-    <section data-view="backups" class="hidden">
-      <div class="page-head"><div class="grow"><h1>Backups</h1><div class="sub">Copy chosen modules’ settings and data to a folder or USB drive on a schedule. Each module is stopped only while its own backup is written.</div></div></div>
-      <div class="stack"><div id="bkHead"><div class="card pad"><div class="skeleton" style="height:18px;width:50%"></div></div></div>
-        <div id="bkJob"></div><div id="bkForm"></div><div id="bkResults"></div><div id="bkHow"></div></div>
+    <section data-view="export-import" class="hidden">
+      <div class="page-head"><div class="grow"><h1>Import &amp; Export</h1><div class="sub">Copy a module’s settings and data to a plain .tar.gz file on a drive, download it to this computer, or put one back. The module is stopped only while its file is written or replaced.</div></div></div>
+      <div class="stack"><div id="eiHead"><div class="card pad"><div class="skeleton" style="height:18px;width:50%"></div></div></div>
+        <div id="eiJob"></div><div id="eiExport"></div><div id="eiImport"></div><div id="eiHow"></div></div>
     </section>
 
     <section data-view="root" class="hidden">
@@ -2426,65 +2426,34 @@ const DASH_ROWS = [
   ['Delete the profile %1?', 'Excluir o perfil %1?', 'حذف الملف الشخصي %1؟', 'Удалить профиль %1?'],
   ['Delete the page %1?', 'Excluir a página %1?', 'حذف الصفحة %1؟', 'Удалить страницу %1?'],
   ['Nothing was deleted: type "%1" to confirm', 'Nada foi excluído: digite "%1" para confirmar', 'لم يُحذف شيء: اكتب "%1" للتأكيد', 'Ничего не удалено: введите «%1» для подтверждения'],
-// 05-backups
-  ['Backups', 'Backups', 'النسخ الاحتياطي', 'Резервные копии'],
-  ['Copy chosen modules’ settings and data to a folder or USB drive on a schedule. Each module is stopped only while its own backup is written.', 'Copie as configurações e os dados dos módulos escolhidos para uma pasta ou unidade USB em um horário. Cada módulo só é parado enquanto o próprio backup é gravado.', 'انسخ إعدادات وبيانات الوحدات المختارة إلى مجلد أو قرص USB وفق جدول زمني. لا تتوقف كل وحدة إلا أثناء كتابة نسختها الاحتياطية.', 'Копируйте настройки и данные выбранных модулей в папку или на USB-диск по расписанию. Каждый модуль останавливается только на время записи его копии.'],
-  ['Back up now', 'Fazer backup agora', 'نسخ احتياطي الآن', 'Скопировать сейчас'],
-  ['Scheduled backups are on', 'Os backups agendados estão ativados', 'النسخ الاحتياطي المجدول مفعّل', 'Резервное копирование по расписанию включено'],
-  ['Scheduled backups are off', 'Os backups agendados estão desativados', 'النسخ الاحتياطي المجدول متوقف', 'Резервное копирование по расписанию выключено'],
-  ['Turn them on below, or back up a module now.', 'Ative-os abaixo ou faça o backup de um módulo agora.', 'فعّله أدناه، أو انسخ وحدة احتياطيًا الآن.', 'Включите его ниже или скопируйте модуль сейчас.'],
-  ['Next backup', 'Próximo backup', 'النسخة الاحتياطية التالية', 'Следующая копия'],
-  ['A backup is running. Only the module being backed up is stopped, and only until its backup is written.', 'Um backup está em andamento. Só o módulo em backup é parado, e apenas até o backup ser gravado.', 'هناك نسخ احتياطي قيد التنفيذ. لا تتوقف إلا الوحدة التي يجري نسخها، وفقط حتى تُكتب نسختها.', 'Идёт резервное копирование. Останавливается только копируемый модуль, и только пока записывается его копия.'],
-  ['On %1 at %2', 'Em %1 às %2', 'في %1 عند %2', '%1 в %2'],
-  ['Every day at %1', 'Todos os dias às %1', 'كل يوم عند %1', 'Каждый день в %1'],
-  ['needs All files access', 'precisa do acesso a todos os arquivos', 'يحتاج إلى الوصول إلى جميع الملفات', 'нужен доступ ко всем файлам'],
-  ['Last backups', 'Últimos backups', 'آخر النسخ الاحتياطية', 'Последние копии'],
-  ['No backup yet', 'Ainda sem backup', 'لا توجد نسخة احتياطية بعد', 'Копий пока нет'],
-  ['Backed up', 'Backup feito', 'تم النسخ', 'Скопировано'],
-  ['Failed', 'Falhou', 'فشل', 'Не удалось'],
-  ['Scheduled', 'Agendado', 'مجدول', 'По расписанию'],
-  ['Manual', 'Manual', 'يدوي', 'Вручную'],
-  ['Nothing is set up yet. Pick modules and a drive above.', 'Nada foi configurado ainda. Escolha módulos e uma unidade acima.', 'لم يُعدّ شيء بعد. اختر وحدات وقرصًا أعلاه.', 'Пока ничего не настроено. Выберите модули и диск выше.'],
-  ['Where backups are and how to restore', 'Onde ficam os backups e como restaurar', 'أين توجد النسخ الاحتياطية وكيف تُستعاد', 'Где хранятся копии и как восстановить'],
-  ['Each module’s backups are in its own folder inside the Homedroid backups folder on the drive.', 'Os backups de cada módulo ficam em uma pasta própria dentro da pasta Homedroid backups da unidade.', 'توجد النسخ الاحتياطية لكل وحدة في مجلد خاص بها داخل مجلد Homedroid backups على القرص.', 'Копии каждого модуля лежат в его собственной папке внутри папки Homedroid backups на диске.'],
-  ['A file is named after the module and the time it was made (UTC), and ends in', 'Cada arquivo leva o nome do módulo e a hora em que foi feito (UTC) e termina em', 'يحمل كل ملف اسم الوحدة ووقت إنشائه (بتوقيت UTC) وينتهي بالامتداد', 'Имя файла состоит из имени модуля и времени создания (UTC) и заканчивается на'],
-  ['It is the same archive Homedroid uses to move a module to another phone: the module’s settings and database, and its library if you included it.', 'É o mesmo arquivo que o Homedroid usa para mover um módulo para outro celular: as configurações e o banco de dados do módulo e, se você incluiu, a biblioteca.', 'هو الأرشيف نفسه الذي يستخدمه Homedroid لنقل وحدة إلى هاتف آخر: إعدادات الوحدة وقاعدة بياناتها، ومكتبتها إن أدرجتها.', 'Это тот же архив, который Homedroid использует для переноса модуля на другой телефон: настройки и база данных модуля и его библиотека, если вы её включили.'],
-  ['Older backups of the same module are deleted once there are more than you keep. Nothing outside the Homedroid backups folder is ever deleted.', 'Os backups mais antigos do mesmo módulo são excluídos quando passam do número que você mantém. Nada fora da pasta Homedroid backups é excluído.', 'تُحذف النسخ الأقدم من الوحدة نفسها عندما يتجاوز عددها ما تحتفظ به. لا يُحذف أي شيء خارج مجلد Homedroid backups.', 'Старые копии того же модуля удаляются, когда их становится больше, чем вы храните. Ничего за пределами папки Homedroid backups не удаляется.'],
-  ['If the drive is missing or full, the backup is skipped and the reason shows above.', 'Se a unidade estiver ausente ou cheia, o backup é ignorado e o motivo aparece acima.', 'إذا كان القرص غير موجود أو ممتلئًا، يُتخطى النسخ الاحتياطي ويظهر السبب أعلاه.', 'Если диска нет или он заполнен, копия пропускается, а причина показывается выше.'],
-  ['To restore, press Show backups on a module and then Restore next to a file. The current state is first kept in a file ending in .pre-restore.hdmove; it is never counted or deleted by the number you keep, and it can be restored too.', 'Para restaurar, toque em Mostrar backups em um módulo e depois em Restaurar ao lado de um arquivo. O estado atual é guardado antes em um arquivo que termina em .pre-restore.hdmove; ele nunca entra na contagem nem é excluído pelo número que você mantém, e também pode ser restaurado.', 'للاستعادة، اضغط على «عرض النسخ» في وحدة ثم على «استعادة» بجانب ملف. تُحفظ الحالة الحالية أولًا في ملف ينتهي بـ .pre-restore.hdmove؛ ولا يُحتسب ضمن العدد الذي تحتفظ به ولا يُحذف به، ويمكن استعادته أيضًا.', 'Чтобы восстановить, нажмите «Показать копии» у модуля, затем «Восстановить» рядом с файлом. Сначала текущее состояние сохраняется в файл с окончанием .pre-restore.hdmove; он не учитывается в числе хранимых копий, не удаляется по нему, и его тоже можно восстановить.'],
-  ['Backups are not encrypted. They hold the module’s settings and database, which can include passwords, and other apps with access to the drive or to All files access can read them. Keep them on a drive only you use.', 'Os backups não são criptografados. Eles contêm as configurações e o banco de dados do módulo, que podem incluir senhas, e outros apps com acesso à unidade ou a Todos os arquivos podem lê-los. Guarde-os em uma unidade que só você usa.', 'النسخ الاحتياطية غير مشفّرة. وهي تحتوي على إعدادات الوحدة وقاعدة بياناتها، وقد تتضمن كلمات مرور، ويمكن للتطبيقات الأخرى التي لديها وصول إلى القرص أو إلى «كل الملفات» قراءتها. احتفظ بها على قرص لا يستخدمه غيرك.', 'Копии не шифруются. В них настройки и база данных модуля, где могут быть пароли, и их могут читать другие приложения с доступом к диску или ко всем файлам. Храните их на диске, которым пользуетесь только вы.'],
-  ['Show backups', 'Mostrar backups', 'عرض النسخ', 'Показать копии'],
-  ['Hide backups', 'Ocultar backups', 'إخفاء النسخ', 'Скрыть копии'],
-  ['Restore', 'Restaurar', 'استعادة', 'Восстановить'],
-  ['Restore %1?', 'Restaurar %1?', 'استعادة %1؟', 'Восстановить «%1»?'],
-  ['Its settings and database are replaced with the ones in this backup, and its library is merged if the backup has one. The current state is kept first, next to your backups. If the module isn’t installed, it is installed first.', 'As configurações e o banco de dados são substituídos pelos deste backup, e a biblioteca é mesclada se o backup tiver uma. O estado atual é guardado antes, junto dos seus backups. Se o módulo não estiver instalado, ele é instalado primeiro.', 'تُستبدل إعداداته وقاعدة بياناته بما في هذه النسخة، وتُدمج مكتبته إن كانت في النسخة. تُحفظ الحالة الحالية أولًا بجانب نسخك الاحتياطية. وإذا لم تكن الوحدة مثبّتة فتُثبَّت أولًا.', 'Его настройки и база данных заменяются теми, что в этой копии, а библиотека объединяется, если она есть в копии. Сначала текущее состояние сохраняется рядом с вашими копиями. Если модуль не установлен, он устанавливается первым.'],
-  ['Type the module’s name to confirm', 'Digite o nome do módulo para confirmar', 'اكتب اسم الوحدة للتأكيد', 'Введите название модуля для подтверждения'],
-  ['Restore started', 'Restauração iniciada', 'بدأت الاستعادة', 'Восстановление запущено'],
-  ['Before a restore', 'Antes de uma restauração', 'قبل استعادة', 'Перед восстановлением'],
-  ['No backup files found in the backup folder.', 'Nenhum arquivo de backup encontrado na pasta de backups.', 'لم يُعثر على ملفات نسخ احتياطي في مجلد النسخ.', 'В папке копий нет файлов резервных копий.'],
-  ['Restored', 'Restaurado', 'تمت الاستعادة', 'Восстановлено'],
-  ['Restore failed', 'A restauração falhou', 'فشلت الاستعادة', 'Не удалось восстановить'],
-  ['Schedule', 'Agendamento', 'الجدول', 'Расписание'],
-  ['Back up on a schedule', 'Fazer backup em um horário', 'النسخ الاحتياطي وفق جدول', 'Копировать по расписанию'],
-  ['Install a module first to back it up.', 'Instale um módulo primeiro para fazer o backup dele.', 'ثبّت وحدة أولًا لتنسخها احتياطيًا.', 'Сначала установите модуль, чтобы его копировать.'],
+// 05-export-import
+  ['Import & Export', 'Importação e exportação', 'الاستيراد والتصدير', 'Импорт и экспорт'],
+  ['Copy a module’s settings and data to a plain .tar.gz file on a drive, download it to this computer, or put one back. The module is stopped only while its file is written or replaced.', 'Copie as configurações e os dados de um módulo para um arquivo .tar.gz simples em uma unidade, baixe-o neste computador ou devolva um deles. O módulo é parado apenas enquanto seu arquivo é gravado ou substituído.', 'انسخ إعدادات الوحدة وبياناتها إلى ملف .tar.gz عادي على قرص، أو نزّلها إلى هذا الحاسوب، أو أعِد واحداً منها. تتوقف الوحدة فقط أثناء كتابة ملفها أو استبداله.', 'Скопируйте настройки и данные модуля в обычный файл .tar.gz на диск, скачайте его на этот компьютер или верните один из них. Модуль останавливается только на время записи или замены файла.'],
+  ['Module', 'Módulo', 'الوحدة', 'Модуль'],
+  ['Include the library', 'Incluir a biblioteca', 'تضمين المكتبة', 'Включать библиотеку'],
+  ['Libraries (media, photos) can be many gigabytes. Modules without a library are not affected.', 'Bibliotecas (mídia, fotos) podem ter muitos gigabytes. Módulos sem biblioteca não são afetados.', 'قد تبلغ المكتبات (الوسائط، الصور) جيجابايتات كثيرة. الوحدات التي لا مكتبة لها لا تتأثر.', 'Библиотеки (медиа, фото) могут занимать много гигабайт. Модули без библиотеки не затрагиваются.'],
   ['Drive', 'Unidade', 'القرص', 'Диск'],
   ['Folder on the drive (optional)', 'Pasta na unidade (opcional)', 'المجلد على القرص (اختياري)', 'Папка на диске (необязательно)'],
-  ['Repeat', 'Repetir', 'التكرار', 'Повтор'],
-  ['Every day', 'Todos os dias', 'كل يوم', 'Каждый день'],
-  ['On chosen days', 'Em dias escolhidos', 'في أيام محددة', 'В выбранные дни'],
-  ['Uses this phone’s clock and time zone.', 'Usa o relógio e o fuso horário deste celular.', 'يستخدم ساعة هذا الهاتف ومنطقته الزمنية.', 'Используются часы и часовой пояс этого телефона.'],
-  ['Backups kept for each module', 'Backups mantidos de cada módulo', 'عدد النسخ المحفوظة لكل وحدة', 'Сколько копий хранить для каждого модуля'],
-  ['Older backups of the same module are deleted, but only inside the Homedroid backups folder.', 'Os backups mais antigos do mesmo módulo são excluídos, mas só dentro da pasta Homedroid backups.', 'تُحذف النسخ الأقدم من الوحدة نفسها، ولكن داخل مجلد Homedroid backups فقط.', 'Старые копии того же модуля удаляются, но только внутри папки Homedroid backups.'],
-  ['Include each module’s library', 'Incluir a biblioteca de cada módulo', 'تضمين مكتبة كل وحدة', 'Включать библиотеку каждого модуля'],
-  ['Off by default: libraries (media, photos) can be many gigabytes. Modules without a library are not affected.', 'Desativado por padrão: bibliotecas (mídia, fotos) podem ter muitos gigabytes. Módulos sem biblioteca não são afetados.', 'متوقف افتراضيًا: قد تبلغ المكتبات (الوسائط والصور) عدة غيغابايتات. لا تتأثر الوحدات التي لا مكتبة لها.', 'По умолчанию выключено: библиотеки (медиа, фото) могут занимать много гигабайт. Модули без библиотеки это не касается.'],
-  ['Discard changes', 'Descartar alterações', 'تجاهل التغييرات', 'Отменить изменения'],
-  ['Backup settings saved', 'Configurações de backup salvas', 'تم حفظ إعدادات النسخ الاحتياطي', 'Настройки копирования сохранены'],
-  ['Backup started', 'Backup iniciado', 'بدأ النسخ الاحتياطي', 'Копирование запущено'],
-  ['Keep between 1 and 50 backups of each module', 'Mantenha entre 1 e 50 backups de cada módulo', 'احتفظ بما بين 1 و50 نسخة احتياطية لكل وحدة', 'Храните от 1 до 50 копий каждого модуля'],
-  ['Enter a time like 03:00', 'Digite uma hora como 03:00', 'أدخل وقتًا مثل 03:00', 'Введите время, например 03:00'],
-  ['Pick at least one day of the week', 'Escolha pelo menos um dia da semana', 'اختر يومًا واحدًا على الأقل من الأسبوع', 'Выберите хотя бы один день недели'],
-  ['Pick at least one module to back up', 'Escolha pelo menos um módulo para o backup', 'اختر وحدة واحدة على الأقل للنسخ الاحتياطي', 'Выберите хотя бы один модуль для копирования'],
-  ['Pick where to keep the backups', 'Escolha onde guardar os backups', 'اختر مكان حفظ النسخ الاحتياطية', 'Выберите, где хранить копии'],
+  ['needs All files access', 'precisa do acesso a todos os arquivos', 'يحتاج إلى الوصول إلى جميع الملفات', 'нужен доступ ко всем файлам'],
+  ['Export started', 'Exportação iniciada', 'بدأ التصدير', 'Экспорт запущен'],
+  ['Install a module first to export it.', 'Instale um módulo primeiro para exportá-lo.', 'ثبّت وحدة أولًا لتصديرها.', 'Сначала установите модуль, чтобы экспортировать его.'],
+  ['Upload a .tar.gz file from this computer', 'Envie um arquivo .tar.gz deste computador', 'أرسل ملف .tar.gz من هذا الحاسوب', 'Загрузите файл .tar.gz с этого компьютера'],
+  ['Choose file', 'Escolher arquivo', 'اختر ملفًا', 'Выбрать файл'],
+  ['Or pick an export already on a drive', 'Ou escolha uma exportação já em uma unidade', 'أو اختر تصديرًا موجودًا بالفعل على قرص', 'Или выберите экспорт, уже находящийся на диске'],
+  ['Show exports', 'Mostrar exportações', 'عرض التصديرات', 'Показать экспорты'],
+  ['No export files found in the folder.', 'Nenhum arquivo de exportação encontrado na pasta.', 'لم يُعثر على ملفات تصدير في المجلد.', 'В папке нет файлов экспорта.'],
+  ['A job is running. Only the module being exported or imported is stopped, and only while its file is written.', 'Um trabalho está em execução. Somente o módulo sendo exportado ou importado é parado, e apenas enquanto seu arquivo é gravado.', 'هناك عمل قيد التشغيل. تتوقف الوحدة التي يتم تصديرها أو استيرادها فقط، وخلال كتابة ملفها فقط.', 'Идёт задача. Останавливается только модуль, который экспортируется или импортируется, и только на время записи его файла.'],
+  ['Import %1?', 'Importar %1?', 'استيراد «%1»؟', 'Импортировать «%1»?'],
+  ['The module’s settings and database are replaced with the ones in this file, and its library is merged if the file has one. If the module isn’t installed, it is installed first.', 'As configurações e o banco de dados do módulo são substituídos pelos deste arquivo, e a biblioteca é mesclada se o arquivo tiver uma. Se o módulo não estiver instalado, ele é instalado primeiro.', 'تُستبدل إعدادات الوحدة وقاعدة بياناتها بما في هذا الملف، وتُدمج مكتبته إن كان الملف يحتوي على واحدة. وإذا لم تكن الوحدة مثبّتة فتُثبَّت أولًا.', 'Его настройки и база данных заменяются теми, что в этом файле, а библиотека объединяется, если она есть в файле. Если модуль не установлен, он устанавливается первым.'],
+  ['Type the module’s name to confirm', 'Digite o nome do módulo para confirmar', 'اكتب اسم الوحدة للتأكيد', 'Введите название модуля для подтверждения'],
+  ['Import started', 'Importação iniciada', 'بدأ الاستيراد', 'Импорт запущен'],
+  ['How export and import work', 'Como funcionam a exportação e a importação', 'كيف يعمل التصدير والاستيراد', 'Как устроены экспорт и импорт'],
+  ['An export is a plain .tar.gz named after the module and the time it was made (UTC), kept in each module’s folder inside the Homedroid exports folder on the drive.', 'Cada exportação é um .tar.gz simples nomeado pelo módulo e pela hora em que foi feito (UTC), guardado na pasta do módulo dentro da pasta Homedroid exports da unidade.', 'كل تصدير هو ملف .tar.gz عادي يحمل اسم الوحدة ووقت صنعه (UTC)، ويُحفظ في مجلد الوحدة داخل مجلد Homedroid exports على القرص.', 'Каждый экспорт — это обычный .tar.gz с именем модуля и временем создания (UTC), который хранится в папке модуля внутри папки Homedroid exports на диске.'],
+  ['It holds the module’s settings and database, and its library if you included it.', 'Ele guarda as configurações e o banco de dados do módulo, e a biblioteca se você a incluiu.', 'يحمل إعدادات الوحدة وقاعدة بياناتها، ومكتبتها إن ضمّنتها.', 'Он содержит настройки и базу данных модуля, а также библиотеку, если вы её включили.'],
+  ['An import is refused unless the file is a Homedroid export of the module you pick.', 'Uma importação é recusada se o arquivo não for uma exportação do Homedroid do módulo escolhido.', 'يُرفض الاستيراد ما لم يكن الملف تصدير Homedroid للوحدة التي تختارها.', 'Импорт отклоняется, если файл не является экспортом Homedroid выбранного модуля.'],
+  ['Exports are not encrypted. They hold the module’s settings and database, which can include passwords; keep them on a drive only you use.', 'As exportações não são criptografadas. Elas guardam as configurações e o banco de dados do módulo, que podem incluir senhas; guarde-as em uma unidade que só você usa.', 'التصديرات غير مشفّرة. تحمل إعدادات الوحدة وقاعدة بياناتها، وقد تتضمن كلمات مرور؛ احفظها على قرص لا تستخدمه سوى أنت.', 'Экспорты не шифруются. Они содержат настройки и базу данных модуля, которые могут включать пароли; храните их на диске, который используете только вы.'],
+  ['Pick a module', 'Escolha um módulo', 'اختر وحدة', 'Выберите модуль'],
+  ['Pick where to save the export', 'Escolha onde salvar a exportação', 'اختر مكان حفظ التصدير', 'Выберите, где сохранить экспорт'],
 // 05-start-order
   ['Start order', 'Ordem de início', 'ترتيب البدء', 'Порядок запуска'],
   ['Starts after:', 'Inicia depois de:', 'يبدأ بعد:', 'Запускается после:'],
@@ -5715,7 +5684,7 @@ const ACT = {
     b.setAttribute('aria-expanded', open);
     if (open) expandedMods.add(b.dataset.id); else expandedMods.delete(b.dataset.id);
   },
-  toggleJob(b) { const el = b.closest('#jobBox, #bkJob'); el._open = !el.querySelector('pre'); el._html = null; refresh(); },
+  toggleJob(b) { const el = b.closest('#jobBox, #eiJob'); el._open = !el.querySelector('pre'); el._html = null; refresh(); },
   install(b) { const x = findMod(b.dataset.id); run(api(`modules/${x.id}/install`, {method: 'POST'}), `Installing ${x.name}`); },
   modConnection: b => showModuleConnection(b.dataset.id),
   modNotice: b => showModuleNotice(b.dataset.id),
@@ -8037,151 +8006,170 @@ Object.assign(ACT, {
 INP.hsName = t => { const el = $('#hsNamePrev .mono'); if (el) el.textContent = hotspotName(t.value); };
 registerPage('hotspot', renderHotspot, 3000);
 
-// ---- Backups helpers ---------------------------------------------------------------------
-// Pure helpers for the Backups page; they mirror BackupsCore.kt and are tested in node:vm (tests/backups.test.cjs).
-/** Splits a saved destination into its drive (a path from the phone's volume list) and the folder below it. */
-function bkSplit(path, volumes) {
+// ---- Export & Import helpers ------------------------------------------------------------------
+// Pure helpers for the Export & Import page; they mirror ExportImportCore.kt and are tested in node:vm (tests/export-import.test.cjs).
+/** Splits a destination into its drive (a path from the phone's volume list) and the folder below it. */
+function eiSplit(path, volumes) {
   const hit = volumes.filter(v => path === v.path || path.startsWith(v.path.replace(/\/+$/, '') + '/')).sort((a, b) => b.path.length - a.path.length)[0];
   return hit ? {volume: hit.path, folder: path.slice(hit.path.length).replace(/^\/+/, '')} : {volume: path, folder: '', unknown: !!path};
 }
-/** The POST body for the form's values; the folder loses stray slashes, like the phone does. */
-function bkBody(v) {
-  const folder = String(v.folder || '').trim().replace(/^\/+|\/+$/g, ''), weekly = v.kind === 'weekly';
-  return {enabled: !!v.enabled, modules: v.modules || [], destination: v.volume ? v.volume.replace(/\/+$/, '') + (folder ? '/' + folder : '') : '',
-    keep: Math.round(Number(v.keep)), library: !!v.library, schedule: {kind: weekly ? 'weekly' : 'daily', days: weekly ? (v.days || []) : [], time: String(v.time || '').trim()}};
+/** The destination path for a drive + folder pair; the folder loses stray slashes, like the phone does. */
+function eiDest(volume, folder) {
+  const f = String(folder || '').trim().replace(/^\/+|\/+$/g, '');
+  return volume ? String(volume).replace(/\/+$/, '') + (f ? '/' + f : '') : '';
 }
-/** Why the form can't be saved yet, or ''. */
-function bkProblem(b) {
-  if (!(Number.isInteger(b.keep) && b.keep >= 1 && b.keep <= 50)) return 'Keep between 1 and 50 backups of each module';
-  if (!/^([01]?\d|2[0-3]):[0-5]\d$/.test(b.schedule.time)) return 'Enter a time like 03:00';
-  if (b.schedule.kind === 'weekly' && !b.schedule.days.length) return 'Pick at least one day of the week';
-  if (b.enabled && !b.modules.length) return 'Pick at least one module to back up';
-  if (b.enabled && !b.destination) return 'Pick where to keep the backups';
-  return '';
-}
-/** A weekday's short name in the page language; ISO number 1 is Monday. */
-const bkDayName = (iso, locale) => new Intl.DateTimeFormat(locale, {weekday: 'short', timeZone: 'UTC'}).format(new Date(Date.UTC(2024, 0, iso)));
 /** "5 minutes ago" in the page language, with Western digits. */
-function bkAgo(ms, now, locale) {
+function eiAgo(ms, now, locale) {
   const sec = Math.round((ms - now) / 1000), a = Math.abs(sec);
   const [n, unit] = a < 45 ? [0, 'second'] : a < 3600 ? [Math.round(sec / 60), 'minute'] : a < 86400 ? [Math.round(sec / 3600), 'hour'] : [Math.round(sec / 86400), 'day'];
   try { return new Intl.RelativeTimeFormat(locale, {numeric: 'auto', numberingSystem: 'latn'}).format(n, unit); } catch (e) { return new Date(ms).toISOString(); }
 }
-const bkWhen = (ms, locale) => { try { return new Intl.DateTimeFormat(locale, {weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', numberingSystem: 'latn'}).format(new Date(ms)); } catch (e) { return new Date(ms).toISOString(); } };
-// ---- End backups helpers -----------------------------------------------------------------
+const eiWhen = (ms, locale) => { try { return new Intl.DateTimeFormat(locale, {weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', numberingSystem: 'latn'}).format(new Date(ms)); } catch (e) { return new Date(ms).toISOString(); } };
+// ---- End export-import helpers ------------------------------------------------------------------
 
-// ---- Backups -----------------------------------------------------------------------------
-// Scheduled backups of chosen modules to a folder or USB drive. The phone does the work (Backups.kt); this page edits the
-// settings, shows each module's last result and starts a backup now. Module names, paths and file names are data (translate="no").
-const bk = {s: null, dirty: false, open: new Set(), files: {}};
-async function renderBackups() {
-  const [s, job] = await Promise.all([api('backups'), api('job')]);
-  // The backup files of the modules whose list is open (a folder on the drive is read only for those).
-  await Promise.all([...bk.open].map(async id => {
-    try { bk.files[id] = (await api('backups/files?module=' + encodeURIComponent(id))).files; } catch (e) { bk.files[id] = {error: e.message}; }
-  }));
-  bk.s = s; renderJob(job, $('#bkJob')); drawBackups();
+// ---- Export & Import ----------------------------------------------------------------------------
+// Manual export/import of modules as plain .tar.gz files. The phone does the work (ExportImport.kt); this page picks a
+// module and a drive, then exports (to the drive or to this computer) or imports (an uploaded file or one on a drive).
+// The forms are drawn when the module or volume list changes and left alone afterwards, so a poll never wipes what was
+// picked; module names, paths and file names are data (translate="no").
+const ei = {s: null, sig: '', files: null, filesErr: '', showFiles: false, filesModule: '', filesDest: ''};
+async function renderExportImport() {
+  const [s, job] = await Promise.all([api('export-import'), api('job')]);
+  ei.s = s;
+  renderJob(job, $('#eiJob'));
+  const sig = JSON.stringify([s.modules.map(m => m.id), s.volumes.map(v => v.path)]);
+  if (sig !== ei.sig) {
+    ei.sig = sig;
+    ei.files = null; ei.filesErr = ''; ei.showFiles = false;
+    setHTML($('#eiExport'), eiExportHtml(s));
+    setHTML($('#eiImport'), eiImportHtml(s));
+  }
+  setHTML($('#eiHead'), s.running ? notice('info', 'A job is running. Only the module being exported or imported is stopped, and only while its file is written.') : '');
+  setHTML($('#eiFiles'), eiFilesHtml());
+  setHTML($('#eiHow'), eiHowHtml(s));
 }
-function bkValues(form) {
-  const f = form.elements, checked = name => [...form.querySelectorAll(`input[name="${name}"]:checked`)];
-  return {enabled: f.enabled.checked, modules: checked('mod').map(x => x.value), volume: f.volume.value, folder: f.folder.value, kind: f.kind.value,
-    days: checked('day').map(x => +x.value), time: f.time.value, keep: f.keep.value, library: f.library.checked};
+function eiVolumeOptions(s, selected) {
+  const opt = v => `<option value="${esc(v.path)}" ${v.path === selected ? 'selected' : ''} translate="no">${esc(v.label)} · ${esc(t('%1 free', bytes(v.free)))}${v.needsAccess ? ' · ' + esc(t('needs All files access')) : ''}</option>`;
+  return s.volumes.map(opt).join('');
 }
-function bkSummary(s) {
-  const st = s.settings, sc = st.schedule, loc = DASH.locale;
-  const days = new Intl.ListFormat(loc, {style: 'short', type: 'conjunction'}).format(sc.days.map(d => bkDayName(d, loc)));
-  return sc.kind === 'weekly' ? t('On %1 at %2', days, sc.time) : t('Every day at %1', sc.time);
+function eiExportHtml(s) {
+  const first = s.modules[0];
+  return `<div class="card pad stack"><h3 style="margin:0">${icon('download')}${t('Export')}</h3>
+    ${s.modules.length ? `<form id="eiExportForm" class="stack" autocomplete="off" data-change="eiExChange">
+      <label class="field">${t('Module')}<select name="module">${s.modules.map(m => `<option value="${esc(m.id)}" ${first && m.id === first.id ? 'selected' : ''} translate="no">${esc(m.name)}</option>`).join('')}</select></label>
+      <label class="check" id="eiExLib" style="${first?.library ? '' : 'display:none'}"><input type="checkbox" name="library"><span>${t('Include the library')}<br><span class="hint">${t('Libraries (media, photos) can be many gigabytes. Modules without a library are not affected.')}</span></span></label>
+      <label class="field">${t('Drive')}<select name="volume">${eiVolumeOptions(s, s.volumes[0]?.path)}</select></label>
+      <label class="field">${t('Folder on the drive (optional)')}<input name="folder" class="mono" dir="ltr" maxlength="200" spellcheck="false" placeholder="" translate="no"></label>
+      <div class="row" style="gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn primary" data-act="eiExport">${icon('download')}${t('Export')}</button>
+        <button type="button" class="btn" data-act="eiDownload">${icon('download')}Download</button>
+      </div>
+    </form>` : `<div class="hint">${t('Install a module first to export it.')}</div>`}</div>`;
 }
-function drawBackups() {
-  const s = bk.s, st = s.settings, loc = DASH.locale, now = Date.now(), on = st.enabled && st.modules.length > 0;
-  setHTML($('#bkHead'), `<div class="card pad stack"><div class="row" style="gap:12px;flex-wrap:wrap"><div class="avatar" style="background:var(--accent-soft);color:var(--accent)">${icon('archive')}</div>
-    <div class="grow" style="flex:1 1 200px"><div class="title" style="font-size:var(--text-lg);font-weight:650">${on ? 'Scheduled backups are on' : 'Scheduled backups are off'}</div>
-      ${on ? `<div class="hint"><span translate="no">${esc(bkSummary(s))}</span></div>
-        ${s.nextRun ? `<div class="hint"><span>Next backup</span> <bdi translate="no" dir="auto">${esc(bkWhen(s.nextRun, loc))}</bdi></div>` : ''}` : '<div class="hint">Turn them on below, or back up a module now.</div>'}</div>
-    <button class="btn primary" data-act="bkRun" ${s.running ? 'disabled' : ''}>${icon('download')}Back up now</button></div>
-    ${s.running ? notice('info', 'A backup is running. Only the module being backed up is stopped, and only until its backup is written.') : ''}
-    ${s.destinationError ? notice('bad', `<span translate="no">${esc(s.destinationError)}</span>`) : ''}</div>`);
-  // The form is left alone while it is being edited, so a poll never wipes what was typed.
-  if (!bk.dirty) setHTML($('#bkForm'), bkFormHtml(s));
-  const names = Object.fromEntries(s.modules.map(m => [m.id, m.name])), ids = [...new Set([...st.modules, ...Object.keys(s.results)])];
-  setHTML($('#bkResults'), `<div class="card pad stack"><h3 style="margin:0">Last backups</h3>${ids.length ? ids.map(id => {
-    const r = s.results[id], rr = s.restores?.[id], name = s.names?.[id] || names[id] || id;
-    return `<div class="stack" style="gap:8px"><div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-start"><div class="grow" style="flex:1 1 220px;min-width:0"><div class="title ellipsis" translate="no">${esc(name)}</div>
-      ${!r ? '<div class="hint">No backup yet</div>' : r.ok ? `<div class="hint"><span translate="no">${esc(bkAgo(r.time, now, loc))} · ${esc(bytes(r.bytes))}</span></div>
-        <div class="hint mono ellipsis" dir="ltr" translate="no">${esc(r.file || '')}</div>` : `<div class="hint" style="color:var(--bad)" translate="no">${esc(r.error || '')}</div>
-        <div class="hint"><span translate="no">${esc(bkAgo(r.time, now, loc))}</span></div>`}
-      ${rr ? `<div class="hint"><span>${rr.ok ? 'Restored' : 'Restore failed'}</span> <span translate="no">${esc(bkAgo(rr.time, now, loc))}${rr.ok ? '' : ' · ' + esc(rr.error || '')}</span></div>` : ''}</div>
-      <div class="chips">${r ? (r.ok ? '<span class="badge running">Backed up</span>' : '<span class="badge failed">Failed</span>') : '<span class="badge plain">No backup yet</span>'}${r ? `<span class="chip">${r.scheduled ? 'Scheduled' : 'Manual'}</span>` : ''}</div>
-      ${names[id] ? `<button class="btn sm" data-act="bkRun" data-id="${esc(id)}" ${s.running ? 'disabled' : ''}>${icon('download')}Back up now</button>` : ''}
-      <button class="btn sm" data-act="bkFiles" data-id="${esc(id)}" aria-expanded="${bk.open.has(id)}">${icon('archive')}${bk.open.has(id) ? 'Hide backups' : 'Show backups'}</button></div>${bkFilesHtml(id, s)}</div>`;
-  }).join('') : '<div class="hint">Nothing is set up yet. Pick modules and a drive above.</div>'}</div>`);
-  const dest = st.destination ? st.destination.replace(/\/+$/, '') + '/' + s.folder : '';
-  setHTML($('#bkHow'), `<div class="card pad"><h3 style="margin:0 0 6px">Where backups are and how to restore</h3>${mailBullets([
-    `<span>Each module’s backups are in its own folder inside the Homedroid backups folder on the drive.</span>${dest ? `<br><bdi class="mono" dir="ltr" translate="no">${esc(dest)}/&lt;module&gt;/</bdi>` : ''}`,
-    `<span>A file is named after the module and the time it was made (UTC), and ends in</span> <bdi class="mono" dir="ltr" translate="no">.${esc(s.ext)}</bdi>`,
-    'It is the same archive Homedroid uses to move a module to another phone: the module’s settings and database, and its library if you included it.',
-    'Older backups of the same module are deleted once there are more than you keep. Nothing outside the Homedroid backups folder is ever deleted.',
-    'If the drive is missing or full, the backup is skipped and the reason shows above.',
-    'Backups are not encrypted. They hold the module’s settings and database, which can include passwords, and other apps with access to the drive or to All files access can read them. Keep them on a drive only you use.',
-    'To restore, press Show backups on a module and then Restore next to a file. The current state is first kept in a file ending in .pre-restore.hdmove; it is never counted or deleted by the number you keep, and it can be restored too.'])}</div>`);
+function eiImportHtml(s) {
+  const first = s.modules[0];
+  return `<div class="card pad stack"><h3 style="margin:0">${icon('upload')}${t('Import')}</h3>
+    ${s.modules.length ? `<form id="eiImportForm" class="stack" autocomplete="off" data-change="eiImChange">
+      <label class="field">${t('Module')}<select name="module">${s.modules.map(m => `<option value="${esc(m.id)}" ${first && m.id === first.id ? 'selected' : ''} translate="no">${esc(m.name)}</option>`).join('')}</select></label>
+      <div class="stack" style="gap:6px"><div class="hint">${t('Upload a .tar.gz file from this computer')}</div>
+        <div class="row" style="gap:8px"><button type="button" class="btn" data-act="eiPick">${icon('upload')}${t('Choose file')}</button><span class="hint ellipsis" id="eiFileName"></span></div>
+        <input type="file" id="eiFile" accept=".tar.gz,application/gzip" class="hidden">
+      </div>
+      <div class="stack" style="gap:6px"><div class="hint">${t('Or pick an export already on a drive')}</div>
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          <select name="volume" class="grow" style="flex:1 1 160px">${eiVolumeOptions(s, s.volumes[0]?.path)}</select>
+          <input name="folder" class="mono grow" dir="ltr" maxlength="200" spellcheck="false" style="flex:1 1 120px" translate="no">
+          <button type="button" class="btn sm" data-act="eiShowFiles">${icon('archive')}${t('Show exports')}</button>
+        </div>
+      </div>
+      <div id="eiFiles"></div>
+    </form>` : ''}</div>`;
 }
-/** The backup files of one module, with a Restore button each; shown when the module's list is open. */
-function bkFilesHtml(id, s) {
-  const f = bk.files[id], loc = DASH.locale;
-  if (!bk.open.has(id) || !f) return '';
-  if (f.error) return `<div class="hint" style="color:var(--bad)" translate="no">${esc(f.error)}</div>`;
-  if (!f.length) return '<div class="hint">No backup files found in the backup folder.</div>';
-  return `<div class="stack" style="gap:6px;padding-inline-start:12px">${f.map(x => `<div class="row" style="gap:10px;flex-wrap:wrap"><div class="grow" style="flex:1 1 220px;min-width:0">
-    <div class="hint mono ellipsis" dir="ltr" translate="no">${esc(x.name)}</div><div class="hint"><span translate="no">${esc(bkWhen(x.time, loc))} · ${esc(bytes(x.bytes))}</span></div></div>
-    ${x.preRestore ? '<span class="chip">Before a restore</span>' : ''}<button class="btn sm danger" data-act="bkRestore" data-id="${esc(id)}" data-file="${esc(x.name)}" ${s.running ? 'disabled' : ''}>${icon('restart')}Restore</button></div>`).join('')}</div>`;
+function eiFilesHtml() {
+  if (!ei.showFiles) return '';
+  if (ei.filesErr) return `<div class="hint" style="color:var(--bad)" translate="no">${esc(ei.filesErr)}</div>`;
+  if (!ei.files) return '<div class="skeleton" style="height:18px;width:40%"></div>';
+  if (!ei.files.length) return `<div class="hint">${t('No export files found in the folder.')}</div>`;
+  const loc = DASH.locale;
+  return `<div class="stack" style="gap:6px">${ei.files.map(x => `<div class="row" style="gap:10px;flex-wrap:wrap"><div class="grow" style="flex:1 1 220px;min-width:0">
+    <div class="hint mono ellipsis" dir="ltr" translate="no">${esc(x.name)}</div><div class="hint"><span translate="no">${esc(eiWhen(x.time, loc))} · ${esc(bytes(x.bytes))}</span></div></div>
+    <button class="btn sm danger" data-act="eiImportFile" data-file="${esc(x.name)}">${icon('restart')}${t('Import')}</button></div>`).join('')}</div>`;
 }
-function bkFormHtml(s) {
-  const st = s.settings, sc = st.schedule, loc = DASH.locale, parts = bkSplit(st.destination, s.volumes), weekly = sc.kind === 'weekly';
-  const opt = v => `<option value="${esc(v.path)}" ${v.path === parts.volume ? 'selected' : ''} translate="no">${esc(v.label)} · ${esc(t('%1 free', bytes(v.free)))}${v.needsAccess ? ' · ' + esc(t('needs All files access')) : ''}</option>`;
-  return `<div class="card pad stack"><h3 style="margin:0">Schedule</h3>
-    <form id="bkSettings" class="stack" autocomplete="off" data-change="bkEdit" data-input="bkEdit">
-      <label class="check"><input type="checkbox" name="enabled" ${st.enabled ? 'checked' : ''}><span>Back up on a schedule</span></label>
-      <div class="stack" style="gap:6px"><div class="hint">Services</div>${s.modules.length ? s.modules.map(m => `<label class="check"><input type="checkbox" name="mod" value="${esc(m.id)}" ${st.modules.includes(m.id) ? 'checked' : ''}><span translate="no">${esc(m.name)}</span></label>`).join('') : '<div class="hint">Install a module first to back it up.</div>'}</div>
-      <label class="field">Drive<select name="volume">${parts.unknown ? `<option value="${esc(parts.volume)}" selected translate="no">${esc(parts.volume)}</option>` : ''}${s.volumes.map(opt).join('')}</select></label>
-      <label class="field">Folder on the drive (optional)<input name="folder" class="mono" dir="ltr" maxlength="200" spellcheck="false" value="${esc(parts.folder)}" translate="no"></label>
-      <label class="field">Repeat<select name="kind"><option value="daily" ${weekly ? '' : 'selected'}>Every day</option><option value="weekly" ${weekly ? 'selected' : ''}>On chosen days</option></select></label>
-      <div class="chips" id="bkDays" style="${weekly ? '' : 'display:none'}">${[1, 2, 3, 4, 5, 6, 7].map(d => `<label class="check" style="padding:6px 10px"><input type="checkbox" name="day" value="${d}" ${sc.days.includes(d) ? 'checked' : ''}><span translate="no">${esc(bkDayName(d, loc))}</span></label>`).join('')}</div>
-      <label class="field">Time<input type="time" name="time" required value="${esc(sc.time)}" dir="ltr"><span class="hint">Uses this phone’s clock and time zone.</span></label>
-      <label class="field">Backups kept for each module<input type="number" name="keep" min="${s.minKeep}" max="${s.maxKeep}" step="1" required value="${st.keep}" dir="ltr"><span class="hint">Older backups of the same module are deleted, but only inside the Homedroid backups folder.</span></label>
-      <label class="check"><input type="checkbox" name="library" ${st.library ? 'checked' : ''}><span>Include each module’s library<br><span class="hint">Off by default: libraries (media, photos) can be many gigabytes. Modules without a library are not affected.</span></span></label>
-      <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" data-act="bkSave">Save</button><button type="button" class="btn" data-act="bkRevert">Discard changes</button></div>
-    </form></div>`;
+function eiHowHtml(s) {
+  return `<div class="card pad"><h3 style="margin:0 0 6px">${t('How export and import work')}</h3>${mailBullets([
+    `<span>${t('An export is a plain .tar.gz named after the module and the time it was made (UTC), kept in each module’s folder inside the Homedroid exports folder on the drive.')}</span><br><bdi class="mono" dir="ltr" translate="no">${esc(s.folder)}/&lt;module&gt;/</bdi>`,
+    `<span>${t('It holds the module’s settings and database, and its library if you included it.')}</span>`,
+    `<span>${t('An import is refused unless the file is a Homedroid export of the module you pick.')}</span>`,
+    `<span>${t('Exports are not encrypted. They hold the module’s settings and database, which can include passwords; keep them on a drive only you use.')}</span>`,
+  ])}</div>`;
 }
-async function bkSave() {
-  const body = bkBody(bkValues($('#bkSettings'))), problem = bkProblem(body);
-  if (problem) { toast(problem, true); return false; }
-  try { bk.s = await api('backups', {method: 'POST', body}); bk.dirty = false; $('#bkForm')._html = null; toast('Backup settings saved'); drawBackups(); return true; }
-  catch (e) { toast(e.message, true); return false; }
-}
-CHG.bkEdit = INP.bkEdit = form => { bk.dirty = true; const days = $('#bkDays'); if (days) days.style.display = form.elements.kind.value === 'weekly' ? '' : 'none'; };
-document.addEventListener('submit', e => { if (e.target.id === 'bkSettings') e.preventDefault(); });
+CHG.eiExChange = form => {
+  const lib = $('#eiExLib');
+  if (lib) { const m = ei.s.modules.find(x => x.id === form.elements.module.value); lib.style.display = m?.library ? '' : 'none'; form.elements.library.checked = false; }
+};
+CHG.eiImChange = () => { ei.showFiles = false; ei.files = null; ei.filesErr = ''; setHTML($('#eiFiles'), ''); };
 Object.assign(ACT, {
-  bkSave,
-  bkRevert() { bk.dirty = false; $('#bkForm')._html = null; drawBackups(); },
-  bkFiles(b) { const id = b.dataset.id; if (!bk.open.delete(id)) bk.open.add(id); refresh(); },
-  async bkRestore(b) {
-    const id = b.dataset.id, name = bk.s.names?.[id] || bk.s.modules.find(m => m.id === id)?.name || id;
-    const r = await ask({title: t('Restore %1?', name), danger: true, confirm: 'Restore', input: {label: 'Type the module’s name to confirm', placeholder: name},
-      text: 'Its settings and database are replaced with the ones in this backup, and its library is merged if the backup has one. The current state is kept first, next to your backups. If the module isn’t installed, it is installed first.'});
-    if (!r) return;
-    try { await api('backups/restore', {method: 'POST', body: {module: id, file: b.dataset.file, confirm: r.value}}); toast('Restore started'); }
+  async eiExport() {
+    const f = $('#eiExportForm')?.elements;
+    if (!f) return;
+    const body = {module: f.module.value, library: !!f.library?.checked, destination: eiDest(f.volume.value, f.folder.value)};
+    if (!body.module) { toast(t('Pick a module'), true); return; }
+    if (!body.destination) { toast(t('Pick where to save the export'), true); return; }
+    try { await api('export-import/export', {method: 'POST', body}); toast(t('Export started')); }
     catch (e) { toast(e.message, true); }
     refresh();
   },
-  async bkRun(b) {
-    if (bk.dirty && !(await bkSave())) return;
-    try { await api('backups/run', {method: 'POST', body: b.dataset.id ? {modules: [b.dataset.id]} : {}}); toast('Backup started'); }
+  eiDownload() {
+    const f = $('#eiExportForm')?.elements;
+    if (!f?.module.value) { toast(t('Pick a module'), true); return; }
+    location.href = apiBase() + `export-import/download?module=${encodeURIComponent(f.module.value)}&library=${f.library?.checked ? 1 : 0}`;
+  },
+  eiPick() { const inp = $('#eiFile'); if (inp) { inp.value = ''; inp.click(); } },
+  async eiShowFiles() {
+    const f = $('#eiImportForm')?.elements;
+    if (!f) return;
+    ei.filesModule = f.module.value;
+    ei.filesDest = eiDest(f.volume.value, f.folder.value);
+    ei.showFiles = true; ei.files = null; ei.filesErr = '';
+    setHTML($('#eiFiles'), eiFilesHtml());
+    try { ei.files = (await api('export-import/files?module=' + encodeURIComponent(ei.filesModule) + '&destination=' + encodeURIComponent(ei.filesDest))).files; ei.filesErr = ''; }
+    catch (e) { ei.filesErr = e.message; ei.files = null; }
+    setHTML($('#eiFiles'), eiFilesHtml());
+  },
+  async eiImportFile(b) {
+    const name = b.dataset.file;
+    const mod = ei.s.modules.find(m => m.id === ei.filesModule);
+    const modName = ei.s.names?.[ei.filesModule] || mod?.name || ei.filesModule;
+    const r = await ask({title: t('Import %1?', modName), danger: true, confirm: t('Import'), input: {label: t('Type the module’s name to confirm'), placeholder: modName},
+      text: t('The module’s settings and database are replaced with the ones in this file, and its library is merged if the file has one. If the module isn’t installed, it is installed first.')});
+    if (!r) return;
+    try { await api('export-import/import-file', {method: 'POST', body: {module: ei.filesModule, destination: ei.filesDest, file: name, confirm: r.value}}); toast(t('Import started')); }
     catch (e) { toast(e.message, true); }
     refresh();
   },
 });
-registerPage('backups', renderBackups, 4000);
-// ---- End backups -------------------------------------------------------------------------
+// The upload goes straight from the file picker to the phone as the request body; the job checks its metadata.
+document.addEventListener('change', async e => {
+  if (e.target.id !== 'eiFile' || !e.target.files?.length) return;
+  const file = e.target.files[0];
+  const f = $('#eiImportForm')?.elements;
+  const id = f?.module.value || '';
+  const modName = ei.s?.names?.[id] || ei.s?.modules.find(m => m.id === id)?.name || id;
+  const nm = $('#eiFileName'); if (nm) nm.textContent = file.name;
+  const r = await ask({title: t('Import %1?', modName), danger: true, confirm: t('Import'), input: {label: t('Type the module’s name to confirm'), placeholder: modName},
+    text: t('The module’s settings and database are replaced with the ones in this file, and its library is merged if the file has one. If the module isn’t installed, it is installed first.')});
+  if (!r) return;
+  try {
+    const res = await fetch(apiBase() + `export-import/import?module=${encodeURIComponent(id)}&confirm=${encodeURIComponent(r.value)}`, {method: 'POST', body: file, headers: {'X-Homedroid-Request': '1', 'Content-Type': 'application/octet-stream'}});
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(j.error || res.statusText);
+    toast(t('Import started'));
+  } catch (err) { toast(err.message, true); }
+  refresh();
+});
+registerPage('export-import', renderExportImport, 4000);
+// ---- End export-import ---------------------------------------------------------------------------
+
 
 
 // ---- Root helpers ----------------------------------------------------------------------

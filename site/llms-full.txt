@@ -145,8 +145,8 @@ If you already rooted the phone, Settings → Root has switches, all off by defa
 ### Why does Google Play Protect warn about Homedroid?
 It scores apps on signals: camera, microphone, boot, full-screen and install permissions in one app, downloaded Linux tools, installation outside Google Play and a small install base. Compare the APK's sha256sum with SHA256SUMS in the release, then choose More details and Install anyway, or pause Play Protect scanning while installing.
 
-### Can Homedroid back up my modules and restore them?
-Yes. Backups in the dashboard (or Settings → Module backups) archive chosen modules to a folder or USB drive on a daily or weekly schedule and keep the newest 1 to 50 per module. Restore from a module's backup list by typing its name; the current state is kept as a pre-restore file. Backups are not encrypted and are not an off-site copy.
+### Can Homedroid export my modules and import them on another phone?
+Yes. Import & Export in the dashboard's System group writes a module's settings and data as a plain .tar.gz file to a folder or USB drive — or downloads it straight to your computer — and reads one back. The module is stopped only while its file is written or replaced. An import is refused unless the file is a Homedroid export of that module; Homedroid installs the module first when it is missing, replaces its settings and database, and merges its library. Exports are not encrypted and are not an off-site copy.
 
 ### Can the phone forward a port to another device on my network?
 Yes, without root: Port forwarding relays a TCP or UDP port to a private or Tailscale address, up to 32 rules, reachable from outside through Tailscale or a Cloudflare Tunnel.

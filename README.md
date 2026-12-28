@@ -50,7 +50,7 @@ still needs no root and never roots a phone.
 - **Root features (opt-in, off by default).** A Root page with switches for keep-alive, Hotspot
   routing without a proxy, a CPU power profile and an experimental chroot mode. See [Root features](#root-features-optional).
 - **Module backups and restore.** Back up chosen modules on a daily or weekly schedule to a folder or USB drive, and restore one
-  from a backup file. See [Module backups](#module-backups-and-restore).
+  from a backup file.
 - **Updates.** Optional silent install of Homedroid updates on Android 12+ (with an optional daily automatic update), and an
   optional daily window for automatic module updates. See [Updates](#automatic-updates).
 - **Module start order.** A module can wait for others to accept connections before its first start; Home Assistant now waits for
@@ -752,19 +752,18 @@ carrying their traffic through it needs root — the **Hotspot without a proxy**
 routes clients through the phone with iptables. Turn it on from **Hotspot** in the dashboard's
 Service Manager. [Hotspot guide](docs/guides/hotspot.md).
 
-## Module backups and restore
+## Import & Export
 
-Homedroid can back up chosen modules on a schedule, without root. Open **Backups** in the dashboard (or **Settings → Module
-backups** on the phone), choose a folder or a USB drive, pick the modules, a daily or weekly time and how many backups to keep
-per module (1 to 50), and switch scheduled backups on. **Back up now** runs one immediately. Each module is archived in the same
-format as **Move**, to `Homedroid backups/<module>/<module>-<time>.hdmove` on the drive. The module is stopped only while its own
-archive is written; Homedroid checks for free space first, shows the result for each module, and when it trims old backups it
-deletes only its own files in that folder.
+Move a module's settings and data between drives or phones without root. Open **Import & Export** in the dashboard's System
+group, pick a module and a drive, and press **Export**: Homedroid writes a plain `.tar.gz` to
+`Homedroid exports/<module>/<module>-<time>.tar.gz` on the drive, or streams it straight to the browser as a download. The
+archive holds the module's settings and database, and its library when you tick **Include the library**; the module is stopped
+only while its file is written.
 
-To restore, open a module's backups on the same page, press **Restore** and type the module's name to confirm. Homedroid checks that
-the file is one of that module's backups and that the phone's CPU can run it, installs the module first if it is missing, keeps the
-current state as a `.pre-restore.hdmove` file next to the backups (never trimmed), then replaces the module's settings, database and
-library. Backups are plain files on your drive, not encrypted: keep the drive private. A backup on the phone's own drive is not a copy kept on another device.
+To import, upload a `.tar.gz` from your computer or pick one already on a drive, press **Import** and type the module's name to
+confirm. Homedroid refuses any file that is not a Homedroid export of that module, installs the module first when it is missing
+(and keeps it off until the data is in place), replaces its settings and database, and merges its library — never empties it.
+Exports are plain files, not encrypted: they can hold passwords, so keep the drive private.
 
 ## Module start order
 

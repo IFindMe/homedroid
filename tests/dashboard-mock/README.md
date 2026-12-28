@@ -30,4 +30,4 @@ Mail and Hotspot (`extras.cjs`): `/api/mail` follows the Stalwart module (instal
 
 Apps whose login is generated into a file (AdGuard Home, qBittorrent, Syncthing) show a masked `notice` plus `hasLoginNotice` in `/api/modules` and `/api/overview`; `GET /api/modules/<id>/notice` returns the real text (`no-store`) for the card's Connection button.
 
-Backups (`backups.cjs`): `GET/POST /api/backups` (settings validated like BackupsCore, volumes, last results, `nextRun`) and `POST /api/backups/run` (a job; a destination under a folder named `full` or `gone` simulates a full or unplugged drive, `/storage/ABCD-1234` one that needs All files access).
+Import & Export (`export-import.cjs`): `GET /api/export-import` (installed modules, volumes, the export folder and format) plus `GET .../files`, `GET .../download` (a gzipped metadata stub), `POST .../export`, `POST .../import` (a raw upload; the confirm is a query param) and `POST .../import-file` — each a job; a destination under a folder named `full` or `gone` simulates a full or unplugged drive, `/storage/ABCD-1234` one that needs All files access.

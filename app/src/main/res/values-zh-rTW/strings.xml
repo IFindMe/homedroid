@@ -232,7 +232,6 @@
     <string name="settings_tailscale_body">隨時隨地從自己的裝置安全連線</string>
     <string name="settings_tailscale_setup_body">裝置名稱與選填的驗證金鑰</string>
     <string name="settings_all_modules_body">AI、相機與進階網路選項</string>
-    <string name="settings_backups_body">依排程將選定的模組備份到資料夾或 USB 磁碟</string>
     <string name="settings_app_lock">應用程式鎖定</string>
     <string name="settings_app_lock_body">開啟 Homedroid 前要求輸入 PIN 碼。</string>
     <string name="settings_pin_lock">PIN 碼鎖定</string>

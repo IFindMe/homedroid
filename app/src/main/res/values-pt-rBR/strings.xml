@@ -225,7 +225,6 @@
     <string name="settings_tailscale_body">Acesso privado aos seus dispositivos, de qualquer lugar</string>
     <string name="settings_tailscale_setup_body">Nome do dispositivo e chave de autenticação opcional</string>
     <string name="settings_all_modules_body">IA, câmera e opções avançadas de rede</string>
-    <string name="settings_backups_body">Fazer backup de módulos escolhidos em um horário, para uma pasta ou unidade USB</string>
     <string name="settings_app_lock">Bloqueio do app</string>
     <string name="settings_app_lock_body">Peça um PIN antes de qualquer pessoa abrir o Homedroid neste celular.</string>
     <string name="settings_pin_lock">Bloqueio por PIN</string>
