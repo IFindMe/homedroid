@@ -1297,8 +1297,7 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
         <div class="card" style="overflow-x:auto"><table class="ftable placement" id="clPlacement"></table></div>
         <div class="hint" style="margin-top:8px">Move an app to run it on another phone: its settings and database go with it, and its library if you choose.</div>
       </div>
-      <div class="row" style="margin-top:20px"><div class="grow hint">Phones find each other on the same Wi-Fi network. Traffic between them is encrypted, and each phone only trusts the others it was paired with.</div>
-        <button class="btn ghost sm danger hidden" data-act="leaveCluster" id="clLeave">Leave the cluster</button></div>
+      <div class="row" style="margin-top:20px"><button class="btn ghost sm danger hidden" data-act="leaveCluster" id="clLeave" style="margin-left:auto">Leave the cluster</button></div>
     </section>
 
     <section data-view="dashboard">
@@ -1593,7 +1592,6 @@ const DASH_ROWS = [
   ['Phones in the cluster', 'Celulares no cluster', 'الهواتف في المجموعة', 'Телефоны в кластере'],
   ['Where apps run', 'Onde os apps rodam', 'أين تعمل التطبيقات', 'Где работают приложения'],
   ['Move an app to run it on another phone: its settings and database go with it, and its library if you choose.', 'Mova um app para rodar em outro celular: as configurações e o banco de dados vão junto, e a biblioteca também, se você quiser.', 'انقل تطبيقًا ليعمل على هاتف آخر: تنتقل إعداداته وقاعدة بياناته معه، ومكتبته أيضًا إن اخترت ذلك.', 'Перенесите приложение, чтобы оно работало на другом телефоне: его настройки и база данных переедут вместе с ним, а медиатека — по вашему выбору.'],
-  ['Phones find each other on the same Wi-Fi network. Traffic between them is encrypted, and each phone only trusts the others it was paired with.', 'Os celulares se encontram na mesma rede Wi-Fi. O tráfego entre eles é criptografado, e cada celular só confia nos outros com os quais foi pareado.', 'تعثر الهواتف على بعضها في شبكة Wi-Fi نفسها. الاتصال بينها مشفّر، ولا يثق كل هاتف إلا بالهواتف التي اقترن بها.', 'Телефоны находят друг друга в одной сети Wi-Fi. Трафик между ними шифруется, и каждый телефон доверяет только тем, с которыми он сопряжён.'],
   ['Leave the cluster', 'Sair do cluster', 'مغادرة المجموعة', 'Покинуть кластер'],
   ['Chat with a model on this phone or a cloud service you connect, and use them from your other apps.', 'Converse com um modelo neste celular ou com um serviço na nuvem que você conectar, e use-os nos seus outros apps.', 'تحدّث مع نموذج على هذا الهاتف أو مع خدمة سحابية تربطها، واستخدمها في تطبيقاتك الأخرى.', 'Общайтесь с моделью на этом телефоне или с подключённым облачным сервисом и используйте их в других приложениях.'],
   ['Model', 'Modelo', 'النموذج', 'Модель'],
@@ -1932,7 +1930,6 @@ const DASH_ROWS = [
   ['Take photo', 'Tirar foto', 'التقاط صورة', 'Сделать снимок'],
   ['IPCam page', 'Página da IPCam', 'صفحة IPCam', 'Страница IPCam'],
   ['Preview', 'Prévia', 'معاينة', 'Просмотр'],
-  ['%1 · Homedroid %2 · <span>%3</span> · certificate <span>%4</span>', '%1 · Homedroid %2 · <span>%3</span> · certificado <span>%4</span>', '%1 · Homedroid %2 · <span>%3</span> · الشهادة <span>%4</span>', '%1 · Homedroid %2 · <span>%3</span> · сертификат <span>%4</span>'],
   ['Rename', 'Renomear', 'إعادة تسمية', 'Переименовать'],
   ['online', 'online', 'متصل', 'в сети'],
   ['normal', 'normal', 'طبيعية', 'в норме'],
@@ -5529,7 +5526,7 @@ async function renderCluster() {
   setHTML($('#clRequests'), requests.join(''));
   setHTML($('#clSelf'), `<div class="row" style="flex-wrap:wrap;gap:6px 14px">
       <div class="grow"><div class="ipcam-title" translate="no">${esc(self.name)}</div>
-        <div class="hint">${esc(self.model)} · Homedroid ${esc(self.version)} · ${self.ips.map(ip => `<span class="mono" translate="no">${esc(ip)}</span>`).join(', ') || 'no network'} · certificate <span class="mono">${esc(self.fingerprint)}…</span></div></div>
+        <div class="hint">${esc(self.model)} · Homedroid ${esc(self.version)} · ${self.ips.map(ip => `<span class="mono" translate="no">${esc(ip)}</span>`).join(', ') || 'no network'}</div></div>
       <button class="btn sm" data-act="renameNode">${icon('edit')}Rename</button></div>`);
   setHTML($('#clMembers'), c.members.map(memberCard).join('') || `<div class="card empty" style="grid-column:1/-1">${icon('cluster')}
       <div>No other phones yet. Install Homedroid on another phone on this network and add it here.</div>
