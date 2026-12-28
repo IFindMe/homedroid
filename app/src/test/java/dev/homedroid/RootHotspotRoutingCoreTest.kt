@@ -34,6 +34,19 @@ class RootHotspotRoutingCoreTest {
         assertEquals(RootHotspotRoutingCore.Upstream("rmnet1", "1018", null), RootHotspotRoutingCore.upstream(mobile, "", "p2p0"))
     }
 
+    @Test fun pppoeWinsOverWifiAndEthernet() {
+        // A ppp0 default route is a PPPoE login the user set up on purpose: it beats Wi-Fi and Ethernet.
+        val r = """
+            default via 192.168.10.1 dev wlan0 table 1017 proto static
+            default dev eth0 table 1016 proto static scope link
+            default dev ppp0 table 1015 proto static scope link
+        """.trimIndent()
+        assertEquals(RootHotspotRoutingCore.Upstream("ppp0", "1015", null), RootHotspotRoutingCore.upstream(r, "", "p2p-wlan0-0"))
+        // Without the session, Wi-Fi still beats Ethernet as before.
+        val noPpp = "default via 192.168.10.1 dev wlan0 table 1017 proto static\ndefault dev eth0 table 1016 proto static scope link\n"
+        assertEquals(RootHotspotRoutingCore.Upstream("wlan0", "1017", "192.168.10.1"), RootHotspotRoutingCore.upstream(noPpp, "", "p2p0"))
+    }
+
     @Test fun shareVpnPrefersTheVpnTunnelAndFallsBack() {
         val r = """
             default via 10.9.8.1 dev tun0 table 1020 proto static

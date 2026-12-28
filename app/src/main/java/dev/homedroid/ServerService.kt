@@ -332,6 +332,7 @@ class ServerService : Service() {
         next.start()
         // Root features (opt-in) re-apply themselves in the background; nothing runs su while they're off.
         Root.get(this).refresh()
+        Ethernet.get(this).startAuto()
         // tailscaled keeps its own state, but settings changed while it was off still need applying.
         if (cfg.tailscaleEnabled) Thread({ runCatching { Tailscale(paths, cfg).apply() } }, "tailscale-up").apply { isDaemon = true; start() }
     }
@@ -438,6 +439,7 @@ class ServerService : Service() {
         val desired = Services.enabled(this, paths, cfg, skipAppIds = gated + PausedApps.snapshot())
         val plan = sv.reconcile(desired, forceRestart, Services.startWaits(this, paths, cfg, skipAppIds = gated + PausedApps.snapshot()))
         Root.get(this).refresh()
+        Ethernet.get(this).startAuto()
         if (cfg.tailscaleEnabled && plan.toStart.any { it.name == "tailscaled" }) {
             Thread({ runCatching { Tailscale(paths, cfg).apply() } }, "tailscale-up").apply { isDaemon = true; start() }
         }
