@@ -2441,6 +2441,8 @@ const DASH_ROWS = [
   ['Module', 'Módulo', 'الوحدة', 'Модуль'],
   ['Include the library', 'Incluir a biblioteca', 'تضمين المكتبة', 'Включать библиотеку'],
   ['Libraries (media, photos) can be many gigabytes. Modules without a library are not affected.', 'Bibliotecas (mídia, fotos) podem ter muitos gigabytes. Módulos sem biblioteca não são afetados.', 'قد تبلغ المكتبات (الوسائط، الصور) جيجابايتات كثيرة. الوحدات التي لا مكتبة لها لا تتأثر.', 'Библиотеки (медиа, фото) могут занимать много гигабайт. Модули без библиотеки не затрагиваются.'],
+  ['Include the module’s programs', 'Incluir os programas do módulo', 'تضمين برامج الوحدة', 'Включать программы модуля'],
+  ['The installed packages at their exact versions are saved in the file; an import can put them back without downloading. Only modules whose programs are Alpine packages have them.', 'Os pacotes instalados nas versões exatas são gravados no arquivo; uma importação pode colocá-los de volta sem baixar. Somente módulos cujos programas são pacotes Alpine os têm.', 'تُحفظ الحزم المثبّتة بإصداراتها الدقيقة في الملف؛ ويمكن للاستيراد إعادتها دون تنزيل. ما ذلك إلا للوحدات التي برامجها حزم Alpine.', 'Установленные пакеты с точными версиями записываются в файл; импорт может вернуть их без загрузки. Это есть только у модулей, программы которых — пакеты Alpine.'],
   ['Drive', 'Unidade', 'القرص', 'Диск'],
   ['Folder on the drive (optional)', 'Pasta na unidade (opcional)', 'المجلد على القرص (اختياري)', 'Папка на диске (необязательно)'],
   ['needs All files access', 'precisa do acesso a todos os arquivos', 'يحتاج إلى الوصول إلى جميع الملفات', 'нужен доступ ко всем файлам'],
@@ -2453,12 +2455,17 @@ const DASH_ROWS = [
   ['No export files found in the folder.', 'Nenhum arquivo de exportação encontrado na pasta.', 'لم يُعثر على ملفات تصدير في المجلد.', 'В папке нет файлов экспорта.'],
   ['A job is running. Only the module being exported or imported is stopped, and only while its file is written.', 'Um trabalho está em execução. Somente o módulo sendo exportado ou importado é parado, e apenas enquanto seu arquivo é gravado.', 'هناك عمل قيد التشغيل. تتوقف الوحدة التي يتم تصديرها أو استيرادها فقط، وخلال كتابة ملفها فقط.', 'Идёт задача. Останавливается только модуль, который экспортируется или импортируется, и только на время записи его файла.'],
   ['Import %1?', 'Importar %1?', 'استيراد «%1»؟', 'Импортировать «%1»?'],
-  ['The module’s settings and database are replaced with the ones in this file, and its library is merged if the file has one. If the module isn’t installed, it is installed first.', 'As configurações e o banco de dados do módulo são substituídos pelos deste arquivo, e a biblioteca é mesclada se o arquivo tiver uma. Se o módulo não estiver instalado, ele é instalado primeiro.', 'تُستبدل إعدادات الوحدة وقاعدة بياناتها بما في هذا الملف، وتُدمج مكتبته إن كان الملف يحتوي على واحدة. وإذا لم تكن الوحدة مثبّتة فتُثبَّت أولًا.', 'Его настройки и база данных заменяются теми, что в этом файле, а библиотека объединяется, если она есть в файле. Если модуль не установлен, он устанавливается первым.'],
+  ['Data — settings and database replaced from the file', 'Dados — configurações e banco de dados substituídos pelos do arquivo', 'البيانات — تُستبدل الإعدادات وقاعدة البيانات بما في الملف', 'Данные — настройки и база данных заменяются теми, что в файле'],
+  ['Programs — restored from the file', 'Programas — restaurados do arquivo', 'البرامج — تُستعاد من الملف', 'Программы — восстанавливаются из файла'],
+  ['Programs — none in this file', 'Programas — nenhum neste arquivo', 'البرامج — لا شيء في هذا الملف', 'Программы — в этом файле их нет'],
+  ['Library — merged into the module’s library', 'Biblioteca — mesclada na biblioteca do módulo', 'المكتبة — تُدمج في مكتبة الوحدة', 'Библиотека — объединяется с библиотекой модуля'],
+  ['The phone reads the file to check what it holds', 'O celular lê o arquivo para verificar o que ele contém', 'يقرأ الهاتف الملف ليتحقق مما يحتويه', 'Телефон прочитает файл, чтобы проверить, что в нём'],
+  ['If the module isn’t installed, it is installed first.', 'Se o módulo não estiver instalado, ele é instalado primeiro.', 'وإذا لم تكن الوحدة مثبّتة فتُثبَّت أولًا.', 'Если модуль не установлен, он устанавливается первым.'],
   ['Type the module’s name to confirm', 'Digite o nome do módulo para confirmar', 'اكتب اسم الوحدة للتأكيد', 'Введите название модуля для подтверждения'],
   ['Import started', 'Importação iniciada', 'بدأ الاستيراد', 'Импорт запущен'],
   ['How export and import work', 'Como funcionam a exportação e a importação', 'كيف يعمل التصدير والاستيراد', 'Как устроены экспорт и импорт'],
   ['An export is a plain .tar.gz named after the module and the time it was made (UTC), kept in each module’s folder inside the Homedroid exports folder on the drive.', 'Cada exportação é um .tar.gz simples nomeado pelo módulo e pela hora em que foi feito (UTC), guardado na pasta do módulo dentro da pasta Homedroid exports da unidade.', 'كل تصدير هو ملف .tar.gz عادي يحمل اسم الوحدة ووقت صنعه (UTC)، ويُحفظ في مجلد الوحدة داخل مجلد Homedroid exports على القرص.', 'Каждый экспорт — это обычный .tar.gz с именем модуля и временем создания (UTC), который хранится в папке модуля внутри папки Homedroid exports на диске.'],
-  ['It holds the module’s settings and database, and its library if you included it.', 'Ele guarda as configurações e o banco de dados do módulo, e a biblioteca se você a incluiu.', 'يحمل إعدادات الوحدة وقاعدة بياناتها، ومكتبتها إن ضمّنتها.', 'Он содержит настройки и базу данных модуля, а также библиотеку, если вы её включили.'],
+  ['It holds the module’s settings and database, its library if you included it, and its programs at their exact versions if you included them.', 'Ele guarda as configurações e o banco de dados do módulo, a biblioteca se você a incluiu, e os programas nas versões exatas se você os incluiu.', 'يحمل إعدادات الوحدة وقاعدة بياناتها، ومكتبتها إن ضمّنتها، وبرامجها بإصداراتها الدقيقة إن ضمّنتها.', 'Он содержит настройки и базу данных модуля, библиотеку, если вы её включили, и программы с точными версиями, если вы их включили.'],
   ['An import is refused unless the file is a Homedroid export of the module you pick.', 'Uma importação é recusada se o arquivo não for uma exportação do Homedroid do módulo escolhido.', 'يُرفض الاستيراد ما لم يكن الملف تصدير Homedroid للوحدة التي تختارها.', 'Импорт отклоняется, если файл не является экспортом Homedroid выбранного модуля.'],
   ['Exports are not encrypted. They hold the module’s settings and database, which can include passwords; keep them on a drive only you use.', 'As exportações não são criptografadas. Elas guardam as configurações e o banco de dados do módulo, que podem incluir senhas; guarde-as em uma unidade que só você usa.', 'التصديرات غير مشفّرة. تحمل إعدادات الوحدة وقاعدة بياناتها، وقد تتضمن كلمات مرور؛ احفظها على قرص لا تستخدمه سوى أنت.', 'Экспорты не шифруются. Они содержат настройки и базу данных модуля, которые могут включать пароли; храните их на диске, который используете только вы.'],
   ['Pick a module', 'Escolha um módulo', 'اختر وحدة', 'Выберите модуль'],
@@ -8106,6 +8113,44 @@ function eiAgo(ms, now, locale) {
   try { return new Intl.RelativeTimeFormat(locale, {numeric: 'auto', numberingSystem: 'latn'}).format(n, unit); } catch (e) { return new Date(ms).toISOString(); }
 }
 const eiWhen = (ms, locale) => { try { return new Intl.DateTimeFormat(locale, {weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', numberingSystem: 'latn'}).format(new Date(ms)); } catch (e) { return new Date(ms).toISOString(); } };
+/**
+ * The import confirmation's checklist: what the chosen file holds and what the import will do with
+ * it. [info] is null when the contents are not known yet (an upload the page could not read);
+ * otherwise it carries {library, programs}, programs being the file's [{name, version}] list.
+ */
+function eiChecklistHtml(info) {
+  const rows = [[true, t('Data — settings and database replaced from the file'), '']];
+  if (info) {
+    if (info.programs?.length) rows.push([true, t('Programs — restored from the file'), info.programs.map(p => `${p.name} ${p.version}`).join(', ')]);
+    else rows.push([false, t('Programs — none in this file'), '']);
+    if (info.library) rows.push([true, t('Library — merged into the module’s library'), '']);
+  } else rows.push([null, t('The phone reads the file to check what it holds'), '']);
+  const line = ([state, label, data]) => `<div class="row" style="gap:8px;align-items:baseline"><bdi style="color:var(--ok);${state === false ? 'opacity:.45' : ''}">${state === false ? '—' : '✓'}</bdi><span style="min-width:0">${esc(label)}${data ? `<br><span class="hint mono" dir="ltr" translate="no" style="overflow-wrap:anywhere">${esc(data)}</span>` : ''}</span></div>`;
+  return `<div class="stack" style="gap:8px;margin:10px 0">${rows.map(line).join('')}<div class="hint">${esc(t('If the module isn’t installed, it is installed first.'))}</div></div>`;
+}
+/**
+ * Reads the metadata of a `.tar.gz` picked in the file picker — every export writes it as the tar's
+ * first entry, so only the first header and body are decompressed — or null when the browser cannot
+ * (no DecompressionStream) or the file is not one of ours. The phone checks the file again on import.
+ */
+async function eiReadMeta(file, metaName) {
+  const name = metaName || 'homedroid-export.json';
+  try {
+    if (typeof DecompressionStream !== 'function') return null;
+    const reader = file.stream().pipeThrough(new DecompressionStream('gzip')).getReader();
+    let buf = new Uint8Array(0);
+    const fill = async n => { while (buf.length < n) { const {done, value} = await reader.read(); if (done) return false; const merged = new Uint8Array(buf.length + value.length); merged.set(buf); merged.set(value, buf.length); buf = merged; } return true; };
+    const take = n => { const out = buf.subarray(0, n); buf = buf.subarray(n); return out; };
+    if (!await fill(512)) return null;
+    const head = take(512);
+    const entryName = new TextDecoder().decode(head.subarray(0, 100)).replace(/\0[\s\S]*$/, '');
+    const size = parseInt(new TextDecoder().decode(head.subarray(124, 136)).replace(/\0[\s\S]*$/, '') || '0', 8);
+    if (entryName !== name || !(size > 0) || !await fill(size)) return null;
+    const body = new TextDecoder().decode(take(size));
+    reader.cancel().catch(() => {});
+    return JSON.parse(body);
+  } catch (e) { return null; }
+}
 // ---- End export-import helpers ------------------------------------------------------------------
 
 // ---- Export & Import ----------------------------------------------------------------------------
@@ -8139,6 +8184,7 @@ function eiExportHtml(s) {
     ${s.modules.length ? `<form id="eiExportForm" class="stack" autocomplete="off" data-change="eiExChange">
       <label class="field">${t('Module')}<select name="module">${s.modules.map(m => `<option value="${esc(m.id)}" ${first && m.id === first.id ? 'selected' : ''} translate="no">${esc(m.name)}</option>`).join('')}</select></label>
       <label class="check" id="eiExLib" style="${first?.library ? '' : 'display:none'}"><input type="checkbox" name="library"><span>${t('Include the library')}<br><span class="hint">${t('Libraries (media, photos) can be many gigabytes. Modules without a library are not affected.')}</span></span></label>
+      <label class="check" id="eiExProg" style="${first?.programs ? '' : 'display:none'}"><input type="checkbox" name="programs"><span>${t('Include the module’s programs')}<br><span class="hint">${t('The installed packages at their exact versions are saved in the file; an import can put them back without downloading. Only modules whose programs are Alpine packages have them.')}</span></span></label>
       <label class="field">${t('Drive')}<select name="volume">${eiVolumeOptions(s, s.volumes[0]?.path)}</select></label>
       <label class="field">${t('Folder on the drive (optional)')}<input name="folder" class="mono" dir="ltr" maxlength="200" spellcheck="false" placeholder="" translate="no"></label>
       <div class="row" style="gap:8px;flex-wrap:wrap">
@@ -8179,21 +8225,24 @@ function eiFilesHtml() {
 function eiHowHtml(s) {
   return `<div class="card pad"><h3 style="margin:0 0 6px">${t('How export and import work')}</h3>${mailBullets([
     `<span>${t('An export is a plain .tar.gz named after the module and the time it was made (UTC), kept in each module’s folder inside the Homedroid exports folder on the drive.')}</span><br><bdi class="mono" dir="ltr" translate="no">${esc(s.folder)}/&lt;module&gt;/</bdi>`,
-    `<span>${t('It holds the module’s settings and database, and its library if you included it.')}</span>`,
+    `<span>${t('It holds the module’s settings and database, its library if you included it, and its programs at their exact versions if you included them.')}</span>`,
     `<span>${t('An import is refused unless the file is a Homedroid export of the module you pick.')}</span>`,
     `<span>${t('Exports are not encrypted. They hold the module’s settings and database, which can include passwords; keep them on a drive only you use.')}</span>`,
   ])}</div>`;
 }
 CHG.eiExChange = form => {
+  const m = ei.s.modules.find(x => x.id === form.elements.module.value);
   const lib = $('#eiExLib');
-  if (lib) { const m = ei.s.modules.find(x => x.id === form.elements.module.value); lib.style.display = m?.library ? '' : 'none'; form.elements.library.checked = false; }
+  if (lib) { lib.style.display = m?.library ? '' : 'none'; form.elements.library.checked = false; }
+  const prog = $('#eiExProg');
+  if (prog) { prog.style.display = m?.programs ? '' : 'none'; if (form.elements.programs) form.elements.programs.checked = false; }
 };
 CHG.eiImChange = () => { ei.showFiles = false; ei.files = null; ei.filesErr = ''; setHTML($('#eiFiles'), ''); };
 Object.assign(ACT, {
   async eiExport() {
     const f = $('#eiExportForm')?.elements;
     if (!f) return;
-    const body = {module: f.module.value, library: !!f.library?.checked, destination: eiDest(f.volume.value, f.folder.value)};
+    const body = {module: f.module.value, library: !!f.library?.checked, programs: !!f.programs?.checked, destination: eiDest(f.volume.value, f.folder.value)};
     if (!body.module) { toast(t('Pick a module'), true); return; }
     if (!body.destination) { toast(t('Pick where to save the export'), true); return; }
     try { await api('export-import/export', {method: 'POST', body}); toast(t('Export started')); }
@@ -8203,7 +8252,7 @@ Object.assign(ACT, {
   eiDownload() {
     const f = $('#eiExportForm')?.elements;
     if (!f?.module.value) { toast(t('Pick a module'), true); return; }
-    location.href = apiBase() + `export-import/download?module=${encodeURIComponent(f.module.value)}&library=${f.library?.checked ? 1 : 0}`;
+    location.href = apiBase() + `export-import/download?module=${encodeURIComponent(f.module.value)}&library=${f.library?.checked ? 1 : 0}&programs=${f.programs?.checked ? 1 : 0}`;
   },
   eiPick() { const inp = $('#eiFile'); if (inp) { inp.value = ''; inp.click(); } },
   async eiShowFiles() {
@@ -8221,8 +8270,11 @@ Object.assign(ACT, {
     const name = b.dataset.file;
     const mod = ei.s.modules.find(m => m.id === ei.filesModule);
     const modName = ei.s.names?.[ei.filesModule] || mod?.name || ei.filesModule;
+    // The listing already carries what each file holds (its metadata is the tar's first entry).
+    const entry = (ei.files || []).find(x => x.name === name);
+    const info = entry && Array.isArray(entry.programs) ? {library: !!entry.library, programs: entry.programs} : null;
     const r = await ask({title: t('Import %1?', modName), danger: true, confirm: t('Import'), input: {label: t('Type the module’s name to confirm'), placeholder: modName},
-      text: t('The module’s settings and database are replaced with the ones in this file, and its library is merged if the file has one. If the module isn’t installed, it is installed first.')});
+      html: eiChecklistHtml(info)});
     if (!r) return;
     try { await api('export-import/import-file', {method: 'POST', body: {module: ei.filesModule, destination: ei.filesDest, file: name, confirm: r.value}}); toast(t('Import started')); }
     catch (e) { toast(e.message, true); }
@@ -8237,8 +8289,11 @@ document.addEventListener('change', async e => {
   const id = f?.module.value || '';
   const modName = ei.s?.names?.[id] || ei.s?.modules.find(m => m.id === id)?.name || id;
   const nm = $('#eiFileName'); if (nm) nm.textContent = file.name;
+  // Read the picked file's metadata here (its first tar entry) so the confirmation can show what it holds.
+  const meta = await eiReadMeta(file, ei.s?.metaName);
+  const info = meta ? {library: !!meta.library, programs: meta.programs?.packages || []} : null;
   const r = await ask({title: t('Import %1?', modName), danger: true, confirm: t('Import'), input: {label: t('Type the module’s name to confirm'), placeholder: modName},
-    text: t('The module’s settings and database are replaced with the ones in this file, and its library is merged if the file has one. If the module isn’t installed, it is installed first.')});
+    html: eiChecklistHtml(info)});
   if (!r) return;
   try {
     const res = await fetch(apiBase() + `export-import/import?module=${encodeURIComponent(id)}&confirm=${encodeURIComponent(r.value)}`, {method: 'POST', body: file, headers: {'X-Homedroid-Request': '1', 'Content-Type': 'application/octet-stream'}});

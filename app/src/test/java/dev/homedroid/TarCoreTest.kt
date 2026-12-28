@@ -142,6 +142,39 @@ class TarCoreTest {
     }
 
     @Test
+    fun extractPrefixedTakesOnlyItsPrefix() {
+        // The import restores the programs this way: only "rootfs/" entries land in the folder.
+        val src = tmp.newFolder("programs")
+        File(src, "jellyfin-10.10.6-r0.apk").writeText("apk-bytes")
+        File(src, "sub").mkdirs()
+        Files.createSymbolicLink(src.toPath().resolve("link"), File(src, "jellyfin-10.10.6-r0.apk").toPath())
+        val out = ByteArrayOutputStream()
+        TarCore.writeGz(
+            listOf(
+                TarCore.Root("", tmp.newFolder("metaOnly").apply { File(this, "homedroid-export.json").writeText("{}") }),
+                TarCore.Root("rootfs", src),
+                TarCore.Root("data0", tmp.newFolder("data").apply { File(this, "db.sqlite").writeText("rows") }),
+            ), out)
+        val dest = File(tmp.root, "restored") // does not exist yet: extractPrefixed creates it
+        TarCore.extractPrefixed(ByteArrayInputStream(out.toByteArray()), "rootfs", dest)
+        assertEquals("apk-bytes", File(dest, "jellyfin-10.10.6-r0.apk").readText())
+        assertTrue(File(dest, "sub").isDirectory)
+        assertEquals(File(src, "jellyfin-10.10.6-r0.apk").toPath(), Files.readSymbolicLink(dest.toPath().resolve("link")))
+        assertFalse(File(dest, "db.sqlite").exists())
+        assertFalse(File(dest, "homedroid-export.json").exists())
+        // An entry escaping the prefix is refused, and one outside the prefix is simply skipped.
+        try {
+            TarCore.extractPrefixed(ByteArrayInputStream(maliciousTar("rootfs/../escape.txt" to "bad")), "rootfs", File(tmp.root, "restored2"))
+            fail("expected refusal")
+        } catch (e: IOException) {
+            assertTrue(e.message!!.contains("escapes"))
+        }
+        assertFalse(File(tmp.root, "escape.txt").exists())
+        TarCore.extractPrefixed(ByteArrayInputStream(maliciousTar("../elsewhere.txt" to "bad")), "rootfs", File(tmp.root, "restored3")) // no throw: outside the prefix
+        assertTrue("nothing outside the prefix lands", File(tmp.root, "restored3").list().isNullOrEmpty())
+    }
+
+    @Test
     fun skipsRootsThatWereNeverCreated() {
         // A module's appdata folder may not exist yet (Vaultwarden keeps no secret and no library);
         // the export must skip it like a cluster move does instead of failing on it.

@@ -39,6 +39,7 @@ class ServerService : Service() {
         private const val ACTION_IMPORT = "dev.homedroid.IMPORT"
         private const val EXTRA_FILE = "file"
         private const val EXTRA_LIBRARY = "library"
+        private const val EXTRA_PROGRAMS = "programs"
         private const val EXTRA_DESTINATION = "destination"
         private const val EXTRA_STAGED = "staged"
         private const val EXTRA_APP = "app"
@@ -124,10 +125,10 @@ class ServerService : Service() {
         }
 
         /** Exports [module] as a `.tar.gz` to a folder on a drive, as one job queued behind any install or update. */
-        fun exportModule(ctx: Context, module: String, library: Boolean, destination: String) {
+        fun exportModule(ctx: Context, module: String, library: Boolean, programs: Boolean, destination: String) {
             ctx.startForegroundService(
                 Intent(ctx, ServerService::class.java).setAction(ACTION_EXPORT)
-                    .putExtra(EXTRA_APP, module).putExtra(EXTRA_LIBRARY, library).putExtra(EXTRA_DESTINATION, destination)
+                    .putExtra(EXTRA_APP, module).putExtra(EXTRA_LIBRARY, library).putExtra(EXTRA_PROGRAMS, programs).putExtra(EXTRA_DESTINATION, destination)
             )
         }
 
@@ -271,7 +272,8 @@ class ServerService : Service() {
                 val module = intent.getStringExtra(EXTRA_APP) ?: return START_STICKY
                 val destination = intent.getStringExtra(EXTRA_DESTINATION) ?: return START_STICKY
                 val library = intent.getBooleanExtra(EXTRA_LIBRARY, false)
-                installer.execute { runExportJob(module, library, destination) }
+                val programs = intent.getBooleanExtra(EXTRA_PROGRAMS, false)
+                installer.execute { runExportJob(module, library, programs, destination) }
             }
             ACTION_IMPORT -> {
                 val module = intent.getStringExtra(EXTRA_APP) ?: return START_STICKY
@@ -581,9 +583,9 @@ class ServerService : Service() {
     }
 
     /** Exports [module]; its own services are stopped only while its `.tar.gz` is written, and always started again. */
-    private fun runExportJob(module: String, library: Boolean, destination: String) {
+    private fun runExportJob(module: String, library: Boolean, programs: Boolean, destination: String) {
         val app = Apps(this, Paths(this)).catalog.firstOrNull { it.id == module } ?: return
-        ExportImport(this).export(app, library, destination, pauseOnly())
+        ExportImport(this).export(app, library, programs, destination, pauseOnly())
     }
 
     /** Imports a `.tar.gz` into [module]; its own services are stopped only while its data is replaced. */

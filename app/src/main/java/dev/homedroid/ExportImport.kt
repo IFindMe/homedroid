@@ -57,22 +57,32 @@ class ExportImport(context: Context) {
     // --- export -----------------------------------------------------------------------------
 
     /**
-     * Exports [app] as one `.tar.gz` into its folder under [dest], as a job. [pause] runs a block
-     * with the module's own services stopped and brings them back afterwards, however it ends.
-     * Runs on the installer thread.
+     * Exports [app] as one `.tar.gz` into its folder under [dest], as a job. With [programs] the
+     * module's Alpine packages are collected first as .apk files at their installed versions and
+     * travel under the "rootfs" root. [pause] runs a block with the module's own services stopped
+     * and brings them back afterwards, however it ends. Runs on the installer thread.
      */
-    fun export(app: AppDef, library: Boolean, destination: String, pause: (AppDef, () -> Unit) -> Unit) {
+    fun export(app: AppDef, library: Boolean, programs: Boolean, destination: String, pause: (AppDef, () -> Unit) -> Unit) {
         val paths = Paths(ctx)
         val apps = Apps(ctx, paths)
         val alpine = Alpine(ctx, paths)
         val cfg = Config(ctx)
         Jobs.begin("Exporting ${app.name}", app.name)
         running = true
+        var staged: List<ExportImportCore.Program>? = null
+        var staging = false // whether .apk files may be sitting in Alpine's staging folder
         val error = try {
             if (!apps.isInstalled(app)) throw IOException("${app.name} isn't installed")
             val dest = destinationFor(destination)
             val dir = ExportImportCore.exportDir(dest, app.id)
-            val roots = exportRoots(app, apps, alpine, cfg, library)
+            val progNames = if (programs) ExportImportCore.programsOf(app.update.kind, app.update.packages)
+                ?: throw IOException("${app.name}'s programs are not Alpine packages, so there is nothing to export") else null
+            var roots = exportRoots(app, apps, alpine, cfg, library)
+            if (progNames != null) {
+                staging = true
+                staged = stagePrograms(app, alpine, progNames)
+                roots += TarCore.Root(ExportImportCore.PROG_ROOT, programDir(alpine))
+            }
             // Never write the export into what it is exporting (a library kept on the drive itself).
             if (roots.any { ExportImportCore.isInside(dir, it.dir) }) throw IOException("The export folder is inside ${app.name}'s own data; pick another destination")
             if (!dir.isDirectory && !dir.mkdirs()) throw IOException("Could not create ${dir.path}")
@@ -82,14 +92,16 @@ class ExportImport(context: Context) {
             if (!ExportImportCore.hasRoom(estimate, dir.usableSpace)) {
                 throw IOException("Not enough space: ${app.name} needs about ${mb(estimate)} and the drive has ${mb(dir.usableSpace)} free")
             }
-            Jobs.line("${app.name}: ${mb(bytes)} of ${if (library) "settings, data and library" else "settings and data"} to ${dir.path}")
+            val what = buildList { add("settings"); add("data"); if (library) add("library"); if (staged != null) add("programs") }
+                .let { it.take(it.size - 1).joinToString(", ") + " and " + it.last() }
+            Jobs.line("${app.name}: ${mb(bytes)} of $what to ${dir.path}")
             var at = Instant.now()
             while (File(dir, ExportImportCore.fileName(app.id, at)).exists()) at = at.plusSeconds(1)
             val final = File(dir, ExportImportCore.fileName(app.id, at))
             val partial = File(dir, ExportImportCore.partialName(app.id, at))
             try {
                 // Only this module's own services are stopped, and only while its file is written.
-                pause(app) { writeTar(app, roots, library, partial, bytes) }
+                pause(app) { writeTar(app, roots, library, staged, partial, bytes) }
                 Files.move(partial.toPath(), final.toPath())
             } catch (e: Exception) {
                 partial.delete()
@@ -99,9 +111,25 @@ class ExportImport(context: Context) {
             null
         } catch (e: Exception) {
             e.message ?: e.toString()
+        } finally {
+            if (staging) runCatching { alpine.removeGuestHost(programDir(alpine)) }
+            running = false
         }
-        running = false
         Jobs.finish(error)
+    }
+
+    /** The folder the export stages the .apk files in, inside Alpine. */
+    private fun programDir(alpine: Alpine) = File(alpine.root, ExportImportCore.PROG_DIR.trim('/'))
+
+    /** Runs the staging script in Alpine and returns the packages it collected, in order. */
+    private fun stagePrograms(app: AppDef, alpine: Alpine, names: List<String>): List<ExportImportCore.Program> {
+        Jobs.line("Collecting ${app.name}'s programs")
+        val seen = mutableListOf<String>()
+        val rc = alpine.run(ExportImportCore.stageScript(names), { line -> seen += line; Jobs.line(line) }, progress = true)
+        if (rc != 0) throw IOException("Collecting ${app.name}'s programs failed (exit $rc)")
+        val programs = seen.mapNotNull(ExportImportCore::progLine)
+        if (programs.size != names.size) throw IOException("Not every package of ${app.name} was collected; the export stopped")
+        return programs
     }
 
     /** The tar roots of [app]: its data folders, appdata and (with [library]) its library. */
@@ -109,8 +137,9 @@ class ExportImport(context: Context) {
         apps.archiveRoots(app, cfg, alpine, library).map { TarCore.Root(it.name, it.dir, it.skip) }
 
     /** Writes [roots] as a `.tar.gz` to [partial], metadata first; the caller renames it into place. */
-    private fun writeTar(app: AppDef, roots: List<TarCore.Root>, library: Boolean, partial: File, bytes: Long) {
-        val meta = ExportImportCore.metaJson(app.id, app.name, Instant.now(), library, roots.map { it.prefix })
+    private fun writeTar(app: AppDef, roots: List<TarCore.Root>, library: Boolean, programs: List<ExportImportCore.Program>?, partial: File, bytes: Long) {
+        val meta = ExportImportCore.metaJson(app.id, app.name, Instant.now(), library, roots.map { it.prefix },
+            programs?.let { ExportImportCore.Programs(System.getProperty("os.arch"), it) })
         var shown = 0L
         FileOutputStream(partial).use { out ->
             TarCore.writeGz(roots, out, ExportImportCore.META_NAME to meta.toString().toByteArray()) { done ->
@@ -145,8 +174,10 @@ class ExportImport(context: Context) {
     // --- import -----------------------------------------------------------------------------
 
     /**
-     * Imports the `.tar.gz` at [file] into [module]: its metadata is checked against the module
-     * and the tar's folders replace the module's data. The module is installed first when missing
+     * Imports the `.tar.gz` at [file] into [module]: its metadata is checked against the module,
+     * the tar's folders replace the module's data and — when the file carries programs — its
+     * packages are put back with `apk add` at the exported versions. The module is installed
+     * first when missing (its programs before its install script, so nothing is re-downloaded)
      * and kept off until the data is in place. [pause] stops only this module while its files are
      * replaced. [staged] means [file] is a temporary upload and is deleted afterwards.
      * Runs on the installer thread.
@@ -166,27 +197,50 @@ class ExportImport(context: Context) {
             ExportImportCore.checkMeta(meta, module, app.data.size, apps.libraryDir(app, cfg, alpine) != null)?.let { throw IOException(it) }
             val arch = Oci.archFor(paths.libDir)
             if (app.arches.isNotEmpty() && arch !in app.arches) throw IOException("${app.name} isn't available for this phone's CPU ($arch)")
+            val programs = meta!!.programs
+            if (programs != null && programs.packages.isNotEmpty()) {
+                val phoneArch = System.getProperty("os.arch")
+                if (programs.arch != phoneArch) {
+                    throw IOException("The programs in this export were captured on a ${programs.arch} phone and this phone is $phoneArch; export again without them or import on a matching phone")
+                }
+            }
             val fresh = !apps.isInstalled(app)
             val room = paths.root.usableSpace - (256L shl 20)
             if (file.length() > room) throw IOException("Not enough space on this phone: the file is ${mb(file.length())} and ${mb(room)} is free")
-            if (fresh) { Jobs.line("Installing ${app.name} first"); install(app) }
-            val roots = apps.archiveRoots(app, cfg, alpine, meta!!.library)
-            Jobs.line("Replacing ${app.name}'s data with ${file.name} (${mb(file.length())})")
-            pause(app) {
-                try {
-                    // Replace the settings and database; a library is merged, never emptied.
-                    for (p in app.data) alpine.removeGuest(p)
-                    val lib = apps.libraryDir(app, cfg, alpine)?.canonicalFile
-                    apps.dataDir(app).listFiles().orEmpty().filter { lib == null || it.canonicalFile != lib }.forEach(alpine::removeGuestHost)
-                    val byName = roots.associateBy { it.name }
-                    FileInputStream(file).use { TarCore.unpackInto(it, byName.mapValues { it.value.dir }) }
-                } catch (e: Exception) {
-                    throw IOException(e.message ?: e.toString())
+            val restoreProgs = programs != null && programs.packages.isNotEmpty()
+            try {
+                if (restoreProgs) {
+                    Jobs.line("Restoring ${app.name}'s programs: " + programs.packages.joinToString(", ") { "${it.name} ${it.version}" })
+                    FileInputStream(file).use { TarCore.extractPrefixed(it, ExportImportCore.PROG_ROOT, programDir(alpine)) }
+                    if (fresh) {
+                        // Before the install script, so its `apk add` finds the packages already there.
+                        alpine.ensure(Jobs::line)
+                        installPrograms(app, alpine)
+                    }
                 }
+                if (fresh) { Jobs.line("Installing ${app.name} first"); install(app) }
+                val roots = apps.archiveRoots(app, cfg, alpine, meta.library)
+                Jobs.line("Replacing ${app.name}'s data with ${file.name} (${mb(file.length())})")
+                pause(app) {
+                    try {
+                        // An installed module keeps running until now: its packages change under a stop.
+                        if (restoreProgs && !fresh) installPrograms(app, alpine)
+                        // Replace the settings and database; a library is merged, never emptied.
+                        for (p in app.data) alpine.removeGuest(p)
+                        val lib = apps.libraryDir(app, cfg, alpine)?.canonicalFile
+                        apps.dataDir(app).listFiles().orEmpty().filter { lib == null || it.canonicalFile != lib }.forEach(alpine::removeGuestHost)
+                        val byName = roots.associateBy { it.name }
+                        FileInputStream(file).use { TarCore.unpackInto(it, byName.mapValues { it.value.dir }) }
+                    } catch (e: Exception) {
+                        throw IOException(e.message ?: e.toString())
+                    }
+                }
+                if (fresh) enable(app)
+                Jobs.line("${app.name} imported")
+                null
+            } finally {
+                if (restoreProgs) runCatching { alpine.removeGuestHost(programDir(alpine)) }
             }
-            if (fresh) enable(app)
-            Jobs.line("${app.name} imported")
-            null
         } catch (e: Exception) {
             e.message ?: e.toString()
         } finally {
@@ -194,6 +248,12 @@ class ExportImport(context: Context) {
             running = false
         }
         Jobs.finish(error)
+    }
+
+    /** Installs the .apk files the export staged in Alpine's program folder, keeping apk's database consistent. */
+    private fun installPrograms(app: AppDef, alpine: Alpine) {
+        val rc = alpine.run("apk add --allow-untrusted ${ExportImportCore.PROG_DIR}/*.apk", Jobs::line, progress = true)
+        if (rc != 0) throw IOException("apk add of ${app.name}'s exported programs exited with $rc")
     }
 
     private fun mb(bytes: Long) = if (bytes >= 1L shl 30) "%.1f GB".format(java.util.Locale.ROOT, bytes / 1073741824.0) else "${(bytes shr 20).coerceAtLeast(if (bytes > 0) 1 else 0)} MB"
@@ -211,23 +271,37 @@ class ExportImport(context: Context) {
      * The module is stopped only while the temp file is written; the copy to the client runs with
      * the module back up, and the temp file is deleted when the connection ends.
      */
-    private fun download(app: AppDef, library: Boolean): Response {
+    private fun download(app: AppDef, library: Boolean, programs: Boolean): Response {
         val paths = Paths(ctx)
         val apps = Apps(ctx, paths)
         val alpine = Alpine(ctx, paths)
         val cfg = Config(ctx)
-        val roots = exportRoots(app, apps, alpine, cfg, library)
+        var roots = exportRoots(app, apps, alpine, cfg, library)
+        var staged: List<ExportImportCore.Program>? = null
+        if (programs) {
+            val names = ExportImportCore.programsOf(app.update.kind, app.update.packages)
+                ?: return Response.error(409, "${app.name}'s programs are not Alpine packages, so there is nothing to export")
+            staged = try {
+                stagePrograms(app, alpine, names)
+            } catch (e: Exception) {
+                runCatching { alpine.removeGuestHost(programDir(alpine)) }
+                return Response.error(502, e.message ?: e.toString())
+            }
+            roots += TarCore.Root(ExportImportCore.PROG_ROOT, programDir(alpine))
+        }
         val bytes = roots.sumOf { folderBytes(it.dir, it.skip) }
         if (!ExportImportCore.hasRoom(ExportImportCore.estimate(bytes), ctx.cacheDir.usableSpace)) {
             return Response.error(507, "Not enough space on this phone to build the export: it needs about ${mb(ExportImportCore.estimate(bytes))}")
         }
         val temp = File(ctx.cacheDir, "export-${app.id}-${System.currentTimeMillis()}.tar.gz")
         val error = try {
-            ServerService.withModuleStopped(app) { writeTar(app, roots, library, temp, bytes) }
+            ServerService.withModuleStopped(app) { writeTar(app, roots, library, staged, temp, bytes) }
             null
         } catch (e: Exception) {
             temp.delete()
             e.message ?: e.toString()
+        } finally {
+            if (staged != null) runCatching { alpine.removeGuestHost(programDir(alpine)) }
         }
         if (error != null) return Response.error(409, error)
         val name = ExportImportCore.fileName(app.id, Instant.now())
@@ -248,7 +322,8 @@ class ExportImport(context: Context) {
         val granted = Storage.hasAccess(ctx)
         return JSONObject()
             .put("names", JSONObject().also { n -> apps.catalog.forEach { n.put(it.id, it.name) } })
-            .put("modules", JSONArray(apps.installed().map { JSONObject().put("id", it.id).put("name", it.name).put("library", it.storagePath != null) }))
+            .put("modules", JSONArray(apps.installed().map { JSONObject().put("id", it.id).put("name", it.name).put("library", it.storagePath != null)
+                .put("programs", ExportImportCore.programsOf(it.update.kind, it.update.packages) != null) }))
             .put("volumes", JSONArray(all.map { t ->
                 JSONObject().put("label", t.label).put("path", t.root.path).put("removable", t.volume.removable)
                     .put("free", t.root.freeSpace).put("needsAccess", Storage.needsAccess(t.volume) && !granted)
@@ -267,14 +342,23 @@ class ExportImport(context: Context) {
                 val dest = r.query["destination"].orEmpty()
                 if (dest.isEmpty()) return Response.json(JSONObject().put("files", JSONArray()))
                 val dir = try { ExportImportCore.exportDir(destinationFor(dest), module) } catch (e: IOException) { return Response.error(409, e.message ?: "The destination isn't available") }
-                Response.json(JSONObject().put("files", JSONArray(ExportImportCore.list(dir, module).map { it.toJson() })))
+                // Each file's metadata is its first tar entry, so reading it is cheap; the import
+                // dialog shows what the file holds before asking to confirm.
+                val base = try { dir.canonicalFile } catch (_: Exception) { dir }
+                Response.json(JSONObject().put("files", JSONArray(ExportImportCore.list(dir, module).map { e ->
+                    val meta = runCatching { FileInputStream(File(base, e.name)).use { ExportImportCore.parseMeta(TarCore.readMetadata(it)) } }.getOrNull()
+                    val programs: List<ExportImportCore.Program> = meta?.programs?.packages.orEmpty()
+                    JSONObject().put("name", e.name).put("time", e.time.toEpochMilli()).put("bytes", e.bytes)
+                        .put("library", meta?.library ?: false)
+                        .put("programs", JSONArray(programs.map { p -> JSONObject().put("name", p.name).put("version", p.version) }))
+                })))
             }
             r.method == "GET" && seg == listOf("download") -> {
                 val module = r.query["module"].orEmpty()
                 val apps = Apps(ctx, Paths(ctx))
                 val app = apps.catalog.firstOrNull { it.id == module } ?: return Response.error(404, "There is no module called $module")
                 if (!apps.isInstalled(app)) return Response.error(409, "${app.name} isn't installed")
-                download(app, r.query["library"] == "1")
+                download(app, r.query["library"] == "1", r.query["programs"] == "1")
             }
             r.method == "POST" && seg == listOf("export") -> {
                 val o = r.json()
@@ -286,7 +370,7 @@ class ExportImport(context: Context) {
                 if (destination.isEmpty()) return Response.error(400, "Pick where to save the export")
                 try { destinationFor(destination) } catch (e: IOException) { return Response.error(409, e.message ?: "The destination isn't available") }
                 if (Jobs.running) return Response.error(409, "Another job is running; wait for it to finish")
-                ServerService.exportModule(ctx, module, o.optBoolean("library"), destination)
+                ServerService.exportModule(ctx, module, o.optBoolean("library"), o.optBoolean("programs"), destination)
                 Response.ok()
             }
             r.method == "POST" && seg == listOf("import") -> {

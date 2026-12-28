@@ -19,9 +19,14 @@ function initial() {
 const stamp = d => d.toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
 const fileName = (id, at) => `${id}-${stamp(at)}.${EXT}`;
 
+// A module's programs are its Alpine packages (apps.json update.kind == "apk"), like ExportImportCore.programsOf.
+const programsOf = def => (def.update?.kind === 'apk' && def.update.packages?.length) ? def.update.packages : null;
+// The version the mock pretends a package is at, so listings and jobs look like the real thing.
+const fakeVersion = name => `${name}-1.0-r0`;
+
 function json(p, st) {
   return {names: Object.fromEntries(p.apps.map(a => [a.def.id, a.def.name])),
-    modules: p.apps.filter(a => a.installed).map(a => ({id: a.def.id, name: a.def.name, library: !!a.def.storage})),
+    modules: p.apps.filter(a => a.installed).map(a => ({id: a.def.id, name: a.def.name, library: !!a.def.storage, programs: !!programsOf(a.def)})),
     volumes: VOLUMES, folder: FOLDER, ext: EXT, metaName: META_NAME, format: FORMAT, running: !!p.job.running};
 }
 
@@ -54,8 +59,12 @@ function handle(p, method, s, b, {fail, job, query = new URLSearchParams(), raw 
     const id = query.get('module') || '';
     const a = p.apps.find(x => x.def.id === id) || fail(404, `There is no module called ${id}`);
     if (!a.installed) fail(409, `${a.def.name} isn't installed`);
+    const progs = query.get('programs') === '1' ? programsOf(a.def) : null;
+    if (query.get('programs') === '1' && !progs) fail(409, `${a.def.name}'s programs are not Alpine packages, so there is nothing to export`);
     // A gzip of the metadata the real export writes first; enough to prove the download streams bytes.
-    const meta = Buffer.from(JSON.stringify({format: FORMAT, module: id, name: a.def.name, time: Date.now(), library: query.get('library') === '1', roots: ['data0']}));
+    const roots = progs ? ['data0', 'rootfs'] : ['data0'];
+    const meta = Buffer.from(JSON.stringify({format: FORMAT, module: id, name: a.def.name, time: Date.now(), library: query.get('library') === '1', roots,
+      ...(progs ? {programs: {arch: 'aarch64', packages: progs.map(n => ({name: n, version: fakeVersion(n)}))}} : {})}));
     return zlib.gzipSync(meta);
   }
   if (method === 'POST' && s[1] === 'export' && s.length === 2) {
@@ -66,11 +75,16 @@ function handle(p, method, s, b, {fail, job, query = new URLSearchParams(), raw 
     const err = destinationError(dest);
     if (err) fail(409, err);
     if (p.job.running) fail(409, 'Another job is running; wait for it to finish');
-    const library = !!b.library, dir = `${dest}/${FOLDER}/${a.def.id}`, now = Date.now(), file = fileName(a.def.id, new Date(now));
+    const library = !!b.library, programs = !!b.programs, dir = `${dest}/${FOLDER}/${a.def.id}`, now = Date.now(), file = fileName(a.def.id, new Date(now));
+    const progs = programs ? programsOf(a.def) : null;
+    if (programs && !progs) fail(409, `${a.def.name}'s programs are not Alpine packages, so there is nothing to export`);
     const full = /\/full(\/|$)/.test(dest);
-    const lines = [`${a.def.name}: ${BYTES >> 20} MB of ${library ? 'settings, data and library' : 'settings and data'} to ${dir}`];
+    const what = ['settings', 'data'].concat(library ? ['library'] : [], progs ? ['programs'] : []);
+    const lines = [`${a.def.name}: ${BYTES >> 20} MB of ${what.slice(0, -1).join(', ')} and ${what.at(-1)} to ${dir}`];
+    if (progs && !full) lines.push(`Collecting ${a.def.name}'s programs`);
     if (!full) lines.push(`Wrote ${file} (${BYTES >> 20} MB)`);
-    return job(p, `Exporting ${a.def.name}`, full ? null : () => { (st.files[a.def.id] ||= []).push({name: file, time: now, bytes: BYTES}); },
+    const entry = {name: file, time: now, bytes: BYTES, library, programs: progs ? progs.map(n => ({name: n, version: fakeVersion(n)})) : []};
+    return job(p, `Exporting ${a.def.name}`, full ? null : () => { (st.files[a.def.id] ||= []).push(entry); },
       lines, full ? {fail: `Not enough space: ${a.def.name} needs about ${BYTES >> 20} MB and the drive has 3 MB free`} : {});
   }
   if (method === 'POST' && s[1] === 'import' && s.length === 2) {
@@ -90,15 +104,17 @@ function handle(p, method, s, b, {fail, job, query = new URLSearchParams(), raw 
     if (p.job.running) fail(409, 'Another job is running; wait for it to finish');
     const entry = (st.files[a.def.id] || []).find(f => f.name === b.file);
     if (!entry) fail(404, "That export isn't in the folder");
-    return importJob(p, a, entry.name, job);
+    return importJob(p, a, entry.name, job, entry);
   }
   fail(404, 'no such endpoint');
 }
 
-/** The import job both endpoints share: installs a missing module first, then replaces its data. */
-function importJob(p, a, file, job) {
+/** The import job both endpoints share: restores the file's programs, installs a missing module first, then replaces its data. */
+function importJob(p, a, file, job, entry) {
   const fresh = !a.installed;
-  const lines = [...(fresh ? [`Installing ${a.def.name} first`] : []),
+  const progs = entry?.programs;
+  const lines = [...(progs?.length ? [`Restoring ${a.def.name}'s programs: ${progs.map(x => `${x.name} ${x.version}`).join(', ')}`] : []),
+    ...(fresh ? [`Installing ${a.def.name} first`] : []),
     `Replacing ${a.def.name}'s data with ${file} (${BYTES >> 20} MB)`, `${a.def.name} imported`];
   return job(p, `Importing ${a.def.name}`, () => { a.installed = a.enabled = true; }, lines);
 }
