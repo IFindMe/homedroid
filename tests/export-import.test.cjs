@@ -8,7 +8,9 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const zlib = require('node:zlib');
 const {createMockServer} = require('./dashboard-mock/server.cjs');
+const {strictNodes, staticIds} = require('./standin-dom.cjs');
 const html = fs.readFileSync('app/src/main/assets/dashboard.html', 'utf8').replace(/\r\n/g, '\n');
+const STATIC = staticIds(html);
 const slice = (from, to) => html.slice(html.indexOf(from), html.indexOf(to));
 const copySection = slice('// ---- Dashboard copy', '// ---- End dashboard copy');
 const helpers = slice('// ---- Export & Import helpers', '// ---- End export-import helpers');
@@ -141,12 +143,10 @@ const FILES = [{name: 'jellyfin-20261216T033000Z.tar.gz', time: Date.UTC(2026, 1
   {name: 'jellyfin-20261215T033000Z.tar.gz', time: Date.UTC(2026, 11, 15, 3, 30), bytes: 24117248}];
 function page(language, {fail, running = false, modules, files, job, uploadError} = {}) {
   const calls = [], toasts = [], asks = [], uploads = [], listeners = {};
-  // Like the real page, #eiFiles only exists inside the import form, which is drawn only when a module is installed;
-  // the stand-in $ must answer null for it otherwise, or a null-element bug stays hidden here.
-  const nodes = new Proxy({}, {get: (t, k) => {
-    if (k === '#eiFiles' && !(t['#eiImport']?.innerHTML || '').includes('id="eiFiles"')) return null;
-    return t[k] ||= {innerHTML: '', _html: null, textContent: '', style: {}, click() {}};
-  }});
+  // Strict stand-in DOM (standin-dom.cjs): #eiFiles and the other form ids exist only once a
+  // render pass has drawn them into #eiImport — the browser's rule, so a null-element bug on a
+  // phone with no modules fails here instead of hiding behind a fabricated node.
+  const dom = strictNodes(STATIC);
   const state = {
     names: {jellyfin: 'Jellyfin', filex: 'filex', ntfy: 'ntfy', sonarr: 'Sonarr'},
     modules: modules ?? [{id: 'jellyfin', name: 'Jellyfin', library: true, programs: true}, {id: 'filex', name: 'filex', library: false}, {id: 'ntfy', name: 'ntfy', library: false}],
@@ -158,7 +158,7 @@ function page(language, {fail, running = false, modules, files, job, uploadError
     navigator: {language}, localStorage: {getItem: () => null}, MutationObserver: class { observe() {} takeRecords() { return []; } }, Intl, Date, Promise, Object, JSON, Math, Array, Set, String, Number,
     document: {documentElement: {lang: 'en', dir: 'ltr'}, body: {nodeType: 1, matches: () => false, closest: () => null, getAttribute: () => null, childNodes: [], firstElementChild: null}, title: 'Homedroid',
       addEventListener: (type, fn) => { listeners[type] = fn; }},
-    $: sel => nodes[sel], esc, icon: n => `<svg data-icon="${n}"></svg>`,
+    $: dom.$, esc, icon: n => `<svg data-icon="${n}"></svg>`,
     setHTML: (node, h) => { if (node._html === h) return false; node._html = h; node.innerHTML = h; return true; },
     notice: (kind, text) => `<div class="notice ${kind}">${text}</div>`, mailBullets: items => `<ul>${items.map(i => `<li>${i}</li>`).join('')}</ul>`,
     bytes: n => `${(n / 1048576).toFixed(0)} MB`, renderJob: (j, el) => { el.job = j; }, toast: (m, bad = false) => toasts.push([m, bad]), refresh: () => calls.push(['refresh']),
@@ -179,7 +179,7 @@ function page(language, {fail, running = false, modules, files, job, uploadError
   });
   vm.runInContext(`${copySection}\n${helpers}\n${pageCode}\nthis.P = {ei, renderExportImport, eiExportHtml, eiImportHtml, eiFilesHtml, eiHowHtml};`, box);
   box.answer = null;
-  return {box, nodes, calls, toasts, asks, uploads, listeners, P: box.P, ACT: box.ACT, CHG: box.CHG, state};
+  return {box, nodes: dom.nodes, $: dom.$, calls, toasts, asks, uploads, listeners, P: box.P, ACT: box.ACT, CHG: box.CHG, state};
 }
 /** The stand-in form elements the page reads when an action runs. */
 function forms(p, {module = 'jellyfin', library = false, programs = false, volume = '/storage/7A1B-22F0', folder = 'exports'} = {}) {
@@ -227,7 +227,7 @@ test('a running job shows the notice; no modules shows how to start without touc
   assert.match(p.nodes['#eiHead'].innerHTML, /notice info/); assert.match(p.nodes['#eiHead'].innerHTML, /Only the module being exported or imported is stopped/);
   // With no modules the import form (and its #eiFiles) is not drawn: rendering must not throw on the missing element.
   const none = page('en', {modules: []});
-  assert.equal(none.nodes['#eiFiles'], null, 'the stand-in DOM has no #eiFiles without the form');
+  assert.equal(none.$('#eiFiles'), null, 'the stand-in DOM has no #eiFiles without the form');
   await none.P.renderExportImport();
   assert.match(none.nodes['#eiExport'].innerHTML, /Install a module first to export it\./);
   assert.doesNotMatch(none.nodes['#eiImport'].innerHTML, /eiImportForm/);

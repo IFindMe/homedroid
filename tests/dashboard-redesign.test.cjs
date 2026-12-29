@@ -5,6 +5,21 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const html = fs.readFileSync('app/src/main/assets/dashboard.html', 'utf8');
 const script = html.split('<script>')[1].split('</script>')[0];
+// Strict stand-in DOM (standin-dom.cjs): a $ lookup answers with a stand-in only for an id the
+// real markup contains, and null for one it never had — the browser's rule, so a slice that
+// writes into an element the page does not draw fails here instead of hiding behind a fabricated {}.
+const {strictNodes, staticIds} = require('./standin-dom.cjs');
+const STATIC = staticIds(html);
+const strictDom = () => strictNodes(STATIC);
+// The stand-in modal form resolves the attribute selectors ($('[data-host]', form)) that the real
+// markup would find in its own innerHTML; anything else is null, like a real querySelector.
+const formQuery = form => {
+  form.querySelector = sel => {
+    const m = /^\[([a-z-]+)\]$/.exec(sel);
+    return m && form.innerHTML.includes(m[1]) ? (form._hits ||= {})[sel] ||= {textContent: ''} : null;
+  };
+  return form;
+};
 test('module update calls the selected-phone API and recovers its button after failure', async () => {
   const start = script.indexOf('  async updateMod(b)');
   const method = script.slice(start, script.indexOf('\n  retry:', start));
@@ -20,13 +35,13 @@ test('module update calls the selected-phone API and recovers its button after f
 test('the Mosquitto card localizes connection details and reads them on demand', async () => {
   const start = script.indexOf('// ---- Modules');
   const end = script.indexOf('const findMod =', start);
-  const requests = [], errors = [], form = {innerHTML: '', replaceChildren() { this.innerHTML = ''; }};
+  const requests = [], errors = [], form = formQuery({innerHTML: '', replaceChildren() { this.innerHTML = ''; }});
   const dialog = {showModal() { this.open = true; }};
   const ctx = vm.createContext({
     esc: s => String(s ?? '').replaceAll('<', '&lt;'), icon: () => '', badge: () => '', GUIDES: {},
     hostFor: () => 'remote-phone.local', toast: message => errors.push(message), navigator: {language: 'pt-BR'},
     api: async path => { requests.push(path); return {port: 18830, username: 'homedroid', password: '<secret>'}; },
-    $: selector => selector === '#modal' ? dialog : form,
+    $: (selector, root) => selector === '#modal' ? dialog : selector === '#modalForm' ? form : root === form && form.querySelector ? form.querySelector(selector) : null,
   });
   vm.runInContext(script.slice(start, end), ctx);
   const card = vm.runInContext(`modules = {job: {running: false}}; modCard({id: 'mosquitto', name: 'Eclipse Mosquitto',
@@ -49,13 +64,13 @@ test('the Mosquitto card localizes connection details and reads them on demand',
 test('a masked login notice gets a button that reads the real text on demand', async () => {
   const start = script.indexOf('// ---- Modules');
   const end = script.indexOf('const findMod =', start);
-  const requests = [], errors = [], form = {innerHTML: '', replaceChildren() { this.innerHTML = ''; }};
+  const requests = [], errors = [], form = formQuery({innerHTML: '', replaceChildren() { this.innerHTML = ''; }});
   const dialog = {showModal() { this.open = true; }};
   const ctx = vm.createContext({
     esc: s => String(s ?? '').replaceAll('<', '&lt;'), icon: () => '', badge: () => '', GUIDES: {},
     hostFor: () => 'remote-phone.local', toast: message => errors.push(message), navigator: {language: 'en'},
     api: async path => { requests.push(path); return {notice: 'Web UI login: admin / s3cret-pw'}; },
-    $: selector => selector === '#modal' ? dialog : form,
+    $: (selector, root) => selector === '#modal' ? dialog : selector === '#modalForm' ? form : root === form && form.querySelector ? form.querySelector(selector) : null,
   });
   vm.runInContext(script.slice(start, end), ctx);
   const card = vm.runInContext(`modules = {job: {running: false}}; modCard({id: 'adguard', name: 'AdGuard Home',
@@ -92,7 +107,7 @@ test('module cards render all five update states and header Update all controls'
     tailscaleInfo: () => '',
     setHTML() {},
     renderJob() {},
-    $: () => ({}),
+    $: strictDom().$,
     api: async () => ({}),
     node: null,
   });
@@ -231,7 +246,7 @@ test('checkModUpdates and updateAllMods call expected APIs, prompt cleanly and r
   let refreshed = 0, askResult = null, failNext = false;
   const ctx = vm.createContext({
     modules: {core: [], job: {running: false}, apps},
-    $: () => ({}),
+    $: strictDom().$,
     setHTML() {},
     drawModuleList() {},
     toast: (msg, bad) => toasts.push({msg, bad: !!bad}),
@@ -367,7 +382,7 @@ test('Vaultwarden setup guide renders all steps and module card shows Setup guid
     tailscaleInfo: () => '',
     setHTML() {},
     renderJob() {},
-    $: () => ({}),
+    $: strictDom().$,
     api: async () => ({}),
     node: null,
   });
@@ -463,7 +478,7 @@ test('pending loginSetup shows Set up login, hides Open on both LAN and loopback
   const dlgCtx = vm.createContext({
     esc: s => String(s ?? ''),
     navigator: {language: 'pt-BR'},
-    $: selector => selector === '#modal' ? dialog : form,
+    $: (selector, root) => selector === '#modal' ? dialog : selector === '#modalForm' ? form : root === form && form.querySelector ? form.querySelector(selector) : null,
   });
   vm.runInContext(modSlice + '\n' + dlgSlice + '\nthis.appLoginDialog = appLoginDialog;', dlgCtx);
   const dlgPromise = dlgCtx.appLoginDialog(absPending);
@@ -497,7 +512,7 @@ test('pending loginSetup shows Set up login, hides Open on both LAN and loopback
     tailscaleInfo: () => '',
     setHTML() {},
     renderJob() {},
-    $: () => ({}),
+    $: strictDom().$,
     navigator: {language: 'en-US'},
     node: 'peer-1',
     findMod: id => id === 'audiobookshelf' ? absPending : null,
@@ -559,7 +574,7 @@ test('Tailscale settings list every installed app and save each app route', asyn
     serve: {value: 'tailnet'}, exitNode: {checked: false}, routes: {value: ''}, tags: {value: ''}, proxy: {checked: false},
     route_vaultwarden: {value: 'tailnet'}, route_jellyfin: {value: 'off'}, route_filex: {value: 'funnel'},
   };
-  const form = {innerHTML: '', elements, textContent: ''};
+  const form = formQuery({innerHTML: '', elements, textContent: ''});
   const dialog = {returnValue: '', showModal() { this.open = true; }};
   const apps = [
     {id: 'vaultwarden', name: 'Vaultwarden', installed: true, port: 8000},
@@ -575,7 +590,7 @@ test('Tailscale settings list every installed app and save each app route', asyn
     moduleConnectionLocale: () => 'en',
     findMod: id => id === 'tailscale' ? {id, tailscale} : null,
     modules: {core: [], apps},
-    $: selector => selector === '#modal' ? dialog : form,
+    $: (selector, root) => selector === '#modal' ? dialog : selector === '#modalForm' ? form : root === form && form.querySelector ? form.querySelector(selector) : null,
   });
   vm.runInContext(script.slice(start, end) + '\nthis.tailscaleDialog = tailscaleDialog;', ctx);
   const body = ctx.tailscaleDialog(false);
@@ -641,7 +656,7 @@ test('the Tailscale dialog offers Service and sends the API token', async () => 
     serve: {value: 'tailnet'}, exitNode: {checked: false}, routes: {value: ''}, tags: {value: ''}, proxy: {checked: false},
     route_jellyfin: {value: 'service'},
   };
-  const form = {innerHTML: '', elements, textContent: ''};
+  const form = formQuery({innerHTML: '', elements, textContent: ''});
   const dialog = {returnValue: '', showModal() {}};
   const tailscale = {hostname: 'homedroid', loginServer: '', hasAuthKey: false, hasApiToken: true, exitNode: false,
     routes: '', tags: '', serve: 'tailnet', proxy: false, proxyPort: 1055, appRoutes: {}};
@@ -650,7 +665,7 @@ test('the Tailscale dialog offers Service and sends the API token', async () => 
     moduleConnectionLocale: () => 'en',
     findMod: id => id === 'tailscale' ? {id, tailscale} : null,
     modules: {core: [], apps: [{id: 'jellyfin', name: 'Jellyfin', installed: true, port: 8096}]},
-    $: selector => selector === '#modal' ? dialog : form,
+    $: (selector, root) => selector === '#modal' ? dialog : selector === '#modalForm' ? form : root === form && form.querySelector ? form.querySelector(selector) : null,
   });
   vm.runInContext(script.slice(start, end) + '\nthis.tailscaleDialog = tailscaleDialog;', ctx);
   const body = ctx.tailscaleDialog(false);
@@ -913,7 +928,7 @@ test('stopping module state renders warning badge styling and hides Open and Set
     tailscaleInfo: () => '',
     setHTML() {},
     renderJob() {},
-    $: () => ({}),
+    $: strictDom().$,
     api: async () => ({}),
     node: null,
   });
