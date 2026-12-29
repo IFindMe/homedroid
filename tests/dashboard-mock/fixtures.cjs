@@ -506,39 +506,6 @@ function alpineMigration(p) {
 const ALPINE_REFUSED = 'This update moves Alpine Linux to 3.25 and upgrades every installed Alpine package (Jellyfin, AdGuard Home and ffmpeg can jump major versions). Back up first, then confirm the update.';
 const job = p => ({title: p.job.title, running: p.job.running, error: p.job.error, progress: p.job.running ? p.job.progress ?? null : null, log: p.job.log.slice(-200)});
 
-/** The diagnostics report as DiagnosticsCore.format lays it out; synthetic, and redacted the way the phone's report is. */
-function diagnostics(p, stamp = new Date()) {
-  const iso = stamp.toISOString().replace(/\.\d+Z$/, 'Z'), mb = n => `${Math.round(n)} MB`;
-  const up = Math.floor((now() - p.bootAt) / 1000), d = Math.floor(up / 86400), h = Math.floor(up % 86400 / 3600), m = Math.floor(up % 3600 / 60);
-  const lines = [
-    'Homedroid diagnostics', `Generated: ${iso}`, 'Passwords, keys, tokens, public IP addresses, emails and device IDs are removed from the logs. Read the report before you share it.', '',
-    '== App ==', `Version: ${p.version} (11000)`, '',
-    '== Device ==', `Model: ${p.model}`, `Android: ${p.android} (SDK 34)`, 'ABI: arm64-v8a, armeabi-v7a, armeabi',
-    `RAM: ${mb(p.ramTotalMb * 0.38)} free of ${mb(p.ramTotalMb)}`, `Storage: ${mb(p.storageFreeMb)} free of ${mb(p.storageTotalMb)}`,
-    `Battery: ${p.battery}%, ${p.charging ? 'charging' : 'not charging'}, ${Number(p.metrics.batteryTemp).toFixed(1)} C`, '',
-    '== Server ==', 'Running: yes', `Uptime: ${d ? `${d}d ` : ''}${d || h ? `${h}h ` : ''}${m}m`, `Logs: ${p.memoryOnlyLogs ? 'memory only' : 'saved to storage'}`, '',
-    '== Modules ==',
-  ];
-  const installed = p.apps.filter(a => a.installed);
-  if (!installed.length) lines.push('(none installed)');
-  for (const a of installed) {
-    const dm = daemon(p, serviceNames(a.def)[0]);
-    lines.push(`${a.def.id}: ${dm ? dm.state : 'stopped'}${a.update ? `, update: ${a.update.status}` : ''}`);
-  }
-  lines.push('', '== Job ==', `Title: ${p.job.title || '(none)'}`, `Running: ${p.job.running ? 'yes' : 'no'}`, `Error: ${p.job.error || '(none)'}`, 'Log:');
-  const jobLog = p.job.log.slice(-100);
-  (jobLog.length ? jobLog : ['(no output)']).forEach(l => lines.push('  ' + l));
-  lines.push('', '== Services ==');
-  const names = serviceList(p);
-  if (!names.length) lines.push('(none running)');
-  for (const n of names) {
-    const dm = daemon(p, n);
-    lines.push(`-- ${n}: ${dm.state}, ${dm.restarts} restarts --`);
-    (logs(p, n)?.lines.slice(-60) || ['(no output)']).forEach(l => lines.push('  ' + l));
-  }
-  return lines.join('\n') + '\n';
-}
-
 const settings = p => ({autostart: p.autostart, memoryOnlyLogs: p.memoryOnlyLogs, dashboardPort: 8800, modulesAuto: p.modulesAuto});
 
 const LOG_LINES = {
@@ -744,7 +711,7 @@ module.exports = {
   MACRO_ASSET_IDS, macroAssets, macroLooks,
   LOGIN_NOTICES, loginNotice, ASSETS, VERSION, CORE, now, rand, pick, hex, clamp,
   createPhone, createCluster, startJob, installLines, jobProgress, MOCK_DOWNLOAD_BYTES, bump, halt, isStopping, walk, treeSize,
-  status, ALPINE_REFUSED, alpineMigration, services, serviceList, daemon, hold, release, modules, job, diagnostics, settings, logs, tailscaleJson, ethernetJson,
+  status, ALPINE_REFUSED, alpineMigration, services, serviceList, daemon, hold, release, modules, job, settings, logs, tailscaleJson, ethernetJson,
   minecraftServer, minecraftState, minecraftLoad, minecraftVersions, MINECRAFT_PRESETS, PAPER_VERSIONS, paperJavaForVersion,
   tailscaleServeRoutes, tailscaleRouteConflicts, saveAppRoutes, FUNNEL_PORTS,
   rootJson, ROOT_MOCK, ROOT_FEATURE_IDS, maskUrl,

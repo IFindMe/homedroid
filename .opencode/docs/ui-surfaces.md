@@ -27,8 +27,8 @@ Single file, no build step. CSS + HTML + JS in one asset.
 - **Overview**: widget grid `#ovGrid` drawn from the saved dashboard
   (Widgets section); built-in widgets keep their ids.
 - **Settings**: one form (`#settingsForm`: autostart, memory logs, SSH port,
-  DNS, passwords) plus Viewer password, Appearance (Customize…), App updates,
-  Diagnostics cards.
+  DNS, passwords) plus Viewer password, Appearance (Customize…) and App
+  updates cards.
 - **Copy**: `DASH_ROWS` in `// ---- Dashboard copy` — `[en, pt-BR, ar, ru]`,
   `%1` placeholders; `dashLocale()` picks browser/`localStorage hd.lang`.
 - **Guard tests**: `tests/dashboard-redesign.test.cjs` (slices functions by

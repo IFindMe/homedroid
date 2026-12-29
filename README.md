@@ -267,8 +267,8 @@ restarts failures with backoff, and keeps logs. Start-on-boot is optional.
 (every few seconds, and when a service stops) rather than line by line. To spare the phone's
 flash storage further, turn on **Settings → Keep logs in memory only** on the phone or in the
 web dashboard. Then service and install output, the web (Caddy) access log, SSH session history,
-shell command history and the MCP audit log stay in memory: the Logs views and diagnostics
-report still work for the current run, but everything is lost when the server or app restarts,
+shell command history and the MCP audit log stay in memory: the Logs views
+still work for the current run, but everything is lost when the server or app restarts,
 the dashboard's request log shows nothing, and no new SSH sessions or shell commands are listed. Changing the setting restarts
 only sshd (open SSH and terminal sessions drop); Caddy reloads without a restart. Logs written
 by the apps you install, and Tailscale's own log buffer, are not covered.
@@ -340,7 +340,7 @@ screens are also available in Brazilian Portuguese, Arabic, Traditional Chinese 
 and Russian.
 Arabic uses a right-to-left layout. Choose **Settings → Language** to switch languages or follow
 the phone. English is the source catalogue and fallback. Module search, selected module dialogs and the
-the Settings Diagnostics card and the "Keep logs in memory only" setting follow the browser language in English, Brazilian Portuguese, Arabic and Russian. Most of
+the "Keep logs in memory only" setting follows the browser language in English, Brazilian Portuguese, Arabic and Russian. Most of
 the dashboard, widget content and in-app help remain in English. The website has
 English, Brazilian Portuguese and Russian routes; the [Traditional Chinese README](README.zh-TW.md) covers
 the shipped phone-app translation and its current limits.
@@ -974,7 +974,7 @@ The marketing site is static HTML/CSS/JS in [`site/`](site/), published by
 ## Contributing and feedback
 
 The most useful contribution is trying it on a phone and reporting what happened. Include the
-model, Android version and the Diagnostics report (dashboard → Settings → Diagnostics; passwords, keys, tokens, public IP addresses, emails and device IDs are removed, but read it before you share it). [`tools/bench.py`](tools/bench.py) measures your device;
+model, Android version and what happened; the dashboard's Logs view has the service logs (remove anything private before sharing). [`tools/bench.py`](tools/bench.py) measures your device;
 emulator throughput is not evidence of real Wi-Fi performance.
 
 - 💬 [Ask a question](https://github.com/sudiptacmd/homedroid/discussions/categories/q-a) or chat in [GitHub Discussions](https://github.com/sudiptacmd/homedroid/discussions).

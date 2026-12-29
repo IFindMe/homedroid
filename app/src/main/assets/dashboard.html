@@ -1320,7 +1320,7 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
     </section>
 
     <section data-view="settings" class="hidden">
-      <div class="page-head"><div><h1>Settings</h1><div class="sub">Startup, password, appearance, updates and diagnostics.</div></div></div>
+      <div class="page-head"><div><h1>Settings</h1><div class="sub">Startup, password, appearance and updates.</div></div></div>
       <form class="card pad ipcam-stack" id="settingsForm">
         <label class="check"><input id="settingsAutostart" type="checkbox" style="width:auto"> Start server when the phone boots</label>
         <label class="check"><input id="settingsMemoryLogs" type="checkbox" style="width:auto"> <span id="memoryLogsLabel">Keep logs in memory only</span></label>
@@ -1342,13 +1342,6 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
       </div>
       <h2>App updates</h2>
       <div class="card pad ipcam-stack" id="updateBox"><div class="skeleton" style="width:40%"></div></div>
-      <h2 id="diagTitle">Diagnostics</h2>
-      <div class="hint" id="diagHint">A report with logs for bug reports. Passwords, keys, tokens, public IP addresses, emails and device IDs are removed; check it before sharing.</div>
-      <div class="card pad ipcam-stack" id="diagBox">
-        <div class="row ipcam-actions">
-          <button class="btn primary" type="button" id="diagCopyBtn" data-act="diagCopy">Copy report</button>
-          <button class="btn" type="button" id="diagDownloadBtn" data-act="diagDownload">Download</button></div>
-      </div>
     </section>
 
     <section data-view="files" class="hidden">
@@ -1479,8 +1472,7 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
 <dialog aria-labelledby="modalTitle" id="modal"><form method="dialog" id="modalForm"></form></dialog>
 <dialog aria-labelledby="logTitle" id="logs" class="wide">
   <div class="dlg-head"><h3 id="logTitle"></h3><button class="btn ghost icon" data-act="closeLogs" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
-  <div style="padding:0 18px 18px"><pre id="logBody" style="height:min(62vh,560px)"></pre>
-    <div class="row" style="margin-top:10px"><button class="btn sm" type="button" id="logDiagBtn" data-act="diagCopy">Copy diagnostics</button></div></div>
+  <div style="padding:0 18px 18px"><pre id="logBody" style="height:min(62vh,560px)"></pre></div>
 </dialog>
 <dialog aria-labelledby="previewTitle" id="preview" class="wide">
   <div class="dlg-head"><h3 id="previewTitle" class="ellipsis"></h3>
@@ -1690,7 +1682,6 @@ const DASH_ROWS = [
   ['Open', 'Abrir', 'فتح', 'Открыть'],
   ['Open :%1', 'Abrir :%1', 'فتح :%1', 'Открыть :%1'],
   ['backoff', 'recuo', 'تأجيل', 'пауза'],
-  ['Diagnostics from the selected phone.', 'Diagnóstico do celular selecionado.', 'تشخيص من الهاتف المحدد.', 'Диагностика выбранного телефона.'],
   ['This phone\'s network', 'Rede deste celular', 'شبكة هذا الهاتف', 'Сеть этого телефона'],
   ['Discover', 'Descobrir', 'اكتشاف', 'Найти'],
   ['Cancel', 'Cancelar', 'إلغاء', 'Отмена'],
@@ -1749,9 +1740,6 @@ const DASH_ROWS = [
   ['Light', 'Claro', 'فاتح', 'Светлая'],
   ['Dark', 'Escuro', 'داكن', 'Тёмная'],
   ['App updates', 'Atualizações de apps', 'تحديثات التطبيقات', 'Обновления приложений'],
-  ['Diagnostics', 'Diagnóstico', 'التشخيص', 'Диагностика'],
-  ['A report with logs for bug reports. Passwords, keys, tokens, public IP addresses, emails and device IDs are removed; check it before sharing.', 'Um relatório com logs para relatos de bugs. Senhas, chaves, tokens, endereços IP públicos, e-mails e IDs de dispositivo são removidos; confira antes de compartilhar.', 'تقرير مع السجلات لبلاغات الأخطاء. تُزال كلمات المرور والمفاتيح والرموز وعناوين IP العامة والبريد الإلكتروني ومعرّفات الأجهزة؛ راجعه قبل المشاركة.', 'Отчёт с журналами для сообщений об ошибках. Пароли, ключи, токены, публичные IP-адреса, адреса почты и идентификаторы устройств удаляются; проверьте отчёт перед отправкой.'],
-  ['Copy report', 'Copiar relatório', 'نسخ التقرير', 'Скопировать отчёт'],
   ['Cameras, microphone and announcements from your phone.', 'Câmeras, microfone e avisos de voz a partir do seu celular.', 'الكاميرات والميكروفون والإعلانات الصوتية من هاتفك.', 'Камеры, микрофон и голосовые объявления с вашего телефона.'],
   ['Enable IPCam access in the phone app, then you can turn the display off. Android privacy indicators stay active. Video and microphone audio are saved separately.', 'Ative o acesso à IPCam no app do celular; depois você pode apagar a tela. Os indicadores de privacidade do Android continuam ativos. O vídeo e o áudio do microfone são salvos separadamente.', 'فعّل الوصول إلى IPCam في تطبيق الهاتف، وبعدها يمكنك إطفاء الشاشة. تبقى مؤشرات الخصوصية في Android نشطة. يُحفظ الفيديو وصوت الميكروفون منفصلين.', 'Включите доступ к IPCam в приложении на телефоне, после этого экран можно выключить. Индикаторы конфиденциальности Android остаются активными. Видео и звук микрофона сохраняются отдельно.'],
   ['Live', 'Ao vivo', 'مباشر', 'Прямой эфир'],
@@ -1855,7 +1843,6 @@ const DASH_ROWS = [
   ['Your own email on this phone: a mail server for your domain, with the DNS records, accounts and mail app settings to go with it.', 'Seu próprio e-mail neste celular: um servidor de e-mail para o seu domínio, com os registros DNS, as contas e as configurações do app de e-mail.', 'بريدك الإلكتروني الخاص على هذا الهاتف: خادم بريد لنطاقك مع سجلات DNS والحسابات وإعدادات تطبيق البريد.', 'Собственная почта на этом телефоне: почтовый сервер для вашего домена с DNS-записями, аккаунтами и настройками почтовых приложений.'],
   ['Guide', 'Guia', 'الدليل', 'Руководство'],
   ['Send infrared codes from this phone\'s emitter, for example from Home Assistant automations.', 'Envie códigos infravermelhos pelo emissor deste celular, por exemplo em automações do Home Assistant.', 'أرسل رموزًا بالأشعة تحت الحمراء من مرسل هذا الهاتف، مثلًا من أتمتة Home Assistant.', 'Отправляйте ИК-коды с передатчика этого телефона, например из автоматизаций Home Assistant.'],
-  ['Copy diagnostics', 'Copiar diagnóstico', 'نسخ التشخيص', 'Скопировать диагностику'],
   ['Back', 'Voltar', 'رجوع', 'Назад'],
   ['Next', 'Avançar', 'التالي', 'Далее'],
   ['Customize', 'Personalizar', 'تخصيص', 'Настройка'],
@@ -5703,8 +5690,6 @@ const ACT = {
   previewCapture: b => previewCapture(b.dataset.name, b.dataset.base),
   closePreview: () => $('#preview').close(),
   dismissCapture: () => setHTML($('#captureNotice'), ''),
-  diagCopy: () => diagnosticsCopyReport(),
-  diagDownload: () => diagnosticsDownload(),
   tsToggle,
   tsLogin: () => run(api('tailscale/login', {method: 'POST'}), 'Asking Tailscale for a login link'),
   async tsLogout() {
@@ -8572,41 +8557,9 @@ registerPage('root', renderRoot, 3000);
 // ---- End root --------------------------------------------------------------------------
 
 
-// ---- Diagnostics -----------------------------------------------------------------------
-// A redacted plain-text report (GET /api/diagnostics, built by DiagnosticsCore.kt) for bug reports. The copy follows the browser language.
-const diagnosticsCopy = {
-  en: {title: 'Diagnostics', hint: 'A report with logs for bug reports. Passwords, keys, tokens, public IP addresses, emails and device IDs are removed; check it before sharing.', copy: 'Copy report', download: 'Download', copied: 'Report copied', downloaded: 'Report downloaded', logsCopy: 'Copy diagnostics'},
-  'pt-BR': {title: 'Diagnóstico', hint: 'Um relatório com logs para relatos de problemas. Senhas, chaves, tokens, endereços IP públicos, e-mails e IDs de dispositivo são removidos; confira antes de compartilhar.', copy: 'Copiar relatório', download: 'Baixar', copied: 'Relatório copiado', downloaded: 'Relatório baixado', logsCopy: 'Copiar diagnóstico'},
-  ar: {title: 'التشخيص', hint: 'تقرير يتضمن السجلات لإرفاقه ببلاغات الأخطاء. تتم إزالة كلمات المرور والمفاتيح والرموز وعناوين IP العامة وعناوين البريد الإلكتروني ومعرّفات الأجهزة؛ راجعه قبل مشاركته.', copy: 'نسخ التقرير', download: 'تنزيل', copied: 'تم نسخ التقرير', downloaded: 'تم تنزيل التقرير', logsCopy: 'نسخ التشخيص'},
-  ru: {title: 'Диагностика', hint: 'Отчёт с журналами для приложений к баг-репортам. Пароли, ключи, токены, публичные IP-адреса, электронные адреса и идентификаторы устройств удаляются; проверьте отчёт перед отправкой.', copy: 'Скопировать отчёт', download: 'Скачать', copied: 'Отчёт скопирован', downloaded: 'Отчёт скачан', logsCopy: 'Скопировать диагностику'},
-};
-const diagLocale = moduleConnectionLocale(), diagText = diagnosticsCopy[diagLocale] || diagnosticsCopy.en;
-function diagChrome() {
-  for (const [id, key] of [['diagTitle', 'title'], ['diagHint', 'hint'], ['diagCopyBtn', 'copy'], ['diagDownloadBtn', 'download'], ['logDiagBtn', 'logsCopy']]) {
-    const el = $('#' + id); if (!el) continue; el.textContent = diagText[key]; el.lang = diagLocale; el.dir = diagLocale === 'ar' ? 'rtl' : 'ltr';
-  }
-}
-diagChrome();
-async function diagnosticsFetch() {
-  const res = await fetch(apiBase() + 'diagnostics', {headers: {'X-Homedroid-Request': '1'}});
-  if (res.status === 401) { showLogin(); throw new Error('Log in first'); }
-  if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || res.statusText);
-  return {text: await res.text(), name: /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') || '')?.[1] || 'homedroid-diagnostics.txt'};
-}
-async function diagnosticsCopyReport() {
-  try { await copyText((await diagnosticsFetch()).text, diagText.copied); } catch (e) { toast(e.message, true); }
-}
-async function diagnosticsDownload() {
-  try {
-    const {text, name} = await diagnosticsFetch(), url = URL.createObjectURL(new Blob([text], {type: 'text/plain;charset=utf-8'})), a = document.createElement('a');
-    a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
-    toast(diagText.downloaded);
-  } catch (e) { toast(e.message, true); }
-}
-
 // ---- Log storage -----------------------------------------------------------------------
 // The "Keep logs in memory only" checkbox in Settings (memoryOnlyLogs in /api/settings, issue #146).
-// The copy follows the browser language, like Diagnostics.
+// The copy follows the browser language.
 const logStorageCopy = {
   en: {label: 'Keep logs in memory only'},
   'pt-BR': {label: 'Manter logs só na memória'},
