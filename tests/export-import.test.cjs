@@ -140,7 +140,13 @@ test('eiReadMeta reads the metadata from the first tar entry, and nothing else',
 const FILES = [{name: 'jellyfin-20261216T033000Z.tar.gz', time: Date.UTC(2026, 11, 16, 3, 30), bytes: 25165824},
   {name: 'jellyfin-20261215T033000Z.tar.gz', time: Date.UTC(2026, 11, 15, 3, 30), bytes: 24117248}];
 function page(language, {fail, running = false, modules, files, job, uploadError} = {}) {
-  const calls = [], toasts = [], asks = [], uploads = [], listeners = {}, nodes = new Proxy({}, {get: (t, k) => t[k] ||= {innerHTML: '', _html: null, textContent: '', style: {}, click() {}}});
+  const calls = [], toasts = [], asks = [], uploads = [], listeners = {};
+  // Like the real page, #eiFiles only exists inside the import form, which is drawn only when a module is installed;
+  // the stand-in $ must answer null for it otherwise, or a null-element bug stays hidden here.
+  const nodes = new Proxy({}, {get: (t, k) => {
+    if (k === '#eiFiles' && !(t['#eiImport']?.innerHTML || '').includes('id="eiFiles"')) return null;
+    return t[k] ||= {innerHTML: '', _html: null, textContent: '', style: {}, click() {}};
+  }});
   const state = {
     names: {jellyfin: 'Jellyfin', filex: 'filex', ntfy: 'ntfy', sonarr: 'Sonarr'},
     modules: modules ?? [{id: 'jellyfin', name: 'Jellyfin', library: true, programs: true}, {id: 'filex', name: 'filex', library: false}, {id: 'ntfy', name: 'ntfy', library: false}],
@@ -152,7 +158,8 @@ function page(language, {fail, running = false, modules, files, job, uploadError
     navigator: {language}, localStorage: {getItem: () => null}, MutationObserver: class { observe() {} takeRecords() { return []; } }, Intl, Date, Promise, Object, JSON, Math, Array, Set, String, Number,
     document: {documentElement: {lang: 'en', dir: 'ltr'}, body: {nodeType: 1, matches: () => false, closest: () => null, getAttribute: () => null, childNodes: [], firstElementChild: null}, title: 'Homedroid',
       addEventListener: (type, fn) => { listeners[type] = fn; }},
-    $: sel => nodes[sel], esc, icon: n => `<svg data-icon="${n}"></svg>`, setHTML: (node, h) => { node.innerHTML = h; },
+    $: sel => nodes[sel], esc, icon: n => `<svg data-icon="${n}"></svg>`,
+    setHTML: (node, h) => { if (node._html === h) return false; node._html = h; node.innerHTML = h; return true; },
     notice: (kind, text) => `<div class="notice ${kind}">${text}</div>`, mailBullets: items => `<ul>${items.map(i => `<li>${i}</li>`).join('')}</ul>`,
     bytes: n => `${(n / 1048576).toFixed(0)} MB`, renderJob: (j, el) => { el.job = j; }, toast: (m, bad = false) => toasts.push([m, bad]), refresh: () => calls.push(['refresh']),
     apiBase: () => '/api/', location: {href: ''},
@@ -215,10 +222,13 @@ test('names, paths and file names are marked as data so they are never translate
   assert.match(files, /data-act="eiImportFile" data-file="jellyfin-20261216T033000Z\.tar\.gz"/);
 });
 
-test('a running job shows the notice; no modules shows how to start', async () => {
+test('a running job shows the notice; no modules shows how to start without touching the missing file list', async () => {
   const p = page('en', {running: true}); await p.P.renderExportImport();
   assert.match(p.nodes['#eiHead'].innerHTML, /notice info/); assert.match(p.nodes['#eiHead'].innerHTML, /Only the module being exported or imported is stopped/);
-  const none = page('en', {modules: []}); await none.P.renderExportImport();
+  // With no modules the import form (and its #eiFiles) is not drawn: rendering must not throw on the missing element.
+  const none = page('en', {modules: []});
+  assert.equal(none.nodes['#eiFiles'], null, 'the stand-in DOM has no #eiFiles without the form');
+  await none.P.renderExportImport();
   assert.match(none.nodes['#eiExport'].innerHTML, /Install a module first to export it\./);
   assert.doesNotMatch(none.nodes['#eiImport'].innerHTML, /eiImportForm/);
 });

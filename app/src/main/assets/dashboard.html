@@ -8171,7 +8171,8 @@ async function renderExportImport() {
     setHTML($('#eiImport'), eiImportHtml(s));
   }
   setHTML($('#eiHead'), s.running ? notice('info', 'A job is running. Only the module being exported or imported is stopped, and only while its file is written.') : '');
-  setHTML($('#eiFiles'), eiFilesHtml());
+  const files = $('#eiFiles'); // inside the import form, which a phone with no modules does not draw
+  if (files) setHTML(files, eiFilesHtml());
   setHTML($('#eiHow'), eiHowHtml(s));
 }
 function eiVolumeOptions(s, selected) {
