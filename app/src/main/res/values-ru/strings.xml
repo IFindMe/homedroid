@@ -66,6 +66,8 @@
     <string name="home_temperature">Температура</string>
     <string name="home_cpu">ЦП</string>
     <string name="home_memory">Память</string>
+    <string name="home_swap">Swap</string>
+    <string name="home_swap_none">На этом телефоне нет swap</string>
     <string name="home_storage">Хранилище</string>
     <string name="home_network">Сеть</string>
     <string name="home_services">Службы</string>

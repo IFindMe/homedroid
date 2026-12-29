@@ -94,11 +94,11 @@ const treeSize = n => n.dir ? n.children.reduce((s, c) => s + treeSize(c), 0) : 
 /**
  * variant 'self' is the phone serving the dashboard; 'member' a phone in its cluster.
  */
-function createPhone({id, name, model, ips, variant = 'self', online = true, android = '15', ramTotalMb = 11_811}) {
+function createPhone({id, name, model, ips, variant = 'self', online = true, android = '15', ramTotalMb = 11_811, swapTotalMb = 2_941}) {
   const apps = catalog();
   const self = variant === 'self';
   const p = {
-    id, name, model, ips, variant, online, android, ramTotalMb,
+    id, name, model, ips, variant, online, android, ramTotalMb, swapTotalMb,
     fingerprint: crypto.createHash('sha256').update(id).digest('hex'),
     bootAt: now() - (self ? 3 * DAY + 4.2 * 3600_000 : 11 * 3600_000),
     password: 'demo',
@@ -242,6 +242,8 @@ function status(p) {
   return {
     model: p.model, android: p.android, battery: p.battery, batteryTemp: round1(p.metrics.batteryTemp), charging: p.charging,
     hot: metrics.thermal === 'hot', ramFreeMb: Math.round(p.ramTotalMb * rand(0.36, 0.4)), ramTotalMb: p.ramTotalMb,
+    // Swap (zram) sizes; the phone with swapTotalMb 0 shows the "No swap" state on its tile.
+    swapTotalMb: p.swapTotalMb, swapUsedMb: p.swapTotalMb > 0 ? Math.round(p.swapTotalMb * rand(0.12, 0.2)) : -1,
     storageFreeMb: p.storageFreeMb, storageTotalMb: p.storageTotalMb, ips: p.ips, uptime: Math.floor((now() - p.bootAt) / 1000),
     running: true, version: p.version, metrics, node: {id: p.id, name: p.name},
   };

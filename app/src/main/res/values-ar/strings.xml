@@ -66,6 +66,8 @@
     <string name="home_temperature">الحرارة</string>
     <string name="home_cpu">المعالج</string>
     <string name="home_memory">الذاكرة</string>
+    <string name="home_swap">Swap</string>
+    <string name="home_swap_none">لا يوجد swap على هذا الهاتف</string>
     <string name="home_storage">التخزين</string>
     <string name="home_network">الشبكة</string>
     <string name="home_services">الخدمات</string>
