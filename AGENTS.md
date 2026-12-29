@@ -2,6 +2,17 @@
 
 Repository guidelines for contributors and coding agents working in Homedroid.
 
+## Fork workflow (main-v1)
+
+This is a solo fork: `main` tracks upstream and is never committed to directly. All work happens on `main-v1`, in small steps, verified before committing.
+
+- **Branch naming.** Work the user hands to the agent (audits, cleanups, refactors, investigations) gets a branch `AI-driven-<task-name>` from `main-v1` — e.g. `AI-driven-test-double-audit`. Larger user-requested features get `feature/<name>` — e.g. `feature/ethernet`, `feature/export-programs`. Create the branch as the first step, before touching files.
+- **Commit hygiene.** One commit per feature or fix. Before committing on top of `main-v1`, check `git log` for the user's own parallel commits.
+- **Verify before committing.** Always `node --test tests/*.test.cjs`; when Android code or resources change, also `source tools/dev.sh && ./gradlew testDebugUnitTest compileDebugKotlin lintDebug`. Push only after green.
+- **Merge gate.** Push the branch, then wait for the user's go-ahead. Merge with `--no-ff` into `main-v1`, push `main-v1`, and keep the branch on the remote.
+- **Releases.** Bump `versionCode` (200xx scheme, +1 per release) in its own commit. `./gradlew assembleRelease` produces arm64-v8a, armeabi-v7a, x86_64 and universal APKs; sign with the same release certificate so updates install in place, and publish MD5/SHA-256 with every upload. The user verifies on the real phone; the agent verifies on the emulator with `app/build/outputs/apk/release/app-x86_64-release.apk` (debug APKs fail signature match against the release-signed install).
+- **Feature removals are feature-entire.** Code, UI, mock, tests, and docs/site/README go in one commit; historical release notes, security reviews, and changelogs keep their old mentions.
+
 ## Core Architecture & Constraints
 
 - **Minimal dependencies:** The Android app (`app/src/main/java/dev/homedroid/`) uses only the Android SDK and Kotlin standard library. Do not add third-party Android/Kotlin libraries (only `junit` and `org.json` are used for JVM `testImplementation`).
