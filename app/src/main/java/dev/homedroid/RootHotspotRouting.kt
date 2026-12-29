@@ -49,7 +49,12 @@ object RootHotspotRouting : RootFeature {
             return RootCore.Outcome.failed("The phone has no network to route through (is its Wi-Fi connected?)")
         }
         val adguard = java.io.File(ctx.filesDir, "apps/adguard").exists() && !Config(ctx).isDisabled("adguard")
-        val dns = RootHotspotRoutingCore.dnsTarget(adguard, address, up, probe.dns)
+        val pihole = java.io.File(ctx.filesDir, "apps/pihole").exists() && !Config(ctx).isDisabled("pihole")
+        // Pi-hole binds the real port 53 only under the chroot root feature — the same decision the
+        // daemon launcher makes (Alpine rootfs, no System V IPC, feature active); under proot it is
+        // on 1053 like AdGuard.
+        val piholeOn53 = pihole && Alpine(ctx, Paths(ctx)).installed && RootChroot.wants(ctx, "pihole", true, false)
+        val dns = RootHotspotRoutingCore.dnsTarget(adguard, pihole, piholeOn53, address, up, probe.dns)
         val plan = RootHotspotRoutingCore.plan(iface, address, up, dns)
             ?: return RootCore.Outcome.failed("The Wi-Fi network has an unexpected address: $address")
         if (plan == applied && probe.rulesInPlace && probe.forwarding == true) {

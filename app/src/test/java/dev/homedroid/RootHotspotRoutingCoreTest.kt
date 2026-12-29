@@ -76,11 +76,21 @@ class RootHotspotRoutingCoreTest {
 
     @Test fun dnsTargetOrder() {
         val dns = listOf("198.51.100.8")
-        assertEquals(RootHotspotRoutingCore.Dns("192.168.49.1", 1053), RootHotspotRoutingCore.dnsTarget(true, "192.168.49.1", wlan, dns))
-        assertEquals("192.168.10.1", RootHotspotRoutingCore.dnsTarget(false, "192.168.49.1", wlan, dns)!!.target)
-        assertEquals("198.51.100.8", RootHotspotRoutingCore.dnsTarget(false, "192.168.49.1", wlan.copy(gateway = null), dns)!!.target)
-        assertEquals("192.168.49.1:1053", RootHotspotRoutingCore.dnsTarget(true, "192.168.49.1", wlan, emptyList())!!.target)
-        assertNull(RootHotspotRoutingCore.dnsTarget(false, "192.168.49.1", wlan.copy(gateway = null), emptyList()))
+        val t = { a: Boolean, p: Boolean, p53: Boolean, u: RootHotspotRoutingCore.Upstream, d: List<String> ->
+            RootHotspotRoutingCore.dnsTarget(a, p, p53, "192.168.49.1", u, d)
+        }
+        // AdGuard, or Pi-hole under proot: on 1053, the clients' 53 is DNAT'd there.
+        assertEquals(RootHotspotRoutingCore.Dns("192.168.49.1", 1053), t(true, false, false, wlan, dns))
+        assertEquals(RootHotspotRoutingCore.Dns("192.168.49.1", 1053), t(false, true, false, wlan, dns))
+        assertEquals("192.168.49.1:1053", t(true, false, false, wlan, emptyList())!!.target)
+        // Pi-hole under the chroot root feature: the real 53, the group address as it is.
+        assertEquals(RootHotspotRoutingCore.Dns("192.168.49.1", null), t(false, true, true, wlan, dns))
+        // AdGuard wins when both run (Pi-hole-on-53 and AdGuard-on-1053 can coexist).
+        assertEquals(RootHotspotRoutingCore.Dns("192.168.49.1", 1053), t(true, true, true, wlan, dns))
+        // Without a DNS module: the router, then the phone's DNS properties.
+        assertEquals("192.168.10.1", t(false, false, false, wlan, dns)!!.target)
+        assertEquals("198.51.100.8", t(false, false, false, wlan.copy(gateway = null), dns)!!.target)
+        assertNull(t(false, false, false, wlan.copy(gateway = null), emptyList()))
     }
 
     @Test fun probeOutputIsParsed() {
@@ -129,6 +139,11 @@ class RootHotspotRoutingCoreTest {
         val adguard = RootHotspotRoutingCore.applyScript(plan(RootHotspotRoutingCore.Dns("192.168.49.1", 1053)), "/m")
         assertTrue(adguard.contains("--to-destination 192.168.49.1:1053"))
         assertFalse(adguard.contains("-j DROP")); assertFalse(adguard.contains("--dport 1053 -j ACCEPT"))
+        // Pi-hole under the chroot feature listens on the real 53: the DNAT keeps the clients'
+        // port, and there is no extra ACCEPT — the target is the phone itself, delivered locally.
+        val pihole53 = RootHotspotRoutingCore.applyScript(plan(RootHotspotRoutingCore.Dns("192.168.49.1", null)), "/m")
+        assertTrue(pihole53.contains("--dport 53 -j DNAT --to-destination 192.168.49.1\n"))
+        assertFalse(pihole53.contains("--dport 53 -j ACCEPT"))
         val none = RootHotspotRoutingCore.applyScript(plan(null), "/m")
         assertFalse(none.contains("DNAT"))
         // the home network is never blocked: no DROP rule in any variant

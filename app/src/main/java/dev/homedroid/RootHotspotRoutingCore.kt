@@ -17,7 +17,8 @@ import org.json.JSONObject
  *   or by the packet's interface, so forwarded packets from G need `ip rule iif G lookup <U's table>`,
  *   and packets for the group's subnet need `lookup main` (where Android puts the group's route);
  * - nat PREROUTING: the clients' DNS (they get 192.168.49.1 from DHCP) goes to the phone's upstream
- *   DNS, or to AdGuard Home on this phone when it runs (chain [PRE_CHAIN]).
+ *   DNS, or to a DNS module on this phone — AdGuard Home or Pi-hole under proot on 1053, Pi-hole
+ *   under the chroot root feature on its real 53 (chain [PRE_CHAIN]).
  */
 object RootHotspotRoutingCore {
     const val PRE_CHAIN = "HD_RPT_PRE"
@@ -120,9 +121,16 @@ object RootHotspotRoutingCore {
         val target get() = if (port == null) address else "$address:$port"
     }
 
-    /** AdGuard Home on this phone if it runs; else the upstream's gateway (the router, which handed out the DNS on DHCP); else the phone's own DNS properties. */
-    fun dnsTarget(adguard: Boolean, groupAddress: String, upstream: Upstream, props: List<String>): Dns? = when {
-        adguard -> Dns(groupAddress, ADGUARD_PORT)
+    /**
+     * Where the clients' DNS goes. A DNS module on this phone wins: AdGuard Home, or Pi-hole under
+     * proot, listens on [ADGUARD_PORT] (the clients' 53 is DNAT'd there); Pi-hole under the chroot
+     * root feature listens on the real 53, so the phone's group address needs no port change.
+     * AdGuard wins when both run. Without one: the upstream's gateway (the router, which handed out
+     * the DNS on DHCP); else the phone's own DNS properties.
+     */
+    fun dnsTarget(adguard: Boolean, pihole: Boolean, piholeOn53: Boolean, groupAddress: String, upstream: Upstream, props: List<String>): Dns? = when {
+        adguard || (pihole && !piholeOn53) -> Dns(groupAddress, ADGUARD_PORT)
+        piholeOn53 -> Dns(groupAddress, null)
         upstream.gateway != null -> Dns(upstream.gateway, null)
         props.isNotEmpty() -> Dns(props.first(), null)
         else -> null
