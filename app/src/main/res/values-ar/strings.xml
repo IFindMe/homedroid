@@ -124,6 +124,11 @@
     <string name="home_battery_spoken">%1$d بالمئة</string>
     <string name="home_temperature_spoken">%1$s درجة مئوية</string>
     <string name="home_cpu_temperature">المعالج %1$s °C</string>
+    <string name="home_gpu">حِمل GPU</string>
+    <string name="home_gpu_sub">الهاتف بالكامل · من النواة</string>
+    <string name="home_temperature_sub">مستشعر CPU</string>
+    <string name="home_battery_temp_charging">جارٍ الشحن · %1$.0f °C</string>
+    <string name="home_battery_temp_on">على البطارية · %1$.0f °C</string>
     <string name="home_cores">عدد الأنوية: %1$d</string>
     <string name="home_load_spoken">%1$s بالمئة</string>
     <string name="home_free_of">متاح من %1$s</string>

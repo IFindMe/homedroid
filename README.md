@@ -341,7 +341,7 @@ and Russian.
 Arabic uses a right-to-left layout. Choose **Settings → Language** to switch languages or follow
 the phone. English is the source catalogue and fallback. Module search, selected module dialogs and the
 the "Keep logs in memory only" setting follows the browser language in English, Brazilian Portuguese, Arabic and Russian. Most of
-the dashboard, widget content and in-app help remain in English. The website has
+the dashboard and in-app help remain in English. The website has
 English, Brazilian Portuguese and Russian routes; the [Traditional Chinese README](README.zh-TW.md) covers
 the shipped phone-app translation and its current limits.
 The website homepage, FAQ, and community gallery are available in English and
@@ -349,7 +349,7 @@ Brazilian Portuguese and Russian through the language selector.
 Coverage and the translation rules are in [docs/i18n.md](docs/i18n.md).
 
 The dashboard ships inside the APK, so it works on your LAN without internet access. Pick
-sidebar, rail, top bar, split, focus or kiosk mode; choose a theme and arrange overview widgets.
+sidebar, rail, top bar, split, focus or kiosk mode; choose a theme and how the Vitals tiles are arranged.
 Use Ctrl/Cmd+K to jump between pages.
 
 Every menu also has its own address. Hold a menu item on a phone (or right-click it on a computer)

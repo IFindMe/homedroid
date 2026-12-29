@@ -24,8 +24,8 @@ Single file, no build step. CSS + HTML + JS in one asset.
   stop/start lives only on the phone home service sheet
   (`Supervisor.stopDaemon`/`startDaemon`); enable/disable stays persistent in
   `Config`.
-- **Overview**: widget grid `#ovGrid` drawn from the saved dashboard
-  (Widgets section); built-in widgets keep their ids.
+- **Overview**: the Vitals tiles `#ovStats`, painted from GET /api/overview; the page has no
+  widget grid any more — Vitals is the only thing on it, and there is no layout editing.
 - **Settings**: one form (`#settingsForm`: autostart, memory logs, SSH port,
   DNS, passwords) plus Viewer password, Appearance (Customize…) and App
   updates cards.

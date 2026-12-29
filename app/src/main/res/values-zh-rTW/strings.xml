@@ -124,6 +124,11 @@
     <string name="home_battery_spoken">百分之 %1$d</string>
     <string name="home_temperature_spoken">%1$s 攝氏度</string>
     <string name="home_cpu_temperature">CPU %1$s °C</string>
+    <string name="home_gpu">GPU 使用率</string>
+    <string name="home_gpu_sub">整支手機 · 來自核心</string>
+    <string name="home_temperature_sub">CPU 感測器</string>
+    <string name="home_battery_temp_charging">充電中 · %1$.0f °C</string>
+    <string name="home_battery_temp_on">使用電池供電 · %1$.0f °C</string>
     <string name="home_cores">%1$d 個核心</string>
     <string name="home_load_spoken">百分之 %1$s</string>
     <string name="home_free_of">可用，共 %1$s</string>
