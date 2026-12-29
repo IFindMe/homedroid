@@ -12,7 +12,7 @@ object DirectLinksCore {
     /** The menu ids reachable as a path, mirroring the nav's `data-tab` values in dashboard.html. */
     val TABS = setOf(
         "dashboard", "services", "mail", "files",
-         "hotspot", "ethernet", "tailscale", "pihole",
+         "hotspot", "ethernet", "tailscale", "pihole", "wgeasy",
         "cluster", "desktop", "export-import", "terminal", "root", "settings",
     )
 

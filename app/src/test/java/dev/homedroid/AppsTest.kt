@@ -8,7 +8,7 @@ class AppsTest {
     @Test fun parsesRealCatalogWithValidUpdateSpecs() {
         val file = listOf(File("src/main/assets/apps.json"), File("app/src/main/assets/apps.json")).first(File::isFile)
         val catalog = Apps.parse(file.readText())
-        assertEquals(33, catalog.size)
+        assertEquals(34, catalog.size)
 
         val byId = catalog.associateBy { it.id }
         assertEquals("apk", byId.getValue("jellyfin").update.kind)
@@ -21,6 +21,14 @@ class AppsTest {
         assertEquals("stamp", pihole.update.kind)
         assertEquals("/usr/local/share/pihole.version", pihole.update.file)
         assertEquals("6.9.1", pihole.update.target)
+
+        val wgeasy = byId.getValue("wgeasy")
+        assertEquals(8097, wgeasy.port)
+        assertEquals("oci", wgeasy.update.kind)
+        assertEquals("ghcr.io/wg-easy/wg-easy:15.5.0", wgeasy.images.getValue("server"))
+        assertTrue(wgeasy.setupNotice)
+        assertEquals(listOf("wgeasy-server"), wgeasy.serviceNames)
+        assertEquals("/etc/wireguard", wgeasy.services.single().binds.single().second)
 
         val aria2 = byId.getValue("aria2")
         assertEquals(6800, aria2.port)

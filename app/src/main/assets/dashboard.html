@@ -1177,6 +1177,7 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
         <a title="Ethernet" href="#ethernet" data-tab="ethernet"><svg class="i"><use href="#i-plug"/></svg><span class="nav-label">Ethernet</span></a>
         <a title="Tailscale" href="#tailscale" data-tab="tailscale"><svg class="i"><use href="#i-net"/></svg><span class="nav-label">Tailscale</span></a>
         <a title="Pi-hole" href="#pihole" data-tab="pihole"><svg class="i"><use href="#i-net"/></svg><span class="nav-label">Pi-hole</span></a>
+        <a title="WireGuard" href="#wgeasy" data-tab="wgeasy"><svg class="i"><use href="#i-net"/></svg><span class="nav-label">WireGuard</span></a>
       </div></div>
       <div class="ng" data-group="devices"><div class="nav-group" id="ng-devices">Devices</div><div class="ng-items" role="group" aria-labelledby="ng-devices">
         <a title="Cluster" href="#cluster" data-tab="cluster"><svg class="i"><use href="#i-cluster"/></svg><span class="nav-label">Cluster</span><span class="count hidden" data-pairdot title="A phone asks to join"></span></a>
@@ -1390,6 +1391,11 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
     <section data-view="pihole" class="hidden">
       <div class="page-head"><div class="grow"><h1>Pi-hole</h1><div class="sub">Your own DNS server: block ads and trackers for every device on your network.</div></div></div>
       <div id="pihBody"><div class="card pad"><div class="skeleton" style="height:18px;width:50%"></div></div></div>
+    </section>
+
+    <section data-view="wgeasy" class="hidden">
+      <div class="page-head"><div class="grow"><h1>WireGuard</h1><div class="sub">Your own VPN hub: join your devices into a private LAN, managed from a web interface.</div></div></div>
+      <div id="wgeBody"><div class="card pad"><div class="skeleton" style="height:18px;width:50%"></div></div></div>
     </section>
 
     <section data-view="tailscale" class="hidden">
@@ -2476,6 +2482,16 @@ const DASH_ROWS = [
   ['The first time you open it, Pi-hole asks you to set the admin password.', 'Na primeira vez que você o abrir, o Pi-hole pede para definir a senha de administrador.', 'في المرة الأولى التي تفتحه فيها، سيطلب منك Pi-hole تعيين كلمة مرور المسؤول.', 'При первом открытии Pi-hole попросит задать пароль администратора.'],
   ['Pi-hole is installed but not running. Enable it on the Services page.', 'O Pi-hole está instalado, mas não está em execução. Ative-o na página Serviços.', 'Pi-hole مثبت لكنه غير قيد التشغيل. قم بتفعيله من صفحة الخدمات.', 'Pi-hole установлен, но не запущен. Включите его на странице «Службы».'],
   ['DNS listens on port 53 with the chroot root feature, otherwise on 1053 — the port AdGuard Home uses.', 'O DNS escuta na porta 53 com o recurso root chroot, e na 1053 caso contrário — a porta do AdGuard Home.', 'يستمع DNS على المنفذ 53 مع ميزة الجذر chroot، وإلا على المنفذ 1053 — منفذ AdGuard Home.', 'DNS слушает порт 53 при включённой root-функции chroot, иначе порт 1053 — порт AdGuard Home.'],
+// 08-wgeasy
+  ['Your own VPN hub: join your devices into a private LAN, managed from a web interface.', 'Seu próprio hub VPN: junte seus dispositivos em uma LAN privada, gerenciada por uma interface web.', 'مركز VPN الخاص بك: اجمع أجهزتك في شبكة LAN خاصة، تُدار من واجهة ويب.', 'Собственный VPN-хаб: объедините устройства в частную LAN, управляемую через веб-интерфейс.'],
+  ['wg-easy is not installed yet. Install it to run your own WireGuard VPN on this phone.', 'O wg-easy ainda não está instalado. Instale-o para executar seu próprio VPN WireGuard neste celular.', 'لم يتم تثبيت wg-easy بعد. ثبّته لتشغيل VPN WireGuard خاص بك على هذا الهاتف.', 'wg-easy ещё не установлен. Установите его, чтобы использовать собственный VPN WireGuard на этом телефоне.'],
+  ['Install wg-easy', 'Instalar o wg-easy', 'تثبيت wg-easy', 'Установить wg-easy'],
+  ['Installing wg-easy', 'Instalando o wg-easy', 'جارٍ تثبيت wg-easy', 'Установка wg-easy'],
+  ['Open wg-easy', 'Abrir o wg-easy', 'فتح wg-easy', 'Открыть wg-easy'],
+  ['The first time you open it, the setup wizard creates the admin account and the VPN network.', 'Na primeira vez que você o abrir, o assistente de configuração cria a conta de administrador e a rede VPN.', 'في المرة الأولى التي تفتحه فيها، ينشئ معالج الإعداد حساب المسؤول وشبكة VPN.', 'При первом открытии мастер настройки создаст учётную запись администратора и VPN-сеть.'],
+  ['wg-easy is installed but not running. The tunnel needs the chroot root feature; check its logs on the Services page.', 'O wg-easy está instalado, mas não está em execução. O túnel precisa do recurso root chroot; verifique seus registros na página Serviços.', 'wg-easy مثبت لكنه غير قيد التشغيل. يحتاج النفق إلى ميزة الجذر chroot؛ تحقق من سجلاته في صفحة الخدمات.', 'wg-easy установлен, но не запущен. Туннелю нужна root-функция chroot; проверьте его журналы на странице «Службы».'],
+  ['The VPN tunnel needs the chroot root feature: daemons then run as real root and can create the WireGuard interface.', 'O túnel VPN precisa do recurso root chroot: os serviços então executam como root real e podem criar a interface WireGuard.', 'يحتاج نفق VPN إلى ميزة الجذر chroot: عندئذٍ تعمل الخدمات كجذر حقيقي ويمكنها إنشاء واجهة WireGuard.', 'VPN-туннелю нужна root-функция chroot: тогда службы работают как настоящий root и могут создавать интерфейс WireGuard.'],
+  ['Devices connect to this phone on UDP port 51820; forward that port on your router to reach the VPN from outside your LAN.', 'Os dispositivos se conectam a este celular na porta 51820 UDP; encaminhe essa porta no seu roteador para alcançar a VPN de fora da sua LAN.', 'تتصل الأجهزة بهذا الهاتف على المنفذ 51820 UDP؛ وجّه المنفذ في الراوتر الخاص بك للوصول إلى VPN من خارج شبكتك.', 'Устройства подключаются к этому телефону на порт 51820 UDP; пробросьте этот порт на роутере, чтобы использовать VPN вне вашей LAN.'],
 // ---- rows end
 ];
 /** The dashboard language: the saved choice (localStorage hd.lang) or the browser's, if a catalogue exists for it. */
@@ -3219,7 +3235,7 @@ const MODULE_LOGOS = new Set([
   'adguard', 'audiobookshelf', 'brightbean', 'filex', 'fireshare', 'homeassistant', 'immich', 'jellyfin', 'mosquitto',
   'node-red', 'opencode', 'opentubex-sync', 'pihole', 'prowlarr', 'qbittorrent', 'radarr', 'romm', 'runwisp', 'seerr', 'sonarr', 'stalwart', 'syncthing',
   'tailscale', 'vaultwarden', 'ytptube',
-  'tailscale', 'termix', 'vaultwarden', 'ytptube',
+  'tailscale', 'termix', 'vaultwarden', 'wgeasy', 'ytptube',
 ]);
 const MODULE_GLYPHS = new Map([
   ['aria2', 'download'], ['camera', 'camera'], ['n8n', 'flow'], ['network', 'net'],
@@ -3406,6 +3422,12 @@ const localizedModules = {
     'pt-BR': {description: 'Bloqueio de anúncios e rastreadores em toda a rede: seu próprio servidor DNS para todos os dispositivos da sua rede. DNS na porta 53 com o recurso root chroot, e na 1053 caso contrário — a porta do AdGuard Home, então sob proot execute apenas um dos dois por vez. Na primeira abertura, a interface web pede para definir a senha de administrador.', note: 'Cerca de 10 MB residem na memória em ociosidade; listas de bloqueio maiores e um registro de consultas ativo usam mais.'},
     ar: {description: 'حجب الإعلانات ومتتبعات عبر الشبكة بأكملها: خادم DNS خاص بك لجميع الأجهزة في شبكتك. DNS على المنفذ 53 مع ميزة الجذر chroot، وإلا على المنفذ 1053 — منفذ AdGuard Home، لذا تحت proot شغّل واحداً فقط منهما في كل مرة. عند أول فتح، تطلب واجهة الويب تعيين كلمة مرور المسؤول.', note: 'نحو 10 MB في الذاكرة عند الخمول؛ قوائم الحجب الأكبر وسجل الاستعلامات النشط يستخدمان المزيد.'},
     ru: {description: 'Блокировка рекламы и трекеров по всей сети: собственный DNS-сервер для всех устройств в вашей сети. DNS на порту 53 при включённой root-функции chroot, иначе на 1053 — порт AdGuard Home, поэтому под proot запускайте только один из них. При первом открытии веб-интерфейс попросит задать пароль администратора.', note: 'Около 10 MB в памяти в простое; большие списки блокировок и активный журнал запросов используют больше.'},
+  },
+  wgeasy: {
+    en: {description: 'Your own WireGuard VPN hub: join this phone, your other devices and remote clients into one private LAN, managed from a web interface. The tunnel is created at startup and needs real root, so enable the chroot root feature (experimental) — under proot the module cannot start. On first open, the setup wizard makes the first visitor the administrator.', note: 'About 290 MB resident at idle (the Node.js server); an active tunnel adds CPU per connected client.'},
+    'pt-BR': {description: 'Seu próprio hub VPN WireGuard: junte este celular, seus outros dispositivos e clientes remotos em uma única LAN privada, gerenciada por uma interface web. O túnel é criado na inicialização e precisa de root real, então ative o recurso root chroot (experimental) — sob proot o módulo não inicia. Na primeira abertura, o assistente de configuração torna o primeiro visitante o administrador.', note: 'Cerca de 290 MB residem na memória em ociosidade (o servidor Node.js); um túnel ativo adiciona CPU por cliente conectado.'},
+    ar: {description: 'مركز VPN WireGuard الخاص بك: اجمع هذا الهاتف وأجهزتك الأخرى وعملاء VPN البعيدين في شبكة LAN خاصة واحدة، تُدار من واجهة ويب. يُنشأ النفق عند بدء التشغيل ويحتاج إلى جذر حقيقي، لذا فعّل ميزة الجذر chroot (تجريبية) — تحت proot لا يمكن للوحدة أن تبدأ. عند أول فتح، يجعل معالج الإعداد أول زائر مسؤولاً.', note: 'نحو 290 MB في الذاكرة عند الخمول (خادم Node.js)؛ يضيف النفق النشط معالجًا لكل عميل متصل.'},
+    ru: {description: 'Собственный VPN-хаб WireGuard: объедините этот телефон, другие устройства и удалённых клиентов в одну частную LAN, управляемую через веб-интерфейс. Туннель создаётся при запуске и требует настоящего root, поэтому включите root-функцию chroot (экспериментальную) — под proot модуль не запустится. При первом открытии мастер настройки делает первого посетителя администратором.', note: 'Около 290 MB в памяти в простое (сервер Node.js); активный туннель добавляет нагрузку на ЦП для каждого подключённого клиента.'},
   },
 };
 const APP_LOGIN_COPY = {
@@ -7741,6 +7763,49 @@ Object.assign(ACT, {
   },
 });
 // ---- End pihole ---------------------------------------------------------------------------------
+
+// ---- wg-easy page -------------------------------------------------------------------------------
+// The wg-easy module's own page: an install prompt while the module is missing, and the link to
+// its web UI (where the first visit runs the setup wizard) once it runs. The WireGuard interface
+// is created at startup and needs real root, so the page says so while the module cannot run
+// under proot. The catalog entry lives in apps.json; the page, the copy and the mock are tested
+// in tests/wgeasy.test.cjs.
+async function renderWgeasy() {
+  const d = await api('modules');
+  drawWgeasy(((d && d.apps) || []).find(m => m.id === 'wgeasy') || null);
+}
+function drawWgeasy(x) {
+  const body = $('#wgeBody');
+  if (!x || !x.installed) {
+    setHTML(body, `<div class="card pad ipcam-stack">
+      <div class="row" style="gap:10px">${icon('net')}<div class="grow"><div style="font-weight:600">wg-easy</div><div class="hint mono" translate="no">UI 8097 · VPN UDP 51820</div></div></div>
+      <div class="notice">${icon('alert')}<span>${esc(t('wg-easy is not installed yet. Install it to run your own WireGuard VPN on this phone.'))}</span></div>
+      <div class="row ipcam-actions"><button class="btn primary" data-act="wgeasyInstall">${icon('download')}${esc(t('Install wg-easy'))}</button></div>
+    </div>`);
+    return;
+  }
+  const running = x.enabled && x.state === 'running';
+  setHTML(body, `<div class="card pad ipcam-stack">
+    <div class="row" style="flex-wrap:wrap;gap:4px 10px">
+      <div class="grow"><div style="font-weight:600">wg-easy</div><div class="hint mono" translate="no">UI 8097 · VPN UDP 51820</div></div>
+      ${running ? `<span class="badge running">${esc(t('Running'))}</span>` : ''}
+    </div>
+    ${running
+      ? `<div class="row ipcam-actions"><a class="btn primary" href="${esc(appUrl(x.port))}/" target="_blank" rel="noopener">${icon('external')}${esc(t('Open wg-easy'))}</a></div>
+    <div class="hint">${esc(t('The first time you open it, the setup wizard creates the admin account and the VPN network.'))}</div>`
+      : `<div class="notice">${icon('alert')}<span>${esc(t('wg-easy is installed but not running. The tunnel needs the chroot root feature; check its logs on the Services page.'))}</span></div>`}
+    <div class="hint">${esc(t('The VPN tunnel needs the chroot root feature: daemons then run as real root and can create the WireGuard interface.'))}</div>
+    <div class="hint">${esc(t('Devices connect to this phone on UDP port 51820; forward that port on your router to reach the VPN from outside your LAN.'))}</div>
+  </div>`);
+}
+registerPage('wgeasy', renderWgeasy, 5000);
+Object.assign(ACT, {
+  async wgeasyInstall(b) {
+    b.disabled = true;
+    await run(api('modules/wgeasy/install', {method: 'POST'}), t('Installing wg-easy'));
+  },
+});
+// ---- End wgeasy ----------------------------------------------------------------------------------
 
 // ---- Export & Import helpers ------------------------------------------------------------------
 // Pure helpers for the Export & Import page; they mirror ExportImportCore.kt and are tested in node:vm (tests/export-import.test.cjs).
