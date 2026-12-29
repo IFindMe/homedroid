@@ -55,6 +55,7 @@ at their original aspect ratios for the dashboard. Their license texts are also 
 | tailscale.png | [tailscale/tailscale/client/web/src/assets/icons/tailscale-icon.svg](https://github.com/tailscale/tailscale/blob/82ba6c3623618654160b6bd5d1832e9e57fa8235/client/web/src/assets/icons/tailscale-icon.svg) | BSD-3-Clause |
 | termix.png | [Termix-SSH/Termix/public/icon.png](https://github.com/Termix-SSH/Termix/blob/v26.12.2/public/icon.png) | Apache-2.0 |
 | vaultwarden.png | [dani-garcia/vaultwarden/resources/vaultwarden-icon.svg](https://github.com/dani-garcia/vaultwarden/blob/e8ad85f774ee5c89350f70ec7cd525f9b60b3da4/resources/vaultwarden-icon.svg) | AGPL-3.0 |
+| wgeasy.png | [wg-easy/wg-easy/src/public/apple-touch-icon.png](https://github.com/wg-easy/wg-easy/blob/v15.5.0/src/public/apple-touch-icon.png) | AGPL-3.0 |
 | ytptube.png | [arabcoders/ytptube/ui/public/favicon.svg](https://github.com/arabcoders/ytptube/blob/388aef665cd41e5efb2fbf481543c861e4a36180/ui/public/favicon.svg) | MIT |
 
 ### Original Homedroid glyphs
@@ -97,3 +98,4 @@ user installs the corresponding app, and remain under their own licenses:
 - Pi-hole FTL engine release binary (EUPL-1.2): https://github.com/pi-hole/FTL
 - Pi-hole admin interface, the `pi-hole/web` release archive (EUPL-1.2): https://github.com/pi-hole/web
 - Termix container image (Apache-2.0, with Debian, nginx, Node.js and the bundled plugins inside under their own licenses): https://github.com/Termix-SSH/Termix
+- WireGuard (wg-easy) container image (AGPL-3.0, with Alpine Linux, Node.js, wireguard-tools, wireguard-go and the other packages inside under their own licenses): https://github.com/wg-easy/wg-easy

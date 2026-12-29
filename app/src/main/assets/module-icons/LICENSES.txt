@@ -1162,7 +1162,7 @@ Home Assistant, Node-RED
    See the License for the specific language governing permissions and
    limitations under the License.
 
-Immich, OpenTubeX, Stalwart, Vaultwarden
+Immich, OpenTubeX, Stalwart, Vaultwarden, wg-easy
 ========================================
 
 GNU AFFERO GENERAL PUBLIC LICENSE
