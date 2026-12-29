@@ -275,6 +275,8 @@ class Dashboard(private val ctx: Context) {
             .put("hot", d.hot)
             .put("ramFreeMb", d.ramFreeMb)
             .put("ramTotalMb", d.ramTotalMb)
+            .put("swapUsedMb", d.swapUsedMb)
+            .put("swapTotalMb", d.swapTotalMb)
             .put("storageFreeMb", d.storageFreeMb)
             .put("storageTotalMb", d.storageTotalMb)
             .put("ips", jsonArray(d.ips))

@@ -19,6 +19,10 @@ class Device(ctx: Context) {
     val charging: Boolean
     val ramFreeMb: Long
     val ramTotalMb: Long
+
+    /** Swap (zram) sizes in MB from /proc/meminfo; -1 when the phone has no swap or hides it. */
+    val swapUsedMb: Long
+    val swapTotalMb: Long
     val storageFreeMb: Long
     val storageTotalMb: Long
     val ips: List<String> = localIps()
@@ -35,6 +39,9 @@ class Device(ctx: Context) {
         ctx.getSystemService(ActivityManager::class.java).getMemoryInfo(mem)
         ramFreeMb = mem.availMem shr 20
         ramTotalMb = mem.totalMem shr 20
+        val swap = runCatching { SwapCore.usage(java.io.File("/proc/meminfo").readText()) }.getOrNull()
+        swapUsedMb = if (swap == null) -1 else swap.usedBytes shr 20
+        swapTotalMb = if (swap == null) -1 else swap.totalBytes shr 20
         storageFreeMb = ctx.filesDir.freeSpace shr 20
         storageTotalMb = ctx.filesDir.totalSpace shr 20
     }

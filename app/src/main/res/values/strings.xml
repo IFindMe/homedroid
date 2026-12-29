@@ -66,6 +66,8 @@
     <string name="home_temperature">Temperature</string>
     <string name="home_cpu">CPU</string>
     <string name="home_memory">Memory</string>
+    <string name="home_swap">Swap</string>
+    <string name="home_swap_none">No swap on this phone</string>
     <string name="home_storage">Storage</string>
     <string name="home_network">Network</string>
     <string name="home_services">Services</string>

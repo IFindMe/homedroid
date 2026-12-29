@@ -53,6 +53,7 @@ class MainActivity : MobileActivity() {
     private lateinit var cpu: MobileUi.GaugeTile
     private lateinit var gpu: MobileUi.GaugeTile
     private lateinit var memory: MobileUi.GaugeTile
+    private lateinit var swap: MobileUi.GaugeTile
     private lateinit var storage: MobileUi.GaugeTile
     private lateinit var network: MobileUi.GaugeTile
 
@@ -109,9 +110,10 @@ class MainActivity : MobileActivity() {
         cpu = design.gaugeTile(Icon.Cpu, getString(R.string.home_cpu))
         gpu = design.gaugeTile(Icon.Gpu, getString(R.string.home_gpu))
         memory = design.gaugeTile(Icon.Memory, getString(R.string.home_memory))
+        swap = design.gaugeTile(Icon.Swap, getString(R.string.home_swap))
         storage = design.gaugeTile(Icon.Storage, getString(R.string.home_storage))
         network = design.gaugeTile(Icon.Network, getString(R.string.home_network), ring = false)
-        design.grid(page, listOf(battery, temperature, cpu, memory, gpu, storage, network).map { it.view })
+        design.grid(page, listOf(battery, temperature, cpu, memory, swap, gpu, storage, network).map { it.view })
 
         services = design.group(page, getString(R.string.home_services))
         servicesEmpty = design.state(Icon.Server, getString(R.string.home_no_services),
@@ -558,6 +560,13 @@ class MainActivity : MobileActivity() {
 
         val ramUsed = 1f - dev.ramFreeMb.toFloat() / dev.ramTotalMb.coerceAtLeast(1)
         memory.set(gb(dev.ramFreeMb), getString(R.string.home_free_of, gb(dev.ramTotalMb, 0)), ramUsed, if (ramUsed >= 0.9f) Tone.Warning else Tone.Primary)
+        // Swap (zram) from /proc/meminfo (SwapCore); "—" when the phone has no swap or hides it.
+        if (dev.swapTotalMb > 0) {
+            val swapUsed = 1f - dev.swapUsedMb.toFloat() / dev.swapTotalMb
+            swap.set(gb(dev.swapTotalMb - dev.swapUsedMb), getString(R.string.home_free_of, gb(dev.swapTotalMb, 0)), swapUsed, if (swapUsed >= 0.9f) Tone.Warning else Tone.Primary)
+        } else {
+            swap.set("—", getString(R.string.home_swap_none), 0f, Tone.Primary)
+        }
         val diskUsed = 1f - dev.storageFreeMb.toFloat() / dev.storageTotalMb.coerceAtLeast(1)
         storage.set(gb(dev.storageFreeMb), getString(R.string.home_free_of, gb(dev.storageTotalMb, 0)), diskUsed,
             when { diskUsed >= 0.95f -> Tone.Error; diskUsed >= 0.85f -> Tone.Warning; else -> Tone.Primary })
