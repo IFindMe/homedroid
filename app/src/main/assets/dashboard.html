@@ -1388,7 +1388,7 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
 
     <section data-view="tailscale" class="hidden">
       <div class="page-head"><div class="grow"><h1>Tailscale</h1><div class="sub">Private access to this phone from your own devices, anywhere. No VPN slot or root needed.</div></div><button class="btn ghost sm" data-act="guide" data-id="tailscale"><svg class="i"><use href="#i-book"/></svg>Setup guide</button></div>
-      <div class="stack"><div id="tsHead"></div><div id="tsStatus"></div><div id="tsForm"></div></div>
+      <div class="stack"><div id="tsHead"></div><div id="tsStatus"></div><div id="tsOffNote"></div><div id="tsForm"></div></div>
     </section>
 
     <section data-view="export-import" class="hidden">
@@ -1612,6 +1612,10 @@ const DASH_ROWS = [
   ['Storage in use', 'Armazenamento em uso', 'التخزين المستخدم', 'Используемое хранилище'],
   ['Reach this phone', 'Acessar este celular', 'الوصول إلى هذا الهاتف', 'Доступ к этому телефону'],
   ['Tailscale', 'Tailscale', 'Tailscale', 'Tailscale'],
+  ['Connection', 'Conexão', 'الاتصال', 'Подключение'],
+  ['HTTPS addresses', 'Endereços HTTPS', 'عناوين HTTPS', 'HTTPS-адреса'],
+  ['Advanced', 'Avançado', 'متقدم', 'Дополнительно'],
+  ['Tailscale is off. Saving here stores the settings for the next time you turn it on.', 'O Tailscale está desligado. Salvar aqui guarda as configurações para a próxima vez que você ligar.', 'Tailscale متوقف. الحفظ هنا يخزّن الإعدادات للمرة القادمة التي تشغّله فيها.', 'Tailscale выключен. Сохранение здесь запоминает настройки до следующего включения.'],
   ['Dashboard on port 8800, SSH and SFTP on 8022 · Tailscale names work from your tailnet', 'Painel na porta 8800, SSH e SFTP na 8022 · os nomes do Tailscale funcionam na sua tailnet', 'لوحة التحكم على المنفذ 8800 وSSH وSFTP على 8022 · تعمل أسماء Tailscale من شبكة tailnet الخاصة بك', 'Панель на порту 8800, SSH и SFTP на 8022 · имена Tailscale работают из вашей tailnet'],
   ['running', 'em execução', 'يعمل', 'работает'],
   ['Runs under proot, the user-space Linux layer on Android', 'Roda sob o proot, a camada Linux em espaço de usuário no Android', 'يعمل تحت proot، طبقة نظام Linux في مساحة المستخدم على Android', 'Работает под proot — пользовательский слой Linux на Android'],
@@ -4763,7 +4767,12 @@ function tailscaleInfo(t) {
 /** Every installed app with a port of its own can get an https address (issue #120). */
 function tsRouteApps() { return (modules?.apps || []).filter(a => a.installed && a.port); }
 /** The settings fields, shared by the turn-on dialog and the Tailscale page form. */
-function tsFieldsHtml(t, routeApps) {
+/**
+ * The persistent settings, in three blocks: Connection, HTTPS addresses and Advanced.
+ * The Tailscale page shows them whether the module is on or off; saving while off
+ * just stores the settings for the next time it is turned on.
+ */
+function tsSettingsHtml(t, routeApps) {
   const locale = moduleConnectionLocale(), copy = tailscaleServeCopy[locale] || tailscaleServeCopy.en;
   const routeMode = a => (t.appRoutes || {})[a.id] || 'off';
   const routeRow = a => {
@@ -4772,33 +4781,41 @@ function tsFieldsHtml(t, routeApps) {
       <select name="route_${esc(a.id)}">${opt('off', copy.optOff)}${opt('tailnet', copy.optTailnet)}${opt('funnel', copy.optFunnel)}${opt('service', copy.optService)}</select></label>`;
   };
   return `
-      <label class="field">Device name<input name="hostname" required maxlength="63" spellcheck="false" autocomplete="off">
-        <span class="hint" style="font-weight:400">How the phone shows up in your tailnet. With MagicDNS, other devices reach it as <span class="mono">http://<span data-host></span>:8800</span>.</span></label>
-      <label class="field">Auth key (optional)<input name="authKey" type="password" autocomplete="off" spellcheck="false" placeholder="${t.hasAuthKey ? esc(copy.savedAuthKey) : 'tskey-auth-…, or leave empty to log in with a link'}"></label>
-      ${t.hasAuthKey ? `<label class="check"><input type="checkbox" name="clearAuthKey"><span>${esc(copy.clearAuthKey)}</span></label>` : ''}
-      <label class="field" lang="${locale}"${locale === 'ar' ? ' dir="rtl"' : ''}>${esc(copy.loginServer)}<input name="loginServer" type="url" maxlength="255" placeholder="https://headscale.example.com" spellcheck="false" autocomplete="off" translate="no">
-        <span class="hint" style="font-weight:400">${esc(copy.loginServerHint)}</span></label>
-      <label class="field" lang="${locale}"${locale === 'ar' ? ' dir="rtl"' : ''}>${esc(copy.apiToken)}<input name="apiToken" type="password" autocomplete="off" spellcheck="false" placeholder="${t.hasApiToken ? esc(copy.savedApiToken) : 'tskey-api-…'}">
-        <span class="hint" style="font-weight:400">${esc(copy.apiTokenHint)}</span></label>
-      ${t.hasApiToken ? `<label class="check"><input type="checkbox" name="clearApiToken"><span>${esc(copy.clearApiToken)}</span></label>` : ''}
-      <label class="field">HTTPS address for this dashboard<select name="serve">
-        <option value="off">Off</option>
-        <option value="tailnet">Tailnet only (Tailscale Serve)</option>
-        <option value="funnel">Public internet (Tailscale Funnel)</option></select>
-        <span class="hint" style="font-weight:400">Gives the dashboard an https://…ts.net address. Funnel makes it reachable by anyone who knows the address; the password still protects it.</span></label>
-      ${routeApps.length ? `<div lang="${locale}"${locale === 'ar' ? ' dir="rtl"' : ''} style="display:flex;flex-direction:column;gap:8px">
-        <span style="font-size:var(--text-sm);font-weight:550;color:var(--text-2)">${esc(copy.appRoutes)}</span>
-        <span class="hint">${esc(copy.appRoutesHint)}</span>
-        ${routeApps.map(routeRow).join('')}
-      </div>` : ''}
-      <label class="check"><input type="checkbox" name="exitNode"><span>Offer this phone as an exit node<br><span class="hint">Your other devices can send their internet traffic through the phone. Approve it in the admin console.</span></span></label>
-      <label class="field">Subnet routes (optional)<input name="routes" placeholder="192.168.1.0/24" spellcheck="false" autocomplete="off">
-        <span class="hint" style="font-weight:400">Lets tailnet devices reach other machines on the phone's network. Comma-separated; approve them in the admin console.</span></label>
-      <label class="field">Tags (optional)<input name="tags" placeholder="tag:server" spellcheck="false" autocomplete="off">
-        <span class="hint" style="font-weight:400">ACL tags to request. Your tailnet policy must allow them.</span></label>
-      <label class="check"><input type="checkbox" name="proxy"><span>Local proxy on port ${t.proxyPort}<br><span class="hint">A SOCKS5 and HTTP proxy at 127.0.0.1:${t.proxyPort}, so programs on the phone can reach your other devices.</span></span></label>`;
+      <div class="card pad stack">
+        <h2 class="mc-section-title">Connection</h2>
+        <label class="field">Device name<input name="hostname" required maxlength="63" spellcheck="false" autocomplete="off">
+          <span class="hint" style="font-weight:400">How the phone shows up in your tailnet. With MagicDNS, other devices reach it as <span class="mono">http://<span data-host></span>:8800</span>.</span></label>
+        <label class="field">Auth key (optional)<input name="authKey" type="password" autocomplete="off" spellcheck="false" placeholder="${t.hasAuthKey ? esc(copy.savedAuthKey) : 'tskey-auth-…, or leave empty to log in with a link'}"></label>
+        ${t.hasAuthKey ? `<label class="check"><input type="checkbox" name="clearAuthKey"><span>${esc(copy.clearAuthKey)}</span></label>` : ''}
+        <label class="field" lang="${locale}"${locale === 'ar' ? ' dir="rtl"' : ''}>${esc(copy.loginServer)}<input name="loginServer" type="url" maxlength="255" placeholder="https://headscale.example.com" spellcheck="false" autocomplete="off" translate="no">
+          <span class="hint" style="font-weight:400">${esc(copy.loginServerHint)}</span></label>
+      </div>
+      <div class="card pad stack">
+        <h2 class="mc-section-title">HTTPS addresses</h2>
+        <label class="field">HTTPS address for this dashboard<select name="serve">
+          <option value="off">Off</option>
+          <option value="tailnet">Tailnet only (Tailscale Serve)</option>
+          <option value="funnel">Public internet (Tailscale Funnel)</option></select>
+          <span class="hint" style="font-weight:400">Gives the dashboard an https://…ts.net address. Funnel makes it reachable by anyone who knows the address; the password still protects it.</span></label>
+        ${routeApps.length ? `<div lang="${locale}"${locale === 'ar' ? ' dir="rtl"' : ''} style="display:flex;flex-direction:column;gap:8px">
+          <span style="font-size:var(--text-sm);font-weight:550;color:var(--text-2)">${esc(copy.appRoutes)}</span>
+          <span class="hint">${esc(copy.appRoutesHint)}</span>
+          ${routeApps.map(routeRow).join('')}
+        </div>` : ''}
+      </div>
+      <div class="card pad stack">
+        <h2 class="mc-section-title">Advanced</h2>
+        <label class="field" lang="${locale}"${locale === 'ar' ? ' dir="rtl"' : ''}>${esc(copy.apiToken)}<input name="apiToken" type="password" autocomplete="off" spellcheck="false" placeholder="${t.hasApiToken ? esc(copy.savedApiToken) : 'tskey-api-…'}">
+          <span class="hint" style="font-weight:400">${esc(copy.apiTokenHint)}</span></label>
+        ${t.hasApiToken ? `<label class="check"><input type="checkbox" name="clearApiToken"><span>${esc(copy.clearApiToken)}</span></label>` : ''}
+        <label class="check"><input type="checkbox" name="exitNode"><span>Offer this phone as an exit node<br><span class="hint">Your other devices can send their internet traffic through the phone. Approve it in the admin console.</span></span></label>
+        <label class="field">Subnet routes (optional)<input name="routes" placeholder="192.168.1.0/24" spellcheck="false" autocomplete="off">
+          <span class="hint" style="font-weight:400">Lets tailnet devices reach other machines on the phone's network. Comma-separated; approve them in the admin console.</span></label>
+        <label class="field">Tags (optional)<input name="tags" placeholder="tag:server" spellcheck="false" autocomplete="off">
+          <span class="hint" style="font-weight:400">ACL tags to request. Your tailnet policy must allow them.</span></label>
+        <label class="check"><input type="checkbox" name="proxy"><span>Local proxy on port ${t.proxyPort}<br><span class="hint">A SOCKS5 and HTTP proxy at 127.0.0.1:${t.proxyPort}, so programs on the phone can reach your other devices.</span></span></label>
+      </div>`;
 }
-/** Puts the saved values into the fields of a dialog or page form. */
 function tsFill(t, form) {
   const f = form.elements;
   f.hostname.value = t.hostname; f.loginServer.value = t.loginServer || ''; f.serve.value = t.serve; f.exitNode.checked = t.exitNode;
@@ -4816,26 +4833,6 @@ function tsCollect(f, routeApps) {
   };
 }
 /** The turn-on dialog; resolves the body to send, or null if cancelled. */
-function tailscaleDialog(turnOn) {
-  const t = findMod('tailscale').tailscale, dlg = $('#modal'), form = $('#modalForm');
-  const routeApps = tsRouteApps();
-  form.innerHTML = `
-    <div class="dlg-head"><h3 id="modalTitle">${turnOn ? 'Turn on Tailscale' : 'Tailscale settings'}</h3><button type="button" class="btn ghost sm" data-act="guide" data-id="tailscale">${icon('book')}Setup guide</button></div>
-    <div class="dlg-body">${tsFieldsHtml(t, routeApps)}
-    </div>
-    <div class="dlg-foot">
-      <button class="btn primary" value="ok">${turnOn ? 'Turn on' : 'Save'}</button>
-      <button class="btn" value="cancel" formnovalidate>Cancel</button>
-    </div>`;
-  tsFill(t, form);
-  return new Promise(resolve => {
-    dlg.onclose = () => resolve(dlg.returnValue !== 'ok' ? null : tsCollect(form.elements, routeApps));
-    dlg.returnValue = '';
-    dlg.showModal();
-    form.elements.hostname.focus();
-  });
-}
-
 // ---- Tailscale page -------------------------------------------------------------------------
 async function renderTailscale() {
   // This page can be the first one opened (direct link), so it fetches the module list itself.
@@ -4849,14 +4846,16 @@ async function renderTailscale() {
     <button class="switch" role="switch" aria-checked="${on}" aria-label="Tailscale on" title="Turn ${on ? 'off' : 'on'}" data-act="tsToggle"></button>
   </div>`);
   setHTML($('#tsStatus'), on ? tailscaleInfo(x) : '');
-  const box = $('#tsForm'), key = `${on}|${t.hasAuthKey}|${t.hasApiToken}|${tsRouteApps().length}`;
+  // The notice lives outside the guarded form, so toggling shows or hides it without
+  // touching what is being typed in the fields.
+  setHTML($('#tsOffNote'), on ? '' : `<div class="notice info">${icon('info')}<span>Tailscale is off. Saving here stores the settings for the next time you turn it on.</span></div>`);
+  // The settings live on the page whether the module is on or off; the switch toggles directly.
+  const box = $('#tsForm'), key = `${t.hasAuthKey}|${t.hasApiToken}|${tsRouteApps().length}`;
   if (box.dataset.key === key) return; // keep what's being typed across refreshes
   box.dataset.key = key;
-  if (!on) { setHTML(box, ''); return; }
   const routeApps = tsRouteApps();
-  setHTML(box, `<form id="tsFormEl" class="card pad stack">
-    <h2 style="margin:0">Settings</h2>
-    ${tsFieldsHtml(t, routeApps)}
+  setHTML(box, `<form id="tsFormEl" class="stack">
+    ${tsSettingsHtml(t, routeApps)}
     <div><button class="btn primary" type="submit">Save</button></div>
   </form>`);
   const el = $('#tsFormEl');
@@ -4868,14 +4867,11 @@ async function renderTailscale() {
   };
 }
 async function tsToggle(b) {
+  // The settings are saved on the page (which confirms any new public route at save time);
+  // the switch just turns the module on or off with them.
   const on = !findMod('tailscale').enabled;
-  let body = {};
-  if (on) {
-    body = await tailscaleDialog(true);
-    if (!body || !await confirmPublicRoutes(body)) return;
-  }
   b.setAttribute('aria-checked', on); b.disabled = true;
-  run(api(`modules/tailscale/${on ? 'enable' : 'disable'}`, {method: 'POST', body}), `Turning ${on ? 'on' : 'off'} Tailscale`);
+  run(api(`modules/tailscale/${on ? 'enable' : 'disable'}`, {method: 'POST'}), `Turning ${on ? 'on' : 'off'} Tailscale`);
 }
 registerPage('tailscale', renderTailscale, 5000);
 // ---- End Tailscale page ---------------------------------------------------------------------
@@ -4907,7 +4903,7 @@ const GUIDES = {
       <li>Leave <b>Reusable</b> and <b>Ephemeral</b> off. Turn on <b>Pre-approved</b> if your tailnet requires device approval.</li>
       <li>Copy the key (<span class="mono">tskey-auth-…</span>). It is only shown once.</li></ol>`},
     {title: 'Turn it on in Homedroid', img: 'tailscale-settings.png', html: () => `
-      <p>Open <b>Tailscale</b> under <b>Network &amp; Access</b> and turn it on. Pick a device name (it becomes the phone's address), paste the auth key or leave it empty, and click <b>Turn on</b>. Other options can wait; you can change them any time on the same page.</p>`},
+      <p>Open <b>Tailscale</b> under <b>Network &amp; Access</b>. The page shows its settings right away, in three blocks: <b>Connection</b>, <b>HTTPS addresses</b> and <b>Advanced</b>. Pick a device name (it becomes the phone's address), paste the auth key or leave it empty, then flip the switch at the top. Everything stays on the page, so you can change any setting later without another dialog.</p>`},
     {title: 'Log in', img: 'tailscale-login.png', html: () => `
       <p>Without an auth key, the page shows <b>Log in to Tailscale</b>. Open it, sign in, and click <b>Connect</b>. A few seconds later it shows <b>Connected</b> with the phone's <span class="mono">100.x.y.z</span> address and its name.</p>
       <p class="hint">If your tailnet requires approval, approve the phone under ${ext('https://login.tailscale.com/admin/machines', 'Machines')}.</p>`},
@@ -4919,7 +4915,7 @@ const GUIDES = {
       <p>Tailscale logs devices out after 180 days by default. In ${ext('https://login.tailscale.com/admin/machines', 'Machines')}, open the phone's <b>…</b> menu and choose <b>Disable key expiry</b> so it stays connected.</p>`},
     {title: 'Optional extras', html: () => `
       <ul><li><b>HTTPS dashboard:</b> choose <i>Tailnet only</i> under Settings for an <span class="mono">https://homedroid.&lt;tailnet&gt;.ts.net</span> address. Turn on <b>MagicDNS</b> and <b>HTTPS Certificates</b> on the ${ext('https://login.tailscale.com/admin/dns', 'DNS page')} first.</li>
-      <li><b>App HTTPS addresses:</b> the same Settings dialog lists every installed app. Set one to <i>Tailnet</i> for a private <span class="mono">https://homedroid.&lt;tailnet&gt;.ts.net:&lt;port&gt;</span> address, or to <i>Public</i> to publish it with Funnel. Homedroid re-applies these routes after every restart and update.</li>
+      <li><b>App HTTPS addresses:</b> the same page lists every installed app under <b>HTTPS addresses</b>. Set one to <i>Tailnet</i> for a private <span class="mono">https://homedroid.&lt;tailnet&gt;.ts.net:&lt;port&gt;</span> address, or to <i>Public</i> to publish it with Funnel. Homedroid re-applies these routes after every restart and update.</li>
       <li><b>Funnel</b> makes an address public. The tailnet policy must allow Funnel; if it doesn't, the card shows the link to turn it on.</li>
       <li><b>Exit node</b> and <b>subnet routes</b> need approving under the phone's <b>Edit route settings</b> in Machines.</li>
       <li><b>Local proxy</b> lets programs on the phone (in Alpine, for example) reach your other devices through <span class="mono">127.0.0.1:1055</span>.</li></ul>`},

@@ -43,7 +43,7 @@
     {
       "@type": "HowToStep",
       "name": "For private access, turn on Tailscale",
-      "text": "In Modules, switch on Tailscale. Choose a device name, leave Auth key empty to use a login link, and select Turn on. Homedroid includes Tailscale; no separate Tailscale app is needed on the server phone.",
+      "text": "In the dashboard, open Tailscale under Network & Access. Its settings are on the page right away, in three blocks: Connection, HTTPS addresses and Advanced. Choose a device name, leave Auth key empty to use a login link, then flip the switch at the top. Homedroid includes Tailscale; no separate Tailscale app is needed on the server phone.",
       "url": "https://homedroid.seltiv.com/guides/remote-access/#step-1"
     },
     {
@@ -129,7 +129,7 @@
 <ul><li>A running Homedroid server with internet access.</li><li>For private access: a Tailscale account and Tailscale on the devices you connect from. For a public site: a Cloudflare account and a domain using Cloudflare DNS.</li></ul>
 <h2>How to access your Android home server remotely: step by step</h2>
 <ol class="guide-steps">
-<li id="step-1"><h3>For private access, turn on Tailscale</h3><p>In Modules, switch on Tailscale. Choose a device name, leave Auth key empty to use a login link, and select Turn on. Homedroid includes Tailscale; no separate Tailscale app is needed on the server phone.</p></li>
+<li id="step-1"><h3>For private access, turn on Tailscale</h3><p>In the dashboard, open Tailscale under Network &amp; Access. Its settings are on the page right away, in three blocks: Connection, HTTPS addresses and Advanced. Choose a device name, leave Auth key empty to use a login link, then flip the switch at the top. Homedroid includes Tailscale; no separate Tailscale app is needed on the server phone.</p></li>
 <li id="step-2"><h3>Sign in and connect</h3><p>Select Log in to Tailscale on the card, sign in and connect the phone to your tailnet. Approve the phone in the Tailscale admin console if your network requires it. Wait for Connected and its 100.x.y.z address.</p></li>
 <li id="step-3"><h3>Open the phone from another device</h3><p>With Tailscale connected on your computer, open http://&lt;phone-tailscale-ip&gt;:8800. Use each app’s port for that app, such as 8096 for Jellyfin. MagicDNS also lets you use the device name.</p></li>
 <li id="step-4"><h3>For a public site, create a Cloudflare tunnel</h3><p>In Cloudflare Zero Trust, create a Cloudflared tunnel. From the connector command, copy only the long token after --token. In Homedroid’s Modules, switch on Cloudflare Tunnel, paste the token and select Turn on.</p></li>

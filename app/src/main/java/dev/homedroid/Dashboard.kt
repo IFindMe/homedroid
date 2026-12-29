@@ -881,17 +881,26 @@ class Dashboard(private val ctx: Context) {
     private fun tailscaleRoute(r: Request, seg: List<String>): Response {
         if (r.method == "GET" && seg.isEmpty()) return Response.json(tailscaleJson())
         if (r.method != "POST") return Response.error(404, "No such Tailscale endpoint")
-        if (!cfg.tailscaleEnabled || daemon("tailscaled") == null) return Response.error(409, "Turn on the Tailscale module first")
+        // Settings save while the module is off too (the page shows them persistently); only the
+        // login/logout endpoints need a running tailscaled.
+        val running = cfg.tailscaleEnabled && daemon("tailscaled") != null
         when (seg) {
             emptyList<String>() -> {
                 val proxy = cfg.tailscaleProxy
                 saveTailscale(r.json())?.let { return it }
+                if (!running) return Response.ok()
                 // The proxy is a tailscaled flag, so it needs a new process (which then applies
                 // everything); the rest is applied to the running one with `tailscale up`.
                 if (proxy != cfg.tailscaleProxy) ServerService.reconcile(ctx) else background { tailscale.apply() }
             }
-            listOf("login") -> background { tailscale.apply() }
-            listOf("logout") -> tailscale.logout()?.let { return Response.error(500, it) }
+            listOf("login") -> {
+                if (!running) return Response.error(409, "Turn on the Tailscale module first")
+                background { tailscale.apply() }
+            }
+            listOf("logout") -> {
+                if (!running) return Response.error(409, "Turn on the Tailscale module first")
+                tailscale.logout()?.let { return Response.error(500, it) }
+            }
             else -> return Response.error(404, "No such Tailscale endpoint")
         }
         return Response.ok()
