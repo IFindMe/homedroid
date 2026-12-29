@@ -2475,7 +2475,7 @@ const DASH_ROWS = [
   ['Open Pi-hole', 'Abrir o Pi-hole', 'فتح Pi-hole', 'Открыть Pi-hole'],
   ['The first time you open it, Pi-hole asks you to set the admin password.', 'Na primeira vez que você o abrir, o Pi-hole pede para definir a senha de administrador.', 'في المرة الأولى التي تفتحه فيها، سيطلب منك Pi-hole تعيين كلمة مرور المسؤول.', 'При первом открытии Pi-hole попросит задать пароль администратора.'],
   ['Pi-hole is installed but not running. Enable it on the Services page.', 'O Pi-hole está instalado, mas não está em execução. Ative-o na página Serviços.', 'Pi-hole مثبت لكنه غير قيد التشغيل. قم بتفعيله من صفحة الخدمات.', 'Pi-hole установлен, но не запущен. Включите его на странице «Службы».'],
-  ['DNS listens on port 1053 — the same port AdGuard Home uses, so run only one of the two at a time.', 'O DNS escuta na porta 1053 — a mesma porta do AdGuard Home, então execute apenas um dos dois por vez.', 'يستمع DNS على المنفذ 1053 — نفس المنفذ الذي يستخدمه AdGuard Home، لذا شغّل واحداً فقط منهما في كل مرة.', 'DNS слушает порт 1053 — тот же порт, что использует AdGuard Home, поэтому запускайте только один из них.'],
+  ['DNS listens on port 53 with the chroot root feature, otherwise on 1053 — the port AdGuard Home uses.', 'O DNS escuta na porta 53 com o recurso root chroot, e na 1053 caso contrário — a porta do AdGuard Home.', 'يستمع DNS على المنفذ 53 مع ميزة الجذر chroot، وإلا على المنفذ 1053 — منفذ AdGuard Home.', 'DNS слушает порт 53 при включённой root-функции chroot, иначе порт 1053 — порт AdGuard Home.'],
 // ---- rows end
 ];
 /** The dashboard language: the saved choice (localStorage hd.lang) or the browser's, if a catalogue exists for it. */
@@ -3402,10 +3402,10 @@ const localizedModules = {
     ru: {description: 'Самостоятельно размещённый менеджер серверов с SSH-терминалами, файловым менеджером, удалённым рабочим столом и другими инструментами-плагинами. Первый визит создаёт учётную запись администратора.', note: 'Около 180 MB в простое; процессы плагинов запускаются по мере необходимости, а сеансы терминала или передача файлов нагружают процессор сильнее.'},
   },
   pihole: {
-    en: {description: 'Network-wide ad and tracker blocking: your own DNS server for every device on your network. DNS on port 1053 — the same port AdGuard Home uses, so run only one of the two at a time. On first open, the web UI asks you to set the admin password.', note: 'About 10 MB resident at idle; bigger blocklists and a busy query log use more.'},
-    'pt-BR': {description: 'Bloqueio de anúncios e rastreadores em toda a rede: seu próprio servidor DNS para todos os dispositivos da sua rede. DNS na porta 1053 — a mesma porta do AdGuard Home, então execute apenas um dos dois por vez. Na primeira abertura, a interface web pede para definir a senha de administrador.', note: 'Cerca de 10 MB residem na memória em ociosidade; listas de bloqueio maiores e um registro de consultas ativo usam mais.'},
-    ar: {description: 'حجب الإعلانات ومتتبعات عبر الشبكة بأكملها: خادم DNS خاص بك لجميع الأجهزة في شبكتك. DNS على المنفذ 1053 — نفس المنفذ الذي يستخدمه AdGuard Home، لذا شغّل واحداً فقط منهما في كل مرة. عند أول فتح، تطلب واجهة الويب تعيين كلمة مرور المسؤول.', note: 'نحو 10 MB في الذاكرة عند الخمول؛ قوائم الحجب الأكبر وسجل الاستعلامات النشط يستخدمان المزيد.'},
-    ru: {description: 'Блокировка рекламы и трекеров по всей сети: собственный DNS-сервер для всех устройств в вашей сети. DNS на порту 1053 — тот же порт, что использует AdGuard Home, поэтому запускайте только один из них. При первом открытии веб-интерфейс попросит задать пароль администратора.', note: 'Около 10 MB в памяти в простое; большие списки блокировок и активный журнал запросов используют больше.'},
+    en: {description: 'Network-wide ad and tracker blocking: your own DNS server for every device on your network. DNS on port 53 with the chroot root feature, otherwise on 1053 — the port AdGuard Home uses, so run only one of the two at a time under proot. On first open, the web UI asks you to set the admin password.', note: 'About 10 MB resident at idle; bigger blocklists and a busy query log use more.'},
+    'pt-BR': {description: 'Bloqueio de anúncios e rastreadores em toda a rede: seu próprio servidor DNS para todos os dispositivos da sua rede. DNS na porta 53 com o recurso root chroot, e na 1053 caso contrário — a porta do AdGuard Home, então sob proot execute apenas um dos dois por vez. Na primeira abertura, a interface web pede para definir a senha de administrador.', note: 'Cerca de 10 MB residem na memória em ociosidade; listas de bloqueio maiores e um registro de consultas ativo usam mais.'},
+    ar: {description: 'حجب الإعلانات ومتتبعات عبر الشبكة بأكملها: خادم DNS خاص بك لجميع الأجهزة في شبكتك. DNS على المنفذ 53 مع ميزة الجذر chroot، وإلا على المنفذ 1053 — منفذ AdGuard Home، لذا تحت proot شغّل واحداً فقط منهما في كل مرة. عند أول فتح، تطلب واجهة الويب تعيين كلمة مرور المسؤول.', note: 'نحو 10 MB في الذاكرة عند الخمول؛ قوائم الحجب الأكبر وسجل الاستعلامات النشط يستخدمان المزيد.'},
+    ru: {description: 'Блокировка рекламы и трекеров по всей сети: собственный DNS-сервер для всех устройств в вашей сети. DNS на порту 53 при включённой root-функции chroot, иначе на 1053 — порт AdGuard Home, поэтому под proot запускайте только один из них. При первом открытии веб-интерфейс попросит задать пароль администратора.', note: 'Около 10 MB в памяти в простое; большие списки блокировок и активный журнал запросов используют больше.'},
   },
 };
 const APP_LOGIN_COPY = {
@@ -7714,7 +7714,7 @@ function drawPihole(x) {
   const body = $('#pihBody');
   if (!x || !x.installed) {
     setHTML(body, `<div class="card pad ipcam-stack">
-      <div class="row" style="gap:10px">${icon('net')}<div class="grow"><div style="font-weight:600">Pi-hole</div><div class="hint mono" translate="no">DNS 1053 · UI 8082</div></div></div>
+      <div class="row" style="gap:10px">${icon('net')}<div class="grow"><div style="font-weight:600">Pi-hole</div><div class="hint mono" translate="no">UI 8082</div></div></div>
       <div class="notice">${icon('alert')}<span>${esc(t('Pi-hole is not installed yet. Install it to run your own DNS server on this phone.'))}</span></div>
       <div class="row ipcam-actions"><button class="btn primary" data-act="piholeInstall">${icon('download')}${esc(t('Install Pi-hole'))}</button></div>
     </div>`);
@@ -7723,14 +7723,14 @@ function drawPihole(x) {
   const running = x.enabled && x.state === 'running';
   setHTML(body, `<div class="card pad ipcam-stack">
     <div class="row" style="flex-wrap:wrap;gap:4px 10px">
-      <div class="grow"><div style="font-weight:600">Pi-hole</div><div class="hint mono" translate="no">DNS 1053 · ${esc(appUrl(x.port))}/admin/</div></div>
+      <div class="grow"><div style="font-weight:600">Pi-hole</div><div class="hint mono" translate="no">DNS ${x.runtime === 'chroot' ? 53 : 1053} · ${esc(appUrl(x.port))}/admin/</div></div>
       ${running ? `<span class="badge running">${esc(t('Running'))}</span>` : ''}
     </div>
     ${running
       ? `<div class="row ipcam-actions"><a class="btn primary" href="${esc(appUrl(x.port))}/admin/" target="_blank" rel="noopener">${icon('external')}${esc(t('Open Pi-hole'))}</a></div>
     <div class="hint">${esc(t('The first time you open it, Pi-hole asks you to set the admin password.'))}</div>`
       : `<div class="notice">${icon('alert')}<span>${esc(t('Pi-hole is installed but not running. Enable it on the Services page.'))}</span></div>`}
-    <div class="hint">${esc(t('DNS listens on port 1053 — the same port AdGuard Home uses, so run only one of the two at a time.'))}</div>
+    <div class="hint">${esc(t('DNS listens on port 53 with the chroot root feature, otherwise on 1053 — the port AdGuard Home uses.'))}</div>
   </div>`);
 }
 registerPage('pihole', renderPihole, 5000);

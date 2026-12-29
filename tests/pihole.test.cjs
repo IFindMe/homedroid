@@ -90,7 +90,7 @@ test('a running module shows the link to its login page', () => {
   assert.match(h, /Open Pi-hole/);
   assert.match(h, /Running/);
   assert.match(h, /The first time you open it, Pi-hole asks you to set the admin password\./);
-  assert.match(h, /DNS listens on port 1053/);
+  assert.match(h, /DNS listens on port 53 with the chroot root feature/);
   assert.doesNotMatch(h, /not installed yet/);
 });
 
@@ -101,7 +101,24 @@ test('an installed but stopped module says how to start it', () => {
   assert.doesNotMatch(h, /Install Pi-hole/);
 });
 
+test('the running card shows the DNS port the daemon actually listens on', () => {
+  assert.match(draw({id: 'pihole', installed: true, enabled: true, state: 'running', port: 8082, runtime: 'proot'}), /DNS 1053 ·/);
+  assert.match(draw({id: 'pihole', installed: true, enabled: true, state: 'running', port: 8082, runtime: 'chroot'}), /DNS 53 ·/);
+});
+
 // ---- the mock's generic install path ---------------------------------------------------------------
+
+test('the run script moves DNS to 53 only as real root and keeps user-chosen ports', () => {
+  const catalog = JSON.parse(fs.readFileSync('app/src/main/assets/apps.json', 'utf8'));
+  const run = catalog.find(a => a.id === 'pihole').run.join(' ');
+  // proot cannot bind below 1024, so 1053 stays; the chroot root feature runs as real root,
+  // which CapEff (zero for every unprivileged process) tells apart. Only 53 and 1053 switch.
+  assert.match(run, /CapEff/);
+  assert.match(run, /want=53/);
+  assert.match(run, /want=1053/);
+  assert.match(run, /53\|1053\)/);
+  assert.match(run, /exec \/usr\/local\/bin\/pihole-FTL -f/);
+});
 
 test('the mock lists Pi-hole from the catalog and installs it like any module', async t => {
   const {request} = await fixture(t);

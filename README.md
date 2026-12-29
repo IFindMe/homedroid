@@ -233,7 +233,7 @@ On Tailscale's own server, an app's HTTPS address can also be set to **Service**
 | Home Assistant | Network and cloud integrations (64-bit phones) | 8123 |
 | Local AI | llama.cpp, chat, routines, OpenAI-compatible API at `/v1` | 8090 |
 | AdGuard Home | DNS filtering, blocklists and query logs | UI 3000, DNS 1053 |
-| Pi-hole | Network-wide ad and tracker blocking, your own DNS server | UI 8082, DNS 1053 |
+| Pi-hole | Network-wide ad and tracker blocking, your own DNS server | UI 8082, DNS 53 (root) / 1053 |
 | Eclipse Mosquitto | Password-protected MQTT broker for Home Assistant and other smart home devices | 18830 |
 | Cluster | Paired phones, service management and file/app moves over mutual TLS | 8801 |
 | MCP server | Assistant tools, separate token, off by default | 8800, `/mcp` |
