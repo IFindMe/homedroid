@@ -804,9 +804,33 @@ Homedroid never updates itself; you install new releases yourself, like any othe
 ## Network services and phone clusters
 
 **AdGuard Home** answers on **1053** because unrooted Android apps cannot bind port 53.
-Homedroid’s Tailscale forwards tailnet DNS port 53 to it. Set the phone as a custom nameserver
-and enable Override DNS servers in Tailscale, or use a router that supports an upstream DNS
-port. AdGuard’s UI is on 3000.
+Homedroid’s Tailscale bridges tailnet DNS port 53 to it — and to **Pi-hole** under proot, which
+also listens on 1053. Pi-hole under the chroot root feature binds the real 53, and then the
+bridge needs no port mapping at all. Set the phone as a custom nameserver and enable Override DNS
+servers in Tailscale, or use a router that supports an upstream DNS port, and tailnet devices use
+the phone as their DNS server. AdGuard’s UI is on 3000. AdGuard and Pi-hole under proot both want
+1053: run only one of the two at a time under proot (Pi-hole-on-chroot on 53 can run beside
+AdGuard).
+
+**When the network features run together.** They are built to coexist: the hotspot group
+(192.168.49.0/24), WireGuard (10.8.0.0/24 by default) and the tailnet (100.64.0.0/10) never
+overlap, and Homedroid’s iptables chains are named, so they neither overwrite each other nor
+Android’s tethering rules. A few things to know:
+
+- **Share my VPN** (Hotspot) shares a *full-tunnel VPN app* on the phone — Android must expose it
+  as a VPN network. Homedroid’s own Tailscale is userspace (no interface), so it cannot be shared
+  that way; for a private LAN across hotspot and tailnet devices, use **WireGuard (wg-easy)**
+  instead.
+- **wg-easy** masquerades its clients out of the interface it detected when the tunnel was first
+  provisioned. If the phone’s internet connection changes afterwards (a PPPoE session comes or
+  goes, Wi-Fi ↔ Ethernet), restart wg-easy — or update the device in its UI — so its NAT follows.
+- **IP forwarding** is shared: wg-easy switches it on at startup, and Hotspot routing leaves it on
+  while wg-easy is installed and enabled, so turning hotspot routing off cannot silently cut off
+  VPN clients.
+- If NAT ever misbehaves, phone-side rules and wg-easy’s rules can sit in different iptables
+  backends: check `iptables-save` **and** `nft list ruleset`.
+- Don’t give wg-easy a network that overlaps your LAN or the hotspot’s 192.168.49.0/24 — the setup
+  wizard asks for the CIDR.
 
 
 

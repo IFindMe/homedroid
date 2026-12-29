@@ -257,7 +257,15 @@ Immich 可備份相片和影片，機器學習功能（人臉與智慧搜尋）�
 
 ## 網路服務與手機叢集
 
-**AdGuard Home** 使用 **1053** 連接埠，因為未 root 的 Android 應用程式無法監聽連接埠 53。Homedroid 的 Tailscale 會將 Tailnet DNS 的 53 連接埠轉送至此服務。可將手機設為自訂名稱伺服器並在 Tailscale 啟用 Override DNS servers，或使用支援上游 DNS 連接埠的路由器。AdGuard 網頁介面使用 3000 連接埠。
+**AdGuard Home** 使用 **1053** 連接埠，因為未 root 的 Android 應用程式無法監聽連接埠 53。Homedroid 的 Tailscale 會將 Tailnet DNS 的 53 連接埠橋接至 AdGuard Home，或 proot 下同樣監聽 1053 的 **Pi-hole**；在 chroot root 功能下，Pi-hole 監聽真正的 53 連接埠，橋接便不需要任何連接埠對應。可將手機設為自訂名稱伺服器並在 Tailscale 啟用 Override DNS servers，或使用支援上游 DNS 連接埠的路由器，讓 Tailnet 裝置將手機作為 DNS 伺服器。AdGuard 網頁介面使用 3000 連接埠。proot 下的 AdGuard 與 Pi-hole 都使用 1053：proot 下請只執行其中一個（chroot 下監聽 53 的 Pi-hole 可與 AdGuard 並存）。
+
+**網路功能並存時。** 這些功能是為共存而設計的：熱點群組（192.168.49.0/24）、WireGuard（預設 10.8.0.0/24）與 Tailnet（100.64.0.0/10）的網段永不重疊，而 Homedroid 的 iptables 鏈有固定名稱，不會覆蓋彼此或 Android 的 tethering 規則。幾點注意事項：
+
+- **Share my VPN**（熱點）分享的是手機上「完整通道」的 VPN 應用程式——Android 必須將其公開為 VPN 網路。Homedroid 自己的 Tailscale 是使用者空間的（沒有介面），無法以此方式分享；若要讓熱點與 Tailnet 裝置共用一個私人區域網路，請改用 **WireGuard (wg-easy)**。
+- **wg-easy** 會以首次建立通道時偵測到的介面，為客戶端執行 NAT。若手機的網路連線之後改變（PPPoE 工作階段建立或中斷、Wi-Fi ↔ 乙太網路），請重新啟動 wg-easy（或在其 UI 中更新裝置），讓 NAT 跟隨。
+- **IP 轉發**是共用的：wg-easy 在啟動時開啟它，而只要 wg-easy 已安裝並啟用，Hotspot routing 就會保持它開啟，因此停用熱點路由不會無聲無息地切斷 VPN 客戶端。
+- 若 NAT 出現異常，手機端的規則與 wg-easy 的規則可能位於不同的 iptables 後端：請同時檢查 `iptables-save` 與 `nft list ruleset`。
+- 請勿讓 wg-easy 的網段與您的區域網路或熱點的 192.168.49.0/24 重疊——設定精靈會詢問 CIDR。
 
 **IR blaster** 讓具備紅外線發射器的手機可傳送紅外線碼給電視、冷氣等設備，例如由 Home Assistant 自動化觸發。預設關閉，只有手機回報有發射器時才可使用，否則模組卡片會說明此手機沒有紅外線發射器。它只使用 Android 的 `ConsumerIrManager`（一般的 `TRANSMIT_IR` 權限），不需要 root，也不會自行連線網路。可用 `POST /api/ir/transmit` 搭配 `Authorization: Bearer <控制台密碼>`，內容為 `{"frequency": 38000, "pattern": [9000, 4500, 560, 560]}` 或 `{"pronto": "0000 006D …"}`。目前只經過單元測試與控制台模擬測試，尚未在真正的紅外線硬體上測試。
 
