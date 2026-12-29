@@ -21,11 +21,21 @@ object RootHotspotRouting : RootFeature {
     /** Exists while this feature is the one that switched IPv4 forwarding on, so revert only turns off what it turned on. */
     private fun marker(ctx: Context) = File(ctx.filesDir, "root-hotspot-forwarding").path
 
+    /**
+     * Whether another feature needs the forwarding switch: wg-easy's run script turns
+     * [RootHotspotRoutingCore.FORWARD_FILE] on at startup (neither wg-quick nor wg-easy does it),
+     * so while wg-easy is installed and enabled a revert must not switch it off — its clients
+     * would silently lose routing. The marker stays, so a later revert (once wg-easy is gone)
+     * still turns off what this feature switched on.
+     */
+    private fun forwardingKept(ctx: Context) =
+        File(ctx.filesDir, "apps/wgeasy").exists() && !Config(ctx).isDisabled("wgeasy")
+
     override fun apply(ctx: Context, shell: RootShell, settings: JSONObject): RootCore.Outcome {
         val group = Hotspot.get(ctx).groupInterface()
         if (group == null) {
             // No group (the hotspot is off, starting or has failed): nothing to route. Clean up if a group went away.
-            if (applied != null) { val r = shell.run(RootHotspotRoutingCore.revertScript(marker(ctx)), RootCore.COMMAND_TIMEOUT_MS); if (r.ok) applied = null }
+            if (applied != null) { val r = shell.run(RootHotspotRoutingCore.revertScript(marker(ctx), forwardingKept(ctx)), RootCore.COMMAND_TIMEOUT_MS); if (r.ok) applied = null }
             shown = RootHotspotRoutingCore.statusJson("waiting", null)
             return RootCore.Outcome.OK
         }
@@ -54,7 +64,7 @@ object RootHotspotRouting : RootFeature {
     }
 
     override fun revert(ctx: Context, shell: RootShell, settings: JSONObject): RootCore.Outcome {
-        val r = shell.run(RootHotspotRoutingCore.revertScript(marker(ctx)), RootCore.COMMAND_TIMEOUT_MS)
+        val r = shell.run(RootHotspotRoutingCore.revertScript(marker(ctx), forwardingKept(ctx)), RootCore.COMMAND_TIMEOUT_MS)
         applied = null
         shown = RootHotspotRoutingCore.statusJson("waiting", null)
         return if (r.ok) RootCore.Outcome.OK else RootCore.Outcome.of(r.code, r.output)

@@ -185,19 +185,28 @@ object RootHotspotRoutingCore {
         """.trimMargin().lines().filter { it.isNotBlank() }.joinToString("\n") + "\n"
     }
 
-    /** Undoes everything: the jumps and chains, our `ip rule`s, and forwarding if [markerFile] says this feature switched it on. */
-    fun revertScript(markerFile: String): String = """
-        |for h in "nat PREROUTING $PRE_CHAIN" "nat POSTROUTING $POST_CHAIN" "filter FORWARD $FWD_CHAIN"; do
-        |  set -- ${'$'}h
-        |  while iptables -w -t ${'$'}1 -D ${'$'}2 -j ${'$'}3 2>/dev/null; do :; done
-        |  iptables -w -t ${'$'}1 -F ${'$'}3 2>/dev/null
-        |  iptables -w -t ${'$'}1 -X ${'$'}3 2>/dev/null
-        |done
-        |while ip rule del pref $RULE_UPSTREAM 2>/dev/null; do :; done
-        |while ip rule del pref $RULE_SUBNET 2>/dev/null; do :; done
-        |if [ -e ${RootCore.quote(markerFile)} ]; then echo 0 > $FORWARD_FILE; rm -f ${RootCore.quote(markerFile)}; fi
-        |exit 0
-    """.trimMargin() + "\n"
+    /**
+     * Undoes everything: the jumps and chains, our `ip rule`s, and forwarding if [markerFile] says
+     * this feature switched it on. With [keepForwarding] another feature needs the forwarding switch
+     * (wg-easy's clients: its run script turns it on at startup), so the switch is left alone and the
+     * marker stays for a later revert, once that feature is gone.
+     */
+    fun revertScript(markerFile: String, keepForwarding: Boolean = false): String = buildString {
+        append(
+            """
+            |for h in "nat PREROUTING $PRE_CHAIN" "nat POSTROUTING $POST_CHAIN" "filter FORWARD $FWD_CHAIN"; do
+            |  set -- ${'$'}h
+            |  while iptables -w -t ${'$'}1 -D ${'$'}2 -j ${'$'}3 2>/dev/null; do :; done
+            |  iptables -w -t ${'$'}1 -F ${'$'}3 2>/dev/null
+            |  iptables -w -t ${'$'}1 -X ${'$'}3 2>/dev/null
+            |done
+            |while ip rule del pref $RULE_UPSTREAM 2>/dev/null; do :; done
+            |while ip rule del pref $RULE_SUBNET 2>/dev/null; do :; done
+            """.trimMargin()
+        )
+        if (!keepForwarding) append("if [ -e ${RootCore.quote(markerFile)} ]; then echo 0 > $FORWARD_FILE; rm -f ${RootCore.quote(markerFile)}; fi\n")
+        append("exit 0\n")
+    }
 
     fun statusJson(state: String, plan: Plan?): JSONObject = JSONObject().put("state", state).apply {
         if (plan != null) put("group", plan.group).put("address", plan.address).put("upstream", plan.upstream.iface)
