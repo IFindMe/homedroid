@@ -589,13 +589,6 @@ test('pending loginSetup shows Set up login, hides Open on both LAN and loopback
 test('Tailscale settings list every installed app and save each app route', async () => {
   const start = script.indexOf('// ---- Tailscale');
   const end = script.indexOf('// ---- Tailscale page', start);
-  const elements = {
-    hostname: {value: '', oninput: null, focus() { this.focused = true; }}, authKey: {value: ''}, loginServer: {value: ''}, clearAuthKey: {checked: false},
-    serve: {value: 'tailnet'}, exitNode: {checked: false}, routes: {value: ''}, tags: {value: ''}, proxy: {checked: false},
-    route_vaultwarden: {value: 'tailnet'}, route_jellyfin: {value: 'off'}, route_filex: {value: 'funnel'},
-  };
-  const form = formQuery({innerHTML: '', elements, textContent: ''});
-  const dialog = {returnValue: '', showModal() { this.open = true; }};
   const apps = [
     {id: 'vaultwarden', name: 'Vaultwarden', installed: true, port: 8000},
     {id: 'jellyfin', name: 'Jellyfin', installed: true, port: 8096},
@@ -608,30 +601,32 @@ test('Tailscale settings list every installed app and save each app route', asyn
   const ctx = vm.createContext({
     esc: s => String(s ?? ''), icon: name => `<i-${name}/>`, navigator: {language: 'en-US'},
     moduleConnectionLocale: () => 'en',
-    findMod: id => id === 'tailscale' ? {id, tailscale} : null,
-    modules: {core: [], apps},
-    $: (selector, root) => selector === '#modal' ? dialog : selector === '#modalForm' ? form : root === form && form.querySelector ? form.querySelector(selector) : null,
   });
-  vm.runInContext(script.slice(start, end) + '\nthis.tailscaleDialog = tailscaleDialog;', ctx);
-  const body = ctx.tailscaleDialog(false);
-  // One row per installed app that has a port, with the saved mode preselected.
-  assert.match(form.innerHTML, /App HTTPS addresses/);
-  assert.match(form.innerHTML, /<select name="route_vaultwarden"><option value="off">Off<\/option><option value="tailnet" selected>Tailnet<\/option>/);
-  assert.match(form.innerHTML, /<select name="route_filex"><option value="off">Off<\/option><option value="tailnet">Tailnet<\/option><option value="funnel" selected>Public \(Funnel\)<\/option>/);
-  assert.match(form.innerHTML, /<select name="route_jellyfin"><option value="off" selected>Off<\/option>/);
-  assert.doesNotMatch(form.innerHTML, /route_immich/, 'a route needs an installed app');
-  assert.doesNotMatch(form.innerHTML, /route_portless/, 'a route needs an app with a port');
-  assert.match(form.innerHTML, /Homedroid restores these routes after every restart and update/);
-  // The optional login server (Headscale) is shown with its re-login warning and its saved value.
-  assert.match(form.innerHTML, /<input name="loginServer" type="url" maxlength="255"/);
-  assert.match(form.innerHTML, /Login server \(optional\)/);
-  assert.match(form.innerHTML, /signs this phone out of the old server, so you need to log in again/);
-  assert.equal(elements.loginServer.value, 'https://hs.example.com');
-  elements.loginServer.value = '  https://hs2.example.com ';
-  dialog.returnValue = 'ok';
-  dialog.onclose();
+  vm.runInContext(script.slice(start, end) + '\nthis.tsSettingsHtml = tsSettingsHtml; this.tsCollect = tsCollect;', ctx);
+  const routeApps = apps.filter(a => a.installed && a.port);
+  // The settings are one persistent form (no dialog): three blocks, one row per installed app with a port.
+  const html = ctx.tsSettingsHtml(tailscale, routeApps);
+  assert.match(html, /Connection/);
+  assert.match(html, /HTTPS addresses/);
+  assert.match(html, /Advanced/);
+  assert.match(html, /App HTTPS addresses/);
+  assert.match(html, /<select name="route_vaultwarden"><option value="off">Off<\/option><option value="tailnet" selected>Tailnet<\/option>/);
+  assert.match(html, /<select name="route_filex"><option value="off">Off<\/option><option value="tailnet">Tailnet<\/option><option value="funnel" selected>Public \(Funnel\)<\/option>/);
+  assert.match(html, /<select name="route_jellyfin"><option value="off" selected>Off<\/option>/);
+  assert.doesNotMatch(html, /route_immich/, 'a route needs an installed app');
+  assert.doesNotMatch(html, /route_portless/, 'a route needs an app with a port');
+  assert.match(html, /Homedroid restores these routes after every restart and update/);
+  // The optional login server (Headscale) is shown with its re-login warning.
+  assert.match(html, /<input name="loginServer" type="url" maxlength="255"/);
+  assert.match(html, /Login server \(optional\)/);
+  assert.match(html, /signs this phone out of the old server, so you need to log in again/);
   // "off" is sent too, so switching a route off is saved like switching one on.
-  const sent = await body;
+  const elements = {
+    hostname: {value: 'homedroid'}, authKey: {value: ''}, loginServer: {value: '  https://hs2.example.com '}, clearAuthKey: {checked: false},
+    serve: {value: 'tailnet'}, exitNode: {checked: false}, routes: {value: ''}, tags: {value: ''}, proxy: {checked: false},
+    route_vaultwarden: {value: 'tailnet'}, route_jellyfin: {value: 'off'}, route_filex: {value: 'funnel'},
+  };
+  const sent = ctx.tsCollect(elements, routeApps);
   assert.deepEqual(JSON.parse(JSON.stringify(sent.appRoutes)), {vaultwarden: 'tailnet', jellyfin: 'off', filex: 'funnel'});
   assert.equal(sent.loginServer, 'https://hs2.example.com', 'the login server is sent trimmed');
 });
@@ -667,34 +662,28 @@ test('the Tailscale card links each app route and warns about port conflicts', (
   assert.match(service, /needs host approval: svc:filex-2/);
 });
 
-test('the Tailscale dialog offers Service and sends the API token', async () => {
+test('the Tailscale settings offer Service and send the API token', () => {
   const start = script.indexOf('// ---- Tailscale');
   const end = script.indexOf('// ---- Tailscale page', start);
-  const elements = {
-    hostname: {value: 'homedroid', focus() {}}, authKey: {value: ''}, loginServer: {value: ''}, clearAuthKey: {checked: false},
-    apiToken: {value: ' tskey-api-demo '}, clearApiToken: {checked: false},
-    serve: {value: 'tailnet'}, exitNode: {checked: false}, routes: {value: ''}, tags: {value: ''}, proxy: {checked: false},
-    route_jellyfin: {value: 'service'},
-  };
-  const form = formQuery({innerHTML: '', elements, textContent: ''});
-  const dialog = {returnValue: '', showModal() {}};
   const tailscale = {hostname: 'homedroid', loginServer: '', hasAuthKey: false, hasApiToken: true, exitNode: false,
     routes: '', tags: '', serve: 'tailnet', proxy: false, proxyPort: 1055, appRoutes: {}};
   const ctx = vm.createContext({
     esc: s => String(s ?? ''), icon: name => `<i-${name}/>`, navigator: {language: 'en-US'},
     moduleConnectionLocale: () => 'en',
-    findMod: id => id === 'tailscale' ? {id, tailscale} : null,
-    modules: {core: [], apps: [{id: 'jellyfin', name: 'Jellyfin', installed: true, port: 8096}]},
-    $: (selector, root) => selector === '#modal' ? dialog : selector === '#modalForm' ? form : root === form && form.querySelector ? form.querySelector(selector) : null,
   });
-  vm.runInContext(script.slice(start, end) + '\nthis.tailscaleDialog = tailscaleDialog;', ctx);
-  const body = ctx.tailscaleDialog(false);
-  assert.match(form.innerHTML, /<option value="service">Service<\/option>/);
-  assert.match(form.innerHTML, /<input name="apiToken" type="password"/);
-  assert.match(form.innerHTML, /Forget the saved API access token/);
-  dialog.returnValue = 'ok';
-  dialog.onclose();
-  const sent = await body;
+  vm.runInContext(script.slice(start, end) + '\nthis.tsSettingsHtml = tsSettingsHtml; this.tsCollect = tsCollect;', ctx);
+  const routeApps = [{id: 'jellyfin', name: 'Jellyfin', installed: true, port: 8096}];
+  const html = ctx.tsSettingsHtml(tailscale, routeApps);
+  assert.match(html, /<option value="service">Service<\/option>/);
+  assert.match(html, /<input name="apiToken" type="password"/);
+  assert.match(html, /Forget the saved API access token/);
+  const elements = {
+    hostname: {value: 'homedroid'}, authKey: {value: ''}, loginServer: {value: ''}, clearAuthKey: {checked: false},
+    apiToken: {value: ' tskey-api-demo '}, clearApiToken: {checked: false},
+    serve: {value: 'tailnet'}, exitNode: {checked: false}, routes: {value: ''}, tags: {value: ''}, proxy: {checked: false},
+    route_jellyfin: {value: 'service'},
+  };
+  const sent = ctx.tsCollect(elements, routeApps);
   assert.equal(sent.apiToken, 'tskey-api-demo', 'the API token is sent trimmed');
   assert.deepEqual(JSON.parse(JSON.stringify(sent.appRoutes)), {jellyfin: 'service'});
 });
