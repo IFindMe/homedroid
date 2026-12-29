@@ -542,9 +542,6 @@ dialog { border-radius: var(--radius-lg); }
 .command-option { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; border: 0; background: none; padding: 12px; border-radius: 8px; cursor: pointer; }
 .command-option[aria-selected="true"] { background: var(--accent-soft); color: var(--accent); }
 .command-footer { padding: 12px 20px; border-top: 1px solid var(--line); font-size: var(--text-xs); color: var(--muted); }
-.health-strip { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); font-size: var(--text-sm); }
-.health-strip .dot { background: var(--ok); }
-.health-strip.needs-attention .dot { background: var(--warn); }
 #loadStatus { margin-bottom: 20px; }
 #loadStatus:empty { display: none; }
 #refreshState { font-size: var(--text-xs); color: var(--muted); }
@@ -590,12 +587,9 @@ dialog { border-radius: var(--radius-lg); }
   #aiModel { flex-basis: 100%; min-width: 0; }
   #aiWhere { flex-basis: 60%; }
   .ftable .acts { opacity: 1; }
-  .health-strip > b { flex: 1; }
-  .health-strip > .hint { flex-basis: 100%; }
   #aiCatalog .item { flex-wrap: wrap; }
   #aiCatalog .item .grow { flex-basis: 100%; }
   #rtBriefs .row { flex-wrap: wrap; }
-  .health-strip { gap: 8px; }
   .stat .v { font-size: calc(26px * var(--fs)); }
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 }
@@ -733,62 +727,7 @@ html[data-solo] [data-act="customize"] { display: none !important; }
 #inspector .meter { margin: 2px 0 8px; }
 #inspector .card { padding: 12px; display: flex; flex-direction: column; gap: 4px; }
 
-/* ===== Overview: page tools, dashboards and the widget grid ===== */
-.ov-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-left: auto; }
-.dash-tabs[hidden] { display: none; }
-.dash-tabs { display: flex; gap: 4px; margin: -12px 0 20px; flex-wrap: wrap; align-items: center; }
-.dash-tabs button { border: 1px solid transparent; background: none; border-radius: 99px; padding: 5px 14px; font-weight: 550; font-size: var(--text-sm); color: var(--muted); cursor: pointer; }
-.dash-tabs button[aria-selected="true"] { background: var(--accent-soft); color: var(--accent); border-color: color-mix(in srgb, var(--accent) 28%, transparent); }
-.dash-tabs button:hover { color: var(--text); }
-.wgrid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gap); align-items: start; }
-.wcard { grid-column: span var(--span, 12); min-width: 0; position: relative; display: flex; flex-direction: column; gap: 10px; }
-.wcard.boxed { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); padding: var(--pad); gap: 14px; }
-.wcard .whead { display: flex; align-items: center; gap: 8px; color: var(--text-2); font-weight: 600; font-size: var(--text-sm); }
-.wcard .whead svg.i { color: var(--accent); width: 16px; height: 16px; }
-.wcard .wbody { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
-.wcard.bare > .wbody > h2:first-child { margin-top: 0; }
-.wcard .wnote { font-size: var(--text-xs); color: var(--muted); }
-.wlist { display: flex; flex-direction: column; }
-.wlist > * { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 4px 0; border-top: 1px solid var(--line); min-width: 0; }
-.wlist > *:first-child { border-top: 0; }
-.wbig { font-size: clamp(30px, 5vw, 52px); font-weight: var(--hw); letter-spacing: -.04em; line-height: 1.05; font-family: var(--font-head); }
-.wbig small { font-size: .38em; font-weight: 500; color: var(--muted); letter-spacing: 0; }
-.wnotes { white-space: normal; overflow-wrap: anywhere; line-height: 1.6; }
-.wnotes ul { margin: 4px 0; padding-left: 20px; } .wnotes p { margin: 0 0 6px; } .wnotes h4 { margin: 6px 0 2px; font-size: var(--text-base); }
-.wnotes code { background: var(--code); padding: 1px 4px; border-radius: 4px; font-family: var(--font-mono); font-size: .92em; }
-.wlinks { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
-.wlinks a { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r-sm); color: var(--text); min-width: 0; }
-.wlinks a:hover { background: var(--hover); text-decoration: none; }
-.wlinks .av { width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 700; flex: none; }
-.wembed { width: 100%; border: 1px solid var(--line); border-radius: var(--r-sm); background: #fff; }
-.wcam { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--r-sm); background: var(--code); }
-.wactions { display: flex; flex-wrap: wrap; gap: 8px; }
-.wclock { font-size: clamp(34px, 6vw, 56px); font-weight: var(--hw); letter-spacing: -.04em; font-variant-numeric: tabular-nums; line-height: 1; font-family: var(--font-head); }
-/* Edit mode */
-.wtools { display: none; align-items: center; gap: 4px; flex-wrap: wrap; padding: 6px; border: 1px dashed var(--accent); border-radius: var(--r-sm); background: var(--accent-soft); font-size: var(--text-xs); }
-.editing .wtools { display: flex; }
-.editing .wcard { outline: 2px dashed color-mix(in srgb, var(--accent) 45%, transparent); outline-offset: 4px; border-radius: var(--r); }
-.wtools .wname { flex: 1; min-width: 60px; font-weight: 650; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.wtools .handle { cursor: grab; touch-action: none; }
-.wtools .seg { padding: 2px; } .wtools .seg button { min-height: 26px; min-width: 26px; padding: 2px 6px; font-size: 12px; }
-.wcard.dragging { position: fixed; z-index: 50; pointer-events: none; opacity: .92; box-shadow: var(--pop); outline-style: solid; background: var(--bg); }
-.wph { border: 2px dashed var(--accent); border-radius: var(--r); background: var(--accent-soft); min-height: 56px; }
-.wempty { grid-column: 1 / -1; }
-@media (max-width: 860px) {
-  .wcard { grid-column: span var(--span-m, 12); }
-  .wgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .wcard[data-size="S"] { --span-m: 1; } .wcard[data-size="M"], .wcard[data-size="L"], .wcard[data-size="XL"] { --span-m: 2; }
-  .wcard.wph { grid-column: span 2; }
-}
-@media (min-width: 861px) { .wcard[data-size="S"] { --span: 4; } .wcard[data-size="M"] { --span: 6; } .wcard[data-size="L"] { --span: 8; } .wcard[data-size="XL"] { --span: 12; } }
-@media (min-width: 861px) and (max-width: 1100px) { .wcard[data-size="S"] { --span: 6; } .wcard[data-size="L"] { --span: 12; } }
-/* Wide screens: services flow into columns instead of one stretched row each */
-#ovServices { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); overflow: hidden; }
-#ovServices > .item { border-top: 0; box-shadow: inset 0 -1px 0 var(--line), inset -1px 0 0 var(--line); min-width: 0; }
-#ovServices > .empty, #ovServices > .item:only-child { grid-column: 1 / -1; box-shadow: none; }
 /* Overview arrangements */
-html[data-ov="list"] .wgrid { grid-template-columns: minmax(0, 1fr); }
-html[data-ov="list"] .wcard { grid-column: 1 !important; }
 html[data-ov="list"] .stats { grid-template-columns: minmax(0, 1fr); gap: 0; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); overflow: hidden; }
 html[data-ov="list"] .stat { flex-direction: row; align-items: center; gap: 16px; padding: 10px 16px; border: 0; border-top: 1px solid var(--line); border-radius: 0; box-shadow: none; }
 html[data-ov="list"] .stat:first-child { border-top: 0; }
@@ -853,10 +792,6 @@ dialog.slideover::backdrop { background: transparent; }
 .navrow { display: flex; align-items: center; gap: 4px; padding: 2px 0; font-size: var(--text-sm); }
 .navrow .grow { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .navrow.off { opacity: .55; }
-.gal { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; padding: 0 24px 4px; }
-.gal .opt { padding: 12px; cursor: default; }
-.gal .opt .row { gap: 8px; }
-.ws-fields { display: flex; flex-direction: column; gap: 12px; padding: 0 24px; }
 @media (max-width: 860px) {
   dialog.slideover { margin: auto 0 0 0; height: 70dvh; width: 100%; border-radius: 16px 16px 0 0; border-width: 1px 0 0 0; }
   .opt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1172,6 +1107,8 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
   <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 9l3 3-3 3M12 15h5"/></symbol>
   <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></symbol>
   <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></symbol>
+  <symbol id="i-gpu" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z"/></symbol>
+  <symbol id="i-battery" viewBox="0 0 24 24"><rect x="2" y="8" width="17" height="8" rx="2"/><path d="M21.5 10.5v3"/><rect x="4.5" y="10.5" width="9" height="3"/></symbol>
   <symbol id="i-temp" viewBox="0 0 24 24"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/><path d="M12 9v7"/></symbol>
   <symbol id="i-net" viewBox="0 0 24 24"><path d="M7 4v14M3 14l4 4 4-4"/><path d="M17 20V6M13 10l4-4 4 4"/></symbol>
   <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></symbol>
@@ -1300,10 +1237,10 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
     </section>
 
     <section data-view="dashboard">
-      <div class="page-head"><div><h1>Dashboard</h1><div class="sub" id="ovSub">&nbsp;</div></div><div class="ov-tools" id="ovTools"></div></div>
-      <div class="dash-tabs" id="dashTabs" role="tablist" aria-label="Dashboards" hidden></div>
-      <!-- Widgets are drawn here from the saved dashboard (see Widgets). The four built-in widgets keep their ids. -->
-      <div class="wgrid" id="ovGrid"></div>
+      <div class="page-head"><div><h1>Dashboard</h1><div class="sub" id="ovSub">&nbsp;</div></div></div>
+      <!-- The Vitals tiles, painted by paintVitals from GET /api/overview. The page has no widget
+           grid any more: Vitals is the only thing on it (the skeleton is replaced on first paint). -->
+      <div class="stats" id="ovStats"><div class="skeleton" style="min-height:110px"></div></div>
     </section>
 
     <section data-view="services" class="hidden">
@@ -1500,11 +1437,6 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
   <div class="cust-body" id="custBody" role="tabpanel"></div>
   <input type="file" id="custFile" accept="application/json,.json" class="hidden">
 </dialog>
-<dialog id="widgetGallery" aria-labelledby="galTitle" class="wide">
-  <div class="dlg-head"><h3 id="galTitle">Add a widget</h3><button class="btn ghost icon" type="button" data-act="galClose" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
-  <div class="gal" id="galGrid"></div><div style="height:20px"></div>
-</dialog>
-<dialog id="widgetSettings" aria-labelledby="wsTitle"><form method="dialog" id="wsForm"></form></dialog>
 <dialog id="commandPalette" aria-label="Jump to a page or action">
   <div class="command-search"><label class="sr" for="commandInput">Search pages and actions</label><input id="commandInput" placeholder="Where would you like to go?" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="commandResults" aria-autocomplete="list"></div>
   <div class="command-results" id="commandResults" role="listbox" aria-label="Pages and actions"></div>
@@ -1516,7 +1448,6 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
 <div id="dimLayer" aria-hidden="true"></div>
 <div id="railTip" role="tooltip" hidden></div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
-<div class="sr" id="wLive" role="status" aria-live="polite"></div>
 
 <script>
  'use strict';
@@ -1640,6 +1571,10 @@ const DASH_ROWS = [
   ['Auto (fastest)', 'Automático (mais rápido)', 'تلقائي (الأسرع)', 'Авто (самый быстрый)'],
   ['CPU', 'CPU', 'المعالج', 'Процессор'],
   ['GPU', 'GPU', 'GPU', 'GPU'],
+  ['GPU load', 'Carga da GPU', 'حِمل GPU', 'Загрузка GPU'],
+  ['n/a', 'n/d', 'غير متاح', 'н/д'],
+  ['Whole phone · from the kernel', 'O celular inteiro · do kernel', 'الهاتف بالكامل · من النواة', 'Весь телефон · из ядра'],
+  ['This phone does not expose a GPU counter', 'Este celular não expõe um contador de GPU', 'لا يعرض هذا الهاتف عدادًا لـ GPU', 'Этот телефон не отображает счётчик GPU'],
   ['CPU threads', 'Threads da CPU', 'خيوط المعالج', 'Потоки процессора'],
   ['Models are kept', 'Local dos modelos', 'مكان حفظ النماذج', 'Где хранятся модели'],
   ['Model download URL', 'URL de download do modelo', 'رابط تنزيل النموذج', 'Ссылка для загрузки модели'],
@@ -2822,26 +2757,6 @@ const ACCENTS = [
   {id: 'green', name: 'Green', hex: '#22c55e'}, {id: 'amber', name: 'Amber', hex: '#f59e0b'}, {id: 'orange', name: 'Orange', hex: '#f97316'},
   {id: 'rose', name: 'Rose', hex: '#f43f5e'}, {id: 'violet', name: 'Violet', hex: '#8b5cf6'},
 ];
-const SIZES = {S: 4, M: 6, L: 8, XL: 12};
-const SIZE_IDS = Object.keys(SIZES);
-const REFRESH_CHOICES = [0, 5, 15, 60, 300];
-// Widget catalogue: metadata only. Renderers live in "Widgets". Unknown types are kept in prefs but never drawn.
-const WIDGET_TYPES = {
-  health: {name: 'Server health', desc: 'Online banner and attention summary', icon: 'pulse', size: 'XL', single: true},
-  vitals: {name: 'Vitals', desc: 'CPU, temperature, network, battery, memory, storage', icon: 'cpu', size: 'XL', single: true},
-  reach: {name: 'Reach this phone', desc: 'Addresses and ports', icon: 'port', size: 'XL', single: true},
-  metric: {name: 'Metric', desc: 'One number with a sparkline', icon: 'pulse', size: 'S'},
-  modules: {name: 'Services', desc: 'Running services and their state', icon: 'modules', size: 'M'},
-  cluster: {name: 'Cluster phones', desc: 'Your other phones at a glance', icon: 'cluster', size: 'M'},
-  network: {name: 'Network info', desc: 'Addresses of this phone', icon: 'net', size: 'M'},
-  clock: {name: 'Clock and date', desc: 'Local time', icon: 'history', size: 'S'},
-  notes: {name: 'Notes', desc: 'Simple text, saved with your layout', icon: 'edit', size: 'M'},
-  links: {name: 'Link group', desc: 'Your bookmarks', icon: 'external', size: 'M'},
-  embed: {name: 'Embedded app', desc: 'A local web app in a frame', icon: 'port', size: 'L'},
-  actions: {name: 'Quick actions', desc: 'Restart with one tap', icon: 'restart', size: 'M'},
-  
-};
-const METRICS = {cpu: 'CPU load', temp: 'Temperature', ram: 'Memory in use', disk: 'Storage in use', battery: 'Battery', rx: 'Download', tx: 'Upload'};
 
 const clampInt = (v, lo, hi, d) => { v = Math.round(Number(v)); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
 const pickOf = (v, list, d) => list.includes(v) ? v : d;
@@ -2866,60 +2781,16 @@ const onColor = hex => contrast(hex, '#000000') >= contrast(hex, '#ffffff') ? '#
 const skinById = id => SKINS.find(s => s.id === id) || SKINS[0];
 
 // ---- Preferences: schema, defaults, migration ----
-function defaultWidgets() {
-  return [
-    {id: 'health', type: 'health', size: 'XL'}, {id: 'vitals', type: 'vitals', size: 'XL'},
-    {id: 'reach', type: 'reach', size: 'XL'},
-  ].map(w => ({title: '', node: null, refresh: 0, cfg: {}, ...w}));
-}
 function defaultPrefs() {
   return {
     v: PREFS_V, updated: 0,
     theme: {mode: 'system', skin: 'homedroid-dark', light: 'homedroid-light', dark: 'homedroid-dark', accent: '', radius: 'rounded', density: 'comfortable', shadow: 'soft', bg: 'none'},
     font: {ui: 'system', head: 'inherit', mono: 'jetbrains', uiCustom: '', headCustom: '', monoCustom: '', scale: 100, lh: 'normal', hw: 650, tnum: true},
     layout: {shell: 'sidebar', width: 'wide', overview: 'cards', sidebar: 'expanded'},
-    oled: {shift: false, idleMin: null, dim: false, lowLum: false, swap: false, keepOn: false},
+    oled: {shift: false, idleMin: null, dim: false, lowLum: false, keepOn: false},
     units: {clock: '24', temp: 'c', bytes: 'legacy'}, motion: 'system',
     nav: {hidden: [], pinned: [], order: {}, title: '', names: {}, links: []},
-    dash: {active: 'home', list: [{id: 'home', name: 'Home', widgets: defaultWidgets()}]},
   };
-}
-function sanitizeCfg(type, cfg) {
-  const c = cfg && typeof cfg === 'object' && !Array.isArray(cfg) ? cfg : {};
-  switch (type) {
-    case 'metric': return {metric: pickOf(c.metric, Object.keys(METRICS), 'cpu')};
-    case 'notes': return {text: strOf(c.text, 8000)};
-    case 'links': return {links: (Array.isArray(c.links) ? c.links : []).slice(0, 30).map(l => ({label: strOf(l?.label, 40), url: safeUrl(l?.url)})).filter(l => l.url)};
-    case 'embed': return {url: safeUrl(c.url), height: clampInt(c.height, 160, 900, 360)};
-    case 'actions': return {items: (Array.isArray(c.items) ? c.items : []).slice(0, 12).map(i => ({kind: pickOf(i?.kind, ['restart'], 'restart'), id: strOf(i?.id, 80), label: strOf(i?.label, 60)})).filter(i => i.id)};
-    case 'clock': return {seconds: !!c.seconds};
-
-    default: return {};
-  }
-}
-function sanitizeWidget(w, seen) {
-  if (!w || typeof w !== 'object') return null;
-  const type = slug(w.type, '');
-  if (!type) return null;
-  let id = slug(w.id, type), n = 1; const base = id;
-  while (seen.has(id)) id = base.slice(0, 20) + '-' + (++n);
-  seen.add(id);
-  const meta = WIDGET_TYPES[type];
-  return {id, type, size: pickOf(w.size, SIZE_IDS, meta?.size || 'M'), title: strOf(w.title, 60), node: typeof w.node === 'string' && w.node ? w.node.slice(0, 64) : null,
-    refresh: pickOf(w.refresh, REFRESH_CHOICES, 0), cfg: meta ? sanitizeCfg(type, w.cfg) : (w.cfg && typeof w.cfg === 'object' ? w.cfg : {})};
-}
-function sanitizeDash(d) {
-  const list = [], ids = new Set();
-  for (const x of (Array.isArray(d?.list) ? d.list : []).slice(0, 8)) {
-    if (!x || typeof x !== 'object') continue;
-    let id = slug(x.id, 'dash'), n = 1; const base = id;
-    while (ids.has(id)) id = base.slice(0, 20) + '-' + (++n);
-    ids.add(id);
-    const seen = new Set();
-    list.push({id, name: strOf(x.name, 30) || 'Dashboard', widgets: (Array.isArray(x.widgets) ? x.widgets : []).slice(0, 40).map(w => sanitizeWidget(w, seen)).filter(Boolean)});
-  }
-  if (!list.length) return defaultPrefs().dash;
-  return {active: ids.has(d.active) ? d.active : list[0].id, list};
 }
 /** Any input (from the phone, the cache or an imported file) becomes a complete, safe prefs object. */
 function sanitizePrefs(raw) {
@@ -2943,13 +2814,12 @@ function sanitizePrefs(raw) {
       uiCustom: safeFont(f.uiCustom), headCustom: safeFont(f.headCustom), monoCustom: safeFont(f.monoCustom), scale: clampInt(f.scale, 90, 125, 100),
       lh: pickOf(f.lh, ['tight', 'normal', 'relaxed'], 'normal'), hw: pickOf(Number(f.hw), [500, 600, 650, 700, 800], 650), tnum: f.tnum === undefined ? true : !!f.tnum},
     layout: {shell: pickOf(l.shell, LAYOUTS.map(x => x.id), 'sidebar'), width: pickOf(l.width, WIDTHS, 'wide'), overview: pickOf(l.overview, OV_STYLES.map(x => x.id), 'cards'), sidebar: pickOf(l.sidebar, ['expanded', 'collapsed'], 'expanded')},
-    oled: {shift: !!o.shift, idleMin: o.idleMin == null ? null : clampInt(o.idleMin, 0, 120, 0), dim: !!o.dim, lowLum: !!o.lowLum, swap: !!o.swap, keepOn: !!o.keepOn},
+    oled: {shift: !!o.shift, idleMin: o.idleMin == null ? null : clampInt(o.idleMin, 0, 120, 0), dim: !!o.dim, lowLum: !!o.lowLum, keepOn: !!o.keepOn},
     units: {clock: pickOf(u.clock, ['24', '12'], '24'), temp: pickOf(u.temp, ['c', 'f'], 'c'), bytes: pickOf(u.bytes, ['legacy', 'si', 'iec'], 'legacy')},
     motion: pickOf(raw.motion, ['system', 'reduce'], 'system'),
     nav: {hidden: (Array.isArray(n.hidden) ? n.hidden : []).slice(0, 40).map(x => slug(x, '')).filter(Boolean), pinned: (Array.isArray(n.pinned) ? n.pinned : []).slice(0, 12).map(x => slug(x, '')).filter(Boolean),
       order, title: strOf(n.title, 40).trim(), names,
       links: (Array.isArray(n.links) ? n.links : []).slice(0, 12).map(x => ({label: strOf(x?.label, 30) || 'Link', url: safeUrl(x?.url)})).filter(x => x.url)},
-    dash: sanitizeDash(raw.dash),
   };
 }
 /** Brings prefs written by older versions (or none: the flat legacy "theme" key) up to the current schema. */
@@ -2979,7 +2849,7 @@ const PRESETS = [
   {id: 'studio', name: 'Studio', desc: 'Split layout on Midnight Blue', patch: {layout: {shell: 'split', width: 'wide', overview: 'bento'}, theme: {mode: 'fixed', skin: 'midnight', shadow: 'soft'}, font: {ui: 'geometric', head: 'inherit'}}},
   {id: 'terminal', name: 'Terminal', desc: 'Icon rail, green on black, monospace', patch: {layout: {shell: 'rail', width: 'full', overview: 'list'}, theme: {mode: 'fixed', skin: 'terminal', radius: 'sharp', density: 'compact', shadow: 'flat'}, font: {ui: 'mono', head: 'inherit', scale: 95}}},
   {id: 'minimal', name: 'Minimal', desc: 'Focus layout, light and quiet', patch: {layout: {shell: 'focus', width: 'fixed', overview: 'cards'}, theme: {mode: 'system', light: 'homedroid-light', dark: 'homedroid-dark', density: 'spacious', shadow: 'flat'}, font: {ui: 'system', head: 'inherit'}}},
-  {id: 'kiosk', name: 'Kiosk', desc: 'Wall tablet: OLED Black, big numbers, burn-in care', patch: {layout: {shell: 'kiosk', overview: 'big'}, theme: {mode: 'fixed', skin: 'oled', shadow: 'flat'}, oled: {shift: true, idleMin: 5, dim: true, lowLum: true, swap: false, keepOn: true}, font: {scale: 110, tnum: true}}},
+  {id: 'kiosk', name: 'Kiosk', desc: 'Wall tablet: OLED Black, big numbers, burn-in care', patch: {layout: {shell: 'kiosk', overview: 'big'}, theme: {mode: 'fixed', skin: 'oled', shadow: 'flat'}, oled: {shift: true, idleMin: 5, dim: true, lowLum: true, keepOn: true}, font: {scale: 110, tnum: true}}},
   {id: 'paper', name: 'Paper', desc: 'Warm light theme with serif type', patch: {layout: {shell: 'sidebar', width: 'fixed', overview: 'cards'}, theme: {mode: 'fixed', skin: 'paper', bg: 'grain', shadow: 'soft'}, font: {ui: 'serif', head: 'serif', hw: 700}}},
   {id: 'el-capitane', name: 'El Capitane', desc: 'macOS-style glass sidebar, follows light and dark', patch: {layout: {shell: 'sidebar', width: 'fixed', overview: 'bento'}, theme: {mode: 'system', light: 'el-capitane', dark: 'el-capitane-dark', radius: 'rounded', density: 'comfortable', shadow: 'soft', bg: 'none'}, font: {ui: 'system', head: 'inherit'}}},
 ];
@@ -3002,40 +2872,6 @@ function moveItem(list, id, delta) {
   const out = list.slice(); [out[i], out[j]] = [out[j], out[i]]; return out;
 }
 
-// ---- Widget layout (12-column grid) ----
-/** Columns a widget takes on a grid of [cols] columns: S/M/L/XL are 4/6/8/12 of 12 and collapse on narrow screens. */
-function widgetSpan(size, cols = 12) {
-  const full = SIZES[size] || SIZES.M;
-  if (cols >= 12) return full;
-  if (cols <= 4) return size === 'S' && cols >= 2 ? Math.floor(cols / 2) : cols;
-  return Math.min(cols, Math.max(Math.ceil(full * cols / 12), size === 'S' ? Math.ceil(cols / 2) : 2));
-}
-/** Where each widget lands, in reading order, wrapping to a new row when it does not fit. */
-function reflow(widgets, cols = 12) {
-  let row = 0, col = 0; const out = [];
-  for (const w of widgets) {
-    const span = widgetSpan(w.size, cols);
-    if (col + span > cols) { row++; col = 0; }
-    out.push({id: w.id, row, col, span}); col += span;
-  }
-  return out;
-}
-function moveWidget(list, id, delta) { const ids = moveItem(list.map(w => w.id), id, delta); return ids.map(i => list.find(w => w.id === i)); }
-function moveWidgetTo(list, id, index) {
-  const i = list.findIndex(w => w.id === id); if (i < 0) return list.slice();
-  const out = list.slice(), [w] = out.splice(i, 1);
-  out.splice(Math.max(0, Math.min(out.length, index)), 0, w); return out;
-}
-const resizeWidget = (list, id, size) => SIZES[size] ? list.map(w => w.id === id ? {...w, size} : w) : list.slice();
-const removeWidget = (list, id) => list.filter(w => w.id !== id);
-function addWidget(list, type, cfg = {}) {
-  const meta = WIDGET_TYPES[type]; if (!meta || list.length >= 40 || (meta.single && list.some(w => w.type === type))) return list.slice();
-  const seen = new Set(list.map(w => w.id)); let id = type, n = 1;
-  while (seen.has(id)) id = type + '-' + (++n);
-  return [...list, {id, type, size: meta.size, title: '', node: null, refresh: 0, cfg: sanitizeCfg(type, cfg)}];
-}
-/** Display order after rotating by [step] places: used to move widgets around on a kiosk screen. */
-function rotateOrder(n, step) { const s = n ? ((step % n) + n) % n : 0; return Array.from({length: n}, (_, i) => (i + s) % n); }
 
 // ---- OLED burn-in care ----
 const SHIFT_POINTS = [[0, 0], [2, 1], [3, -1], [1, -3], [-2, -2], [-3, 0], [-2, 2], [1, 3]];
@@ -3075,7 +2911,7 @@ let commandItems = [], commandIndex = 0;
 function drawCommands() {
   const q = $('#commandInput').value.trim().toLowerCase();
   const pages = $$('.nav [data-tab]').filter(a => !a.classList.contains('hidden')).map(a => ({label: a.textContent.trim(), run: () => { location.hash = a.hash; }}));
-  const looks = [{label: 'Customize the dashboard', run: () => openCustomize()}, {label: 'Edit Overview layout', run: () => ACT.wEdit()}, {label: 'Add a widget', run: () => ACT.wAdd()},
+  const looks = [{label: 'Customize the dashboard', run: () => openCustomize()},
     ...LAYOUTS.map(l => ({label: 'Layout: ' + l.name, run: () => setPref('layout.shell', l.id)})), ...SKINS.map(s => ({label: 'Theme: ' + s.name, run: () => { prefs.theme.mode = 'fixed'; setPref('theme.skin', s.id); }}))];
   const actions = [
     {label: 'Add a phone', run: () => { location.hash = '#cluster'; addPhone(); }},
@@ -5843,7 +5679,7 @@ function setPref(path, value) {
 function savePrefsQuiet() {
   prefs = sanitizePrefs(prefs); prefs.updated = Date.now();
   store(PREFS_KEY, JSON.stringify(prefs));
-  applyAppearance(); renderDash(); queueRemoteSave();
+  applyAppearance(); queueRemoteSave();
 }
 function savePrefs() { savePrefsQuiet(); if ($('#customize').open) drawCustomize(); }
 async function prefsRequest(method, body, keepalive = false) {
@@ -5876,7 +5712,7 @@ async function syncPrefs() {
     const remote = r.data || {}, has = Object.keys(remote).length > 0;
     if (has && (remote.updated || 0) > (prefs.updated || 0)) {
       prefs = migratePrefs(remote); store(PREFS_KEY, JSON.stringify(prefs));
-      applyAppearance(); renderDash(true); if ($('#customize').open) drawCustomize();
+      applyAppearance(); if ($('#customize').open) drawCustomize();
     } else if (prefs.updated > (remote.updated || 0)) queueRemoteSave(0);
   } catch (e) { /* keep working from the cache */ }
 }
@@ -6028,11 +5864,6 @@ function applyShift() {
   $('#appView').style.transform = on && (o.x || o.y) ? `translate(${o.x}px, ${o.y}px)` : '';
 }
 new MutationObserver(applyShift).observe(document.body, {attributes: true, attributeFilter: ['class']});
-function swapWidgets() {
-  const cards = $$('#ovGrid .wcard[data-w]'), on = prefs.layout.shell === 'kiosk' && prefs.oled.swap && !editing;
-  const order = rotateOrder(cards.length, on ? swapStep : 0);
-  cards.forEach((c, i) => { c.style.order = on ? order[i] : ''; });
-}
 async function syncWakeLock() {
   try {
     const want = wantsWakeLock(prefs, !document.hidden) && !!navigator.wakeLock;
@@ -6041,16 +5872,15 @@ async function syncWakeLock() {
   } catch (e) { wakeLock = null; }
 }
 function setupOled() {
-  clearInterval(shiftTimer); clearInterval(idleTimer); clearInterval(swapTimer);
+  clearInterval(shiftTimer); clearInterval(idleTimer);
   applyShift(); shiftTimer = setInterval(applyShift, 60000);
   idleTimer = setInterval(() => { const next = idleStage(Date.now() - lastInput, prefs); if (next !== stage) setStage(next); else if (stage === 'saver' && ++beat % 6 === 0) moveSaver(); }, 5000);
   if (idleStage(0, prefs) === 'active' && stage !== 'active') setStage('active');
-  swapTimer = setInterval(() => { swapStep++; swapWidgets(); }, 600000);
-  swapWidgets(); syncWakeLock();
+  syncWakeLock();
 }
 
 // ---- Customize panel -------------------------------------------------------------------
-const CUST_TABS = [['layout', 'Layout'], ['theme', 'Theme'], ['fonts', 'Fonts'], ['widgets', 'Widgets'], ['nav', 'Navigation']];
+const CUST_TABS = [['layout', 'Layout'], ['theme', 'Theme'], ['fonts', 'Fonts'], ['nav', 'Navigation']];
 let custTab = 'layout';
 const seg = (path, opts, label, num = false) => `<div class="seg" role="group" aria-label="${esc(label)}">${opts.map(([v, t]) => `<button type="button" data-set="${path}" data-v="${esc(v)}"${num ? ' data-num' : ''} aria-pressed="${String(getPref(path)) === String(v)}">${esc(t)}</button>`).join('')}</div>`;
 const crow = (label, control) => `<div class="cust-row"><span>${esc(label)}</span>${control}</div>`;
@@ -6107,7 +5937,6 @@ function custTheme() {
     ${crow('Screensaver after idle', sel('oled.idleMin', [['', 'Auto (5 min in Kiosk, off elsewhere)'], ['0', 'Off'], ['1', '1 minute'], ['2', '2 minutes'], ['5', '5 minutes'], ['10', '10 minutes'], ['15', '15 minutes'], ['30', '30 minutes']], 'Screensaver delay'))}
     ${crow('Dim menus and borders after idle', sw('oled.dim', 'Dim static chrome'))}
     ${crow('Lower text brightness', sw('oled.lowLum', 'Lower luminance'))}
-    ${crow('Kiosk: swap widget positions every 10 min', sw('oled.swap', 'Swap widgets'))}
     ${crow('Kiosk: keep the screen on', sw('oled.keepOn', 'Keep screen on'))}
     ${prefs.oled.keepOn && prefs.layout.shell !== 'kiosk' ? '<div class="hint">Keep-screen-on only applies in the Kiosk layout.</div>' : ''}</div>`;
 }
@@ -6125,21 +5954,6 @@ function custFonts() {
     ${crow('Line height', seg('font.lh', [['tight', 'Tight'], ['normal', 'Normal'], ['relaxed', 'Relaxed']], 'Line height'))}
     ${crow('Heading weight', seg('font.hw', [[500, 'Medium'], [600, 'Semi'], [700, 'Bold'], [800, 'Heavy']], 'Heading weight', true))}
     ${crow('Tabular numbers in metrics', sw('font.tnum', 'Tabular numbers'))}</div>`;
-}
-function custWidgets() {
-  const dashes = prefs.dash.list, cur = activeDash();
-  return `<div class="sec"><h4>Dashboards</h4>
-    ${dashes.map(d => `<div class="navrow"><button type="button" class="btn sm ${d.id === cur.id ? 'primary' : ''}" data-act="dashSwitch" data-id="${esc(d.id)}" aria-pressed="${d.id === cur.id}">${esc(d.name)}</button><span class="grow hint">${d.widgets.length} widgets</span>
-      <button type="button" class="btn ghost sm icon" data-act="dashRename" data-id="${esc(d.id)}" aria-label="Rename ${esc(d.name)}">${icon('edit')}</button>
-      ${dashes.length > 1 ? `<button type="button" class="btn ghost sm icon danger" data-act="dashDelete" data-id="${esc(d.id)}" aria-label="Delete ${esc(d.name)}">${icon('trash')}</button>` : ''}</div>`).join('')}
-    ${dashes.length < 8 ? `<button type="button" class="btn sm" data-act="dashNew">${icon('plus')}New dashboard</button>` : ''}</div>
-  <div class="sec"><h4>${esc(cur.name)} layout</h4>
-    <div class="row" style="flex-wrap:wrap"><button type="button" class="btn primary sm" data-act="wEdit">${icon('grip')}Edit layout on the page</button><button type="button" class="btn sm" data-act="wAdd">${icon('plus')}Add widget</button><button type="button" class="btn ghost sm" data-act="dashReset">Reset to default</button></div></div>
-  <div class="sec"><h4>Widgets</h4>${cur.widgets.filter(w => WIDGET_TYPES[w.type]).map((w, i, all) => `<div class="navrow"><span class="grow" translate="no">${esc(w.title || WIDGET_TYPES[w.type].name)}</span>
-      <div class="seg" role="group" aria-label="Size of ${esc(w.title || WIDGET_TYPES[w.type].name)}" style="padding:2px">${SIZE_IDS.map(s => `<button type="button" data-act="wSize" data-id="${esc(w.id)}" data-size="${s}" aria-pressed="${w.size === s}" style="min-height:26px;padding:2px 8px">${s}</button>`).join('')}</div>
-      <button type="button" class="btn ghost sm icon" data-act="wMove" data-id="${esc(w.id)}" data-d="-1" aria-label="Move up" ${i === 0 ? 'disabled' : ''}>${icon('chev-up')}</button>
-      <button type="button" class="btn ghost sm icon" data-act="wMove" data-id="${esc(w.id)}" data-d="1" aria-label="Move down" ${i === all.length - 1 ? 'disabled' : ''}>${icon('chev-down')}</button>
-      <button type="button" class="btn ghost sm icon danger" data-act="wRemove" data-id="${esc(w.id)}" aria-label="Remove">${icon('trash')}</button></div>`).join('') || '<div class="hint">No widgets. Add one to get started.</div>'}</div>`;
 }
 function custNav() {
   const n = prefs.nav, pages = navPages(), groups = [...new Set(pages.map(p => p.group))];
@@ -6166,7 +5980,7 @@ function drawCustomize() {
   $('#custTabs').innerHTML = CUST_TABS.map(([id, t]) => `<button type="button" role="tab" id="ct-${id}" aria-selected="${id === custTab}" aria-controls="custBody" data-ctab="${id}" tabindex="${id === custTab ? 0 : -1}">${t}</button>`).join('');
   $('#custPresets').innerHTML = PRESETS.map(p => `<button type="button" data-act="preset" data-id="${p.id}"><b translate="no">${esc(p.name)}</b><span>${esc(p.desc)}</span></button>`).join('');
   body.setAttribute('aria-labelledby', 'ct-' + custTab);
-  body.innerHTML = {layout: custLayout, theme: custTheme, fonts: custFonts, widgets: custWidgets, nav: custNav}[custTab]();
+  body.innerHTML = {layout: custLayout, theme: custTheme, fonts: custFonts, nav: custNav}[custTab]();
   body.scrollTop = top;
 }
 function openCustomize(tabId) {
@@ -6209,155 +6023,29 @@ custBody.addEventListener('change', e => {
 // Typing in a text field applies and saves the change without redrawing the panel, so focus stays put.
 function setPrefQuiet(path, value) { const keys = path.split('.'), last = keys.pop(); let o = prefs; for (const k of keys) o = o[k]; o[last] = value; savePrefsQuiet(); }
 
-// ---- Widgets ---------------------------------------------------------------------------
-// The Overview is a 12-column grid of widgets saved in prefs.dash. To add a widget type:
-//  1. add its metadata to WIDGET_TYPES (Layout section) and, if it takes settings, to sanitizeCfg;
-//  2. add an entry to PAINT below: shell(w) returns the first markup, paint(el, w) fills it (called on every
-//     Overview refresh, and never while the tab is hidden); settings(w) lists extra fields for the settings dialog.
-let ovData = null, editing = false, gridSig = '';
-const wstate = {}; // per widget: {t, data, node, series}
-const activeDash = () => prefs.dash.list.find(d => d.id === prefs.dash.active) || prefs.dash.list[0];
-const widgetList = () => activeDash().widgets;
-function setWidgets(list) { activeDash().widgets = list; savePrefs(); }
-const wAt = w => w.node == null ? undefined : w.node === 'self' ? null : w.node;
-const wTitle = w => w.title || (w.type === 'metric' && METRICS[w.cfg?.metric]) || WIDGET_TYPES[w.type]?.name || w.type;
-/** Data for a widget, refetched at most every [defMs] (or the widget's own refresh choice). */
-async function wFetch(w, loader, defMs = 15000) {
-  const st = wstate[w.id] ||= {t: 0, data: null, node: null}, ms = w.refresh ? w.refresh * 1000 : defMs;
-  if (!st.data || st.node !== (w.node ?? null) || Date.now() - st.t >= ms) { st.data = await loader(); st.t = Date.now(); st.node = w.node ?? null; }
-  return st.data;
-}
-const ovFor = w => w.node == null ? ovData : wFetch(w, () => api('overview', {at: wAt(w)}), 5000);
-const skel = (n = 1) => Array.from({length: n}, () => '<div class="skeleton" style="height:20px"></div>').join('');
-const tileSkel = '<div class="card stat"><div class="skeleton" style="width:45%"></div><div class="skeleton" style="height:26px;width:70%"></div></div>';
-const wEmpty = (ic, text, href, cta) => `<div class="empty" style="padding:16px">${icon(ic)}<div>${esc(text)}</div>${href ? `<a class="btn" href="${href}">${esc(cta)}</a>` : ''}</div>`;
-const miniMd = text => {
-  const inline = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/(^|[\s(])\*([^*]+)\*/g, '$1<i>$2</i>').replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
-  let out = '', list = false;
-  for (const line of text.split('\n')) {
-    const li = /^\s*[-*]\s+(.*)/.exec(line);
-    if (li) { if (!list) { out += '<ul>'; list = true; } out += `<li>${inline(li[1])}</li>`; continue; }
-    if (list) { out += '</ul>'; list = false; }
-    const h = /^#{1,3}\s+(.*)/.exec(line);
-    out += h ? `<h4>${inline(h[1])}</h4>` : line.trim() ? `<p>${inline(line)}</p>` : '';
-  }
-  return out + (list ? '</ul>' : '');
-};
-
-// Built-in overview blocks keep the ids the rest of the dashboard (and its tests) know.
-function paintHealth(el, d) {
-  const s = d.status, services = d.services, running = services.filter(x => x.state === 'running').length, crashing = services.some(x => x.state === 'backoff');
-  const box = $('#ovHealth', el);
-  setHTML(box, `<span class="dot"></span><b>${crashing ? 'Some services need attention' : 'Your home server is online'}</b><span class="hint grow">${running} services running · up ${ago(s.uptime)}</span><a href="#services" class="btn ghost sm">Service Manager ${icon('external')}</a>`);
-  box.classList.toggle('needs-attention', crashing);
-}
+// ---- Vitals ---------------------------------------------------------------------------
+let ovData = null;
 function paintVitals(el, d) {
   const s = d.status, mt = s.metrics, ram = 100 * (1 - s.ramFreeMb / s.ramTotalMb), disk = 100 * (1 - s.storageFreeMb / s.storageTotalMb);
   const hot = s.hot || ['hot', 'throttling', 'critical'].includes(mt.thermal), temp = mt.cpuTemp ?? s.batteryTemp;
   const tiles = [
     stat('cpu', 'CPU load', `${mt.cpu.toFixed(mt.cpu < 10 ? 1 : 0)}<small>%</small>`, `Homedroid's servers · ${mt.cores} cores`, 0, '', spark([hist.cpu], 10)),
     stat('temp', 'Temperature', formatTemp(temp, prefs.units.temp),
-      `${mt.cpuTemp != null ? `CPU · battery ${formatTemp(s.batteryTemp, prefs.units.temp).replace(/<[^>]+>/g, '')}` : 'Battery'} · ${hot ? `<b style="color:var(--bad)">${esc(mt.thermal === 'normal' ? 'too hot' : mt.thermal)}</b>` : esc(mt.thermal)}`,
+      `${mt.cpuTemp != null ? 'CPU' : 'Battery'} · ${hot ? `<b style="color:var(--bad)">${esc(mt.thermal === 'normal' ? 'too hot' : mt.thermal)}</b>` : esc(mt.thermal)}`,
       Math.min(100, Math.max(0, (temp - 20) * 2.5)), hot ? 'bad' : temp >= 40 ? 'warn' : 'ok'),
     stat('net', 'Network', `<span class="updown"><span>↓ ${rate(mt.rxBps)}</span></span>`, `↑ ${rate(mt.txBps)} upload · whole phone`, 0, '', spark([hist.rx, hist.tx], 10240, ['', 'b'])),
-    stat('battery', 'Battery', `${s.battery}<small>%</small>`, s.charging ? 'Charging' : 'On battery', s.battery, level(s.battery, true)),
+    // The battery's own temperature lives here now, not on the Temperature tile.
+    stat('battery', 'Battery', `${s.battery}<small>%</small>`, `${s.charging ? 'Charging' : 'On battery'} · ${formatTemp(s.batteryTemp, prefs.units.temp)}`, s.battery, level(s.battery, true)),
     stat('memory', 'Memory in use', `${gb(s.ramTotalMb - s.ramFreeMb)}<small> / ${gb(s.ramTotalMb)} GB</small>`, `${gb(s.ramFreeMb)} GB free`, ram, level(ram)),
+    // GPU busy % from the kernel's sysfs counters (GpuCore); "n/a" on phones that publish none.
+    stat('gpu', 'GPU load', mt.gpu == null ? 'n/a' : `${mt.gpu.toFixed(mt.gpu < 10 ? 1 : 0)}<small>%</small>`,
+      mt.gpu == null ? 'This phone does not expose a GPU counter' : 'Whole phone · from the kernel', mt.gpu ?? 0, level(mt.gpu ?? 0)),
     stat('disk', 'Storage in use', `${gb(s.storageTotalMb - s.storageFreeMb)}<small> / ${gb(s.storageTotalMb)} GB</small>`, `${gb(s.storageFreeMb)} GB free`, disk, level(disk)),
   ];
-  const stats = $('#ovStats', el);
-  if (stats.children.length !== tiles.length || stats.querySelector('.skeleton')) stats.innerHTML = tiles.join('');
-  else tiles.forEach((html, i) => { if (stats.children[i]._tile !== html) { const t = document.createElement('div'); t.innerHTML = html; t.firstChild._tile = html; stats.replaceChild(t.firstChild, stats.children[i]); } });
+  if (el.children.length !== tiles.length || el.querySelector('.skeleton')) el.innerHTML = tiles.join('');
+  else tiles.forEach((html, i) => { if (el.children[i]._tile !== html) { const t = document.createElement('div'); t.innerHTML = html; t.firstChild._tile = html; el.replaceChild(t.firstChild, el.children[i]); } });
 }
-function paintReach(el, d) {
-  const s = d.status, ts = d.modules.core.find(x => x.id === 'tailscale')?.tailscale?.status;
-  const tsAddrs = ts?.state === 'Running' ? [ts.dnsName?.split('.')[0], ...(ts.ips || []).filter(ip => !ip.includes(':'))].filter(Boolean) : [];
-  setHTML($('#ovReach', el), s.ips.length || tsAddrs.length
-    ? s.ips.map(ip => `<span class="mono">${esc(ip.includes(':') ? `[${ip}]` : ip)}</span>`).join('')
-      + tsAddrs.map(a => `<span class="mono" title="Tailscale">${esc(a)}</span>`).join('')
-      + `<span class="hint" style="margin-left:4px">Dashboard on port 8800${tsAddrs.length ? ' · Tailscale names work from your tailnet' : ''}</span>`
-    : '<span class="muted">No network connection</span>');
-}
-function metricOf(d, m) {
-  const s = d.status, mt = s.metrics, ram = 100 * (1 - s.ramFreeMb / s.ramTotalMb), disk = 100 * (1 - s.storageFreeMb / s.storageTotalMb);
-  return {cpu: {v: mt.cpu, max: 100, text: `${mt.cpu.toFixed(0)}<small>%</small>`}, temp: {v: mt.cpuTemp ?? s.batteryTemp, max: 90, text: formatTemp(mt.cpuTemp ?? s.batteryTemp, prefs.units.temp)},
-    ram: {v: ram, max: 100, text: `${ram.toFixed(0)}<small>%</small>`}, disk: {v: disk, max: 100, text: `${disk.toFixed(0)}<small>%</small>`}, battery: {v: s.battery, max: 100, text: `${s.battery}<small>%</small>`},
-    rx: {v: mt.rxBps, max: 10240, text: rate(mt.rxBps)}, tx: {v: mt.txBps, max: 10240, text: rate(mt.txBps)}}[m];
-}
-const actionsAvail = d => (d?.services || []).map(x => ({kind: 'restart', id: x.name, label: 'Restart ' + x.name}));
-const PAINT = {
-  health: {shell: () => '<div class="health-strip" id="ovHealth"><span class="dot"></span><span>Connecting to your home server…</span></div>', paint: (el) => ovData && paintHealth(el, ovData), bare: true},
-  vitals: {shell: () => `<div class="stats" id="ovStats">${tileSkel.repeat(6)}</div>`, paint: el => ovData && paintVitals(el, ovData), bare: true},
-  reach: {shell: () => '<h2>Reach this phone</h2><div class="card pad reach" id="ovReach"><div class="skeleton" style="width:40%"></div></div>', paint: el => ovData && paintReach(el, ovData), bare: true},
-  metric: {shell: () => skel(2), async paint(el, w) {
-    const d = await ovFor(w); if (!d) return;
-    const m = metricOf(d, w.cfg.metric), st = wstate[w.id] ||= {t: 0}, series = st.series ||= [];
-    if (!st.at || Date.now() - st.at > 2500) { series.push(m.v); if (series.length > 36) series.shift(); st.at = Date.now(); }
-    setHTML(el, `<div class="wbig wnum">${m.text}</div>${spark([series], m.max)}`);
-  }, settings: w => `<label class="field">Metric<select name="metric">${Object.entries(METRICS).map(([k, v]) => `<option value="${k}"${w.cfg.metric === k ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select></label>`,
-    read: f => ({metric: f.metric.value})},
-  modules: {shell: () => skel(3), async paint(el, w) {
-    const d = await ovFor(w); if (!d) return;
-    const all = [...d.modules.core, ...d.modules.apps].filter(x => x.installed && x.enabled);
-    setHTML(el, all.length ? `<div class="wlist">${all.slice(0, 8).map(x => `<div><span class="dot ${esc(x.state)}"></span><span class="grow ellipsis" translate="no">${esc(x.name)}</span>${badge(x.state, x.restarts)}</div>`).join('')}</div><a class="btn ghost sm" href="#services">Service Manager</a>` : wEmpty('modules', 'No modules turned on yet.', '#services', 'Open Service Manager'));
-  }},
-  cluster: {shell: () => skel(3), async paint(el) {
-    const c = cluster || await loadCluster(); if (!c) return;
-    const list = [{name: c.self.name, online: true, here: true}, ...c.members];
-    setHTML(el, list.length > 1 ? `<div class="wlist">${list.map(m => `<div><span class="dot ${m.online ? 'running' : ''}"></span><span class="grow ellipsis" translate="no">${esc(nodeLabel(m.here ? null : m.id, m.name))}</span><span class="hint wnum">${m.status ? `${m.status.metrics?.cpu?.toFixed?.(0) ?? '–'}% · ${m.status.battery}%` : m.here ? 'this phone' : 'offline'}</span></div>`).join('')}</div>` : wEmpty('cluster', 'This is your only phone.', '#cluster', 'Add a phone'));
-  }},
-  network: {shell: () => skel(3), async paint(el, w) {
-    const d = await ovFor(w); if (!d) return;
-    setHTML(el, `<div class="reach">${d.status.ips.map(ip => `<span class="mono" translate="no">${esc(ip)}</span>`).join('') || '<span class="muted">No network connection</span>'}</div><div class="wnote">Dashboard on 8800</div>`);
-  }},
-  clock: {shell: w => `<div class="wclock" data-wclock="${w.cfg.seconds ? 1 : 0}">--:--</div><div class="hint"></div>`, paint() { tickClocks(); },
-    settings: w => `<label class="check"><input type="checkbox" name="seconds" style="width:auto"${w.cfg.seconds ? ' checked' : ''}> Show seconds</label>`, read: f => ({seconds: f.seconds.checked})},
-  notes: {shell: w => w.cfg.text ? `<div class="wnotes">${miniMd(w.cfg.text)}</div>` : '<div class="hint">Empty note. Use the settings button in edit mode to write one. Markdown-lite: **bold**, *italic*, `code`, - lists, # headings.</div>', paint() {},
-    settings: w => `<label class="field">Note<textarea name="text" rows="8" maxlength="8000" spellcheck="true">${esc(w.cfg.text)}</textarea><span class="hint">Supports **bold**, *italic*, \`code\`, - lists, # headings and [links](https://…).</span></label>`, read: f => ({text: f.text.value})},
-  links: {shell: w => w.cfg.links.length ? `<div class="wlinks">${w.cfg.links.map(l => { let same = false; try { same = new URL(l.url).origin === location.origin; } catch (e) {} const label = l.label || new URL(l.url).hostname; return `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${same ? `<img src="${esc(new URL('/favicon.ico', l.url).href)}" alt="" width="24" height="24" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'av',textContent:${JSON.stringify(label[0].toUpperCase()).replace(/</g, '\\u003c')}}))">` : `<span class="av">${esc(label[0].toUpperCase())}</span>`}<span class="ellipsis">${esc(label)}</span></a>`; }).join('')}</div>` : '<div class="hint">No links yet. Add some from the settings button in edit mode.</div>', paint() {},
-    settings: w => `<label class="field">Links, one per line: Name | https://address<textarea name="links" rows="7" spellcheck="false" placeholder="Router | http://192.168.1.1">${esc(w.cfg.links.map(l => `${l.label} | ${l.url}`).join('\n'))}</textarea></label>`,
-    read: f => ({links: f.links.value.split('\n').map(l => { const i = l.indexOf('|'); return i < 0 ? {label: '', url: l.trim()} : {label: l.slice(0, i).trim(), url: l.slice(i + 1).trim()}; }).filter(l => l.url)})},
-  embed: {shell: w => w.cfg.url ? `<iframe class="wembed" data-wembed src="${esc(w.cfg.url)}" title="${esc(wTitle(w))}" style="height:${w.cfg.height}px" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" referrerpolicy="no-referrer" loading="lazy"></iframe><div class="wnote" data-embednote><a href="${esc(w.cfg.url)}" target="_blank" rel="noopener noreferrer">Open in a new tab ${icon('external')}</a></div>` : '<div class="hint">Enter the address of a local web app (for example a Home Assistant or AdGuard page) in the settings.</div>', paint() {},
-    settings: w => `<label class="field">Address (http or https)<input name="url" value="${esc(w.cfg.url)}" placeholder="http://192.168.1.5:8123" inputmode="url" spellcheck="false"></label><label class="field">Height in pixels<input name="height" type="number" min="160" max="900" value="${w.cfg.height}"></label><div class="hint">The phone's security policy may block frames from other ports. If the frame stays empty, use the link under it.</div>`,
-    read: f => ({url: f.url.value.trim(), height: +f.height.value})},
-  actions: {shell: w => w.cfg.items.length ? `<div class="wactions">${w.cfg.items.map(i => `<button class="btn sm" data-act="wAct" data-kind="${i.kind}" data-id="${esc(i.id)}" data-name="${esc(i.label || i.id)}" data-node="${esc(w.node ?? '')}">${icon('restart')}${esc(i.label || i.id)}</button>`).join('')}</div>` : '<div class="hint">No actions yet. Choose some in the settings.</div>', paint() {},
-    settings: w => { const list = actionsAvail(ovData); return `<fieldset style="border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:6px"><legend class="hint">Buttons to show</legend>${list.map(i => `<label class="check"><input type="checkbox" name="act" value="${i.kind}:${esc(i.id)}" data-label="${esc(i.label)}" style="width:auto"${w.cfg.items.some(x => x.kind === i.kind && x.id === i.id) ? ' checked' : ''}>${esc(i.label)}</label>`).join('') || '<div class="hint">Open Overview once so the list can load.</div>'}</fieldset>`; },
-    read: (f, form) => ({items: [...form.querySelectorAll('input[name=act]:checked')].map(x => ({kind: x.value.split(':')[0], id: x.value.slice(x.value.indexOf(':') + 1), label: x.dataset.label}))})},
-};
-document.addEventListener('securitypolicyviolation', e => { if (/frame/.test(e.effectiveDirective)) $$('[data-embednote]').forEach(n => { if (!n.dataset.blocked) { n.dataset.blocked = '1'; n.prepend('The phone blocked this frame (security policy). '); } }); });
 
-// ---- Drawing the grid ----
-const sizeSeg = w => `<div class="seg" role="group" aria-label="Size of ${esc(wTitle(w))}">${SIZE_IDS.map(s => `<button type="button" data-act="wSize" data-id="${esc(w.id)}" data-size="${s}" aria-pressed="${w.size === s}">${s}</button>`).join('')}</div>`;
-function shellHtml(w) {
-  const meta = WIDGET_TYPES[w.type], p = PAINT[w.type]; if (!meta || !p) return '';
-  const tools = editing ? `<div class="wtools" role="group" aria-label="${esc(wTitle(w))} controls"><button type="button" class="btn ghost sm icon handle" data-wdrag data-id="${esc(w.id)}" aria-label="Move ${esc(wTitle(w))}. Drag, or use the arrow keys" title="Drag to move">${icon('grip')}</button>${p.bare ? `<span class="wname">${esc(wTitle(w))}</span>` : '<span class="wname"></span>'}${sizeSeg(w)}
-    <button type="button" class="btn ghost sm icon" data-act="wMove" data-id="${esc(w.id)}" data-d="-1" aria-label="Move ${esc(wTitle(w))} earlier">${icon('chev-up')}</button><button type="button" class="btn ghost sm icon" data-act="wMove" data-id="${esc(w.id)}" data-d="1" aria-label="Move ${esc(wTitle(w))} later">${icon('chev-down')}</button>
-    ${p.settings || !p.bare ? `<button type="button" class="btn ghost sm icon" data-act="wSettings" data-id="${esc(w.id)}" aria-label="Settings for ${esc(wTitle(w))}">${icon('gear')}</button>` : ''}<button type="button" class="btn ghost sm icon danger" data-act="wRemove" data-id="${esc(w.id)}" aria-label="Remove ${esc(wTitle(w))}">${icon('trash')}</button></div>` : '';
-  return `<div class="wcard ${p.bare ? 'bare' : 'boxed'}" data-w="${esc(w.id)}" data-type="${w.type}" data-size="${w.size}">${tools}${p.bare ? '' : `<div class="whead">${icon(meta.icon)}<span>${esc(wTitle(w))}</span></div>`}<div class="wbody" data-wbody>${p.shell(w)}</div></div>`;
-}
-function drawDashTools() {
-  const tools = $('#ovTools'), tabs = $('#dashTabs'), list = prefs.dash.list;
-  setHTML(tools, editing
-    ? `<button class="btn sm" data-act="wAdd">${icon('plus')}Add widget</button><button class="btn ghost sm" data-act="dashReset">Reset</button><button class="btn primary sm" data-act="wDone">${icon('check')}Done</button>`
-    : `<button class="btn ghost sm" data-act="wEdit" title="Rearrange, resize and add widgets">${icon('grip')}Edit layout</button>`);
-  tabs.hidden = list.length < 2 && !editing;
-  setHTML(tabs, list.map(d => `<button type="button" role="tab" data-act="dashSwitch" data-id="${esc(d.id)}" aria-selected="${d.id === activeDash().id}">${esc(d.name)}</button>`).join('') + (editing && list.length < 8 ? `<button type="button" class="btn ghost sm" data-act="dashNew">${icon('plus')}New</button>` : ''));
-}
-function renderDash(force = false) {
-  const grid = $('#ovGrid'); if (!grid) return;
-  const list = widgetList(), sig = JSON.stringify([prefs.dash.active, list, editing]);
-  drawDashTools();
-  if (sig === gridSig && !force) return;
-  gridSig = sig; grid.classList.toggle('editing', editing);
-  grid.innerHTML = list.map(shellHtml).join('') || `<div class="card empty wempty">${icon('overview')}<div>This dashboard is empty.</div><button class="btn primary" data-act="wAdd">${icon('plus')}Add a widget</button></div>`;
-  paintWidgets(); swapWidgets();
-}
-async function paintWidgets() {
-  const grid = $('#ovGrid'); if (!grid) return;
-  await Promise.allSettled(widgetList().map(async w => {
-    const el = grid.querySelector(`[data-w="${CSS.escape(w.id)}"] [data-wbody]`), p = PAINT[w.type]; if (!el || !p) return;
-    try { await p.paint(el, w); } catch (e) { setHTML(el, `<div class="hint" style="color:var(--bad)">${esc(e.message)}</div>`); }
-  }));
-}
 async function renderOverview() {
   const d = await api('overview');
   ovData = d; noteJob(d.modules.job);
@@ -6365,84 +6053,7 @@ async function renderOverview() {
   $('#sideDevice').textContent = `${s.model} · Android ${s.android}`;
   setHTML($('#ovSub'), `${esc(s.model)} · Android ${esc(s.android)} · up ${ago(s.uptime)}`);
   push('cpu', mt.cpu); push('rx', mt.rxBps); push('tx', mt.txBps);
-  paintInspector(d); renderDash();
-  await paintWidgets();
-}
-
-// ---- Edit mode: add, resize, remove, reorder (drag or keyboard) ----
-function announce(t) { $('#wLive').textContent = t; }
-function moveW(id, d) {
-  const list = widgetList(), i = list.findIndex(w => w.id === id);
-  setWidgets(moveWidget(list, id, d));
-  const j = widgetList().findIndex(w => w.id === id);
-  if (i !== j) announce(`${wTitle(list[i])} moved to position ${j + 1} of ${list.length}`);
-  return j;
-}
-let drag = null;
-document.addEventListener('pointerdown', e => {
-  const h = e.target.closest('[data-wdrag]'); if (!h || (e.pointerType === 'mouse' && e.button !== 0)) return;
-  const card = h.closest('.wcard'), r = card.getBoundingClientRect(), ph = document.createElement('div');
-  e.preventDefault();
-  ph.className = 'wcard wph'; ph.dataset.size = card.dataset.size; ph.style.height = r.height + 'px';
-  card.after(ph);
-  Object.assign(card.style, {width: r.width + 'px', left: r.left + 'px', top: r.top + 'px'});
-  card.classList.add('dragging');
-  drag = {card, ph, id: h.dataset.id, dx: e.clientX - r.left, dy: e.clientY - r.top, pid: e.pointerId};
-  h.setPointerCapture?.(e.pointerId);
-});
-document.addEventListener('pointermove', e => {
-  if (!drag || e.pointerId !== drag.pid) return;
-  const {card, ph} = drag; card.style.left = e.clientX - drag.dx + 'px'; card.style.top = e.clientY - drag.dy + 'px';
-  if (e.clientY < 70) scrollBy(0, -14); else if (e.clientY > innerHeight - 70) scrollBy(0, 14);
-  card.hidden = true; const under = document.elementFromPoint(e.clientX, e.clientY)?.closest('.wcard:not(.wph)'); card.hidden = false;
-  if (!under || under === card) return;
-  const r = under.getBoundingClientRect(), sameRow = Math.abs(e.clientY - (r.top + r.height / 2)) < r.height / 2;
-  const before = sameRow ? e.clientX < r.left + r.width / 2 : e.clientY < r.top + r.height / 2;
-  if (before) under.before(ph); else under.after(ph);
-});
-function endDrag(e) {
-  if (!drag || (e && e.pointerId !== drag.pid)) return;
-  const {card, ph, id} = drag; drag = null;
-  const order = [...$('#ovGrid').children].filter(c => c !== card && (c.dataset.w || c === ph)).map(c => c === ph ? id : c.dataset.w);
-  ph.remove(); card.classList.remove('dragging'); card.removeAttribute('style');
-  const list = widgetList(), moved = order.map(i => list.find(w => w.id === i)).filter(Boolean);
-  if (moved.length === list.length && moved.some((w, i) => w.id !== list[i].id)) { setWidgets(moved); announce(`${wTitle(list.find(w => w.id === id))} moved`); }
-}
-document.addEventListener('pointerup', endDrag); document.addEventListener('pointercancel', endDrag);
-document.addEventListener('keydown', e => {
-  const h = e.target.closest?.('[data-wdrag]'); if (!h) return;
-  const d = {ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1}[e.key]; if (!d) return;
-  e.preventDefault(); moveW(h.dataset.id, d); $(`[data-wdrag][data-id="${CSS.escape(h.dataset.id)}"]`)?.focus();
-});
-
-// ---- Dialogs: gallery and per-widget settings ----
-function openGallery() {
-  const list = widgetList();
-  $('#galGrid').innerHTML = Object.entries(WIDGET_TYPES).map(([id, m]) => { const has = m.single && list.some(w => w.type === id); return `<div class="opt"><div class="row">${icon(m.icon)}<b translate="no">${esc(m.name)}</b></div><small>${esc(m.desc)}</small><button type="button" class="btn sm ${has ? '' : 'primary'}" data-act="galAdd" data-type="${id}" ${has ? 'disabled' : ''}>${has ? 'Added' : 'Add'}</button></div>`; }).join('');
-  $('#widgetGallery').showModal();
-}
-function openWidgetSettings(id) {
-  const w = widgetList().find(x => x.id === id), p = w && PAINT[w.type]; if (!w) return;
-  const others = [['', 'Follow the phone selector'], ['self', cluster?.self?.name || 'This phone'], ...(cluster?.members || []).filter(m => m.online).map(m => [m.id, m.name])];
-  const fetches = !['clock', 'notes', 'links', 'embed', 'ai', 'health', 'vitals', 'reach'].includes(w.type);
-  $('#wsForm').innerHTML = `<div class="dlg-head"><h3 id="wsTitle">${esc(WIDGET_TYPES[w.type].name)} settings</h3></div><div class="ws-fields">
-    <label class="field">Title<input name="title" value="${esc(w.title)}" maxlength="60" placeholder="${esc(WIDGET_TYPES[w.type].name)}" autocomplete="off"></label>
-    ${fetches && others.length > 2 ? `<label class="field">Phone<select name="node">${others.map(([v, t]) => `<option value="${esc(v)}"${(w.node ?? '') === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>` : ''}
-    ${fetches ? `<label class="field">Refresh<select name="refresh">${REFRESH_CHOICES.map(s => `<option value="${s}"${w.refresh === s ? ' selected' : ''}>${s ? (s < 60 ? s + ' seconds' : s / 60 + ' minute' + (s > 60 ? 's' : '')) : 'Automatic'}</option>`).join('')}</select></label>` : ''}
-    ${p.settings ? p.settings(w) : ''}</div>
-    <div class="dlg-foot"><button class="btn primary" value="ok">Save</button><button class="btn" value="cancel" formnovalidate>Cancel</button></div>`;
-  const dlg = $('#widgetSettings'), form = $('#wsForm');
-  dlg.returnValue = '';
-  dlg.onclose = () => {
-    if (dlg.returnValue !== 'ok') return;
-    const f = form.elements, patch = {title: f.title.value.trim()};
-    if (f.node) patch.node = f.node.value || null;
-    if (f.refresh) patch.refresh = +f.refresh.value;
-    if (p.read) patch.cfg = p.read(f, form);
-    wstate[w.id] = undefined;
-    setWidgets(widgetList().map(x => x.id === w.id ? {...x, ...patch} : x));
-  };
-  dlg.showModal(); form.elements.title.focus();
+  paintInspector(d); paintVitals($('#ovStats'), d);
 }
 
 // ---- Actions for the customization UI ----
@@ -6454,46 +6065,22 @@ $('#custFile').onchange = async e => {
   const file = e.target.files[0]; e.target.value = ''; if (!file) return;
   try {
     if (file.size > PREFS_MAX_BYTES) throw new Error('That file is too large');
-    prefs = migratePrefs(JSON.parse(await file.text())); savePrefs(); renderDash(true); toast('Customization imported');
+    prefs = migratePrefs(JSON.parse(await file.text())); savePrefs(); applyAppearance(); toast('Customization imported');
   } catch (err) { toast('Could not import: ' + (err.message || 'not a Homedroid customization file'), true); }
 };
-const newId = name => slug(name, 'dash') + '-' + Date.now().toString(36).slice(-4);
 Object.assign(ACT, {
   customize: () => openCustomize(),
   custClose: () => $('#customize').close(),
   custExport: exportPrefs,
   custImport: () => $('#custFile').click(),
   async custReset() {
-    if (!await ask({title: 'Reset customization?', text: 'Layout, theme, fonts, widgets and menu changes go back to the defaults on every browser using this phone.', confirm: 'Reset', danger: true})) return;
-    prefs = defaultPrefs(); editing = false; savePrefs(); renderDash(true); toast('Back to the defaults');
+    if (!await ask({title: 'Reset customization?', text: 'Layout, theme, fonts and menu changes go back to the defaults on every browser using this phone.', confirm: 'Reset', danger: true})) return;
+    prefs = defaultPrefs(); savePrefs(); applyAppearance(); toast('Back to the defaults');
   },
-  preset: b => { prefs = applyPreset(prefs, b.dataset.id); editing = false; savePrefs(); renderDash(true); toast(`${PRESETS.find(p => p.id === b.dataset.id).name} preset applied`); },
+  preset: b => { prefs = applyPreset(prefs, b.dataset.id); savePrefs(); applyAppearance(); toast(`${PRESETS.find(p => p.id === b.dataset.id).name} preset applied`); },
   oledSuggest: () => { Object.assign(prefs.oled, {shift: true, dim: true, lowLum: true}); savePrefs(); },
   themeMode: b => setThemeMode(b.dataset.mode),
   palette: () => openCommands(),
-  wEdit: () => { editing = true; if ($('#customize').open) $('#customize').close(); if (tab !== 'dashboard') location.hash = '#dashboard'; renderDash(true); announce('Layout editing is on'); },
-  wDone: () => { editing = false; renderDash(true); announce('Layout editing is off'); },
-  wAdd: () => { if ($('#customize').open) $('#customize').close(); if (tab !== 'dashboard') location.hash = '#dashboard'; openGallery(); },
-  galClose: () => $('#widgetGallery').close(),
-  galAdd(b) {
-    const next = addWidget(widgetList(), b.dataset.type); if (next.length === widgetList().length) return;
-    setWidgets(next); $('#widgetGallery').close(); toast(`${WIDGET_TYPES[b.dataset.type].name} added`);
-    if (!editing) { editing = true; renderDash(true); }
-    if (PAINT[b.dataset.type].settings && b.dataset.type !== 'clock') openWidgetSettings(next.at(-1).id);
-  },
-  wMove: b => moveW(b.dataset.id, +b.dataset.d),
-  wSize: b => setWidgets(resizeWidget(widgetList(), b.dataset.id, b.dataset.size)),
-  wRemove: b => { const w = widgetList().find(x => x.id === b.dataset.id); setWidgets(removeWidget(widgetList(), b.dataset.id)); announce(`${wTitle(w)} removed`); toast(`${wTitle(w)} removed`); },
-  wSettings: b => openWidgetSettings(b.dataset.id),
-  wAct(b) {
-    const at = b.dataset.node === '' ? undefined : b.dataset.node === 'self' ? null : b.dataset.node, id = b.dataset.id, name = b.dataset.name;
-    return run(api(`services/${encodeURIComponent(id)}/restart`, {method: 'POST', at}), `Restarting ${id}`);
-  },
-  dashSwitch: b => { prefs.dash.active = b.dataset.id; savePrefs(); renderDash(true); },
-  async dashNew() { const r = await ask({title: 'New dashboard', input: {label: 'Name', placeholder: 'Media'}, confirm: 'Create'}); if (!r?.value) return; prefs.dash.list.push({id: newId(r.value), name: r.value.slice(0, 30), widgets: defaultWidgets()}); prefs.dash.active = prefs.dash.list.at(-1).id; savePrefs(); renderDash(true); },
-  async dashRename(b) { const d = prefs.dash.list.find(x => x.id === b.dataset.id), r = await ask({title: 'Rename dashboard', input: {label: 'Name', value: d.name}, confirm: 'Rename'}); if (r?.value) { d.name = r.value.slice(0, 30); savePrefs(); } },
-  async dashDelete(b) { const d = prefs.dash.list.find(x => x.id === b.dataset.id); if (!await ask({title: `Delete “${d.name}”?`, text: 'Its widgets are removed.', confirm: 'Delete', danger: true})) return; prefs.dash.list = prefs.dash.list.filter(x => x.id !== d.id); if (prefs.dash.active === d.id) prefs.dash.active = prefs.dash.list[0].id; savePrefs(); renderDash(true); },
-  async dashReset() { if (!await ask({title: 'Reset this dashboard?', text: 'It goes back to the default widgets.', confirm: 'Reset', danger: true})) return; activeDash().widgets = defaultWidgets(); savePrefs(); renderDash(true); },
   navMove(b) { const g = b.dataset.g, ids = navPages().filter(p => p.group === g).map(p => p.id); prefs.nav.order[g] = moveItem(orderNav(ids, prefs.nav.order[g]), b.dataset.id, +b.dataset.d); savePrefs(); },
   navPin(b) { const p = prefs.nav.pinned, id = b.dataset.id; prefs.nav.pinned = p.includes(id) ? p.filter(x => x !== id) : [...p, id]; savePrefs(); },
   navHide(b) { const h = prefs.nav.hidden, id = b.dataset.id; prefs.nav.hidden = h.includes(id) ? h.filter(x => x !== id) : [...h, id]; savePrefs(); },
@@ -6501,7 +6088,7 @@ Object.assign(ACT, {
   navLinkAdd() { prefs.nav.links = [...prefs.nav.links, {label: 'New link', url: 'https://example.com'}]; savePrefs(); },
   navLinkDel(b) { prefs.nav.links = prefs.nav.links.filter((_, i) => i !== +b.dataset.i); savePrefs(); },
 });
-applyAppearance(); renderDash();
+applyAppearance();
 
 // ---- Console helpers ----------------------------------------------------------------------
 // Pure helpers for the Databases, Documents, Domains, Request logs, MCP and

@@ -25,10 +25,8 @@ const jobs = [
   {name: 'customize-layout-desktop', ...D, hash: 'dashboard', prefs: {}, open: 'layout'},
   {name: 'customize-theme-desktop', ...D, hash: 'dashboard', prefs: {}, open: 'theme'},
   {name: 'customize-fonts-desktop', ...D, hash: 'dashboard', prefs: {font: {ui: 'humanist', head: 'serif'}}, open: 'fonts'},
-  {name: 'customize-widgets-desktop', ...D, hash: 'dashboard', prefs: {}, open: 'widgets'},
   {name: 'customize-nav-desktop', ...D, hash: 'dashboard', prefs: {}, open: 'nav'},
   {name: 'customize-theme-mobile', ...M, hash: 'dashboard', prefs: {}, open: 'theme'},
-  {name: 'widgets-edit-desktop', ...D, hash: 'dashboard', prefs: {dash: {list: [{id: 'home', name: 'Home', widgets: ['health', 'metric', 'clock', 'notes', 'links', 'actions', 'modules'].map(t => ({id: t, type: t, cfg: t === 'notes' ? {text: '# Plan\n- Replace the **router**\n- Back up `photos`'} : t === 'links' ? {links: [{label: 'Router', url: 'http://192.168.1.1'}, {label: 'AdGuard', url: 'http://192.168.1.5:3000'}]} : t === 'actions' ? {items: [{kind: 'restart', id: 'terminal', label: 'Restart Terminal'}, {kind: 'restart', id: 'tailscaled', label: 'Restart Tailscale'}]} : {}, size: t === 'health' ? 'XL' : t === 'metric' || t === 'clock' ? 'S' : 'M'}))}, {id: 'media', name: 'Media', widgets: []}]}}, edit: true},
   {name: 'saver-kiosk', ...T, hash: 'dashboard', prefs: {layout: {shell: 'kiosk'}, oled: {idleMin: 1}}, saver: true},
   {name: 'settings-desktop', ...D, hash: 'settings', prefs: {}},
   {name: 'services-desktop-nordic', ...D, hash: 'services', prefs: {theme: {mode: 'fixed', skin: 'nordic'}}},
@@ -94,7 +92,6 @@ for (const pg of [...consolePages, ...mailPages.map(x => ({...x, hash: 'mail'}))
       await page.locator('#appView:not(.hidden)').waitFor({timeout: 8000});
       await page.waitForTimeout(job.hash === 'dashboard' ? 1400 : 900);
       for (const step of job.steps || []) { await page.evaluate(step).catch(e => issues.push(`${job.name}: step ${step}: ${e.message}`)); await page.waitForTimeout(job.wait || 400); }
-      if (job.edit) { await page.evaluate(() => ACT.wEdit()); await page.waitForTimeout(500); }
       if (job.open) { await page.evaluate(t => openCustomize(t), job.open); await page.waitForTimeout(400); }
       if (job.saver) { await page.evaluate(() => { lastInput = Date.now() - 3600000; setStage('saver'); }); await page.waitForTimeout(300); }
       const m = await page.evaluate(() => ({sw: document.documentElement.scrollWidth, w: innerWidth}));

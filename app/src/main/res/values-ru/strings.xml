@@ -124,6 +124,11 @@
     <string name="home_battery_spoken">Процент заряда: %1$d</string>
     <string name="home_temperature_spoken">Температура в градусах Цельсия: %1$s</string>
     <string name="home_cpu_temperature">ЦП %1$s °C</string>
+    <string name="home_gpu">Загрузка GPU</string>
+    <string name="home_gpu_sub">Весь телефон · из ядра</string>
+    <string name="home_temperature_sub">Датчик CPU</string>
+    <string name="home_battery_temp_charging">Зарядка · %1$.0f °C</string>
+    <string name="home_battery_temp_on">От батареи · %1$.0f °C</string>
     <string name="home_cores">Ядер: %1$d</string>
     <string name="home_load_spoken">Процент нагрузки: %1$s</string>
     <string name="home_free_of">свободно из %1$s</string>

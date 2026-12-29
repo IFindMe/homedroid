@@ -124,6 +124,11 @@
     <string name="home_battery_spoken">%1$d por ciento</string>
     <string name="home_temperature_spoken">%1$s grados Celsius</string>
     <string name="home_cpu_temperature">CPU %1$s °C</string>
+    <string name="home_gpu">Carga de la GPU</string>
+    <string name="home_gpu_sub">Todo el teléfono · del kernel</string>
+    <string name="home_temperature_sub">Sensor de CPU</string>
+    <string name="home_battery_temp_charging">Cargando · %1$.0f °C</string>
+    <string name="home_battery_temp_on">Con batería · %1$.0f °C</string>
     <string name="home_cores">%1$d núcleos</string>
     <string name="home_load_spoken">%1$s por ciento</string>
     <string name="home_free_of">libres de %1$s</string>

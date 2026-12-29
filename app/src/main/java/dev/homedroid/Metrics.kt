@@ -55,7 +55,22 @@ object Metrics {
             .put("rxBps", rx)
             .put("txBps", tx)
             .put("cpuTemp", cpuTempC() ?: JSONObject.NULL)
+            .put("gpu", gpuBusyC() ?: JSONObject.NULL)
             .put("thermal", thermalStatus(ctx))
+    }
+
+    /**
+     * GPU busy % from the kernel's sysfs counters, or null when this phone publishes none. A small,
+     * bounded scan (two directory listings plus a handful of reads) run at the dashboard's poll rate.
+     */
+    private fun gpuBusyC(): Double? {
+        val files = mutableListOf<File>()
+        for (root in GpuCore.DIRECT_ROOTS) for (name in GpuCore.BUSY_FILES) files += File(root, name)
+        for (root in GpuCore.SCAN_ROOTS) for (dir in File(root).listFiles().orEmpty()) {
+            if (GpuCore.GPU_DIR_MARKS.none { dir.name.contains(it, true) }) continue
+            for (name in GpuCore.BUSY_FILES) files += File(dir, name)
+        }
+        return GpuCore.busy(files.map { try { it.readText() } catch (_: Exception) { null } })
     }
 
     /**

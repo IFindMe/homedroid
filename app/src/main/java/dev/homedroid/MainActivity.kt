@@ -51,6 +51,7 @@ class MainActivity : MobileActivity() {
     private lateinit var battery: MobileUi.GaugeTile
     private lateinit var temperature: MobileUi.GaugeTile
     private lateinit var cpu: MobileUi.GaugeTile
+    private lateinit var gpu: MobileUi.GaugeTile
     private lateinit var memory: MobileUi.GaugeTile
     private lateinit var storage: MobileUi.GaugeTile
     private lateinit var network: MobileUi.GaugeTile
@@ -106,10 +107,11 @@ class MainActivity : MobileActivity() {
         battery = design.gaugeTile(Icon.Battery, getString(R.string.home_battery))
         temperature = design.gaugeTile(Icon.Thermometer, getString(R.string.home_temperature))
         cpu = design.gaugeTile(Icon.Cpu, getString(R.string.home_cpu))
+        gpu = design.gaugeTile(Icon.Gpu, getString(R.string.home_gpu))
         memory = design.gaugeTile(Icon.Memory, getString(R.string.home_memory))
         storage = design.gaugeTile(Icon.Storage, getString(R.string.home_storage))
         network = design.gaugeTile(Icon.Network, getString(R.string.home_network), ring = false)
-        design.grid(page, listOf(battery, temperature, cpu, memory, storage, network).map { it.view })
+        design.grid(page, listOf(battery, temperature, cpu, memory, gpu, storage, network).map { it.view })
 
         services = design.group(page, getString(R.string.home_services))
         servicesEmpty = design.state(Icon.Server, getString(R.string.home_no_services),
@@ -518,17 +520,26 @@ class MainActivity : MobileActivity() {
 
     private fun showVitals(dev: Device, m: org.json.JSONObject?) {
         val pct = dev.batteryPercent
-        lastBattery = if (pct < 0) "" else if (dev.charging) getString(R.string.home_battery_level_charging, pct) else getString(R.string.home_battery_level, pct)
-        battery.set(if (pct < 0) "—" else "$pct%", if (dev.charging) getString(R.string.home_charging) else getString(R.string.home_on_battery), if (pct < 0) 0f else pct / 100f,
-            when { dev.charging -> Tone.Success; pct in 0..15 -> Tone.Error; pct in 16..30 -> Tone.Warning; else -> Tone.Primary },
-            spoken = if (pct < 0) getString(R.string.common_unknown) else getString(R.string.home_battery_spoken, pct))
         val t = dev.batteryTempC
         val cpuTemp = m?.optDouble("cpuTemp")?.takeIf { !it.isNaN() }
-        temperature.set(String.format(uiLocale, "%.0f °C", t), when {
+        lastBattery = if (pct < 0) "" else if (dev.charging) getString(R.string.home_battery_level_charging, pct) else getString(R.string.home_battery_level, pct)
+        // The battery tile carries its own temperature now; without a sensor the caption stays the state.
+        val battCaption = when {
+            t < 0 -> if (dev.charging) getString(R.string.home_charging) else getString(R.string.home_on_battery)
+            dev.charging -> getString(R.string.home_battery_temp_charging, t)
+            else -> getString(R.string.home_battery_temp_on, t)
+        }
+        battery.set(if (pct < 0) "—" else "$pct%", battCaption, if (pct < 0) 0f else pct / 100f,
+            when { dev.charging -> Tone.Success; pct in 0..15 -> Tone.Error; pct in 16..30 -> Tone.Warning; else -> Tone.Primary },
+            spoken = if (pct < 0) getString(R.string.common_unknown) else getString(R.string.home_battery_spoken, pct))
+        // The battery's own temperature lives on the battery tile now; this tile shows the CPU sensor.
+        val tempMain = (cpuTemp ?: t.toDouble()).toFloat()
+        temperature.set(String.format(uiLocale, "%.0f °C", tempMain), when {
             dev.hot -> getString(R.string.home_too_warm)
-            cpuTemp != null -> getString(R.string.home_cpu_temperature, String.format(uiLocale, "%.0f", cpuTemp))
+            cpuTemp != null -> getString(R.string.home_temperature_sub)
             else -> getString(R.string.home_battery)
-        }, (t - 20f) / 30f, when { dev.hot -> Tone.Error; t >= 40f -> Tone.Warning; else -> Tone.Primary }, spoken = getString(R.string.home_temperature_spoken, String.format(uiLocale, "%.0f", t)))
+        }, (tempMain - 20f) / 30f, when { dev.hot -> Tone.Error; tempMain >= 40f -> Tone.Warning; else -> Tone.Primary },
+            spoken = getString(R.string.home_temperature_spoken, String.format(uiLocale, "%.0f", tempMain)))
         heat.view.setVisibleIfChanged(dev.hot)
         // Doze drops the network with the screen off unless Homedroid is exempt.
         doze.view.setVisibleIfChanged(ServerService.running &&
@@ -538,6 +549,12 @@ class MainActivity : MobileActivity() {
         val cores = m?.optInt("cores", Runtime.getRuntime().availableProcessors()) ?: Runtime.getRuntime().availableProcessors()
         cpu.set(String.format(uiLocale, "%.0f%%", load), getString(R.string.home_cores, cores), (load / 100).toFloat(), if (load >= 85) Tone.Warning else Tone.Primary,
             spoken = getString(R.string.home_load_spoken, String.format(uiLocale, "%.0f", load)))
+
+        // GPU busy % from the kernel's sysfs counters (GpuCore); "—" and Unknown when the phone has none.
+        val gpuLoad = m?.optDouble("gpu")?.takeIf { !it.isNaN() }
+        gpu.set(if (gpuLoad == null) "—" else String.format(uiLocale, "%.0f%%", gpuLoad),
+            if (gpuLoad == null) getString(R.string.common_unknown) else getString(R.string.home_gpu_sub),
+            (gpuLoad ?: 0.0).toFloat() / 100f, if ((gpuLoad ?: 0.0) >= 85) Tone.Warning else Tone.Primary)
 
         val ramUsed = 1f - dev.ramFreeMb.toFloat() / dev.ramTotalMb.coerceAtLeast(1)
         memory.set(gb(dev.ramFreeMb), getString(R.string.home_free_of, gb(dev.ramTotalMb, 0)), ramUsed, if (ramUsed >= 0.9f) Tone.Warning else Tone.Primary)

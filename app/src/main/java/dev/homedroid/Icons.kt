@@ -17,7 +17,7 @@ import kotlin.math.sin
  * every density and need no image assets. A few have a filled part ([fill]).
  */
 enum class Icon {
-    Home, Apps, Tune, Settings, Power, Battery, Bolt, Thermometer, Cpu, Memory, Storage, Network,
+    Home, Apps, Tune, Settings, Power, Battery, Bolt, Thermometer, Cpu, Gpu, Memory, Storage, Network,
     Wifi, Globe, Copy, Share, OpenExternal, ChevronRight, ChevronDown, Check, Plus, Close, Download,
     Refresh, Trash, Lock, Fingerprint, Key, Terminal, Shield, Cloud, Camera, Logs, Folder, Sparkle,
     Layers, Phone, Contrast, Clock, Dock, Keypad, Info, Warning, Alert, Server, Plug, Stop, Play,
@@ -95,6 +95,10 @@ enum class Icon {
                 Cpu -> {
                     rr(6f, 6f, 18f, 18f, 2f); rr(9.5f, 9.5f, 14.5f, 14.5f, 1f)
                     for (v in listOf(9f, 12f, 15f)) { line(v, 3f, v, 6f); line(v, 18f, v, 21f); line(3f, v, 6f, v); line(18f, v, 21f, v) }
+                }
+                Gpu -> { // the chip with a play triangle inside, like the dashboard's GPU icon
+                    rr(6f, 6f, 18f, 18f, 2f)
+                    line(10f, 9.5f, 10f, 14.5f, 14.5f, 12f); p.close()
                 }
                 Memory -> {
                     rr(3f, 6f, 21f, 15f, 1.5f)

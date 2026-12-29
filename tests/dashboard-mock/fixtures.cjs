@@ -105,7 +105,8 @@ function createPhone({id, name, model, ips, variant = 'self', online = true, and
     sessions: new Set(),
     battery: self ? 82 : 64, charging: self,
     storageTotalMb: 228_000, storageFreeMb: self ? 93_760 : 140_200,
-    metrics: {cpu: 6, cpuTemp: 41, batteryTemp: 33.5, rx: 42_000, tx: 9_000, cores: 8},
+    // This phone publishes a GPU counter; the peer phone does not (the tile shows n/a there).
+    metrics: {cpu: 6, cpuTemp: 41, batteryTemp: 33.5, rx: 42_000, tx: 9_000, cores: 8, gpu: self ? 23.4 : null},
     autostart: true, memoryOnlyLogs: false,
     root: {enabled: false, granted: null, detail: '', features: Object.fromEntries(ROOT_FEATURE_IDS.map(id => [id, {enabled: false, settings: {}, last: null}]))},
     core: {tailscale: self},
@@ -230,8 +231,9 @@ function sampleMetrics(p) {
   m.rx = Math.round(clamp(m.rx * rand(0.6, 1.5) + rand(-4000, 4000), 300, 4_500_000));
   m.tx = Math.round(clamp(m.tx * rand(0.6, 1.5) + rand(-1500, 1500), 120, 1_200_000));
   if (Math.random() < 0.04) m.rx = Math.round(rand(800_000, 3_500_000)); // occasional burst
+  if (m.gpu != null) m.gpu = clamp(m.gpu + rand(-4, 4.4), 2, 96);
   const thermal = m.cpuTemp > 55 ? 'hot' : m.cpuTemp > 49 ? 'warm' : 'normal';
-  return {cpu: round1(m.cpu), cores: m.cores, rxBps: m.rx, txBps: m.tx, cpuTemp: round1(m.cpuTemp), thermal};
+  return {cpu: round1(m.cpu), cores: m.cores, rxBps: m.rx, txBps: m.tx, cpuTemp: round1(m.cpuTemp), gpu: m.gpu == null ? null : round1(m.gpu), thermal};
 }
 
 function status(p) {
