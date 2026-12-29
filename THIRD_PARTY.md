@@ -43,6 +43,7 @@ at their original aspect ratios for the dashboard. Their license texts are also 
 | node-red.png | [node-red/node-red/packages/node_modules/@node-red/editor-client/src/images/node-red-256.png](https://github.com/node-red/node-red/blob/f613ba109eff360a1c8f8cb9add7b39531c75f12/packages/node_modules/@node-red/editor-client/src/images/node-red-256.png) | Apache-2.0 |
 | opencode.png | [anomalyco/opencode/packages/ui/src/assets/favicon/favicon.svg](https://github.com/anomalyco/opencode/blob/d98c6c183c72d0f9aa66108721b2a27c04936df2/packages/ui/src/assets/favicon/favicon.svg) | MIT |
 | opentubex-sync.png | [OpenTubeX/OpenTubeX/_icons/icon.svg](https://github.com/OpenTubeX/OpenTubeX/blob/ece46535319d8cffb81766a944b06e7580a17731/_icons/icon.svg) | AGPL-3.0-or-later |
+| pihole.png | [pi-hole/web/img/favicons/apple-touch-icon.png](https://github.com/pi-hole/web/blob/v6.6.2/img/favicons/apple-touch-icon.png) | EUPL-1.2 |
 | prowlarr.png | [Prowlarr/Prowlarr/Logo/64.png](https://github.com/Prowlarr/Prowlarr/blob/a5cc0a70c5560b4ff1b5c4857dcab765fb8b27c2/Logo/64.png) | GPL-3.0 |
 | qbittorrent.png | [qbittorrent/qBittorrent/dist/unix/menuicons/64x64/apps/qbittorrent.png](https://github.com/qbittorrent/qBittorrent/blob/7502f6cfa6d62579a8ec372d068bde0b947a28c8/dist/unix/menuicons/64x64/apps/qbittorrent.png) | GPL-3.0-or-later |
 | radarr.png | [Radarr/Radarr/Logo/64.png](https://github.com/Radarr/Radarr/blob/33b361f3b2dffe73535387a6798c43c20e48147e/Logo/64.png) | GPL-3.0 |
@@ -93,4 +94,6 @@ user installs the corresponding app, and remain under their own licenses:
 - Gitea container image (MIT, with Alpine Linux, OpenSSH, SQLite and the other packages inside under their own licenses): https://github.com/go-gitea/gitea
 - Gramps Web container image (AGPL-3.0, with Gramps (GPL-2.0) and the Debian and Python packages inside under their own licenses): https://github.com/gramps-project/gramps-web
 - RunWisp release binary (GPL-3.0-or-later; shared libraries under `packages/` are Apache-2.0): https://github.com/runwisp/runwisp
+- Pi-hole FTL engine release binary (EUPL-1.2): https://github.com/pi-hole/FTL
+- Pi-hole admin interface, the `pi-hole/web` release archive (EUPL-1.2): https://github.com/pi-hole/web
 - Termix container image (Apache-2.0, with Debian, nginx, Node.js and the bundled plugins inside under their own licenses): https://github.com/Termix-SSH/Termix

@@ -233,6 +233,7 @@ On Tailscale's own server, an app's HTTPS address can also be set to **Service**
 | Home Assistant | Network and cloud integrations (64-bit phones) | 8123 |
 | Local AI | llama.cpp, chat, routines, OpenAI-compatible API at `/v1` | 8090 |
 | AdGuard Home | DNS filtering, blocklists and query logs | UI 3000, DNS 1053 |
+| Pi-hole | Network-wide ad and tracker blocking, your own DNS server | UI 8082, DNS 1053 |
 | Eclipse Mosquitto | Password-protected MQTT broker for Home Assistant and other smart home devices | 18830 |
 | Cluster | Paired phones, service management and file/app moves over mutual TLS | 8801 |
 | MCP server | Assistant tools, separate token, off by default | 8800, `/mcp` |
@@ -297,6 +298,7 @@ each module card, and the phone app on each app.
 | Home Assistant | 300–500 MB | medium | Depends on your integrations; low for most homes. |
 | Immich | 0.8–1.5 GB | high | Thumbnails and video conversion after uploads use every core, then it settles. Face and object recognition stay off. |
 | AdGuard Home | 40–100 MB | low | Bigger blocklists use more memory. |
+| Pi-hole | 10–60 MB | low | About 10 MB resident at idle; bigger blocklists and a busy query log use more. |
 | Eclipse Mosquitto | 5–15 MB (estimate) | low | Depends on connected devices and queued messages. |
 | Mail (Stalwart) | 80–200 MB | low | Spam checks add a little for each message. |
 | Syncthing | 40–150 MB | medium | Grows with the number of files it keeps in sync. Scanning and hashing new or changed files keeps a core busy for a while. |

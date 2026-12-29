@@ -77,6 +77,18 @@ test('stamp apps match their single source of truth', () => {
         }
         assert.ok(app.install.lastIndexOf(app.update.file) > app.install.indexOf('mv /usr/local/bin/runwisp.new'), 'runwisp writes its stamp after the binary is in place');
       }
+      if (app.id === 'pihole') {
+        const ver = /^VER=(\S+)$/m.exec(app.install)?.[1];
+        assert.equal(app.update.target, ver, 'pihole update.target must match VER in install script');
+        assert.ok(app.install.includes(app.update.file), 'pihole install script must write update.file');
+        assert.deepEqual(app.arches, ['arm64', 'amd64'], 'Pi-hole publishes no 32-bit Linux build');
+        for (const a of app.arches) {
+          const line = new RegExp(`^\\s+${archMap[a]}\\)\\s.*\\bSUM=([0-9a-f]{64})\\b`, 'm');
+          assert.ok(line.test(app.install), `pihole install script pins a SHA-256 for ${a}`);
+        }
+        const stampAt = app.install.lastIndexOf(app.update.file);
+        assert.ok(stampAt > app.install.indexOf('mv /usr/local/bin/pihole-FTL.new'), 'pihole writes its stamp after the binary is in place');
+      }
       if (app.id === 'opencode') {
         const ver = /^VER=(\S+)$/m.exec(app.install)?.[1];
         assert.equal(app.update.target, ver, 'opencode update.target must match VER in install script');
