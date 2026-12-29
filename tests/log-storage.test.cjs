@@ -6,15 +6,18 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
+const {strictNodes, staticIds} = require('./standin-dom.cjs');
 const html = fs.readFileSync('app/src/main/assets/dashboard.html', 'utf8');
+const STATIC = staticIds(html);
 const script = html.split('<script>')[1].split('</script>')[0];
 const section = script.slice(script.indexOf('// ---- Log storage ---'), script.indexOf('// ---- IPCam and settings ---'));
 
 function load(language) {
-  const els = {};
-  const ctx = vm.createContext({$: sel => els[sel] ||= {textContent: '', lang: '', dir: ''}, moduleConnectionLocale: () => language});
+  // Strict stand-in DOM: the section may only touch elements the real markup contains.
+  const dom = strictNodes(STATIC);
+  const ctx = vm.createContext({$: dom.$, moduleConnectionLocale: () => language});
   vm.runInContext(section, ctx);
-  return {ctx, els};
+  return {ctx, els: dom.nodes};
 }
 
 test('the Settings form has the memory-only logs checkbox, off unless the phone says otherwise', () => {
