@@ -73,6 +73,12 @@ test('mock reads every dashboard page with Kotlin-shaped fixtures and independen
   const overview = (await f.request('overview')).data;
   assert.ok(overview.status.metrics.rxBps >= 0); assert.equal(typeof overview.status.metrics.cpu, 'number');
   assert.ok(overview.modules.apps.some(a => a.installed));
+  // Runtime parity with Dashboard.runtimeOf: installed apps report how they run (the mock never
+  // enables the chroot root feature, so proot), uninstalled ones report nothing.
+  const mods = (await f.request('modules')).data.apps;
+  assert.ok(mods.some(a => a.installed));
+  assert.ok(mods.filter(a => a.installed).every(a => a.runtime === 'proot'));
+  assert.ok(mods.filter(a => !a.installed).every(a => a.runtime === undefined));
   const {members} = (await f.request('cluster')).data;
   const remote = `nodes/${members[0].id}/`;
   assert.equal((await f.request(`nodes/${members[1].id}/status`)).status, 502);

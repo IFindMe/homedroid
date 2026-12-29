@@ -308,6 +308,17 @@ class Dashboard(private val ctx: Context) {
         return o
     }
 
+    /**
+     * How an installed app's processes actually run right now: "chroot" when its daemons use the chroot
+     * launcher (the experimental root feature), "proot" otherwise. Null while no daemon exists for it.
+     * The Services page shows this beside the running state; the daemon's own spec is the truth, since
+     * a chroot fallback restarts the daemon under proot.
+     */
+    private fun runtimeOf(a: AppDef): String? =
+        a.serviceNames.mapNotNull(::daemon).firstOrNull()?.let { d ->
+            if (RootChrootCore.isChroot(d.spec.command)) "chroot" else "proot"
+        }
+
     /** Every module the user can add or remove: built-ins and catalog apps. */
     private fun modules(): JSONObject {
         val core = jsonArray(CORE.map { m ->
@@ -369,6 +380,8 @@ class Dashboard(private val ctx: Context) {
             if (installed && !cfg.isDisabled(a.id)) apps.fileNotice(a, alpine.root, mask = true)?.let { o.put("notice", it).put("hasLoginNotice", true) }
             o.put("services", jsonArray(a.serviceNames))
             appState(o, a)
+            runtimeOf(a)?.let { o.put("runtime", it) }
+            o
         })
         core.put(JSONObject().put("id", "hotspot").put("name", "Hotspot")
             .put("description", "Broadcast a Wi-Fi network (Wi-Fi Direct) other devices can join. With the root feature \"Hotspot routing\", clients are routed through the phone.")

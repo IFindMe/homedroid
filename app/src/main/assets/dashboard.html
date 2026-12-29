@@ -1676,6 +1676,8 @@ const DASH_ROWS = [
   ['Tailscale', 'Tailscale', 'Tailscale', 'Tailscale'],
   ['Dashboard on port 8800, SSH and SFTP on 8022 · Tailscale names work from your tailnet', 'Painel na porta 8800, SSH e SFTP na 8022 · os nomes do Tailscale funcionam na sua tailnet', 'لوحة التحكم على المنفذ 8800 وSSH وSFTP على 8022 · تعمل أسماء Tailscale من شبكة tailnet الخاصة بك', 'Панель на порту 8800, SSH и SFTP на 8022 · имена Tailscale работают из вашей tailnet'],
   ['running', 'em execução', 'يعمل', 'работает'],
+  ['Runs under proot, the user-space Linux layer on Android', 'Roda sob o proot, a camada Linux em espaço de usuário no Android', 'يعمل تحت proot، طبقة نظام Linux في مساحة المستخدم على Android', 'Работает под proot — пользовательский слой Linux на Android'],
+  ['Runs in a real Linux chroot as root (experimental root feature)', 'Roda em um chroot Linux real como root (recurso root experimental)', 'يعمل داخل chroot حقيقي لنظام Linux بصلاحيات الجذر (ميزة جذر تجريبية)', 'Работает в настоящем Linux-chroot от root (экспериментальная root-функция)'],
   ['SSH & SFTP', 'SSH e SFTP', 'SSH وSFTP', 'SSH и SFTP'],
   ['Logs', 'Logs', 'السجلات', 'Журналы'],
   ['Restart', 'Reiniciar', 'إعادة التشغيل', 'Перезапустить'],
@@ -4569,6 +4571,9 @@ function modCard(x) {
   const loginCopy = APP_LOGIN_COPY[locale] || APP_LOGIN_COPY.en;
   const notice = localizeModuleNotice(x, locale);
   const state = !x.installed ? '<span class="badge plain">Not installed</span>' : x.state === 'stopping' ? badge(x.state, x.restarts) : !x.enabled ? '<span class="badge">off</span>' : badge(x.state, x.restarts);
+  // How the running app's processes actually work, from the daemon's own spec: proot, or a real chroot
+  // when the experimental root feature puts them on the chroot launcher. Beside the state badge only.
+  const runtime = x.installed && x.state === 'running' && x.runtime ? `<span class="badge plain" title="${esc(x.runtime === 'chroot' ? 'Runs in a real Linux chroot as root (experimental root feature)' : 'Runs under proot, the user-space Linux layer on Android')}">${esc(x.runtime)}</span>` : '';
   const chips = [];
   if (x.port) chips.push(`<span class="chip">${icon('port')}Port ${x.port}</span>`);
   if (x.id === 'minecraft' && x.installed && x.server?.version) chips.push(`<span class="chip">${icon('sparkle')}Paper ${esc(x.server.version)} · Java ${esc(x.server.javaMajor ?? 25)}</span>`);
@@ -4581,7 +4586,7 @@ function modCard(x) {
   return `<div class="card mod${expanded ? ' open' : ''}" data-mod="${esc(x.id)}">
     <div class="mod-head">
       ${moduleAvatar(x.id)}
-      <div class="grow"><div class="title ellipsis"${localized?.name ? ` lang="${locale}"` : ''} translate="no">${esc(localized?.name || x.name)}</div>${state}</div>
+      <div class="grow"><div class="title ellipsis"${localized?.name ? ` lang="${locale}"` : ''} translate="no">${esc(localized?.name || x.name)}</div>${state}${runtime}</div>
       ${x.installed ? `<button class="switch" role="switch" aria-checked="${x.enabled}" aria-label="${esc(x.name)} on" title="Turn ${x.enabled ? 'off' : 'on'}" data-act="toggleMod" data-id="${esc(x.id)}"${x.available === false ? ' disabled' : ''}></button>` : ''}
       <button class="btn ghost sm icon" data-act="expandMod" data-id="${esc(x.id)}" aria-expanded="${expanded}" aria-label="${expanded ? 'Collapse' : 'Expand'} ${esc(x.name)}">${icon('chev-down')}</button>
     </div>

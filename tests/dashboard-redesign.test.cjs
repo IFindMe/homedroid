@@ -61,6 +61,26 @@ test('the Mosquitto card localizes connection details and reads them on demand',
   dialog.onclose();
   assert.equal(form.innerHTML, '');
 });
+test('a running app card shows how it runs — proot or chroot — beside the state badge', async () => {
+  const start = script.indexOf('// ---- Modules');
+  const end = script.indexOf('const findMod =', start);
+  const ctx = vm.createContext({
+    esc: s => String(s ?? '').replaceAll('<', '&lt;'), icon: () => '', badge: state => `<span class="badge ${state}">${state}</span>`, GUIDES: {},
+    hostFor: () => 'phone.local', toast: () => {}, navigator: {language: 'en'},
+    api: async () => ({}), $: () => null,
+  });
+  vm.runInContext(script.slice(start, end), ctx);
+  const card = x => vm.runInContext(`modules = {job: {running: false}}; modCard(${JSON.stringify({id: 'jellyfin', name: 'Jellyfin', kind: 'app', installed: true, enabled: true, port: 8096, openable: false, hasConnection: false, ...x})})`, ctx);
+  // Running: the runtime tag sits right beside the state badge, with an explanatory tooltip.
+  assert.match(card({state: 'running', runtime: 'proot'}),
+    /<span class="badge running">running<\/span><span class="badge plain" title="Runs under proot, the user-space Linux layer on Android">proot<\/span>/);
+  assert.match(card({state: 'running', runtime: 'chroot'}),
+    /<span class="badge running">running<\/span><span class="badge plain" title="Runs in a real Linux chroot as root \(experimental root feature\)">chroot<\/span>/);
+  // Stopped, or an app the server gave no runtime for: no tag beside the state.
+  assert.doesNotMatch(card({state: 'stopped', runtime: 'proot'}), /badge plain"[^>]*>(proot|chroot)</);
+  assert.doesNotMatch(card({state: 'running'}), /badge plain"[^>]*>(proot|chroot)</);
+  assert.doesNotMatch(card({state: 'running', runtime: 'proot', installed: false}), /badge plain"[^>]*>(proot|chroot)</);
+});
 test('a masked login notice gets a button that reads the real text on demand', async () => {
   const start = script.indexOf('// ---- Modules');
   const end = script.indexOf('const findMod =', start);
