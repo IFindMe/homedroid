@@ -14,8 +14,9 @@ import java.io.File
  * not as the fake root proot gives them. A compromised or buggy module can read and change anything on the
  * phone. That is why this is opt-in, off by default and labelled experimental; proot stays the default and
  * the fallback. Only supervised module daemons switch: the user's shell and terminal, installs and `apk`
- * runs, network tools and pulled OCI images stay on proot, and so does any daemon that needs
- * System V IPC (the kernel has none; proot emulates it).
+ * runs, network tools stay on proot, and so does any daemon that needs System V IPC (the kernel has none;
+ * proot emulates it). Container-image daemons chroot into their unpacked image: the image's own userland
+ * runs as real root, with only the kernel mounts, the storage volumes and the module's binds around it.
  *
  * How it hangs together:
  * - [Alpine.daemonCommand] asks [wants] (cached flags only, no root calls) and, if so, builds the launcher
@@ -55,6 +56,10 @@ object RootChroot : RootFeature {
     fun wants(ctx: Context, name: String, alpineRootfs: Boolean, sysvipc: Boolean): Boolean =
         RootChrootCore.eligible(alpineRootfs, sysvipc, name) && !fallback.isFallback(name) && active(ctx)
 
+    /** Whether a container-image daemon [name] should run in the chroot now (its image is the rootfs). */
+    fun wantsImage(ctx: Context, name: String, sysvipc: Boolean): Boolean =
+        RootChrootCore.imageEligible(sysvipc, name) && !fallback.isFallback(name) && active(ctx)
+
     /** The argv for [name]; null if the launcher can't be put in place (then the daemon runs under proot). */
     fun launchCommand(
         ctx: Context, paths: Paths, alpine: Alpine, name: String, argv: List<String>, env: Map<String, String>,
@@ -66,6 +71,28 @@ object RootChroot : RootFeature {
         val su = RootCore.SU_PATHS.firstOrNull { File(it).exists() } ?: RootCore.SU_PATHS.first()
         return RootChrootCore.launchCommand(
             su, RootChrootCore.rootLauncherPath(ctx.packageName), name, alpine.root.path, workdir, aliasesFor(alpine.root), chrootBinds,
+            baseEnv.plus(env).map { (k, v) -> "$k=$v" } + argv,
+        )
+    }
+
+    /**
+     * The argv for a container-image daemon in the chroot of its unpacked image [imageRoot]: the image's
+     * own userland is the rootfs, so only the kernel mounts, the storage volumes and the module's binds
+     * go around it — not Android's or Alpine's userland. Null when the launcher can't be put in place.
+     */
+    fun launchImageCommand(
+        ctx: Context, paths: Paths, name: String, imageRoot: File, argv: List<String>, env: Map<String, String>,
+        binds: List<Pair<String, String>>, workdir: String, baseEnv: Map<String, String>,
+    ): List<String>? {
+        val launcher = ensureLauncher(ctx) ?: return null
+        val chrootBinds = RootChrootCore.imageBinds(
+            volumeRoots = if (Storage.hasAccess(ctx)) Storage.volumes(ctx).map { it.root.path } else emptyList(),
+            specBinds = binds,
+        )
+        prepareMountPoints(imageRoot, chrootBinds, aliasesFor(imageRoot))
+        val su = RootCore.SU_PATHS.firstOrNull { File(it).exists() } ?: RootCore.SU_PATHS.first()
+        return RootChrootCore.launchCommand(
+            su, RootChrootCore.rootLauncherPath(ctx.packageName), name, imageRoot.path, workdir, aliasesFor(imageRoot), chrootBinds,
             baseEnv.plus(env).map { (k, v) -> "$k=$v" } + argv,
         )
     }
@@ -233,8 +260,10 @@ object RootChroot : RootFeature {
     private fun chrootDaemonNames(): List<String> =
         ServerService.supervisor?.daemons.orEmpty().filter { RootChrootCore.isChroot(it.spec.command) }.map { it.spec.name }
 
-    /** Where chroot daemons write as root: the rootfs and the modules' data folders. */
-    private fun chownDirs(paths: Paths) = listOf(File(paths.root, "alpine").path, File(paths.root, "appdata").path)
+    /** Where chroot daemons write as root: the rootfs, the modules' data folders and the unpacked images. */
+    private fun chownDirs(paths: Paths) = listOf(
+        File(paths.root, "alpine").path, File(paths.root, "appdata").path, File(paths.root, "images").path,
+    )
 
     /** Hands files a root daemon created back to the app, in the background. */
     private fun giveFilesBack(ctx: Context) {

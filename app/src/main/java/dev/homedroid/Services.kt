@@ -17,7 +17,7 @@ object Services {
 
     /** One process of a multi-service app, in its image's rootfs or in Alpine. */
     private fun serviceSpec(
-        app: AppDef, svc: ServiceDef, apps: Apps, alpine: Alpine, p: Paths, storageDir: String?,
+        ctx: Context, app: AppDef, svc: ServiceDef, apps: Apps, alpine: Alpine, p: Paths, storageDir: String?,
         procEnv: Map<String, String>,
     ): Spec {
         val rootfs = svc.image?.let { apps.imageDir(app, it) } ?: alpine.root
@@ -36,14 +36,20 @@ object Services {
             path to guest
         }
         val usesStorage = svc.binds.any { it.first == "@storage" }
-        val command = alpine.daemonCommand(
-            "${app.id}-${svc.name}", argv, env, binds,
-            rootfs = rootfs,
-            workdir = image?.workdir ?: "/root",
-            baseEnv = image?.env ?: Alpine.BASE_ENV,
-            sysvipc = svc.sysvipc,
-        )
-        return Spec("${app.id}-${svc.name}", waitFor(storageDir.takeIf { usesStorage }, command), procEnv)
+        val name = "${app.id}-${svc.name}"
+        val workdir = image?.workdir ?: "/root"
+        val baseEnv = image?.env ?: Alpine.BASE_ENV
+        // A container-image daemon runs in the chroot of its unpacked image when the feature is on
+        // (real root — that is what lets wg-easy create the WireGuard interface); otherwise, and
+        // whenever the launcher can't be put in place, exactly the proot command. Alpine daemons
+        // keep going through [Alpine.daemonCommand], which makes the same decision for them.
+        val command = if (rootfs != alpine.root && RootChroot.wantsImage(ctx, name, svc.sysvipc)) {
+            RootChroot.launchImageCommand(ctx, p, name, rootfs, argv, env, binds, workdir, baseEnv)
+                ?: alpine.command(argv, env, binds, rootfs, workdir, baseEnv, svc.sysvipc)
+        } else {
+            alpine.daemonCommand(name, argv, env, binds, rootfs, workdir, baseEnv, svc.sysvipc)
+        }
+        return Spec(name, waitFor(storageDir.takeIf { usesStorage }, command), procEnv)
     }
 
     /**
@@ -89,12 +95,22 @@ object Services {
         if (alpine.installed) {
             val procEnv = alpine.processEnv()
             for (app in running) {
+                // An app that only works with the chroot feature (its daemon needs real root, e.g. to
+                // create a kernel interface) never starts under proot, where it would only fail in a
+                // restart loop: it stays stopped until the feature is on, and the log says why.
+                if (app.requiresChroot) {
+                    val sysvipc = app.services.associate { "${app.id}-${it.name}" to it.sysvipc }
+                    if (app.serviceNames.any { !RootChroot.wantsImage(ctx, it, sysvipc[it] ?: false) }) {
+                        Jobs.line("${app.name} needs the chroot root feature (real root): enable it under Settings → Root, then start the module again. It does not run under proot.")
+                        continue
+                    }
+                }
                 val dir = app.storagePath?.let { c.storageDir(app) }
                 if (app.services.isEmpty()) {
                     val binds = if (dir != null) listOf(dir to app.storagePath!!) else emptyList()
                     add(Spec(app.id, waitFor(dir, alpine.daemonCommand(app.id, app.run, app.env, binds)), procEnv))
                 } else {
-                    for (svc in app.services) add(serviceSpec(app, svc, apps, alpine, p, dir, procEnv))
+                    for (svc in app.services) add(serviceSpec(ctx, app, svc, apps, alpine, p, dir, procEnv))
                 }
             }
         }

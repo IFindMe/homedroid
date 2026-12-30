@@ -14,7 +14,7 @@ its own dashboard, never by another phone in a cluster.
 | Keep modules alive | Lifts Android 12+'s phantom process limit, adds Homedroid to the battery-optimization allowlist, allows background running and puts the app in the active standby bucket. The dashboard also shows the equivalent `adb` commands for phones without root. | Restores the recorded previous values |
 | Hotspot routing | While the hotspot runs, routes its clients through the phone (forwarding, NAT, policy routing, DNS), so they reach the internet without any per-device setup. | Removes its chains and routing rules |
 | CPU power profile | Sets a CPU governor the phone offers. | Restores the previous governors |
-| Run modules with chroot (experimental) | Runs module daemons in a real chroot instead of proot: faster, but **modules then run as real root on the phone**. Modules that need System V IPC, container-image modules, the terminal and installs stay on proot. A daemon whose chroot launch keeps failing falls back to proot. | Modules restart under proot |
+| Run modules with chroot (experimental) | Runs module daemons in a real chroot instead of proot: faster, but **modules then run as real root on the phone**. Modules that need System V IPC, the terminal and installs stay on proot. Container image daemons chroot into their unpacked image — that is how wg-easy gets the real root its WireGuard interface needs. A daemon whose chroot launch keeps failing falls back to proot. | Modules restart under proot |
 
 ## Notes
 

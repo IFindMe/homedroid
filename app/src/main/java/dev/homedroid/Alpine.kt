@@ -492,7 +492,7 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
         private var cachedSeccomp: Boolean? = null
 
         private val ANDROID_CA_DIRS = listOf("/apex/com.android.conscrypt/cacerts", "/system/etc/security/cacerts")
-        private val BINDS = listOf("/dev", "/proc", "/sys")
+        private val BINDS = RootChrootCore.KERNEL_MOUNTS
         private val ANDROID_DIRS = listOf("/system", "/apex", "/vendor", "/product", "/system_ext")
 
         // Apps can read this file but not list its directory, so bind just the file.

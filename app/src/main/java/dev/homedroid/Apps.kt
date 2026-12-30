@@ -77,6 +77,9 @@ class AppDef(
     val connection: ModuleConnection? = null,
     /** The first-run wizard makes the first visitor the admin: show a dismissible "finish setup" notice. */
     val setupNotice: Boolean = false,
+    /** The daemon only works with the chroot root feature (it needs real root, e.g. to create a
+     * kernel interface). It never starts under proot: without the feature it stays stopped. */
+    val requiresChroot: Boolean = false,
     /** Values read from files into `{name}` in [noticeText]: a generated login shown without being logged. */
     val noticeFields: List<NoticeField> = emptyList(),
     /** Modules this one starts after: it waits for their [port] (see [StartOrderCore]). */
@@ -183,6 +186,7 @@ class Apps(ctx: Context, private val paths: Paths) {
                     openable = o.optBoolean("openable", true),
                     authSetup = authSetupSpec(o.optJSONObject("authSetup")),
                     setupNotice = o.optBoolean("setupNotice", false),
+                    requiresChroot = o.optBoolean("requiresChroot", false),
                     after = o.optJSONArray("after")?.strings().orEmpty(),
                     connection = o.optJSONObject("connection")?.let { connection ->
                         ModuleConnection(connection.getString("username"), connection.getString("passwordFile"))

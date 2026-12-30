@@ -3,11 +3,12 @@ package dev.homedroid
 /**
  * Decisions and text for the experimental "chroot" root feature, free of Android so they can be tested.
  *
- * With root, supervised module daemons can run in a real `chroot` of the same Alpine rootfs instead
- * of through proot (whose ptrace makes I/O slow). The daemons then run as real root: that is the
- * trade-off, which is why the switch is opt-in and labelled experimental. proot stays the default
- * and the fallback, and everything that is not a supervised module daemon (the user's shell and
- * terminal, installs and `apk` runs, network tools, images) stays on proot.
+ * With root, supervised module daemons can run in a real `chroot` instead of through proot (whose
+ * ptrace makes I/O slow): Alpine daemons in the Alpine rootfs, and container-image daemons in
+ * their unpacked image. The daemons then run as real root: that is the trade-off, which is why
+ * the switch is opt-in and labelled experimental. proot stays the default and the fallback, and
+ * everything that is not a supervised module daemon (the user's shell and terminal, installs and
+ * `apk` runs, network tools) stays on proot.
  *
  * The launcher is `assets/chroot-launcher.sh`; this file builds the command that runs it.
  */
@@ -68,10 +69,16 @@ object RootChrootCore {
     fun validName(name: String) = NAME.matches(name)
 
     /**
-     * Whether a daemon may run in the chroot: only in the Alpine rootfs (pulled OCI images stay on proot
-     * for now) and never with System V IPC, which the kernel lacks and proot emulates.
+     * Whether a daemon may run in the chroot: only in the Alpine rootfs and never with System V IPC,
+     * which the kernel lacks and proot emulates.
      */
-    fun eligible(alpineRootfs: Boolean, sysvipc: Boolean, name: String) = alpineRootfs && !sysvipc && validName(name)
+    fun eligible(alpineRootfs: Boolean, sysvipc: Boolean, name: String) = alpineRootfs && imageEligible(sysvipc, name)
+
+    /**
+     * Whether a daemon may run in the chroot regardless of which rootfs it uses (an Alpine one or an
+     * unpacked image): never with System V IPC, which the kernel lacks and proot emulates.
+     */
+    fun imageEligible(sysvipc: Boolean, name: String) = !sysvipc && validName(name)
 
     /** Whether [command] runs the chroot launcher. */
     fun isChroot(command: List<String>) = command.any { it.contains(LAUNCHER_MARK) }
@@ -110,6 +117,19 @@ object RootChrootCore {
      * path (/data/data/...) is what proot wrote; [given] (/data/user/0/...) is added in case it differs.
      */
     fun aliases(given: String, canonical: String): List<String> = listOf(canonical, given).distinct()
+
+    /** The kernel interfaces every chrooted daemon needs, whatever the rootfs: the phone's own. */
+    val KERNEL_MOUNTS = listOf("/dev", "/proc", "/sys")
+
+    /**
+     * The folders a container-image daemon sees: the kernel mounts (the image has its own complete
+     * userland, so Android's and Alpine's userland are not bound in), the storage volumes and the
+     * module's own binds. Same duplicate rule as [binds]: the first guest path wins.
+     */
+    fun imageBinds(volumeRoots: List<String>, specBinds: List<Pair<String, String>>): List<Bind> =
+        (KERNEL_MOUNTS.map { Bind(it, it, true) } +
+            volumeRoots.map { Bind(it, it, false) } +
+            specBinds.map { Bind(it.first, it.second, true) }).distinctBy { it.guest }
 
     /**
      * argv for a supervised daemon: an app-side `sh` that `exec`s the user's `su`. Its pid is the su client's, and the

@@ -123,6 +123,9 @@ test('the run script stops with a clear message unless it runs as real root', ()
   assert.equal(w.update.kind, 'oci');
   assert.equal(w.images.server, 'ghcr.io/wg-easy/wg-easy:15.5.0');
   assert.equal(w.setupNotice, true, 'the first-run wizard notice is declared');
+  // The tunnel needs real root: Services never starts this module under proot (it would only
+  // fail in a restart loop); without the chroot feature it stays stopped and the log says why.
+  assert.equal(w.requiresChroot, true, 'the module declares that it needs the chroot root feature');
   const svc = w.services.find(s => s.name === 'server');
   assert.deepEqual(svc.binds, [['@data/wgeasy', '/etc/wireguard']]);
   assert.equal(svc.env.INSECURE, 'true', 'the UI must stay on plain http for the Open button');
