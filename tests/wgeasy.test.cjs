@@ -135,10 +135,16 @@ test('the run script stops with a clear message unless it runs as real root', ()
   // including proot's fake root, so the guard tells the user about the chroot root feature.
   assert.match(run, /CapEff/);
   assert.match(run, /chroot root feature/);
-  // Neither wg-quick nor wg-easy enables IP forwarding, and the chroot shares the phone's
-  // netns, so the run script turns it on (best effort) before exec — VPN clients need it.
-  assert.match(run, /echo 1 > \/proc\/sys\/net\/ipv4\/ip_forward 2>\/dev\/null \|\| true/);
+  // Clients are DNS-only by default: nothing is forwarded between wg0 and the WAN, so the run
+  // script must not switch IP forwarding on (hotspot routing owns that switch for its clients).
+  assert.doesNotMatch(run, /ip_forward/);
   assert.match(run, /exec \/usr\/bin\/dumb-init node server\/index\.mjs/);
+  // The unattended-setup env applies wg-easy's first-start defaults: every new client gets a
+  // DNS-only AllowedIP (the phone's VPN address, so no internet transit) and the phone itself
+  // as its DNS server (Pi-hole binds the real 53 under the chroot feature).
+  assert.equal(svc.env.INIT_ENABLED, 'true', 'the first-start defaults are applied unattended');
+  assert.equal(svc.env.INIT_DNS, '10.8.0.1', 'new clients resolve names through the phone');
+  assert.equal(svc.env.INIT_ALLOWED_IPS, '10.8.0.1/32', 'new clients route only to the phone, not the internet');
 });
 
 // ---- the mock's generic install path ---------------------------------------------------------------
