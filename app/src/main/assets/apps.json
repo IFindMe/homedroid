@@ -1816,6 +1816,7 @@
     "description": "Your own WireGuard VPN hub: join this phone, your other devices and remote clients into one private LAN, managed from a web interface. The tunnel is created at startup and needs real root, so enable the chroot root feature (experimental) — under proot the module cannot start. On first open, the setup wizard makes the first visitor the administrator.",
     "port": 8097,
     "setupNotice": true,
+    "requiresChroot": true,
     "size": "≈ 230 MB",
     "arches": [
       "arm64",

@@ -16,11 +16,31 @@ class RootChrootCoreTest {
 
     @Test fun onlyTheAlpineRootfsWithoutSysvipcIsEligible() {
         assertTrue(RootChrootCore.eligible(alpineRootfs = true, sysvipc = false, name = "jellyfin"))
-        assertFalse("a pulled OCI image stays on proot", RootChrootCore.eligible(false, false, "immich-server"))
+        assertFalse("image daemons go through imageEligible instead", RootChrootCore.eligible(false, false, "immich-server"))
         assertFalse("the kernel has no SysV IPC", RootChrootCore.eligible(true, true, "postgres"))
         assertFalse("names become pid file names", RootChrootCore.eligible(true, false, "../evil"))
         assertFalse(RootChrootCore.eligible(true, false, ""))
         assertTrue(RootChrootCore.eligible(true, false, "app-svc.1_x"))
+    }
+
+    @Test fun imageDaemonsChrootIntoTheirImageWithOnlyKernelMountsAndTheirOwnBinds() {
+        assertTrue(RootChrootCore.imageEligible(sysvipc = false, name = "wgeasy-server"))
+        assertFalse("the kernel has no SysV IPC", RootChrootCore.imageEligible(true, "postgres"))
+        assertFalse("names become pid file names", RootChrootCore.imageEligible(false, "../evil"))
+        assertFalse(RootChrootCore.imageEligible(false, ""))
+        val binds = RootChrootCore.imageBinds(
+            volumeRoots = listOf("/storage/emulated/0", "/proc"),
+            specBinds = listOf("/data/appdata/wgeasy" to "/etc/wireguard", "/hostproc" to "/proc"),
+        )
+        // The kernel mounts first: the image's own userland is the rootfs, so no Android or Alpine
+        // folders are bound around it, and a module bind cannot shadow /proc (the first guest wins).
+        assertEquals(listOf("/dev", "/proc", "/sys"), binds.take(3).map { it.guest })
+        assertEquals("/proc", binds.first { it.guest == "/proc" }.host)
+        assertFalse(binds.any { it.guest == "/system" || it.guest.startsWith("/apex") || it.guest.startsWith("/linkerconfig") })
+        val wg = binds.first { it.guest == "/etc/wireguard" }
+        assertEquals("/data/appdata/wgeasy", wg.host); assertTrue(wg.required)
+        assertFalse("storage volumes are optional", binds.first { it.guest == "/storage/emulated/0" }.required)
+        assertEquals(1, binds.count { it.guest == "/proc" })
     }
 
     @Test fun recognisesChrootCommandsAnywhereInTheArgv() {

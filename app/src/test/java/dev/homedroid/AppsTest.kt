@@ -27,6 +27,8 @@ class AppsTest {
         assertEquals("oci", wgeasy.update.kind)
         assertEquals("ghcr.io/wg-easy/wg-easy:15.5.0", wgeasy.images.getValue("server"))
         assertTrue(wgeasy.setupNotice)
+        assertTrue("wg-easy needs real root to create the WireGuard interface", wgeasy.requiresChroot)
+        assertFalse(byId.getValue("jellyfin").requiresChroot)
         assertEquals(listOf("wgeasy-server"), wgeasy.serviceNames)
         assertEquals("/etc/wireguard", wgeasy.services.single().binds.single().second)
 
