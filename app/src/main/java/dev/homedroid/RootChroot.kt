@@ -99,7 +99,8 @@ object RootChroot : RootFeature {
             shmDir = ShmCore.hostDir(ctx.filesDir.path, imageRoot.name).also { File(it).mkdirs() },
         )
         // The rootfs self-bind at the hard-link emulation paths is only needed when proot has run
-        // in this image before (its --link2symlink left *.l2s symlinks); a fresh image has none.
+        // in this image before (its --link2symlink left .l2s.* files and symlinks); fresh images
+        // have none.
         val aliases = if (RootChrootCore.hasLink2Symlinks(imageRoot)) aliasesFor(imageRoot) else emptyList()
         prepareMountPoints(imageRoot, chrootBinds, aliases)
         val su = RootCore.SU_PATHS.firstOrNull { File(it).exists() } ?: RootCore.SU_PATHS.first()
@@ -122,6 +123,10 @@ object RootChroot : RootFeature {
         for (b in binds) runCatching {
             val target = inRoot(b.guest)
             if (target.exists()) return@runCatching
+            // Points under /dev live inside the phone's own /dev, which the launcher binds right
+            // before them: a folder made here would only be shadowed by that mount (and litter the
+            // rootfs), so the launcher makes the point itself once /dev is in place.
+            if (b.guest.startsWith("/dev/")) return@runCatching
             val host = File(b.host)
             if (host.isDirectory) target.mkdirs()
             else if (host.exists()) { target.parentFile?.mkdirs(); target.createNewFile() }

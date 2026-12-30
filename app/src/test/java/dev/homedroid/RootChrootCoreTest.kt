@@ -64,12 +64,30 @@ class RootChrootCoreTest {
 
     @Test fun onlyImagesProotRanBeforeNeedTheRootfsSelfBindAliases() {
         val img = tmp.newFolder("image")
-        assertFalse("a fresh image has no hard-link emulation symlinks", RootChrootCore.hasLink2Symlinks(img))
+        assertFalse("a fresh image has no hard-link emulation leftovers", RootChrootCore.hasLink2Symlinks(img))
         java.io.File(img, "usr/bin").mkdirs()
         java.io.File(img, "usr/bin/nothing.interesting").writeText("x")
         assertFalse(RootChrootCore.hasLink2Symlinks(img))
-        java.io.File(img, "usr/bin/jellyfin.l2s").writeText("/data/user/0/p/files/images/x/usr/bin/jellyfin")
-        assertTrue("proot's --link2symlink leftovers are what the aliases are for", RootChrootCore.hasLink2Symlinks(img))
+        // proot renames the real file to a hidden .l2s.* file and links the original name to it.
+        java.io.File(img, "usr/bin/.l2s.4815162342").writeText("real content")
+        assertTrue(RootChrootCore.hasLink2Symlinks(img))
+    }
+
+    @Test fun link2SymlinkDetectionFollowsTheProbePatternToo() {
+        val img = tmp.newFolder("image2")
+        java.io.File(img, "usr/bin").mkdirs()
+        // Only the symlink is left in usr/bin (the .l2s.* target lives elsewhere): the probe's
+        // pattern is a target containing /.l2s. — detection must agree with it.
+        java.nio.file.Files.createSymbolicLink(
+            java.io.File(img, "usr/bin/jellyfin").toPath(),
+            java.nio.file.Paths.get("/data/user/0/p/files/images/x/usr/bin/.l2s.4815162342"),
+        )
+        assertTrue(RootChrootCore.hasLink2Symlinks(img))
+        // A normal absolute symlink (busybox's bin/sh -> /bin/busybox style) is not one.
+        val img2 = tmp.newFolder("image3")
+        java.io.File(img2, "usr/bin").mkdirs()
+        java.nio.file.Files.createSymbolicLink(java.io.File(img2, "usr/bin/sh").toPath(), java.nio.file.Paths.get("/bin/busybox"))
+        assertFalse(RootChrootCore.hasLink2Symlinks(img2))
     }
 
     @Test fun recognisesChrootCommandsAnywhereInTheArgv() {
