@@ -138,13 +138,19 @@ object RootChrootCore {
             specBinds.map { Bind(it.first, it.second, true) }).distinctBy { it.guest }
 
     /**
-     * Whether [dir] holds proot's hard-link emulation symlinks (`*.l2s`, see `--link2symlink`).
-     * Only then does a chroot need the rootfs bound at the symlinks' absolute host paths; a
-     * freshly unpacked image has none, and binding the rootfs onto itself there would only
-     * litter the image folder. Checked where the probe looks: `usr/bin`.
+     * Whether [dir] holds proot's hard-link emulation leftovers (see `--link2symlink`): the real
+     * files proot renames to `.l2s.*` and the symlinks pointing at them — the same pair the
+     * launcher's probe looks for. Only then does a chroot need the rootfs bound at the symlinks'
+     * absolute host paths; a freshly unpacked image has none, and binding the rootfs onto itself
+     * there would only litter the image folder. Checked where the probe looks: `usr/bin`.
      */
-    fun hasLink2Symlinks(dir: java.io.File): Boolean =
-        java.io.File(dir, "usr/bin").listFiles()?.any { it.name.endsWith(".l2s") } == true
+    fun hasLink2Symlinks(dir: java.io.File): Boolean {
+        val entries = java.io.File(dir, "usr/bin").listFiles() ?: return false
+        return entries.any { entry ->
+            entry.name.startsWith(".l2s.") ||
+                runCatching { java.nio.file.Files.readSymbolicLink(entry.toPath()).toString() }.getOrNull()?.contains("/.l2s.") == true
+        }
+    }
 
     /**
      * argv for a supervised daemon: an app-side `sh` that `exec`s the user's `su`. Its pid is the su client's, and the
