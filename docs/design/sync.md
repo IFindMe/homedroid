@@ -64,16 +64,20 @@ device1 and Syncthing reports convergence.
 ### 1. SyncEngine — the hidden Syncthing (new: `SyncEngine.kt`, `SyncEngineCore.kt`)
 
 - A built-in daemon following the **Tailscale pattern** (`Tailscale.kt`: `Spec` + Supervisor +
-  pinned binary under the app's bin dir): a pinned Syncthing release, per-arch SHA-256 verified
-  (arm64, armv7, amd64 for emulators), downloaded on first sync enable, single source of truth
-  for the pin in code.
+  pinned binary): Syncthing **v2.2.0 cross-compiled from source** by `native/build.sh`
+  (`GOOS=android`, headless `noassets` build — the engine is orchestrated over its REST API, the
+  web GUI is not part of it; `libsyncthing.so` ships per ABI inside the signed APK, so there is
+  no runtime download and no hash to verify at run time). Built like the other Go daemons
+  because a pure-Go Linux binary would read `/etc/resolv.conf`, which Android does not have.
 - Own everything, so it never collides with the user's Syncthing catalog module:
   - binary/config: `<root>/sync-engine/` (config.xml, database, https certs),
-  - ports: API/GUI `127.0.0.1:8385`, sync `22001/tcp+udp`, discovery `21028/udp`
+  - ports: API/GUI `127.0.0.1:8385`, sync `22001/tcp`, discovery `21028/udp`
     (the catalog module uses 8384 / 22000 / 21027),
-  - lifecycle: started when ≥1 module is selected for sync, stopped when none is; a crash is
-    restarted by the normal daemon supervision.
-- Runs unprivileged under proot like the Syncthing module does today; no chroot needed.
+  - lifecycle: started when ≥1 module is selected for sync, stopped when none is (`SyncCore.engineDesired`);
+    a crash is restarted by the normal daemon supervision,
+  - no telemetry: global discovery, relays and upgrade checks are off; peers are connected at the
+    static addresses the cluster already knows.
+- Runs unprivileged like tailscaled; no chroot needed.
 - Resource estimate (for README/site): ≈ 40–80 MB resident while running; CPU near zero when
   idle, bursty during seeding.
 
@@ -133,20 +137,24 @@ Per-phone component (started with the server, like `Supervisor`/`Tailscale`):
 
 ### 5. Cluster channel additions (`Cluster.kt` routes)
 
-- `POST /cluster/sync/hello` — SyncEngine device ID + registry digest + sync config summary.
-- `POST /cluster/sync/command` — `{cmd, module, …}` with `cmd` ∈ `share`, `unshare`,
-  `make-read-write`, `make-read-only`, `release` (owner stops its module and frees ownership),
-  `start-module` (used by takeover handoff). Each phone applies the command to its **local**
-  SyncEngine/Supervisor and replies; the caller drives the sequence.
-- `POST /cluster/ownership` / `GET /cluster/ownership` — registry push/pull.
+- `POST /cluster/sync/registry` — a member pushes its registry **and its engine device id**;
+  this phone merges, stores the sender's device id and answers with the merged registry and its
+  own device id. One exchange converges both ownership and device discovery — no separate hello.
+- `GET /cluster/sync/registry` — pull the local registry (Sync page open).
+- `POST /cluster/sync/command` — `{cmd, module}` with `cmd` ∈ `make-read-write`,
+  `make-read-only`, `release` (owner stops its module; ownership moves with the next claim),
+  `start-module` (takeover handoff). Each phone applies the command to its **local**
+  SyncEngine/Supervisor and answers whether it did; the caller drives the sequence.
+  (The earlier `share`/`unshare` ideas are not needed: folder device lists are recomputed from
+  the registry and the member list on every apply.)
 - Everything rides the existing mTLS peer transport (`peerJson`); no new ports, no new trust.
 
 ### 6. Flows
 
-**Enable sync for a module** (Sync page toggle): ensure SyncEngine installed+running here and
-on every member (prompt/auto-install); exchange device IDs; owner shares the folder with every
-member; every member accepts it read-only; seeding starts (Syncthing: chunked, hashed,
-resumable; the page shows completion % and speed).
+**Enable sync for a module** (Sync page toggle): the engine ships in the APK (nothing to
+install); ensure it is running here and on every member, exchange device ids (registry
+exchange), owner shares the folder with every member; every member accepts it read-only;
+seeding starts (Syncthing: chunked, hashed, resumable; the page shows completion % and speed).
 
 **New phone joins the cluster**: after pairing, coordinators hello; every synced module's
 folder is shared to the newcomer read-only automatically; it seeds from the owner.

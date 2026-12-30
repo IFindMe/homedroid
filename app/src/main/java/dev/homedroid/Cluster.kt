@@ -107,14 +107,26 @@ class Cluster(context: Context, private val route: (Request, Peer) -> Response) 
             }
             // The sync ownership registry: a member pushes its view, this phone merges and answers
             // with the merged registry, so both sides converge on one winner (SyncCore.merge).
+            // The exchange also carries both engines' device ids, so folder sharing converges here too.
             r.method == "POST" && r.path == "/cluster/sync/registry" -> {
-                val incoming = SyncCore.Registry.fromJson(r.json().optString("registry", "{}"))
+                val o = r.json()
+                o.optString("deviceId").takeIf { it.isNotEmpty() }?.let { Sync.devices(ctx).set(peer.id, it) }
+                val incoming = SyncCore.Registry.fromJson(o.optString("registry", "{}"))
                 val changed = Sync.store(ctx).applyRemote(incoming)
                 if (changed != null) Sync.onRegistryChanged?.invoke(ctx)
-                Response.json(JSONObject().put("registry", Sync.store(ctx).get().toJson()))
+                Response.json(JSONObject()
+                    .put("registry", Sync.store(ctx).get().toJson())
+                    .put("deviceId", Sync.rest(ctx)?.myId().orEmpty()))
             }
             r.method == "GET" && r.path == "/cluster/sync/registry" ->
                 Response.json(JSONObject().put("registry", Sync.store(ctx).get().toJson()))
+            // One step of a takeover/take-back sequence a peer drives (docs/design/sync.md §5):
+            // this phone applies its local part and answers whether it did.
+            r.method == "POST" && r.path == "/cluster/sync/command" -> {
+                val o = r.json()
+                if (Sync.applyCommand(ctx, o.optString("cmd"), o.optString("module"))) Response.ok()
+                else Response.error(400, "The command did not apply here")
+            }
             r.path.startsWith("/api/") -> {
                 // Pairing and forwarding stay with the phone they happen on.
                 val first = r.path.removePrefix("/api/").substringBefore('/')
@@ -224,9 +236,12 @@ class Cluster(context: Context, private val route: (Request, Peer) -> Response) 
     private fun exchangeSyncRegistry(p: Peer) {
         pool.execute {
             runCatching {
-                val body = JSONObject().put("registry", Sync.store(ctx).get().toJson())
+                val body = JSONObject()
+                    .put("registry", Sync.store(ctx).get().toJson())
+                    .put("deviceId", Sync.rest(ctx)?.myId().orEmpty())
                 val (status, reply) = PeerHttp.json(identity, p.address, p.port, p.fingerprint, "POST", "/cluster/sync/registry", body)
                 if (status == 200) {
+                    reply.optString("deviceId").takeIf { it.isNotEmpty() }?.let { Sync.devices(ctx).set(p.id, it) }
                     val incoming = SyncCore.Registry.fromJson(reply.optString("registry", "{}"))
                     if (Sync.store(ctx).applyRemote(incoming) != null) Sync.onRegistryChanged?.invoke(ctx)
                 }

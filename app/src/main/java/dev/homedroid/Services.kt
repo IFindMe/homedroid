@@ -116,6 +116,10 @@ object Services {
             // Alpine installed → it binds the real 53, so the DNS bridge needs no port map.
             piholeOn53 = alpine.installed && RootChroot.wants(ctx, "pihole", true, false),
         )))
+        // The hidden Syncthing of cluster sync (docs/design/sync.md): infrastructure like
+        // tailscaled and Alpine, not a catalog module — exempt from the one-instance rule, and
+        // running while at least one module is selected for sync.
+        if (SyncCore.engineDesired(Sync.selected(ctx).size)) add(SyncEngine(p).spec())
         if (alpine.installed) {
             val procEnv = alpine.processEnv()
             for (app in running) {

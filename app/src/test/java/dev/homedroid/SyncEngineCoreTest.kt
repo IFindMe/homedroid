@@ -55,4 +55,42 @@ class SyncEngineCoreTest {
         assertNull(SyncEngineCore.apiKeyFromConfig("<gui><apikey>   </apikey></gui>"))
         assertFalse(Regex("<apikey>([^<]+)</apikey>").containsMatchIn("no key here"))
     }
+
+    @Test fun ownerSendsAndReceivesReplicaOnlyReceives() {
+        assertEquals("sendreceive", SyncEngineCore.folderType(true))
+        assertEquals("receiveonly", SyncEngineCore.folderType(false))
+    }
+
+    @Test fun ownerFolderHasNoVersioningReplicaGetsTrash() {
+        val owner = SyncEngineCore.folderJson("vaultwarden", "Vaultwarden", "/data/appdata/vaultwarden", true, listOf("DEV1"))
+        assertFalse(owner.has("versioning")) // the owner keeps its full disk for data
+        val replica = SyncEngineCore.folderJson("vaultwarden", "Vaultwarden", "/data/appdata/vaultwarden", false, listOf("DEV1"))
+        val v = replica.getJSONObject("versioning")
+        assertEquals("staggered", v.getString("type"))
+        assertEquals(SyncEngineCore.VERSIONING_KEEP, v.getJSONObject("params").getString("keep"))
+    }
+
+    @Test fun folderJsonCarriesIdLabelPathTypeAndDevices() {
+        val f = SyncEngineCore.folderJson("jellyfin", "Jellyfin", "/data/appdata/jellyfin", true, listOf("DEV1", "DEV2"))
+        assertEquals("homedroid-jellyfin", f.getString("id"))
+        assertEquals("Homedroid sync: Jellyfin", f.getString("label"))
+        assertEquals("/data/appdata/jellyfin", f.getString("path"))
+        assertEquals("sendreceive", f.getString("type"))
+        assertEquals(2, f.getJSONArray("devices").length())
+        assertEquals("DEV1", f.getJSONArray("devices").getJSONObject(0).getString("deviceID"))
+        assertEquals("DEV2", f.getJSONArray("devices").getJSONObject(1).getString("deviceID"))
+        // An owner with no members shares to nobody but keeps the folder.
+        assertEquals(0, SyncEngineCore.folderJson("m", "M", "/p", true, emptyList()).getJSONArray("devices").length())
+    }
+
+    @Test fun deviceJsonCarriesStaticAddresses() {
+        val d = SyncEngineCore.deviceJson("DEVABC", "phone-2", listOf("tcp://10.0.0.5:22001"))
+        assertEquals("DEVABC", d.getString("deviceID"))
+        assertEquals("phone-2", d.getString("name"))
+        assertEquals("tcp://10.0.0.5:22001", d.getJSONArray("addresses").getString(0))
+    }
+
+    @Test fun listenAddressUsesTheEngineSyncPort() {
+        assertEquals("tcp://192.168.1.7:22001", SyncEngineCore.listenAddress("192.168.1.7"))
+    }
 }

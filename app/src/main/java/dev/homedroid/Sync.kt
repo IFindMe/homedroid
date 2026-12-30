@@ -14,6 +14,7 @@ import java.util.concurrent.Executors
  */
 object Sync {
     private val stores = ConcurrentHashMap<Context, RegistryStore>()
+    private val deviceStores = ConcurrentHashMap<Context, DeviceStore>()
     private val propagatePool by lazy {
         Executors.newCachedThreadPool { r -> Thread(r, "sync-propagate").apply { isDaemon = true } }
     }
@@ -21,6 +22,18 @@ object Sync {
     fun store(ctx: Context): RegistryStore = stores.getOrPut(ctx.applicationContext) {
         RegistryStore(File(ctx.filesDir, "sync-registry.json"))
     }
+
+    /**
+     * Cluster phone id → that phone's Syncthing engine device id, exchanged with every registry
+     * push (the engines connect to each other at static addresses, so these ids are all discovery
+     * ever needs to be).
+     */
+    fun devices(ctx: Context): DeviceStore = deviceStores.getOrPut(ctx.applicationContext) {
+        DeviceStore(File(ctx.filesDir, "sync-devices.json"))
+    }
+
+    /** The local engine's REST client, or null before its first start (no API key yet). */
+    fun rest(ctx: Context): SyncRest? = SyncEngine(Paths(ctx)).apiKey()?.let { SyncRest(it) }
 
     /** This phone's cluster id, or "" when the cluster has not started (then it owns everything locally). */
     fun selfId(): String = Cluster.instance?.state?.id.orEmpty()
@@ -75,16 +88,21 @@ object Sync {
      * Pushes the local registry to every member and merges what comes back (best effort, like
      * [Cluster.announceMembers]): a phone that is unreachable keeps its copy and converges when
      * it next hears from the cluster — pairing, a member change or the Sync page opening.
+     * The exchange also carries both engines' device ids, so folder sharing never waits for a
+     * separate hello.
      */
     fun propagate(ctx: Context) {
         val cluster = Cluster.instance ?: return
         val store = store(ctx)
-        val body = JSONObject().put("registry", store.get().toJson())
+        val body = JSONObject()
+            .put("registry", store.get().toJson())
+            .put("deviceId", rest(ctx)?.myId().orEmpty())
         for (p in cluster.state.peers()) {
             propagatePool.execute {
                 runCatching {
                     val (status, reply) = cluster.peerJson(p, "POST", "/cluster/sync/registry", body)
                     if (status == 200) {
+                        reply.optString("deviceId").takeIf { it.isNotEmpty() }?.let { devices(ctx).set(p.id, it) }
                         val incoming = SyncCore.Registry.fromJson(reply.optString("registry", "{}"))
                         if (store.applyRemote(incoming) != null) onRegistryChanged?.invoke(ctx)
                     }
@@ -95,6 +113,93 @@ object Sync {
 
     /** Called after the registry changed from a peer's push or a local claim, so enforcement can reconcile. */
     @Volatile var onRegistryChanged: ((Context) -> Unit)? = null
+
+    /** The engine device ids of all members except this phone (the folder sharing list). */
+    private fun remoteDeviceIds(ctx: Context): List<String> {
+        val self = selfId()
+        return Cluster.instance?.state?.peers().orEmpty()
+            .filter { it.id != self }
+            .mapNotNull { devices(ctx).get()[it.id] }
+    }
+
+    /**
+     * Brings the local engine in line with the desired state (docs/design/sync.md §6): a device
+     * config for every member whose engine id is known, a folder for every selected module
+     * (owner: send-receive, shared with all members; replica: receive-only with trash
+     * versioning), and folders for deselected modules removed — their data stays on disk, only
+     * the replication stops. Does nothing while the engine is not up yet; the next registry
+     * change or Sync page load applies it.
+     */
+    fun applyFolders(ctx: Context) {
+        val rest = rest(ctx) ?: return
+        val paths = Paths(ctx)
+        val apps = Apps(ctx, paths)
+        val self = selfId()
+        val names = apps.catalog.associate { it.id to it.name }
+        val registry = store(ctx).get()
+        val remote = remoteDeviceIds(ctx)
+        for (p in Cluster.instance?.state?.peers().orEmpty()) {
+            val eid = devices(ctx).get()[p.id] ?: continue // its engine has not answered yet
+            rest.put(
+                "/rest/config/devices/$eid",
+                SyncEngineCore.deviceJson(eid, p.name, listOf(SyncEngineCore.listenAddress(p.address))),
+            )
+        }
+        val selected = selected(ctx)
+        for (m in selected) {
+            val owner = registry.owner(m)
+            // No record means nobody claimed it: this phone is the owner (a standalone phone
+            // owns everything, and claims happen when a module is enabled).
+            val isOwner = self.isEmpty() || owner == null || owner == self
+            rest.put(
+                "/rest/config/folders/${SyncCore.folderId(m)}",
+                SyncEngineCore.folderJson(m, names[m] ?: m, apps.dataDir(m).path, isOwner, remote),
+            )
+        }
+        val keep = selected.map { SyncCore.folderId(it) }.toSet()
+        val existing = rest.getArray("/rest/config/folders") ?: JSONArray()
+        for (i in 0 until existing.length()) {
+            val id = existing.optJSONObject(i)?.optString("id").orEmpty()
+            if (id.startsWith("homedroid-") && id !in keep) rest.delete("/rest/config/folders/$id")
+        }
+    }
+
+    /**
+     * Applies one sync command a peer's coordinator sent (docs/design/sync.md §5): the caller
+     * drives the takeover/take-back sequence; this phone only does its local part. Returns
+     * whether the command applied — false for unknown commands or a stopped engine.
+     */
+    fun applyCommand(ctx: Context, cmd: String, module: String): Boolean {
+        val paths = Paths(ctx)
+        val apps = Apps(ctx, paths)
+        val names = apps.catalog.associate { it.id to it.name }
+        return when (cmd) {
+            "make-read-write", "make-read-only" -> {
+                val rest = rest(ctx) ?: return false
+                rest.put(
+                    "/rest/config/folders/${SyncCore.folderId(module)}",
+                    SyncEngineCore.folderJson(
+                        module, names[module] ?: module, apps.dataDir(module).path,
+                        cmd == "make-read-write", remoteDeviceIds(ctx),
+                    ),
+                )
+            }
+            // The owner stops its module here; ownership moves with the takeover's claim (epoch++),
+            // which merges everywhere — no record surgery, so a phone that missed this command
+            // still converges on the claim instead of on a gap.
+            "release" -> {
+                Config(ctx).setDisabled(module, true)
+                ServerService.reconcile(ctx)
+                true
+            }
+            "start-module" -> {
+                Config(ctx).setDisabled(module, false)
+                ServerService.reconcile(ctx)
+                true
+            }
+            else -> false
+        }
+    }
 
     /**
      * The registry file: [SyncCore.Registry] persisted through [writeDurably] (temp file + fsync +
@@ -143,6 +248,36 @@ object Sync {
 
         @Synchronized private fun save() {
             writeDurably(file, current.toJson().toString().toByteArray())
+        }
+    }
+
+    /**
+     * The engine device-id exchange, persisted like [RegistryStore]: which Syncthing device id
+     * belongs to which cluster phone. Corrupt or missing contents simply mean "not exchanged
+     * yet" — [Sync.applyFolders] skips those members until the next registry exchange fills them in.
+     */
+    class DeviceStore(private val file: File) {
+        @Volatile private var current = load()
+
+        private fun load(): Map<String, String> = runCatching {
+            val o = JSONObject(file.readText())
+            buildMap {
+                for (key in o.keys()) o.optString(key).takeIf { it.isNotEmpty() }?.let { put(key, it) }
+            }
+        }.getOrDefault(emptyMap())
+
+        fun get(): Map<String, String> = current
+
+        @Synchronized fun set(phoneId: String, engineDeviceId: String) {
+            if (current[phoneId] == engineDeviceId) return
+            current = current + (phoneId to engineDeviceId)
+            save()
+        }
+
+        @Synchronized private fun save() {
+            val o = JSONObject()
+            for ((k, v) in current) o.put(k, v)
+            writeDurably(file, o.toString().toByteArray())
         }
     }
 }
