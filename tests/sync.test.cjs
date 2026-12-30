@@ -42,9 +42,12 @@ test('the Sync page is wired into the dashboard', () => {
   assert.ok(nav > 0);
   assert.ok(html.indexOf('data-tab="export-import"', nav) < html.indexOf('data-tab="sync"', nav));
   assert.ok(html.indexOf('data-tab="sync"', nav) < html.indexOf('</nav>', nav), 'the entry is inside the nav');
-  // The direct link mirrors the nav entry.
+  // The direct link mirrors the nav entry, and the activity allowlist knows the Sync page, so the
+  // phone's own link to it does not silently fall back to the dashboard.
   const direct = fs.readFileSync('app/src/main/java/dev/homedroid/DirectLinksCore.kt', 'utf8');
   assert.match(direct, /"export-import", "sync"/);
+  const activity = fs.readFileSync('app/src/main/java/dev/homedroid/DashboardActivity.kt', 'utf8');
+  assert.match(activity.match(/private val pages = setOf\(([^)]*)\)/)[1], /"sync"/);
 });
 
 test('every phrase the Sync page shows has a row in all four languages', () => {
