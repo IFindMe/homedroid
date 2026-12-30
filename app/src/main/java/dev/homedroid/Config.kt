@@ -206,7 +206,16 @@ class Config(ctx: Context) {
     /** Installed apps the user switched off; they stay installed but don't run. */
     fun isDisabled(id: String) = prefs.getBoolean("disabled.$id", false)
 
-    fun setDisabled(id: String, off: Boolean) = prefs.edit().putBoolean("disabled.$id", off).apply()
+    /**
+     * Hook fired whenever a module is enabled (every path goes through [setDisabled]): the cluster
+     * auto-claims unclaimed modules for this phone there ([Sync.autoClaim]). Set by ServerService;
+     * never steals from another phone, so enabling is always safe.
+     */
+    @Volatile var onModuleEnabled: ((String) -> Unit)? = null
+
+    fun setDisabled(id: String, off: Boolean) = prefs.edit().putBoolean("disabled.$id", off).apply().also {
+        if (!off) onModuleEnabled?.invoke(id)
+    }
 
     /** Modules [id] waits for before it starts (the user's choice, on top of the catalog's); see [StartOrderCore]. */
     fun startAfter(id: String): List<String> = StartOrderCore.parse(prefs.getString("startafter.$id", null))

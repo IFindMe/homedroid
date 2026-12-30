@@ -25,6 +25,39 @@ object Sync {
     /** This phone's cluster id, or "" when the cluster has not started (then it owns everything locally). */
     fun selfId(): String = Cluster.instance?.state?.id.orEmpty()
 
+    /**
+     * Modules this phone must not start because the registry gives another phone ownership:
+     * module id → owner phone id. Empty when the cluster has not started (a standalone phone
+     * owns everything) — enforcement reads the local registry file, so it works from the first
+     * reconcile after a boot, with no cluster connection needed.
+     */
+    fun ownedElsewhere(ctx: Context): Map<String, String> {
+        val self = selfId()
+        if (self.isEmpty()) return emptyMap()
+        return store(ctx).get().records.values
+            .filter { it.owner.isNotEmpty() && it.owner != self }
+            .associate { it.module to it.owner }
+    }
+
+    /** A member's name for its id, for log lines; the id itself when the member is unknown. */
+    fun ownerName(ownerId: String): String =
+        Cluster.instance?.state?.peers()?.firstOrNull { it.id == ownerId }?.name ?: ownerId
+
+    /**
+     * Claims [module] for this phone when enabling it may claim it ([SyncCore.autoClaimAllowed]):
+     * unclaimed or already mine. Never steals — moving a module another phone owns is a takeover.
+     * Propagates the new registry so the other phones enforce it too.
+     */
+    fun autoClaim(ctx: Context, module: String) {
+        val self = selfId()
+        if (self.isEmpty()) return
+        val store = store(ctx)
+        if (!SyncCore.autoClaimAllowed(module, self, store.get())) return
+        if (store.get().owner(module) == self) return // already mine: nothing to do, no epoch churn
+        store.claim(module, self, System.currentTimeMillis())
+        propagate(ctx)
+    }
+
     /** The modules the user selected for cluster sync (the dashboard's Sync page selection). */
     fun selected(ctx: Context): Set<String> = selectedIds(Config(ctx).syncModules)
 

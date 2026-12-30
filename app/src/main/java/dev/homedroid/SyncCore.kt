@@ -113,6 +113,16 @@ object SyncCore {
         Record(module, claimer, (current?.epoch ?: 0L) + 1L, claimer, now)
 
     /**
+     * Whether enabling a module may claim it automatically: only when nobody owns it yet, or this
+     * phone already does. Enabling never steals from another phone — moving a module that another
+     * phone owns is a takeover, an explicit act with its own steps ([takeoverSteps]).
+     */
+    fun autoClaimAllowed(module: String, self: String, registry: Registry): Boolean {
+        val owner = registry.owner(module) ?: return true
+        return owner == self
+    }
+
+    /**
      * Modules this phone must not start: the registry gives another phone ownership. An absent
      * record means nobody claimed it — the phone keeps it (a single-phone cluster is unaffected,
      * and a fresh cluster member starts owning what it installs until a claim says otherwise).

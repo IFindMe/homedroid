@@ -63,12 +63,34 @@ object Services {
         val known = apps.catalog.map { it.id }.toSet()
         val catalog = apps.catalog.associate { it.id to it.after }
         val user = known.associateWith { c.startAfter(it) }.filterValues { it.isNotEmpty() }
-        val running = apps.installed().filterNot { c.isDisabled(it.id) || it.id in skipAppIds }
+        // The same ownership filter as [enabled]: a module that does not run here must not be
+        // waited for here, or its dependents would wait on a port that never opens.
+        val owned = Sync.ownedElsewhere(ctx)
+        val running = apps.installed().filterNot { c.isDisabled(it.id) || it.id in skipAppIds || it.id in owned }
         return StartOrderCore.waits(
             StartOrderCore.effective(catalog, user, known),
             running.associate { it.id to it.serviceNames },
             apps.catalog.associate { it.id to it.port },
         )
+    }
+
+    /**
+     * One instance cluster-wide (docs/design/sync.md): a module the ownership registry gives to
+     * another phone is not in the desired list here — it stays stopped, and a log line says which
+     * phone owns it and that moving it is a Sync takeover. The filter reads the local registry
+     * file, so it works from the first reconcile after a boot; an empty registry (no cluster, or
+     * nothing claimed yet) changes nothing.
+     */
+    @Volatile private var lastOwnedLogged: Map<String, String> = emptyMap()
+
+    private fun logForeignOwned(apps: Apps, owned: Map<String, String>) {
+        if (owned == lastOwnedLogged) return
+        val names = apps.catalog.associate { it.id to it.name }
+        for ((id, owner) in owned) {
+            if (id in lastOwnedLogged) continue
+            Jobs.line("${names[id] ?: id} belongs to ${Sync.ownerName(owner)} in the cluster — it runs on that phone only. Use Sync → Take over to move it here.")
+        }
+        lastOwnedLogged = owned
     }
 
     fun enabled(ctx: Context, p: Paths, c: Config, skipAppIds: Set<String> = emptySet()): List<Spec> = buildList {
@@ -84,7 +106,9 @@ object Services {
         )
         val alpine = Alpine(ctx, p)
         val apps = Apps(ctx, p)
-        val running = apps.installed().filterNot { c.isDisabled(it.id) || it.id in skipAppIds }
+        val owned = Sync.ownedElsewhere(ctx)
+        logForeignOwned(apps, owned)
+        val running = apps.installed().filterNot { c.isDisabled(it.id) || it.id in skipAppIds || it.id in owned }
         if (c.tailscaleEnabled) add(Tailscale(p, c).spec(TailscaleDnsCore.portMap(
             adguard = running.any { it.id == "adguard" },
             pihole = running.any { it.id == "pihole" },

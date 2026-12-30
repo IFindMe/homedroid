@@ -82,6 +82,16 @@ class SyncCoreTest {
         assertEquals(1L, SyncCore.claim("m", "phoneC", null, now = 0L).epoch)
     }
 
+    @Test fun autoClaimNeverStealsFromAnotherPhone() {
+        val reg = SyncCore.Registry(mapOf("m" to rec("m", "phoneA", 3)))
+        // Unclaimed: anyone enabling it claims it.
+        assertTrue(SyncCore.autoClaimAllowed("free", "phoneB", reg))
+        // Already mine: re-enabling keeps the claim.
+        assertTrue(SyncCore.autoClaimAllowed("m", "phoneA", reg))
+        // Someone else's: enabling it here is blocked; moving it is a takeover.
+        assertFalse(SyncCore.autoClaimAllowed("m", "phoneB", reg))
+    }
+
     // ---- ownership filter --------------------------------------------------------------------------
 
     @Test fun noRegistryMeansThePhoneOwnsEverything() {
