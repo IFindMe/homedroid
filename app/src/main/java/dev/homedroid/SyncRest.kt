@@ -46,6 +46,9 @@ class SyncRest(
     /** The local folder's sync state (`idle`, `scanning`, …) and byte counts. */
     fun folderStatus(folder: String): JSONObject? = get("/rest/db/status?folder=${urlencode(folder)}")
 
+    /** PUT [body] over the engine's options; the endpoint merges, so a partial body is enough. */
+    fun putOptions(body: JSONObject): Boolean = put("/rest/config/options", body)
+
     /** (status code, body) or null when the engine did not answer at all. */
     private fun exchange(method: String, path: String, body: JSONObject?): Pair<Int, String>? = runCatching {
         val c = java.net.URL("http://127.0.0.1:$port$path").openConnection() as HttpURLConnection

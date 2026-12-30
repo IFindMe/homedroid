@@ -28,15 +28,21 @@ class SyncEngineCoreTest {
         assertEquals(21028, SyncEngineCore.DISCOVERY_PORT)
     }
 
-    @Test fun configOverridesKeepTheEngineOffTheInternet() {
-        val o = SyncEngineCore.configOverrides()
-        assertEquals("tcp://0.0.0.0:${SyncEngineCore.LISTEN_PORT}", o["listenAddress"])
-        assertEquals("${SyncEngineCore.DISCOVERY_PORT}", o["localAnnouncePort"])
+    @Test fun optionOverridesKeepTheEngineOffTheInternet() {
+        // PUT /rest/config/options merges, so this partial body is the whole override. v2's field
+        // is listenAddresses (a list), not v1's listenAddress string — getting that wrong is what
+        // left the engine on the default port with relays on.
+        val o = SyncEngineCore.optionOverrides()
+        val addrs = o.getJSONArray("listenAddresses")
+        assertEquals(1, addrs.length())
+        assertEquals("tcp://0.0.0.0:${SyncEngineCore.LISTEN_PORT}", addrs.getString(0))
+        assertEquals(SyncEngineCore.DISCOVERY_PORT, o.getInt("localAnnouncePort"))
+        assertEquals("[ff12::8384]:${SyncEngineCore.DISCOVERY_PORT}", o.getString("localAnnounceMCAddr"))
         // Zero telemetry: no global discovery, no relays, no upgrade checks, no browser.
-        assertEquals("false", o["globalAnnounceEnabled"])
-        assertEquals("false", o["relaysEnabled"])
-        assertEquals("0", o["autoUpgradeIntervalH"])
-        assertEquals("false", o["startBrowser"])
+        assertFalse(o.getBoolean("globalAnnounceEnabled"))
+        assertFalse(o.getBoolean("relaysEnabled"))
+        assertEquals(0, o.getInt("autoUpgradeIntervalH"))
+        assertFalse(o.getBoolean("startBrowser"))
     }
 
     @Test fun apiKeyIsReadFromTheEngineConfig() {

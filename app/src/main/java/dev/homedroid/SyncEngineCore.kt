@@ -30,21 +30,21 @@ object SyncEngineCore {
     )
 
     /**
-     * The config overrides the coordinator applies through the engine's REST API after its first
-     * start: dedicated listen and discovery ports (the user's Syncthing module keeps the defaults)
-     * and nothing that contacts the outside world — no global discovery, no relays, no upgrade
-     * checks, no browser. Cluster peers are reached at the addresses the cluster already knows,
-     * so discovery is a fallback, never a requirement.
+     * The option overrides the coordinator applies through `PUT /rest/config/options`, which
+     * merges, so untouched options survive: dedicated listen and discovery ports (the user's
+     * Syncthing module keeps the defaults) and nothing that contacts the outside world — no global
+     * discovery, no relays, no upgrade checks, no browser. Cluster peers are reached at the
+     * addresses the cluster already knows, so discovery is a fallback, never a requirement.
+     * Note v2's field is `listenAddresses` (a list), not v1's `listenAddress` string.
      */
-    fun configOverrides(): Map<String, String> = mapOf(
-        "listenAddress" to "tcp://0.0.0.0:$LISTEN_PORT",
-        "localAnnouncePort" to DISCOVERY_PORT.toString(),
-        "localAnnounceMCAddr" to "[ff12::8384]:$DISCOVERY_PORT",
-        "globalAnnounceEnabled" to "false",
-        "relaysEnabled" to "false",
-        "autoUpgradeIntervalH" to "0",
-        "startBrowser" to "false",
-    )
+    fun optionOverrides(): JSONObject = JSONObject()
+        .put("listenAddresses", JSONArray().put("tcp://0.0.0.0:$LISTEN_PORT"))
+        .put("localAnnouncePort", DISCOVERY_PORT)
+        .put("localAnnounceMCAddr", "[ff12::8384]:$DISCOVERY_PORT")
+        .put("globalAnnounceEnabled", false)
+        .put("relaysEnabled", false)
+        .put("autoUpgradeIntervalH", 0)
+        .put("startBrowser", false)
 
     /** The engine's REST API key from its config.xml; null before the first start or when absent. */
     fun apiKeyFromConfig(xml: String): String? =

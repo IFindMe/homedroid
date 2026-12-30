@@ -111,11 +111,14 @@ class Cluster(context: Context, private val route: (Request, Peer) -> Response) 
             // installed+enabled, so folder sharing and conflict detection converge here too.
             r.method == "POST" && r.path == "/cluster/sync/registry" -> {
                 val o = r.json()
-                o.optString("deviceId").takeIf { it.isNotEmpty() }?.let { Sync.devices(ctx).set(peer.id, it) }
+                val devChanged = o.optString("deviceId").takeIf { it.isNotEmpty() }
+                    ?.let { Sync.devices(ctx).set(peer.id, it) } == true
                 Sync.noteMemberInstalled(peer.id, Sync.idArray(o.optJSONArray("installed")))
                 val incoming = SyncCore.Registry.fromJson(o.optString("registry", "{}"))
                 val changed = Sync.store(ctx).applyRemote(incoming)
-                if (changed != null) Sync.onRegistryChanged?.invoke(ctx)
+                // A new device id changes the folder sharing list (this phone must now share with,
+                // or receive from, that engine), so re-apply the folders; a registry change does too.
+                if (devChanged || changed != null) Sync.onRegistryChanged?.invoke(ctx)
                 Response.json(JSONObject()
                     .put("registry", Sync.store(ctx).get().toJson())
                     .put("deviceId", Sync.rest(ctx)?.myId().orEmpty())
@@ -245,10 +248,12 @@ class Cluster(context: Context, private val route: (Request, Peer) -> Response) 
                     .put("installed", JSONArray(Sync.installedEnabled(ctx).toList()))
                 val (status, reply) = PeerHttp.json(identity, p.address, p.port, p.fingerprint, "POST", "/cluster/sync/registry", body)
                 if (status == 200) {
-                    reply.optString("deviceId").takeIf { it.isNotEmpty() }?.let { Sync.devices(ctx).set(p.id, it) }
+                    val devChanged = reply.optString("deviceId").takeIf { it.isNotEmpty() }
+                        ?.let { Sync.devices(ctx).set(p.id, it) } == true
                     Sync.noteMemberInstalled(p.id, Sync.idArray(reply.optJSONArray("installed")))
                     val incoming = SyncCore.Registry.fromJson(reply.optString("registry", "{}"))
-                    if (Sync.store(ctx).applyRemote(incoming) != null) Sync.onRegistryChanged?.invoke(ctx)
+                    // Same as the receiving side: a new device id or a registry change re-applies folders.
+                    if (devChanged || Sync.store(ctx).applyRemote(incoming) != null) Sync.onRegistryChanged?.invoke(ctx)
                 }
             }
         }

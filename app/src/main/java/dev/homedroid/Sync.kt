@@ -103,10 +103,12 @@ object Sync {
                 runCatching {
                     val (status, reply) = cluster.peerJson(p, "POST", "/cluster/sync/registry", body)
                     if (status == 200) {
-                        reply.optString("deviceId").takeIf { it.isNotEmpty() }?.let { devices(ctx).set(p.id, it) }
+                        val devChanged = reply.optString("deviceId").takeIf { it.isNotEmpty() }
+                            ?.let { devices(ctx).set(p.id, it) } == true
                         noteMemberInstalled(p.id, idArray(reply.optJSONArray("installed")))
                         val incoming = SyncCore.Registry.fromJson(reply.optString("registry", "{}"))
-                        if (store.applyRemote(incoming) != null) onRegistryChanged?.invoke(ctx)
+                        // A new device id or a registry change both re-apply the folders.
+                        if (devChanged || store.applyRemote(incoming) != null) onRegistryChanged?.invoke(ctx)
                     }
                 }
             }
@@ -134,6 +136,10 @@ object Sync {
      */
     fun applyFolders(ctx: Context) {
         val rest = rest(ctx) ?: return
+        // First make the engine's own config right: dedicated ports and zero telemetry. The options
+        // endpoint merges, so a partial PUT is enough; it is idempotent and Syncthing persists it
+        // and re-binds the listen port live.
+        rest.putOptions(SyncEngineCore.optionOverrides())
         val paths = Paths(ctx)
         val apps = Apps(ctx, paths)
         val self = selfId()
@@ -275,13 +281,18 @@ object Sync {
         }
         setSelected(ctx, current)
         ServerService.reconcile(ctx) // the engine starts with the first selection and stops with the last
-        propagate(ctx)
         val rest = waitEngine(ctx, ENGINE_WAIT_MS)
         if (rest == null) {
+            // Still spread the selection/claim so enforcement on the other phones sees it, even though
+            // this phone's engine id is not ready to share yet; the next registry change fills it in.
+            propagate(ctx)
             Jobs.line("The sync engine is still starting — the folders will be applied on the next registry change.")
             return null
         }
         applyFolders(ctx)
+        // Propagate once the engine is up so this phone's device id travels with the registry; the
+        // owner needs it to list this replica and the replica needs the owner's id to connect.
+        propagate(ctx)
         return null
     }
 
@@ -630,10 +641,12 @@ object Sync {
 
         fun get(): Map<String, String> = current
 
-        @Synchronized fun set(phoneId: String, engineDeviceId: String) {
-            if (current[phoneId] == engineDeviceId) return
+        /** Stores [phoneId]'s engine device id; true when it is new or changed (folders must re-apply). */
+        @Synchronized fun set(phoneId: String, engineDeviceId: String): Boolean {
+            if (current[phoneId] == engineDeviceId) return false
             current = current + (phoneId to engineDeviceId)
             save()
+            return true
         }
 
         @Synchronized private fun save() {
