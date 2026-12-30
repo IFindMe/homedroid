@@ -11,9 +11,11 @@ import java.util.concurrent.TimeUnit
  *
  * tailscaled forwards connections to the phone's Tailscale address to 127.0.0.1 on the same
  * port, so every module is reachable at 100.x.y.z:<port> (or <hostname>:<port> with MagicDNS).
- * DNS is the exception: an app can't listen on 53, so our tailscaled (patched, see
- * native/patches/tailscale-local-port-map.patch) sends port 53 to [DNS_PORT], where AdGuard
- * Home answers. Tailnet devices can then use the phone as their DNS server.
+ * DNS is the exception: a module under proot can't listen on 53, so our tailscaled (patched,
+ * see native/patches/tailscale-local-port-map.patch) bridges tailnet port 53 to wherever the
+ * DNS module listens — [TailscaleDnsCore] picks the mapping from the installed modules (Pi-hole
+ * under the chroot root feature answers on the real 53, needing no map). Tailnet devices can
+ * then use the phone as their DNS server.
  * Settings are applied with `tailscale up --reset`, so the dashboard is the source of truth (an optional
  * login server, such as Headscale, is passed with --login-server; changing it logs out and in again);
  * status is read straight from tailscaled's local API over its Unix socket.
@@ -23,7 +25,8 @@ class Tailscale(private val p: Paths, private val c: Config) {
     private val socket = File(dir, "tailscaled.sock")
     private val authKeyFile = File(dir, "authkey")
 
-    fun spec(): Spec {
+    /** [dnsPortMap] is the [TailscaleDnsCore.portMap] value: null runs the DNS bridge unmapped (tailnet 53 stays 53). */
+    fun spec(dnsPortMap: String? = TailscaleDnsCore.DEFAULT_MAP): Spec {
         dir.mkdirs()
         val proxy = if (c.tailscaleProxy) listOf(
             "--socks5-server=127.0.0.1:$PROXY_PORT", "--outbound-http-proxy-listen=127.0.0.1:$PROXY_PORT",
@@ -34,8 +37,8 @@ class Tailscale(private val p: Paths, private val c: Config) {
                 p.exe("tailscaled"), "--tun=userspace-networking", "--statedir=${dir.path}",
                 "--socket=${socket.path}", "--port=0",
             ) + proxy,
-            mapOf("TS_LOGS_DIR" to File(dir, "logs").path, "XDG_CACHE_HOME" to File(dir, "cache").path,
-                "TS_LOCAL_PORT_MAP" to "53=$DNS_PORT"),
+            mapOf("TS_LOGS_DIR" to File(dir, "logs").path, "XDG_CACHE_HOME" to File(dir, "cache").path) +
+                (dnsPortMap?.let { mapOf("TS_LOCAL_PORT_MAP" to it) } ?: emptyMap()),
         )
     }
 
@@ -241,8 +244,6 @@ class Tailscale(private val p: Paths, private val c: Config) {
         }
 
         const val PROXY_PORT = 1055
-        /** Where AdGuard Home serves plain DNS; see apps.json. */
-        const val DNS_PORT = 1053
         private val LOCK = Any()
 
         /** The last error from applying settings, until the next successful apply. */

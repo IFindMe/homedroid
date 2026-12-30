@@ -132,6 +132,9 @@ test('the run script stops with a clear message unless it runs as real root', ()
   // including proot's fake root, so the guard tells the user about the chroot root feature.
   assert.match(run, /CapEff/);
   assert.match(run, /chroot root feature/);
+  // Neither wg-quick nor wg-easy enables IP forwarding, and the chroot shares the phone's
+  // netns, so the run script turns it on (best effort) before exec — VPN clients need it.
+  assert.match(run, /echo 1 > \/proc\/sys\/net\/ipv4\/ip_forward 2>\/dev\/null \|\| true/);
   assert.match(run, /exec \/usr\/bin\/dumb-init node server\/index\.mjs/);
 });
 

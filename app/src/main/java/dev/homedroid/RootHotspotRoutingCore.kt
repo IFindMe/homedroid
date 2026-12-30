@@ -17,7 +17,8 @@ import org.json.JSONObject
  *   or by the packet's interface, so forwarded packets from G need `ip rule iif G lookup <U's table>`,
  *   and packets for the group's subnet need `lookup main` (where Android puts the group's route);
  * - nat PREROUTING: the clients' DNS (they get 192.168.49.1 from DHCP) goes to the phone's upstream
- *   DNS, or to AdGuard Home on this phone when it runs (chain [PRE_CHAIN]).
+ *   DNS, or to a DNS module on this phone — AdGuard Home or Pi-hole under proot on 1053, Pi-hole
+ *   under the chroot root feature on its real 53 (chain [PRE_CHAIN]).
  */
 object RootHotspotRoutingCore {
     const val PRE_CHAIN = "HD_RPT_PRE"
@@ -120,9 +121,16 @@ object RootHotspotRoutingCore {
         val target get() = if (port == null) address else "$address:$port"
     }
 
-    /** AdGuard Home on this phone if it runs; else the upstream's gateway (the router, which handed out the DNS on DHCP); else the phone's own DNS properties. */
-    fun dnsTarget(adguard: Boolean, groupAddress: String, upstream: Upstream, props: List<String>): Dns? = when {
-        adguard -> Dns(groupAddress, ADGUARD_PORT)
+    /**
+     * Where the clients' DNS goes. A DNS module on this phone wins: AdGuard Home, or Pi-hole under
+     * proot, listens on [ADGUARD_PORT] (the clients' 53 is DNAT'd there); Pi-hole under the chroot
+     * root feature listens on the real 53, so the phone's group address needs no port change.
+     * AdGuard wins when both run. Without one: the upstream's gateway (the router, which handed out
+     * the DNS on DHCP); else the phone's own DNS properties.
+     */
+    fun dnsTarget(adguard: Boolean, pihole: Boolean, piholeOn53: Boolean, groupAddress: String, upstream: Upstream, props: List<String>): Dns? = when {
+        adguard || (pihole && !piholeOn53) -> Dns(groupAddress, ADGUARD_PORT)
+        piholeOn53 -> Dns(groupAddress, null)
         upstream.gateway != null -> Dns(upstream.gateway, null)
         props.isNotEmpty() -> Dns(props.first(), null)
         else -> null
@@ -185,19 +193,28 @@ object RootHotspotRoutingCore {
         """.trimMargin().lines().filter { it.isNotBlank() }.joinToString("\n") + "\n"
     }
 
-    /** Undoes everything: the jumps and chains, our `ip rule`s, and forwarding if [markerFile] says this feature switched it on. */
-    fun revertScript(markerFile: String): String = """
-        |for h in "nat PREROUTING $PRE_CHAIN" "nat POSTROUTING $POST_CHAIN" "filter FORWARD $FWD_CHAIN"; do
-        |  set -- ${'$'}h
-        |  while iptables -w -t ${'$'}1 -D ${'$'}2 -j ${'$'}3 2>/dev/null; do :; done
-        |  iptables -w -t ${'$'}1 -F ${'$'}3 2>/dev/null
-        |  iptables -w -t ${'$'}1 -X ${'$'}3 2>/dev/null
-        |done
-        |while ip rule del pref $RULE_UPSTREAM 2>/dev/null; do :; done
-        |while ip rule del pref $RULE_SUBNET 2>/dev/null; do :; done
-        |if [ -e ${RootCore.quote(markerFile)} ]; then echo 0 > $FORWARD_FILE; rm -f ${RootCore.quote(markerFile)}; fi
-        |exit 0
-    """.trimMargin() + "\n"
+    /**
+     * Undoes everything: the jumps and chains, our `ip rule`s, and forwarding if [markerFile] says
+     * this feature switched it on. With [keepForwarding] another feature needs the forwarding switch
+     * (wg-easy's clients: its run script turns it on at startup), so the switch is left alone and the
+     * marker stays for a later revert, once that feature is gone.
+     */
+    fun revertScript(markerFile: String, keepForwarding: Boolean = false): String = buildString {
+        append(
+            """
+            |for h in "nat PREROUTING $PRE_CHAIN" "nat POSTROUTING $POST_CHAIN" "filter FORWARD $FWD_CHAIN"; do
+            |  set -- ${'$'}h
+            |  while iptables -w -t ${'$'}1 -D ${'$'}2 -j ${'$'}3 2>/dev/null; do :; done
+            |  iptables -w -t ${'$'}1 -F ${'$'}3 2>/dev/null
+            |  iptables -w -t ${'$'}1 -X ${'$'}3 2>/dev/null
+            |done
+            |while ip rule del pref $RULE_UPSTREAM 2>/dev/null; do :; done
+            |while ip rule del pref $RULE_SUBNET 2>/dev/null; do :; done
+            """.trimMargin()
+        )
+        if (!keepForwarding) append("if [ -e ${RootCore.quote(markerFile)} ]; then echo 0 > $FORWARD_FILE; rm -f ${RootCore.quote(markerFile)}; fi\n")
+        append("exit 0\n")
+    }
 
     fun statusJson(state: String, plan: Plan?): JSONObject = JSONObject().put("state", state).apply {
         if (plan != null) put("group", plan.group).put("address", plan.address).put("upstream", plan.upstream.iface)

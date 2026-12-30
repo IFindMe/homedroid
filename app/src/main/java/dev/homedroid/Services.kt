@@ -76,12 +76,19 @@ object Services {
                 mapOf("HOMEDROID_TERMINAL_TOKEN" to Terminal.token),
             )
         )
-        if (c.tailscaleEnabled) add(Tailscale(p, c).spec())
         val alpine = Alpine(ctx, p)
+        val apps = Apps(ctx, p)
+        val running = apps.installed().filterNot { c.isDisabled(it.id) || it.id in skipAppIds }
+        if (c.tailscaleEnabled) add(Tailscale(p, c).spec(TailscaleDnsCore.portMap(
+            adguard = running.any { it.id == "adguard" },
+            pihole = running.any { it.id == "pihole" },
+            // The same decision the daemon launcher makes for Pi-hole: chroot root feature on and
+            // Alpine installed → it binds the real 53, so the DNS bridge needs no port map.
+            piholeOn53 = alpine.installed && RootChroot.wants(ctx, "pihole", true, false),
+        )))
         if (alpine.installed) {
             val procEnv = alpine.processEnv()
-            val apps = Apps(ctx, p)
-            for (app in apps.installed().filterNot { c.isDisabled(it.id) || it.id in skipAppIds }) {
+            for (app in running) {
                 val dir = app.storagePath?.let { c.storageDir(app) }
                 if (app.services.isEmpty()) {
                     val binds = if (dir != null) listOf(dir to app.storagePath!!) else emptyList()

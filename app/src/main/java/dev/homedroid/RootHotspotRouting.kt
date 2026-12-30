@@ -21,11 +21,21 @@ object RootHotspotRouting : RootFeature {
     /** Exists while this feature is the one that switched IPv4 forwarding on, so revert only turns off what it turned on. */
     private fun marker(ctx: Context) = File(ctx.filesDir, "root-hotspot-forwarding").path
 
+    /**
+     * Whether another feature needs the forwarding switch: wg-easy's run script turns
+     * [RootHotspotRoutingCore.FORWARD_FILE] on at startup (neither wg-quick nor wg-easy does it),
+     * so while wg-easy is installed and enabled a revert must not switch it off — its clients
+     * would silently lose routing. The marker stays, so a later revert (once wg-easy is gone)
+     * still turns off what this feature switched on.
+     */
+    private fun forwardingKept(ctx: Context) =
+        File(ctx.filesDir, "apps/wgeasy").exists() && !Config(ctx).isDisabled("wgeasy")
+
     override fun apply(ctx: Context, shell: RootShell, settings: JSONObject): RootCore.Outcome {
         val group = Hotspot.get(ctx).groupInterface()
         if (group == null) {
             // No group (the hotspot is off, starting or has failed): nothing to route. Clean up if a group went away.
-            if (applied != null) { val r = shell.run(RootHotspotRoutingCore.revertScript(marker(ctx)), RootCore.COMMAND_TIMEOUT_MS); if (r.ok) applied = null }
+            if (applied != null) { val r = shell.run(RootHotspotRoutingCore.revertScript(marker(ctx), forwardingKept(ctx)), RootCore.COMMAND_TIMEOUT_MS); if (r.ok) applied = null }
             shown = RootHotspotRoutingCore.statusJson("waiting", null)
             return RootCore.Outcome.OK
         }
@@ -39,7 +49,12 @@ object RootHotspotRouting : RootFeature {
             return RootCore.Outcome.failed("The phone has no network to route through (is its Wi-Fi connected?)")
         }
         val adguard = java.io.File(ctx.filesDir, "apps/adguard").exists() && !Config(ctx).isDisabled("adguard")
-        val dns = RootHotspotRoutingCore.dnsTarget(adguard, address, up, probe.dns)
+        val pihole = java.io.File(ctx.filesDir, "apps/pihole").exists() && !Config(ctx).isDisabled("pihole")
+        // Pi-hole binds the real port 53 only under the chroot root feature — the same decision the
+        // daemon launcher makes (Alpine rootfs, no System V IPC, feature active); under proot it is
+        // on 1053 like AdGuard.
+        val piholeOn53 = pihole && Alpine(ctx, Paths(ctx)).installed && RootChroot.wants(ctx, "pihole", true, false)
+        val dns = RootHotspotRoutingCore.dnsTarget(adguard, pihole, piholeOn53, address, up, probe.dns)
         val plan = RootHotspotRoutingCore.plan(iface, address, up, dns)
             ?: return RootCore.Outcome.failed("The Wi-Fi network has an unexpected address: $address")
         if (plan == applied && probe.rulesInPlace && probe.forwarding == true) {
@@ -54,7 +69,7 @@ object RootHotspotRouting : RootFeature {
     }
 
     override fun revert(ctx: Context, shell: RootShell, settings: JSONObject): RootCore.Outcome {
-        val r = shell.run(RootHotspotRoutingCore.revertScript(marker(ctx)), RootCore.COMMAND_TIMEOUT_MS)
+        val r = shell.run(RootHotspotRoutingCore.revertScript(marker(ctx), forwardingKept(ctx)), RootCore.COMMAND_TIMEOUT_MS)
         applied = null
         shown = RootHotspotRoutingCore.statusJson("waiting", null)
         return if (r.ok) RootCore.Outcome.OK else RootCore.Outcome.of(r.code, r.output)
