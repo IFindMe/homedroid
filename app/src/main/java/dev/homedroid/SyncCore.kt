@@ -86,8 +86,8 @@ object SyncCore {
 
     /**
      * The merge rule every phone applies to the same pair of records: the higher epoch owns; on
-     * equal epochs the lexicographically greater owner (the phone fingerprint, deterministic on
-     * every phone) wins; identical owner and epoch keeps the newer stamp. Losing records are
+     * equal epochs the lexicographically greater owner (the phone id, deterministic on every
+     * phone) wins; identical owner and epoch keeps the newer stamp. Losing records are
      * superseded whole — there is no field-level merging to disagree about.
      */
     fun merge(a: Record?, b: Record?): Record? = when {
@@ -119,6 +119,14 @@ object SyncCore {
      */
     fun ownedElsewhere(self: String, registry: Registry): Set<String> =
         registry.records.values.filter { it.owner != self }.map { it.module }.toSet()
+
+    /**
+     * Releases every record owned by [departed] (a phone that left or was removed from the
+     * cluster). Its modules become unclaimed — the phones that have them enabled then surface a
+     * conflict for the user to resolve, instead of a module owned by a phone that is gone.
+     */
+    fun releasedBy(registry: Registry, departed: String): Registry =
+        Registry(registry.records.filterValues { it.owner != departed })
 
     /** The Sync page's per-module role. */
     enum class Role { OWNER, REPLICA, CONFLICT, UNSYNCED }

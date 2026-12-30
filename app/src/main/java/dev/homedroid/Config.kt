@@ -116,6 +116,11 @@ class Config(ctx: Context) {
         get() = prefs.getString("modules_auto_last_day", "").orEmpty()
         set(v) = prefs.edit().putString("modules_auto_last_day", v).apply()
 
+    /** The module ids selected for cluster sync, as a JSON array (the Sync page's selection). */
+    var syncModules: String
+        get() = prefs.getString("sync_modules", "[]").orEmpty()
+        set(v) = prefs.edit().putString("sync_modules", v).apply()
+
     /**
      * Keep Homedroid's own logs (service output, install jobs, the web access log, SSH session
      * and shell history, the MCP audit log) in memory only, to spare the phone's flash storage.

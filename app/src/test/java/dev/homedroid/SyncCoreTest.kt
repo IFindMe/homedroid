@@ -98,6 +98,16 @@ class SyncCoreTest {
         assertEquals(setOf("vaultwarden"), excluded)
     }
 
+    @Test fun aDepartingPhoneReleasesItsRecords() {
+        val reg = SyncCore.Registry(mapOf(
+            "vaultwarden" to rec("vaultwarden", "phoneGone", 4),
+            "jellyfin" to rec("jellyfin", "phoneA", 1),
+        ))
+        val released = SyncCore.releasedBy(reg, "phoneGone")
+        assertNull(released.record("vaultwarden")) // unclaimed: the enabled phones will conflict-resolve it
+        assertEquals("phoneA", released.owner("jellyfin")) // everybody else's ownership survives
+    }
+
     // ---- conflicts ---------------------------------------------------------------------------------
 
     @Test fun twoPhonesWithTheSameModuleConflictUntilResolved() {

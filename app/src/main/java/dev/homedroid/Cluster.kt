@@ -93,9 +93,28 @@ class Cluster(context: Context, private val route: (Request, Peer) -> Response) 
             }
             r.method == "POST" && r.path == "/cluster/remove" -> {
                 val id = r.json().optString("id")
-                if (id == state.id) state.clear() else state.remove(id)
+                if (id == state.id) {
+                    state.clear()
+                    // This phone left the cluster: it owns everything again, every claim is forgotten.
+                    Sync.store(ctx).reset()
+                } else {
+                    state.remove(id)
+                    // The departed phone's records are released, so its modules do not stay owned by
+                    // a phone that is gone; the phones that have them enabled resolve the conflict.
+                    if (Sync.store(ctx).release(id) != null) Sync.onRegistryChanged?.invoke(ctx)
+                }
                 Response.ok()
             }
+            // The sync ownership registry: a member pushes its view, this phone merges and answers
+            // with the merged registry, so both sides converge on one winner (SyncCore.merge).
+            r.method == "POST" && r.path == "/cluster/sync/registry" -> {
+                val incoming = SyncCore.Registry.fromJson(r.json().optString("registry", "{}"))
+                val changed = Sync.store(ctx).applyRemote(incoming)
+                if (changed != null) Sync.onRegistryChanged?.invoke(ctx)
+                Response.json(JSONObject().put("registry", Sync.store(ctx).get().toJson()))
+            }
+            r.method == "GET" && r.path == "/cluster/sync/registry" ->
+                Response.json(JSONObject().put("registry", Sync.store(ctx).get().toJson()))
             r.path.startsWith("/api/") -> {
                 // Pairing and forwarding stay with the phone they happen on.
                 val first = r.path.removePrefix("/api/").substringBefore('/')
@@ -183,6 +202,7 @@ class Cluster(context: Context, private val route: (Request, Peer) -> Response) 
         o.put("state", "approved")
         Jobs.line("Cluster: paired with ${peer.name}")
         announceMembers()
+        exchangeSyncRegistry(peer)
     }
 
     fun cancelPairing() { outgoing = null }
@@ -196,10 +216,29 @@ class Cluster(context: Context, private val route: (Request, Peer) -> Response) 
         for (p in peers) pool.execute { call(p) { PeerHttp.json(identity, p.address, p.port, p.fingerprint, "POST", "/cluster/members", body) } }
     }
 
+    /**
+     * Exchanges the sync ownership registry with a phone that just became a member: this phone
+     * pushes its view and merges the answer, so both sides start from the same records (and a
+     * module enabled on both surfaces as a conflict on the Sync page instead of running twice).
+     */
+    private fun exchangeSyncRegistry(p: Peer) {
+        pool.execute {
+            runCatching {
+                val body = JSONObject().put("registry", Sync.store(ctx).get().toJson())
+                val (status, reply) = PeerHttp.json(identity, p.address, p.port, p.fingerprint, "POST", "/cluster/sync/registry", body)
+                if (status == 200) {
+                    val incoming = SyncCore.Registry.fromJson(reply.optString("registry", "{}"))
+                    if (Sync.store(ctx).applyRemote(incoming) != null) Sync.onRegistryChanged?.invoke(ctx)
+                }
+            }
+        }
+    }
+
     fun approve(id: String): Boolean {
         val p = state.approve(id) ?: return false
         cancelNotification(p.id)
         announceMembers()
+        exchangeSyncRegistry(p)
         return true
     }
 
@@ -211,6 +250,9 @@ class Cluster(context: Context, private val route: (Request, Peer) -> Response) 
         val body = JSONObject().put("id", id)
         for (p in state.peers()) pool.execute { call(p) { PeerHttp.json(identity, p.address, p.port, p.fingerprint, "POST", "/cluster/remove", body) } }
         state.remove(target.id)
+        // The departed phone's ownership records are released here too, and the result pushed on.
+        if (Sync.store(ctx).release(target.id) != null) Sync.onRegistryChanged?.invoke(ctx)
+        Sync.propagate(ctx)
         return true
     }
 
