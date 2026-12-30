@@ -827,13 +827,16 @@ class ServerService : Service() {
             }
 
             Jobs.line("Copying from ${src.name}…")
+            // Its own deadline: the one above served the "did it stop there" wait, and a slow
+            // stop must not eat the 409 retry window of the copy itself.
+            val copyDeadline = System.currentTimeMillis() + 120_000
             val roots = apps.archiveRoots(app, cfg, alpine, library)
             val total = bytes + libraryBytes
             var shown = 0L
             while (true) {
                 val res = cluster.peerStream(src, "/api/modules/${app.id}/export?library=${if (library) 1 else 0}")
                 try {
-                    if (res.status == 409 && System.currentTimeMillis() < deadline) {
+                    if (res.status == 409 && System.currentTimeMillis() < copyDeadline) {
                         res.close()
                         Thread.sleep(1000)
                         continue

@@ -160,7 +160,18 @@ class SettingsActivity : MobileActivity() {
         if (savedInstanceState == null) design.enter(page)
     }
 
-    override fun onResumeUnlocked() = bind()
+    override fun onResumeUnlocked() {
+        bind()
+        // Granting or revoking "All files access" changes every daemon's volume binds: reconcile
+        // so they take effect now instead of at some unrelated change.
+        val access = Storage.hasAccess(this)
+        if (access != lastStorageAccess) {
+            lastStorageAccess = access
+            if (ServerService.running) ServerService.reconcile(this)
+        }
+    }
+
+    private var lastStorageAccess = Storage.hasAccess(this)
 
     /** Shows the current values; settings can also change from the web dashboard. */
     private fun bind() {

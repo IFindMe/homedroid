@@ -24,12 +24,15 @@ object RootHotspotRouting : RootFeature {
     /**
      * Whether another feature needs the forwarding switch: wg-easy's run script turns
      * [RootHotspotRoutingCore.FORWARD_FILE] on at startup (neither wg-quick nor wg-easy does it),
-     * so while wg-easy is installed and enabled a revert must not switch it off — its clients
-     * would silently lose routing. The marker stays, so a later revert (once wg-easy is gone)
-     * still turns off what this feature switched on.
+     * so while wg-easy can run a revert must not switch it off — its clients would silently lose
+     * routing. wg-easy only runs with the chroot root feature ([AppDef.requiresChroot]): with the
+     * feature off it stays stopped and nothing needs forwarding, so a revert may clear it (and
+     * wg-easy's own run script turns it back on whenever it does start). The marker stays, so a
+     * later revert (once wg-easy is gone) still turns off what this feature switched on.
      */
     private fun forwardingKept(ctx: Context) =
-        File(ctx.filesDir, "apps/wgeasy").exists() && !Config(ctx).isDisabled("wgeasy")
+        File(ctx.filesDir, "apps/wgeasy").exists() && !Config(ctx).isDisabled("wgeasy") &&
+            Config(ctx).rootFeatureEnabled(RootChroot.id)
 
     override fun apply(ctx: Context, shell: RootShell, settings: JSONObject): RootCore.Outcome {
         val group = Hotspot.get(ctx).groupInterface()
