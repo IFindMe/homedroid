@@ -1813,7 +1813,7 @@
 {
     "id": "wgeasy",
     "name": "WireGuard (wg-easy)",
-    "description": "Your own WireGuard VPN hub: join this phone, your other devices and remote clients into one private LAN, managed from a web interface. The tunnel is created at startup and needs real root, so enable the chroot root feature (experimental) — under proot the module cannot start. On first open, the setup wizard makes the first visitor the administrator.",
+    "description": "Your own WireGuard VPN server on this phone, managed from a web interface. The tunnel is created at startup and needs real root, so enable the chroot root feature (experimental) — under proot the module cannot start. On first open, the setup wizard makes the first visitor the administrator. New clients are DNS-only by default: name resolution goes to the phone's DNS module (Pi-hole binds the real port 53 under the chroot feature) and the client's internet traffic does not go through the tunnel; widen a client's Allowed IPs in its settings to route more.",
     "port": 8097,
     "setupNotice": true,
     "requiresChroot": true,
@@ -1838,7 +1838,7 @@
         "run": [
           "/bin/sh",
           "-c",
-          "# wg-easy creates a real WireGuard interface (wg0) during startup, which needs real root:\n# the experimental chroot root feature. Under proot, CapEff is zero for every unprivileged\n# process and the interface cannot be created, so stop with a clear message instead of\n# letting the server die on \"Cannot find device wg0\".\n[ \"$(awk '/^CapEff/{print $2}' /proc/self/status)\" != \"0000000000000000\" ] || {\n  echo \"wg-easy needs real root to create the WireGuard interface: enable the chroot root feature (Settings) and start the module again.\"\n  exit 1\n}\n# VPN clients need the kernel to forward packets between wg0 and the WAN. Neither wg-quick nor\n# wg-easy enables net.ipv4.ip_forward, and the chroot shares the phone's network namespace, so\n# the value is the phone's: turn it on here, best effort (a read-only /proc/sys must not stop\n# the module). Hotspot routing knows about this and keeps forwarding on while wg-easy is enabled.\necho 1 > /proc/sys/net/ipv4/ip_forward 2>/dev/null || true\nexec /usr/bin/dumb-init node server/index.mjs"
+          "# wg-easy creates a real WireGuard interface (wg0) during startup, which needs real root:\n# the experimental chroot root feature. Under proot, CapEff is zero for every unprivileged\n# process and the interface cannot be created, so stop with a clear message instead of\n# letting the server die on \"Cannot find device wg0\".\n[ \"$(awk '/^CapEff/{print $2}' /proc/self/status)\" != \"0000000000000000\" ] || {\n  echo \"wg-easy needs real root to create the WireGuard interface: enable the chroot root feature (Settings) and start the module again.\"\n  exit 1\n}\n# Clients are DNS-only by default (see the INIT_* env): nothing is forwarded between wg0 and\n# the WAN, so the kernel's IP forwarding is not needed. Hotspot routing manages that switch\n# for its own clients and nothing here depends on it.\nexec /usr/bin/dumb-init node server/index.mjs"
         ],
         "env": {
           "PORT": "8097",
@@ -1846,7 +1846,10 @@
           "HOME": "/root",
           "INSECURE": "true",
           "DISABLE_IPV6": "true",
-          "DISABLE_VERSION_CHECK": "true"
+          "DISABLE_VERSION_CHECK": "true",
+          "INIT_ENABLED": "true",
+          "INIT_DNS": "10.8.0.1",
+          "INIT_ALLOWED_IPS": "10.8.0.1/32"
         },
         "binds": [
           [

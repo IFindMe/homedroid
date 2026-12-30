@@ -195,11 +195,10 @@ object RootHotspotRoutingCore {
 
     /**
      * Undoes everything: the jumps and chains, our `ip rule`s, and forwarding if [markerFile] says
-     * this feature switched it on. With [keepForwarding] another feature needs the forwarding switch
-     * (wg-easy's clients: its run script turns it on at startup), so the switch is left alone and the
-     * marker stays for a later revert, once that feature is gone.
+     * this feature switched it on. Nothing else depends on the switch any more (wg-easy's clients
+     * are DNS-only and forward nothing), so a revert always turns it off when the marker is there.
      */
-    fun revertScript(markerFile: String, keepForwarding: Boolean = false): String = buildString {
+    fun revertScript(markerFile: String): String = buildString {
         append(
             """
             |for h in "nat PREROUTING $PRE_CHAIN" "nat POSTROUTING $POST_CHAIN" "filter FORWARD $FWD_CHAIN"; do
@@ -212,7 +211,7 @@ object RootHotspotRoutingCore {
             |while ip rule del pref $RULE_SUBNET 2>/dev/null; do :; done
             """.trimMargin()
         )
-        if (!keepForwarding) append("if [ -e ${RootCore.quote(markerFile)} ]; then echo 0 > $FORWARD_FILE; rm -f ${RootCore.quote(markerFile)}; fi\n")
+        append("if [ -e ${RootCore.quote(markerFile)} ]; then echo 0 > $FORWARD_FILE; rm -f ${RootCore.quote(markerFile)}; fi\n")
         append("exit 0\n")
     }
 

@@ -159,17 +159,6 @@ class RootHotspotRoutingCoreTest {
         assertTrue(s.trim().endsWith("exit 0"))
     }
 
-    @Test fun revertScriptKeepsForwardingWhenAnotherFeatureNeedsIt() {
-        // wg-easy's clients route through the same forwarding switch: the revert must not touch it,
-        // and must not remove the marker either, so a later revert still turns off what we switched on.
-        val s = RootHotspotRoutingCore.revertScript("/m", keepForwarding = true)
-        for (c in listOf("HD_RPT_PRE", "HD_RPT_POST", "HD_RPT_FWD")) assertTrue(c, s.contains(c))
-        assertTrue(s.contains("ip rule del pref 12970")); assertTrue(s.contains("ip rule del pref 12971"))
-        assertFalse(s, s.contains("echo 0"))
-        assertFalse(s, s.contains("/m"))
-        assertTrue(s.trim().endsWith("exit 0"))
-    }
-
     @Test fun statusJson() {
         assertEquals("waiting", RootHotspotRoutingCore.statusJson("waiting", null).getString("state"))
         val j = RootHotspotRoutingCore.statusJson("routing", plan(RootHotspotRoutingCore.Dns("192.168.10.1", null)))

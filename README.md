@@ -234,7 +234,7 @@ On Tailscale's own server, an app's HTTPS address can also be set to **Service**
 | Local AI | llama.cpp, chat, routines, OpenAI-compatible API at `/v1` | 8090 |
 | AdGuard Home | DNS filtering, blocklists and query logs | UI 3000, DNS 1053 |
 | Pi-hole | Network-wide ad and tracker blocking, your own DNS server | UI 8082, DNS 53 (root) / 1053 |
-| WireGuard (wg-easy) | Self-hosted WireGuard VPN with a web interface: a private LAN for your devices | UI 8097, VPN UDP 51820 |
+| WireGuard (wg-easy) | Self-hosted WireGuard VPN server with a web interface; new clients are DNS-only by default | UI 8097, VPN UDP 51820 |
 | Eclipse Mosquitto | Password-protected MQTT broker for Home Assistant and other smart home devices | 18830 |
 | Cluster | Paired phones, service management and file/app moves over mutual TLS | 8801 |
 | MCP server | Assistant tools, separate token, off by default | 8800, `/mcp` |
@@ -819,16 +819,16 @@ Android’s tethering rules. A few things to know:
 
 - **Share my VPN** (Hotspot) shares a *full-tunnel VPN app* on the phone — Android must expose it
   as a VPN network. Homedroid’s own Tailscale is userspace (no interface), so it cannot be shared
-  that way; for a private LAN across hotspot and tailnet devices, use **WireGuard (wg-easy)**
-  instead.
-- **wg-easy** masquerades its clients out of the interface it detected when the tunnel was first
-  provisioned. If the phone’s internet connection changes afterwards (a PPPoE session comes or
-  goes, Wi-Fi ↔ Ethernet), restart wg-easy — or update the device in its UI — so its NAT follows.
-- **IP forwarding** is shared: wg-easy switches it on at startup, and Hotspot routing leaves it on
-  while wg-easy is installed and enabled, so turning hotspot routing off cannot silently cut off
-  VPN clients.
-- If NAT ever misbehaves, phone-side rules and wg-easy’s rules can sit in different iptables
-  backends: check `iptables-save` **and** `nft list ruleset`.
+  that way; **WireGuard (wg-easy)** instead gives clients a tunnel to the phone itself (DNS-only
+  by default, see below).
+- **wg-easy** is **DNS-only by default**: new clients get `AllowedIPs = 10.8.0.1/32` and DNS
+  `10.8.0.1` (set by its unattended first-start defaults), so name resolution goes to the phone's
+  DNS module — Pi-hole binds the real port 53 under the chroot root feature — and the client's
+  internet traffic never goes through the tunnel. Widen a client's Allowed IPs in its wg-easy
+  settings to route more (the tunnel's NAT hooks stay in place for that); clients created before
+  this default keep their own Allowed IPs.
+- **IP forwarding** is only touched by Hotspot routing: wg-easy's DNS-only clients forward nothing,
+  so a Hotspot-routing revert can freely switch forwarding back off.
 - Don’t give wg-easy a network that overlaps your LAN or the hotspot’s 192.168.49.0/24 — the setup
   wizard asks for the CIDR.
 
