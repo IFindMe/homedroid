@@ -10,12 +10,13 @@ const zlib = require('node:zlib');
 const F = require('./fixtures.cjs');
 const X = require('./extras.cjs');
 const EI = require('./export-import.cjs');
+const SY = require('./sync.cjs');
 const CSP = "default-src 'self'; img-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'";
 const MIME = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.wav': 'audio/wav', '.webm': 'video/webm'};
 // Direct links: a dashboard menu is also served on its own path (mirrors DirectLinksCore.kt).
 // "mcp" is left out because /mcp belongs to MCP clients, not to a dashboard page.
 const TAB_PATHS = ['dashboard', 'services', 'mail', 'files',
-  'hotspot', 'ethernet', 'tailscale', 'cluster', 'desktop', 'export-import', 'terminal', 'settings'];
+  'hotspot', 'ethernet', 'tailscale', 'cluster', 'desktop', 'export-import', 'sync', 'terminal', 'settings'];
 const isTabPath = pathname => TAB_PATHS.includes(pathname.replace(/\/$/, '').slice(1));
 const fail = (code, message) => { throw Object.assign(new Error(message), {code}); };
 const need = (value, message = 'Not found') => value || fail(404, message);
@@ -648,6 +649,7 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
       return unknown(req, res);
     }
     if (s[0] === 'export-import') return send(res, EI.handle(p, method, s, b, {fail, job, query: url.searchParams, raw}));
+    if (s[0] === 'sync') return send(res, SY.handle(p, method, s, b, {fail, members: cluster.members}));
     if (s[0] === 'files' && filesRoute(p, s.slice(1), method, b, raw, req, res, url) !== false) return;
     if (action === 'terminal' && method === 'GET') return send(res, {error: 'WebSocket upgrade required'}, 426);
     unknown(req, res);

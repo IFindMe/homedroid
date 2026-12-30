@@ -495,9 +495,11 @@ object Sync {
             val owner = registry.owner(app.id)
             val isOwner = self.isEmpty() || owner == null || owner == self
             val syncEnabled = app.id in selected
+            // A conflict surfaces even when nobody selected the module: it is about the
+            // one-instance rule (running on two phones), and the Sync page is where it gets resolved.
             val role = when {
-                !syncEnabled -> "none"
                 app.id in conflicts -> "conflict"
+                !syncEnabled -> "none"
                 isOwner -> "owner"
                 else -> "replica"
             }
