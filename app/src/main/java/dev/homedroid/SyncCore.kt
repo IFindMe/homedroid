@@ -209,13 +209,15 @@ object SyncCore {
 
     /**
      * Take-back steps: the current owner stops and releases first, the candidate waits for
-     * convergence, then claims, flips and starts. Ownership never moves before the data has.
+     * convergence, then flips its folder read-write, claims, starts and re-points the replicas.
+     * Ownership never moves before the data has — and never over a folder this phone could not
+     * prepare, which is why the flip comes before the claim (like a takeover's).
      */
     fun takebackSteps(module: String, nextEpoch: Long): List<Step> = buildList {
         add(Step.Handoff(module))
         add(Step.WaitForConvergence(module))
-        add(Step.Claim(module, nextEpoch))
         add(Step.MakeReadWrite(module))
+        add(Step.Claim(module, nextEpoch))
         add(Step.StartModule(module))
         add(Step.FlipReplicasToReadOnly(module))
     }

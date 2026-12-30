@@ -180,8 +180,8 @@ class SyncCoreTest {
         assertEquals(listOf(
             SyncCore.Step.Handoff("vaultwarden"),
             SyncCore.Step.WaitForConvergence("vaultwarden"),
-            SyncCore.Step.Claim("vaultwarden", 11),
             SyncCore.Step.MakeReadWrite("vaultwarden"),
+            SyncCore.Step.Claim("vaultwarden", 11),
             SyncCore.Step.StartModule("vaultwarden"),
             SyncCore.Step.FlipReplicasToReadOnly("vaultwarden"),
         ), steps)

@@ -238,11 +238,12 @@ object Sync {
         }
     }
 
-    /** Whether a member's cluster API answers at all (its phone is on and paired). */
+    /** Whether a member's cluster API answers at all (its phone is on and paired). A short timeout:
+     *  an unreachable phone must not stall a takeover, it just means "no graceful handoff". */
     private fun probe(phoneId: String): Boolean {
         val cluster = Cluster.instance ?: return false
         val p = cluster.state.peers().firstOrNull { it.id == phoneId } ?: return false
-        return runCatching { cluster.peerJson(p, "GET", "/cluster/hello").first == 200 }.getOrDefault(false)
+        return runCatching { cluster.peerJson(p, "GET", "/cluster/hello", readTimeoutMs = PROBE_TIMEOUT_MS).first == 200 }.getOrDefault(false)
     }
 
     /** Sends one sync command to a member; true when it applied there. */
@@ -335,7 +336,9 @@ object Sync {
                 }
                 is SyncCore.Step.MakeReadWrite -> {
                     Jobs.step("Making this phone's copy read-write")
-                    applyCommand(ctx, "make-read-write", step.module)
+                    if (!flipLocal(ctx, step.module, owner = true))
+                        return "The sync engine is not running here, so ownership did not move. " +
+                            "Open Sync once it is up (it starts with the first synced module), or restart the server."
                 }
                 is SyncCore.Step.Claim -> {
                     Jobs.step("Claiming ownership")
@@ -390,14 +393,16 @@ object Sync {
                     if (!waitConverged(ctx, step.module, CONVERGENCE_TIMEOUT_MS))
                         return "The copies did not converge in time — ownership did not move."
                 }
+                is SyncCore.Step.MakeReadWrite -> {
+                    Jobs.step("Making this phone's copy read-write")
+                    if (!flipLocal(ctx, step.module, owner = true))
+                        return "The sync engine is not running here, so ownership did not move. " +
+                            "Open Sync once it is up (it starts with the first synced module), or restart the server."
+                }
                 is SyncCore.Step.Claim -> {
                     Jobs.step("Claiming ownership")
                     store(ctx).claim(step.module, self, System.currentTimeMillis())
                     propagate(ctx)
-                }
-                is SyncCore.Step.MakeReadWrite -> {
-                    Jobs.step("Making this phone's copy read-write")
-                    applyCommand(ctx, "make-read-write", step.module)
                 }
                 is SyncCore.Step.StartModule -> {
                     Jobs.step("Starting $module here")
@@ -413,6 +418,17 @@ object Sync {
             }
         }
         return null
+    }
+
+    /**
+     * Flips this phone's folder of [module] to the owner's (read-write) or replica's (read-only)
+     * shape, waiting briefly for the engine to come up. False when the engine does not answer —
+     * a takeover or take-back must then stop before it claims, never move ownership over a
+     * folder it could not prepare.
+     */
+    private fun flipLocal(ctx: Context, module: String, owner: Boolean): Boolean {
+        if (waitEngine(ctx, ENGINE_WAIT_MS) == null) return false
+        return applyCommand(ctx, if (owner) "make-read-write" else "make-read-only", module)
     }
 
     /**
@@ -545,6 +561,7 @@ object Sync {
     private const val ENGINE_WAIT_MS = 10_000L
     private const val CONVERGENCE_TIMEOUT_MS = 120_000L
     private const val SIZE_TTL_MS = 60_000L
+    private const val PROBE_TIMEOUT_MS = 5_000
 
     /**
      * The registry file: [SyncCore.Registry] persisted through [writeDurably] (temp file + fsync +
