@@ -271,4 +271,16 @@ object RootChroot : RootFeature {
         val dirs = chownDirs(Paths(ctx))
         Thread({ runCatching { sh.run(RootChrootCore.chownCommand(Process.myUid(), dirs), 120_000) } }, "chroot-chown").apply { isDaemon = true; start() }
     }
+
+    /**
+     * Hands root-owned files back to the app and waits for it: call before deleting or replacing
+     * anything a chroot daemon may have written (uninstall, clear data, update, image re-pull).
+     * True when nothing was root-owned or the hand-back succeeded; true also when the chroot
+     * feature never ran in this app process (no shell), so proot-only installs pay nothing.
+     */
+    fun returnFilesToApp(ctx: Context): Boolean {
+        val sh = shell ?: return true
+        val dirs = chownDirs(Paths(ctx))
+        return runCatching { sh.run(RootChrootCore.chownCommand(Process.myUid(), dirs), 120_000).ok }.getOrDefault(false)
+    }
 }

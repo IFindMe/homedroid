@@ -254,8 +254,13 @@ class Oci(
             else -> throw IOException("unsupported CPU ${nativeLibDir.name}")
         }
 
+        // A failed delete must be loud: a root-owned file (a chroot daemon's) inside would
+        // otherwise only surface later as a confusing "could not move image into place".
         private fun File.deleteRecursivelyNoFollow() {
-            if (exists()) ProcessBuilder("/system/bin/rm", "-rf", path).start().waitFor()
+            if (exists()) {
+                val rc = ProcessBuilder("/system/bin/rm", "-rf", path).start().waitFor()
+                if (rc != 0) throw IOException("could not delete $path (rm exited with $rc)")
+            }
         }
     }
 }

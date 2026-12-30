@@ -528,6 +528,9 @@ class ServerService : Service() {
                 // Stop affected apps first: packages and images are replaced under them. They stay
                 // installed throughout, even if the update fails half way or Android kills the app.
                 withAppsStopped(group.appIds, group.serviceNames) {
+                    // Root-owned files from an earlier chroot run would block replacing the
+                    // packages and images underneath: hand them back while everything is stopped.
+                    if (!RootChroot.returnFilesToApp(this)) Jobs.line("Could not hand root-owned files back to the app; the update may fail")
                     alpine.ensure(Jobs::line)
                     if (apkUpgrade) {
                         Jobs.line("Upgrading Alpine packages")
@@ -544,6 +547,9 @@ class ServerService : Service() {
                 val routeRemoved = removeTailscaleRoute(app)
                 reconcileSync()
                 if (routeRemoved) applyTailscaleAsync(paths)
+                // A chroot daemon wrote files as real root; the app's uid cannot delete them (nor
+                // anything inside root-owned folders), so hand them back before the uninstall runs.
+                if (!RootChroot.returnFilesToApp(this)) Jobs.line("Could not hand root-owned files back to the app; removing ${app.name} may fail")
                 val rc = alpine.run(app.uninstall, Jobs::line)
                 // Images are just programs; the app's data lives in appdata/ and is kept.
                 for (key in app.images.keys) alpine.removeGuestHost(apps.imageDir(app, key))
@@ -904,6 +910,9 @@ class ServerService : Service() {
      * it may be one the user picked.
      */
     private fun wipe(app: AppDef, apps: Apps, alpine: Alpine, deleteLibrary: Boolean) {
+        // Root-owned files from a chroot run would block the deletion (and root-owned folders
+        // cannot be emptied by the app's uid at all): hand them back first.
+        if (!RootChroot.returnFilesToApp(this)) Jobs.line("Could not hand root-owned files back to the app; clearing ${app.name} may fail")
         val library = apps.libraryDir(app, Config(this), alpine)?.canonicalFile
         for (p in app.data) {
             Jobs.line("Deleting $p")
