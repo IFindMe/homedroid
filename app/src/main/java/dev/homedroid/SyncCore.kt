@@ -2,6 +2,7 @@ package dev.homedroid
 
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
 
 /**
  * Pure logic for cluster sync (docs/design/sync.md): the ownership registry with epoch fencing,
@@ -233,4 +234,14 @@ object SyncCore {
     /** The Syncthing folder id of a module's data folder; the label is what the user sees in its UI. */
     fun folderId(module: String) = "homedroid-$module"
     fun folderLabel(moduleName: String) = "Homedroid sync: $moduleName"
+
+    /** Total size of the files under [dir], in bytes; unreadable entries count as zero, never fail. */
+    fun dirSize(dir: File): Long {
+        var total = 0L
+        fun walk(f: File) {
+            for (x in f.listFiles() ?: return) if (x.isDirectory) walk(x) else total += x.length()
+        }
+        walk(dir)
+        return total
+    }
 }

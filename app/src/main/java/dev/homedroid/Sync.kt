@@ -88,8 +88,8 @@ object Sync {
      * Pushes the local registry to every member and merges what comes back (best effort, like
      * [Cluster.announceMembers]): a phone that is unreachable keeps its copy and converges when
      * it next hears from the cluster — pairing, a member change or the Sync page opening.
-     * The exchange also carries both engines' device ids, so folder sharing never waits for a
-     * separate hello.
+     * The exchange also carries both engines' device ids and the installed+enabled sets, so
+     * folder sharing and conflict detection converge here too.
      */
     fun propagate(ctx: Context) {
         val cluster = Cluster.instance ?: return
@@ -97,12 +97,14 @@ object Sync {
         val body = JSONObject()
             .put("registry", store.get().toJson())
             .put("deviceId", rest(ctx)?.myId().orEmpty())
+            .put("installed", JSONArray(installedEnabled(ctx).toList()))
         for (p in cluster.state.peers()) {
             propagatePool.execute {
                 runCatching {
                     val (status, reply) = cluster.peerJson(p, "POST", "/cluster/sync/registry", body)
                     if (status == 200) {
                         reply.optString("deviceId").takeIf { it.isNotEmpty() }?.let { devices(ctx).set(p.id, it) }
+                        noteMemberInstalled(p.id, idArray(reply.optJSONArray("installed")))
                         val incoming = SyncCore.Registry.fromJson(reply.optString("registry", "{}"))
                         if (store.applyRemote(incoming) != null) onRegistryChanged?.invoke(ctx)
                     }
@@ -200,6 +202,347 @@ object Sync {
             else -> false
         }
     }
+
+    // --- coordinator: exchange, jobs, status ----------------------------------------------
+
+    /**
+     * What each member last reported it has installed+enabled, from the registry exchanges;
+     * drives conflict detection (a module enabled on two phones the registry does not assign is
+     * a conflict for the user to resolve, never resolved by magic).
+     */
+    @Volatile private var memberInstalled: Map<String, Set<String>> = emptyMap()
+
+    fun noteMemberInstalled(phoneId: String, ids: Collection<String>) {
+        memberInstalled = memberInstalled + (phoneId to ids.toSet())
+    }
+
+    /** This phone's installed+enabled module ids — what [SyncCore.conflicts] sees for it. */
+    fun installedEnabled(ctx: Context): Set<String> {
+        val cfg = Config(ctx)
+        return Apps(ctx, Paths(ctx)).installed().filterNot { cfg.isDisabled(it.id) }.map { it.id }.toSet()
+    }
+
+    /** Parses a JSON array of module ids; anything malformed is dropped, never fatal. */
+    fun idArray(a: JSONArray?): Set<String> = buildSet {
+        if (a == null) return@buildSet
+        for (i in 0 until a.length()) a.optString(i).takeIf { it.isNotEmpty() }?.let(::add)
+    }
+
+    /** The engine's state for the Sync page: running, starting, stopped (was run, nothing selected) or off. */
+    fun engineState(ctx: Context): String {
+        if (rest(ctx)?.status() != null) return "running"
+        return when {
+            SyncCore.engineDesired(selected(ctx).size) -> "starting"
+            SyncEngine(Paths(ctx)).started() -> "stopped"
+            else -> "off"
+        }
+    }
+
+    /** Whether a member's cluster API answers at all (its phone is on and paired). */
+    private fun probe(phoneId: String): Boolean {
+        val cluster = Cluster.instance ?: return false
+        val p = cluster.state.peers().firstOrNull { it.id == phoneId } ?: return false
+        return runCatching { cluster.peerJson(p, "GET", "/cluster/hello").first == 200 }.getOrDefault(false)
+    }
+
+    /** Sends one sync command to a member; true when it applied there. */
+    fun sendSyncCommand(phoneId: String, module: String, cmd: String): Boolean {
+        val cluster = Cluster.instance ?: return false
+        val p = cluster.state.peers().firstOrNull { it.id == phoneId } ?: return false
+        return runCatching {
+            cluster.peerJson(p, "POST", "/cluster/sync/command",
+                JSONObject().put("cmd", cmd).put("module", module)).first == 200
+        }.getOrDefault(false)
+    }
+
+    /**
+     * The Sync page's selection toggle: claims the module when enabling ([autoClaim] never
+     * steals), updates the selection, restarts the engine as the selection requires, propagates
+     * and applies the folders. Runs on the job queue (the engine may need a moment to come up).
+     */
+    fun setEnabled(ctx: Context, module: String, enabled: Boolean): String? {
+        val paths = Paths(ctx)
+        val apps = Apps(ctx, paths)
+        val app = apps.catalog.firstOrNull { it.id == module } ?: return "no such module"
+        if (enabled && !apps.isInstalled(app)) return "$module is not installed on this phone"
+        val current = selected(ctx).toMutableSet()
+        if (enabled) {
+            current += module
+            autoClaim(ctx, module)
+        } else {
+            current -= module
+        }
+        setSelected(ctx, current)
+        ServerService.reconcile(ctx) // the engine starts with the first selection and stops with the last
+        propagate(ctx)
+        val rest = waitEngine(ctx, ENGINE_WAIT_MS)
+        if (rest == null) {
+            Jobs.line("The sync engine is still starting — the folders will be applied on the next registry change.")
+            return null
+        }
+        applyFolders(ctx)
+        return null
+    }
+
+    private fun waitEngine(ctx: Context, timeoutMs: Long): SyncRest? {
+        val deadline = System.currentTimeMillis() + timeoutMs
+        while (System.currentTimeMillis() < deadline) {
+            val r = rest(ctx)
+            if (r?.status() != null) return r
+            Thread.sleep(500)
+        }
+        return null
+    }
+
+    /**
+     * Resolves a pairing/upgrade conflict: the user picked which phone keeps the module. That
+     * is a claim (epoch++), which merges everywhere; the loser's enforcement stops it on the
+     * next reconcile. No module is stopped by magic before the pick.
+     */
+    fun resolveConflict(ctx: Context, module: String, keeper: String): String? {
+        val self = selfId()
+        if (self.isEmpty()) return "pair phones in Cluster first"
+        if (keeper.isEmpty()) return "choose which phone keeps the module"
+        if (keeper != self && keeper !in memberInstalled.keys) return "that phone is not a cluster member"
+        store(ctx).claim(module, keeper, System.currentTimeMillis())
+        propagate(ctx)
+        ServerService.reconcile(ctx)
+        return null
+    }
+
+    /**
+     * Manual takeover (docs/design/sync.md §6): hand off gracefully when the old owner answers,
+     * then flip, claim, start and re-point the replicas. The epoch claim is what fences the old
+     * owner when it returns. Runs on the job queue; returns an error message or null.
+     */
+    fun takeover(ctx: Context, module: String): String? {
+        val self = selfId()
+        if (self.isEmpty()) return "pair phones in Cluster first"
+        val paths = Paths(ctx)
+        val apps = Apps(ctx, paths)
+        val app = apps.catalog.firstOrNull { it.id == module } ?: return "no such module"
+        if (!apps.isInstalled(app)) return "$module is not installed on this phone"
+        val registry = store(ctx).get()
+        val oldOwner = registry.owner(module)
+        if (oldOwner == self) return "this phone already owns $module"
+        val reachable = oldOwner != null && oldOwner != self && probe(oldOwner)
+        val steps = SyncCore.takeoverSteps(module, oldOwner, self, reachable, registry.epoch(module) + 1)
+        for (step in steps) {
+            when (step) {
+                is SyncCore.Step.Handoff -> {
+                    Jobs.step("Asking ${ownerName(oldOwner!!)} to stop $module")
+                    sendSyncCommand(oldOwner!!, module, "release")
+                }
+                is SyncCore.Step.MakeReadWrite -> {
+                    Jobs.step("Making this phone's copy read-write")
+                    applyCommand(ctx, "make-read-write", step.module)
+                }
+                is SyncCore.Step.Claim -> {
+                    Jobs.step("Claiming ownership")
+                    store(ctx).claim(step.module, self, System.currentTimeMillis())
+                    propagate(ctx)
+                }
+                is SyncCore.Step.StartModule -> {
+                    Jobs.step("Starting $module here")
+                    Config(ctx).setDisabled(step.module, false)
+                    ServerService.reconcile(ctx)
+                }
+                is SyncCore.Step.FlipReplicasToReadOnly -> {
+                    Jobs.step("Turning the other phones' copies read-only")
+                    for (p in Cluster.instance?.state?.peers().orEmpty()) {
+                        if (p.id != self) sendSyncCommand(p.id, step.module, "make-read-only")
+                    }
+                }
+                is SyncCore.Step.WaitForConvergence -> Unit // takeovers never wait; only take-backs do
+            }
+        }
+        return null
+    }
+
+    /**
+     * Take-back: the current owner stops first, this phone's replica must hold every write of
+     * the owner (Syncthing convergence) before ownership moves, then the usual flip-claim-start.
+     * Refused while the owner is unreachable or the replica has not caught up — the safe default.
+     */
+    fun takeback(ctx: Context, module: String): String? {
+        val self = selfId()
+        if (self.isEmpty()) return "pair phones in Cluster first"
+        val registry = store(ctx).get()
+        val currentOwner = registry.owner(module)
+        if (currentOwner == null || currentOwner == self) return "this phone already owns $module"
+        val converged = folderConverged(ctx, module)
+        val reachable = probe(currentOwner)
+        if (!SyncCore.takebackAllowed(converged, reachable)) {
+            return if (!reachable)
+                "${ownerName(currentOwner)} is unreachable — a take-back needs it to stop its module first."
+            else
+                "This phone's copy has not caught up with ${ownerName(currentOwner)} yet — try again once it has."
+        }
+        val steps = SyncCore.takebackSteps(module, registry.epoch(module) + 1)
+        for (step in steps) {
+            when (step) {
+                is SyncCore.Step.Handoff -> {
+                    Jobs.step("Asking ${ownerName(currentOwner)} to stop $module")
+                    sendSyncCommand(currentOwner, module, "release")
+                }
+                is SyncCore.Step.WaitForConvergence -> {
+                    Jobs.step("Waiting for this phone's copy to converge")
+                    if (!waitConverged(ctx, step.module, CONVERGENCE_TIMEOUT_MS))
+                        return "The copies did not converge in time — ownership did not move."
+                }
+                is SyncCore.Step.Claim -> {
+                    Jobs.step("Claiming ownership")
+                    store(ctx).claim(step.module, self, System.currentTimeMillis())
+                    propagate(ctx)
+                }
+                is SyncCore.Step.MakeReadWrite -> {
+                    Jobs.step("Making this phone's copy read-write")
+                    applyCommand(ctx, "make-read-write", step.module)
+                }
+                is SyncCore.Step.StartModule -> {
+                    Jobs.step("Starting $module here")
+                    Config(ctx).setDisabled(step.module, false)
+                    ServerService.reconcile(ctx)
+                }
+                is SyncCore.Step.FlipReplicasToReadOnly -> {
+                    Jobs.step("Turning the other phones' copies read-only")
+                    for (p in Cluster.instance?.state?.peers().orEmpty()) {
+                        if (p.id != self) sendSyncCommand(p.id, step.module, "make-read-only")
+                    }
+                }
+            }
+        }
+        return null
+    }
+
+    /**
+     * Whether this phone's replica of [module] holds everything: Syncthing reports the folder
+     * idle with nothing left to pull. An empty or unknown global set never counts as converged —
+     * a folder that never synced must not pass the take-back gate.
+     */
+    private fun folderConverged(ctx: Context, module: String): Boolean {
+        val st = rest(ctx)?.folderStatus(SyncCore.folderId(module)) ?: return false
+        return st.optString("state") == "idle" && st.optLong("needBytes") == 0L && st.optLong("globalBytes") > 0L
+    }
+
+    private fun waitConverged(ctx: Context, module: String, timeoutMs: Long): Boolean {
+        val deadline = System.currentTimeMillis() + timeoutMs
+        while (System.currentTimeMillis() < deadline) {
+            if (folderConverged(ctx, module)) return true
+            Thread.sleep(2000)
+        }
+        return folderConverged(ctx, module)
+    }
+
+    // --- module data sizes (cached; the Sync page shows them before seeding) ---------------
+
+    private val sizeCache = ConcurrentHashMap<String, Long>()
+    private val sizeTimes = ConcurrentHashMap<String, Long>()
+
+    @Volatile private var sizesBusy = false
+
+    fun sizes(ctx: Context): Map<String, Long> = HashMap(sizeCache)
+
+    /**
+     * Refreshes the cached data sizes of installed modules in the background when they are older
+     * than [SIZE_TTL_MS]: walking a big appdata folder must never stall the Sync page's GET.
+     */
+    fun refreshSizesAsync(ctx: Context) {
+        if (sizesBusy) return
+        val apps = Apps(ctx, Paths(ctx))
+        val now = System.currentTimeMillis()
+        val stale = apps.installed().filter { now - (sizeTimes[it.id] ?: 0) > SIZE_TTL_MS }
+        if (stale.isEmpty()) return
+        sizesBusy = true
+        propagatePool.execute {
+            try {
+                val paths = Paths(ctx)
+                for (app in stale) {
+                    sizeCache[app.id] = SyncCore.dirSize(apps.dataDir(app.id))
+                    sizeTimes[app.id] = System.currentTimeMillis()
+                }
+            } finally {
+                sizesBusy = false
+            }
+        }
+    }
+
+    // --- the Sync page's status payload -----------------------------------------------------
+
+    /**
+     * Everything the Sync page renders in one response: the engine's state, the cluster members,
+     * and one entry per installed module with its role, size, replicas' freshness and seeding
+     * progress. Read-only and fast — size walking happens in [refreshSizesAsync], never here.
+     */
+    fun syncStatus(ctx: Context): JSONObject {
+        val paths = Paths(ctx)
+        val apps = Apps(ctx, paths)
+        val cluster = Cluster.instance
+        val self = selfId()
+        val registry = store(ctx).get()
+        val selected = selected(ctx)
+        val peers = cluster?.state?.peers().orEmpty()
+        refreshSizesAsync(ctx)
+        val sizes = sizes(ctx)
+        val conflicts = SyncCore.conflicts(
+            self, installedEnabled(ctx),
+            peers.map { SyncCore.MemberView(it.id, memberInstalled[it.id].orEmpty()) },
+            registry,
+        )
+        val engine = rest(ctx)
+        val modules = JSONArray()
+        for (app in apps.installed()) {
+            val owner = registry.owner(app.id)
+            val isOwner = self.isEmpty() || owner == null || owner == self
+            val syncEnabled = app.id in selected
+            val role = when {
+                !syncEnabled -> "none"
+                app.id in conflicts -> "conflict"
+                isOwner -> "owner"
+                else -> "replica"
+            }
+            val m = JSONObject()
+                .put("id", app.id)
+                .put("name", app.name)
+                .put("size", sizes[app.id] ?: JSONObject.NULL)
+                .put("syncEnabled", syncEnabled)
+                .put("role", role)
+                .put("owner", if (role == "replica") ownerName(owner ?: "") else JSONObject.NULL)
+            if (role == "owner") {
+                val reps = JSONArray()
+                for (p in peers) {
+                    val eid = devices(ctx).get()[p.id] ?: continue
+                    reps.put(JSONObject()
+                        .put("phone", p.name)
+                        .put("completion", engine?.completion(SyncCore.folderId(app.id), eid) ?: JSONObject.NULL))
+                }
+                m.put("replicas", reps)
+            }
+            if (role == "replica") {
+                val fs = engine?.folderStatus(SyncCore.folderId(app.id))
+                val global = fs?.optLong("globalBytes") ?: 0
+                val local = fs?.optLong("localBytes") ?: 0
+                m.put("seeding", if (global > 0 && local < global)
+                    JSONObject().put("pct", (local * 100 / global).toInt()) else JSONObject.NULL)
+            }
+            modules.put(m)
+        }
+        val members = JSONArray()
+        for (p in peers) members.put(JSONObject().put("id", p.id).put("name", p.name))
+        return JSONObject()
+            .put("engine", JSONObject()
+                .put("state", engineState(ctx))
+                .put("version", rest(ctx)?.version() ?: JSONObject.NULL))
+            .put("cluster", JSONObject()
+                .put("paired", peers.isNotEmpty())
+                .put("self", self)
+                .put("members", members))
+            .put("modules", modules)
+    }
+
+    private const val ENGINE_WAIT_MS = 10_000L
+    private const val CONVERGENCE_TIMEOUT_MS = 120_000L
+    private const val SIZE_TTL_MS = 60_000L
 
     /**
      * The registry file: [SyncCore.Registry] persisted through [writeDurably] (temp file + fsync +

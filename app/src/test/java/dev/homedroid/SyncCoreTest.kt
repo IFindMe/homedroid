@@ -239,4 +239,21 @@ class SyncCoreTest {
         assertEquals("homedroid-vaultwarden", SyncCore.folderId("vaultwarden"))
         assertEquals("Homedroid sync: Vaultwarden", SyncCore.folderLabel("Vaultwarden"))
     }
+
+    // ---- data sizes ----------------------------------------------------------------------------
+
+    @Test fun dirSizeSumsFilesAtEveryDepthAndNeverFails() {
+        val dir = java.nio.file.Files.createTempDirectory("syncsize").toFile()
+        try {
+            // A directory that does not exist (or is empty) is zero, never an error.
+            assertEquals(0L, SyncCore.dirSize(java.io.File(dir, "missing")))
+            assertEquals(0L, SyncCore.dirSize(dir))
+            java.io.File(dir, "a.txt").writeText("12345")
+            val sub = java.io.File(dir, "sub").apply { mkdirs() }
+            java.io.File(sub, "b.bin").writeText("1234567")
+            assertEquals(12L, SyncCore.dirSize(dir)) // 5 + 7 across the two levels
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
 }

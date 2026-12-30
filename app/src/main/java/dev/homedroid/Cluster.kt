@@ -107,16 +107,19 @@ class Cluster(context: Context, private val route: (Request, Peer) -> Response) 
             }
             // The sync ownership registry: a member pushes its view, this phone merges and answers
             // with the merged registry, so both sides converge on one winner (SyncCore.merge).
-            // The exchange also carries both engines' device ids, so folder sharing converges here too.
+            // The exchange also carries both engines' device ids and what each phone has
+            // installed+enabled, so folder sharing and conflict detection converge here too.
             r.method == "POST" && r.path == "/cluster/sync/registry" -> {
                 val o = r.json()
                 o.optString("deviceId").takeIf { it.isNotEmpty() }?.let { Sync.devices(ctx).set(peer.id, it) }
+                Sync.noteMemberInstalled(peer.id, Sync.idArray(o.optJSONArray("installed")))
                 val incoming = SyncCore.Registry.fromJson(o.optString("registry", "{}"))
                 val changed = Sync.store(ctx).applyRemote(incoming)
                 if (changed != null) Sync.onRegistryChanged?.invoke(ctx)
                 Response.json(JSONObject()
                     .put("registry", Sync.store(ctx).get().toJson())
-                    .put("deviceId", Sync.rest(ctx)?.myId().orEmpty()))
+                    .put("deviceId", Sync.rest(ctx)?.myId().orEmpty())
+                    .put("installed", JSONArray(Sync.installedEnabled(ctx).toList())))
             }
             r.method == "GET" && r.path == "/cluster/sync/registry" ->
                 Response.json(JSONObject().put("registry", Sync.store(ctx).get().toJson()))
@@ -239,9 +242,11 @@ class Cluster(context: Context, private val route: (Request, Peer) -> Response) 
                 val body = JSONObject()
                     .put("registry", Sync.store(ctx).get().toJson())
                     .put("deviceId", Sync.rest(ctx)?.myId().orEmpty())
+                    .put("installed", JSONArray(Sync.installedEnabled(ctx).toList()))
                 val (status, reply) = PeerHttp.json(identity, p.address, p.port, p.fingerprint, "POST", "/cluster/sync/registry", body)
                 if (status == 200) {
                     reply.optString("deviceId").takeIf { it.isNotEmpty() }?.let { Sync.devices(ctx).set(p.id, it) }
+                    Sync.noteMemberInstalled(p.id, Sync.idArray(reply.optJSONArray("installed")))
                     val incoming = SyncCore.Registry.fromJson(reply.optString("registry", "{}"))
                     if (Sync.store(ctx).applyRemote(incoming) != null) Sync.onRegistryChanged?.invoke(ctx)
                 }
