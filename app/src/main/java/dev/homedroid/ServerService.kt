@@ -182,11 +182,6 @@ class ServerService : Service() {
         fun syncAuthGates() {
         }
 
-        fun restartAppServices(app: AppDef) {
-            val daemons = supervisor?.daemons ?: return
-            app.serviceNames.mapNotNull { name -> daemons.firstOrNull { it.spec.name == name } }.lastOrNull()?.restart()
-        }
-
         fun stop(ctx: Context) {
             ctx.stopService(Intent(ctx, ServerService::class.java))
         }
@@ -322,11 +317,10 @@ class ServerService : Service() {
         refreshAlpine(paths, alpine)
         alpine.refreshShellRc()
         val cfg = Config(this)
-        val gated = syncDomainsAndGate(paths, alpine, cfg)
         val next = Supervisor(
-            paths, Services.enabled(this, paths, cfg, skipAppIds = gated + PausedApps.snapshot()),
+            paths, Services.enabled(this, paths, cfg, skipAppIds = PausedApps.snapshot()),
             rootSignal = RootChroot.stopHook(this), onExit = RootChroot.exitHook(this),
-            startWaits = Services.startWaits(this, paths, cfg, skipAppIds = gated + PausedApps.snapshot()),
+            startWaits = Services.startWaits(this, paths, cfg, skipAppIds = PausedApps.snapshot()),
         )
         if (stopping) return
         ownedSupervisor = next
@@ -378,24 +372,6 @@ class ServerService : Service() {
         }
     }
 
-    private fun syncDomainsAndGate(paths: Paths, alpine: Alpine, cfg: Config): Set<String> {
-        val domainError = try {
-        } catch (e: Exception) {
-            e.message ?: e.javaClass.simpleName
-        }
-        return if (domainError != null && alpine.installed) {
-            val apps = Apps(this, paths)
-            val blocked = apps.installed()
-                .filter { !cfg.isDisabled(it.id) && it.authSetup != null && !AppAuth.isLoginConfigured(apps, it) }
-                .map { it.id }
-                .toSet()
-            if (blocked.isNotEmpty()) {
-                Jobs.line("Skipping unconfigured apps while domain gate failed: $domainError")
-            }
-            blocked
-        } else emptySet()
-    }
-
     private fun reconcileNow(forceRestart: Set<String> = emptySet()) {
         if (stopping) return
         try {
@@ -437,9 +413,8 @@ class ServerService : Service() {
         val alpine = Alpine(this, paths)
         refreshAlpine(paths, alpine)
         val cfg = Config(this)
-        val gated = syncDomainsAndGate(paths, alpine, cfg)
-        val desired = Services.enabled(this, paths, cfg, skipAppIds = gated + PausedApps.snapshot())
-        val plan = sv.reconcile(desired, forceRestart, Services.startWaits(this, paths, cfg, skipAppIds = gated + PausedApps.snapshot()))
+        val desired = Services.enabled(this, paths, cfg, skipAppIds = PausedApps.snapshot())
+        val plan = sv.reconcile(desired, forceRestart, Services.startWaits(this, paths, cfg, skipAppIds = PausedApps.snapshot()))
         Root.get(this).refresh()
         Ethernet.get(this).startAuto()
         if (cfg.tailscaleEnabled && plan.toStart.any { it.name == "tailscaled" }) {
