@@ -123,24 +123,35 @@ class Supervisor internal constructor(
         // Read when a daemon first starts, never part of its Spec: a change here restarts nothing.
         waits = startWaits
         // Held daemons are kept as-is and stay out of the diff, even though [desired] still lists them.
-        val held = daemons.filter { it.held }
-        val heldNames = held.mapTo(HashSet()) { it.spec.name }
+        val heldDaemons = daemons.filter { it.held }
+        val heldNames = heldDaemons.mapTo(HashSet()) { it.spec.name }
         val effectiveDesired = desired.filterNot { it.name in heldNames }
         val plan = SupervisorCore.plan(daemons.filterNot { it.held }.map { it.spec }, effectiveDesired, forceRestart)
-        if (plan.isEmpty) return plan
+        // A held daemon whose desired Spec changed while it was held (a storage move, a config
+        // edit) gets the new Spec but stays held: starting it again must not run the old one.
+        var list = daemons
+        for (h in heldDaemons) {
+            val target = desired.firstOrNull { it.name == h.spec.name } ?: continue
+            if (target == h.spec) continue
+            halt(listOf(h))
+            val refreshed = Daemon(target, heldNow = true)
+            list = list.map { if (it === h) refreshed else it }
+        }
+        if (plan.isEmpty && list === daemons) return plan
+        daemons = list
         val stopSet = plan.toStop.toSet()
         val gone = daemons.filter { !it.held && it.spec.name in stopSet }
         val kept = daemons.filter { !it.held && it.spec.name !in stopSet }
         if (gone.isNotEmpty()) {
             // Keep stopping daemons visible in [daemons] until processes actually exit.
             halt(gone)
-            daemons = kept + held
+            daemons = kept + daemons.filter { it.held }
         }
         val fresh = plan.toStart.map { Daemon(it) }
         if (fresh.isNotEmpty()) {
             val byName = (kept + fresh).associateBy { it.spec.name }
             val desiredOrder = effectiveDesired.map { it.name }.distinct()
-            daemons = desiredOrder.mapNotNull { byName[it] } + held.filterNot { it.spec.name in desiredOrder }
+            daemons = desiredOrder.mapNotNull { byName[it] } + daemons.filter { it.held }
             fresh.forEach { it.start() }
         }
         return plan
@@ -160,8 +171,11 @@ class Supervisor internal constructor(
         stubborn.forEach { it.awaitExit(killDeadline) }
     }
 
-    inner class Daemon(val spec: Spec) {
+    inner class Daemon(val spec: Spec, heldNow: Boolean = false) {
         @Volatile var state = State.STARTING; private set
+
+        /** Created while held (a Spec refresh): nothing has run under it, so it reads as stopped. */
+        init { if (heldNow) state = State.STOPPED }
         @Volatile var restarts = 0; private set
         /** Starts with the end of the output file, so a restart (or an app update) keeps what came before. */
         val log = LogRing(200).apply { if (persistLogs()) seed(File(logsDir, "${spec.name}.log")) }
@@ -173,7 +187,7 @@ class Supervisor internal constructor(
         private var thread: Thread? = null
 
         /** True while held by [Supervisor.stopDaemon]: stopped, but kept for [Supervisor.startDaemon]. */
-        @Volatile var held = false
+        @Volatile var held = heldNow
 
         fun start() {
             thread = Thread(::loop, "sv-${spec.name}").apply { isDaemon = true; start() }
