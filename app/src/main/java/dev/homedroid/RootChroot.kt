@@ -19,7 +19,7 @@ import java.io.File
  * runs as real root, with only the kernel mounts, the storage volumes and the module's binds around it.
  *
  * How it hangs together:
- * - [Alpine.daemonCommand] asks [wants] (cached flags only, no root calls) and, if so, builds the launcher
+ * - [Alpine.daemonCommand] asks [wants] (cheap cached checks, no root calls) and, if so, builds the launcher
  *   command with [RootChrootCore.launchCommand]. When root becomes unavailable the daemons simply start under proot.
  * - [apply] probes (`unshare`, `chroot`, `mount --bind`, the rootfs and its hard-link symlinks) and caches the result;
  *   only a change in whether chroot is used triggers a reconcile (apply runs again after every reconcile).
@@ -52,13 +52,21 @@ object RootChroot : RootFeature {
         return RootChrootCore.active(true, true, denied, ready, File(dir(ctx), RootChrootCore.READY_FILE).exists())
     }
 
-    /** Whether daemon [name] should run in the chroot now. */
+    /**
+     * Whether daemon [name] should run in the chroot now: eligible, not fallen back, the feature
+     * active, and the launcher can actually be put in place (without it the daemon would only
+     * start under proot — a [requiresChroot] module must never get there, see [Services]).
+     * Cheap: cached flags plus one file check, no root calls.
+     */
     fun wants(ctx: Context, name: String, alpineRootfs: Boolean, sysvipc: Boolean): Boolean =
-        RootChrootCore.eligible(alpineRootfs, sysvipc, name) && !fallback.isFallback(name) && active(ctx)
+        RootChrootCore.eligible(alpineRootfs, sysvipc, name) && !fallback.isFallback(name) && active(ctx) && launcherReady(ctx)
 
     /** Whether a container-image daemon [name] should run in the chroot now (its image is the rootfs). */
     fun wantsImage(ctx: Context, name: String, sysvipc: Boolean): Boolean =
-        RootChrootCore.imageEligible(sysvipc, name) && !fallback.isFallback(name) && active(ctx)
+        RootChrootCore.imageEligible(sysvipc, name) && !fallback.isFallback(name) && active(ctx) && launcherReady(ctx)
+
+    /** Whether the launcher file can be written (false: every chroot launch would fall back to proot). */
+    fun launcherReady(ctx: Context): Boolean = ensureLauncher(ctx) != null
 
     /** The argv for [name]; null if the launcher can't be put in place (then the daemon runs under proot). */
     fun launchCommand(
@@ -158,6 +166,11 @@ object RootChroot : RootFeature {
     /** A chroot daemon exited after [ranMs]: counts failed launches and falls back to proot after repeated ones. */
     fun exitHook(ctx: Context): (Spec, Int, Long) -> Unit = hook@{ spec, code, ranMs ->
         if (!RootChrootCore.isChroot(spec.command)) return@hook
+        // A launch that failed while root wasn't granted is not a broken chroot: the su client
+        // never got to run the launcher (boot before the grant, a denied session…). Counting it
+        // would push a healthy daemon to proot — or stop a requiresChroot module — for no reason;
+        // the supervisor's backoff retries it once root is there.
+        if (!Root.get(ctx).ready) return@hook
         if (!fallback.record(spec.name, code, ranMs)) return@hook
         val reason = RootChrootCore.reasonCode(code)
         Jobs.line("Chroot: ${spec.name} falls back to proot ($reason, exit $code)")
