@@ -1185,6 +1185,7 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
       </div></div>
       <div class="ng" data-group="system"><div class="nav-group" id="ng-system">System</div><div class="ng-items" role="group" aria-labelledby="ng-system">
         <a title="Import & Export" href="#export-import" data-tab="export-import"><svg class="i"><use href="#i-archive"/></svg><span class="nav-label">Import &amp; Export</span></a>
+        <a title="Sync" href="#sync" data-tab="sync"><svg class="i"><use href="#i-sync"/></svg><span class="nav-label">Sync</span></a>
         <a title="Terminal" href="#terminal" data-tab="terminal"><svg class="i"><use href="#i-terminal"/></svg><span class="nav-label">Terminal</span></a>
         <a title="Root" href="#root" data-tab="root"><svg class="i"><use href="#i-shield"/></svg><span class="nav-label">Root</span></a>
         <a title="Settings" href="#settings" data-tab="settings"><svg class="i"><use href="#i-settings"/></svg><span class="nav-label">Settings</span></a>
@@ -1407,6 +1408,11 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
       <div class="page-head"><div class="grow"><h1>Import &amp; Export</h1><div class="sub">Copy a module’s settings and data to a plain .tar.gz file on a drive, download it to this computer, or put one back. The module is stopped only while its file is written or replaced.</div></div></div>
       <div class="stack"><div id="eiHead"><div class="card pad"><div class="skeleton" style="height:18px;width:50%"></div></div></div>
         <div id="eiJob"></div><div id="eiExport"></div><div id="eiImport"></div><div id="eiHow"></div></div>
+    </section>
+
+    <section data-view="sync" class="hidden">
+      <div class="page-head"><div class="grow"><h1>Sync</h1><div class="sub">Replicate a module’s data to every phone in the cluster. The module runs on one phone, the owner; the others keep a read-only copy and can take over if the owner goes away.</div></div></div>
+      <div class="stack"><div id="syHead"></div><div id="syEngine"></div><div id="syModules" class="stack"></div></div>
     </section>
 
     <section data-view="root" class="hidden">
@@ -2497,6 +2503,40 @@ const DASH_ROWS = [
   ['The VPN tunnel needs the chroot root feature: daemons then run as real root and can create the WireGuard interface.', 'O túnel VPN precisa do recurso root chroot: os serviços então executam como root real e podem criar a interface WireGuard.', 'يحتاج نفق VPN إلى ميزة الجذر chroot: عندئذٍ تعمل الخدمات كجذر حقيقي ويمكنها إنشاء واجهة WireGuard.', 'VPN-туннелю нужна root-функция chroot: тогда службы работают как настоящий root и могут создавать интерфейс WireGuard.'],
   ['New clients are DNS-only by default: names resolve through the DNS module on the phone (Pi-hole on port 53) and internet traffic does not go through the tunnel.', 'Novos clientes são apenas DNS por padrão: os nomes são resolvidos pelo módulo de DNS no celular (Pi-hole na porta 53) e o tráfego de internet não passa pelo túnel.', 'العملاء الجدد يعتمدون على DNS فقط افتراضيًا: تُحَل الأسماء عبر وحدة DNS على الهاتف (Pi-hole على المنفذ 53) ولا يمر ترافيك الإنترنت عبر النفق.', 'Новые клиенты по умолчанию используют только DNS: имена разрешаются DNS-модулем на телефоне (Pi-hole на порту 53), а интернет-трафик не проходит через туннель.'],
   ['Devices connect to this phone on UDP port 51820; forward that port on your router to reach the VPN from outside your LAN.', 'Os dispositivos se conectam a este celular na porta 51820 UDP; encaminhe essa porta no seu roteador para alcançar a VPN de fora da sua LAN.', 'تتصل الأجهزة بهذا الهاتف على المنفذ 51820 UDP؛ وجّه المنفذ في الراوتر الخاص بك للوصول إلى VPN من خارج شبكتك.', 'Устройства подключаются к этому телефону на порт 51820 UDP; пробросьте этот порт на роутере, чтобы использовать VPN вне вашей LAN.'],
+// 09-sync
+  ['Sync', 'Sincronização', 'المزامنة', 'Синхронизация'],
+  ['Replicate a module’s data to every phone in the cluster. The module runs on one phone, the owner; the others keep a read-only copy and can take over if the owner goes away.', 'Replique os dados de um módulo para todos os celulares do cluster. O módulo roda em um celular, o proprietário; os outros mantêm uma cópia somente leitura e podem assumir se o proprietário sair.', 'انسخ بيانات الوحدة إلى كل الهواتف في العنقود. تعمل الوحدة على هاتف واحد هو المالك؛ وتحافظ بقية الهواتف على نسخة للقراءة فقط يمكنها تولّي الملكية إذا غاب المالك.', 'Копируйте данные модуля на все телефоны в кластере. Модуль работает на одном телефоне — владельце; остальные хранят копию только для чтения и могут принять владение, если владелец исчезнет.'],
+  ['Pair phones in Cluster to use Sync — once they are paired, each phone replicates the selected modules to all the others.', 'Emparelhe celulares em Cluster para usar a Sincronização — depois de emparelhados, cada celular replica os módulos selecionados para todos os outros.', 'ازوِج الهواتف في العنقود لاستخدام المزامنة — بعد المزامنة، يُنسخ كل هاتف الوحدات المحددة إلى بقية الهواتف.', 'Сопрягите телефоны в разделе «Кластер», чтобы использовать синхронизацию — после сопряжения каждый телефон копирует выбранные модули на все остальные.'],
+  ['Open Cluster', 'Abrir Cluster', 'فتح العنقود', 'Открыть «Кластер»'],
+  ['Sync engine', 'Mechanismo de sincronização', 'محرّك المزامنة', 'Механизм синхронизации'],
+  ['starting', 'iniciando', 'يبدأ', 'запускается'],
+  ['stopped', 'parado', 'متوقف', 'остановлен'],
+  ['not started', 'não iniciado', 'لم يبدأ', 'не запускался'],
+  ['No other phones in the cluster yet.', 'Ainda não há outros celulares no cluster.', 'لا توجد هواتف أخرى في العنقود بعد.', 'В кластере пока нет других телефонов.'],
+  ['Install a module first — Sync replicates the data of installed modules.', 'Instale um módulo primeiro — a Sincronização replica os dados dos módulos instalados.', 'ثبّت وحدة أولاً — تنسخ المزامنة بيانات الوحدات المثبتة.', 'Сначала установите модуль — синхронизация копирует данные установленных модулей.'],
+  ['Owner', 'Proprietário', 'المالك', 'Владелец'],
+  ['Replica', 'Cópia', 'نسخة', 'Копия'],
+  ['Conflict', 'Conflito', 'تعارض', 'Конфликт'],
+  ['Measuring…', 'Medindo…', 'جارٍ القياس…', 'Измеряется…'],
+  ['Sync %1', 'Sincronizar %1', 'مزامنة %1', 'Синхронизировать %1'],
+  ['Owned by %1', 'Propriedade de %1', 'ملك %1', 'Владение: %1'],
+  ['Read-only: edits on this copy are overwritten by the owner.', 'Somente leitura: edições nesta cópia são substituídas pela do proprietário.', 'للقراءة فقط: التعديلات على هذه النسخة تُستبدل بنسخة المالك.', 'Только чтение: правки в этой копии перезаписываются копией владельца.'],
+  ['Seeding %1%', 'Compartilhando %1%', 'بثّ %1%', 'Раздача %1%'],
+  ['Seeding', 'Compartilhando', 'بثّ', 'Раздача'],
+  ['Become the owner now.', 'Torne-se o proprietário agora.', 'كن المالك الآن.', 'Стать владельцем сейчас.'],
+  ['Take over', 'Assumir', 'تولّي', 'Принять владение'],
+  ['Take back', 'Retomar', 'استعادة', 'Вернуть владение'],
+  ['Move ownership here after this copy has fully caught up.', 'Transfira a propriedade para cá depois que esta cópia estiver totalmente atualizada.', 'انقل الملكية إلى هذا الهاتف بعد أن تكتمل هذه النسخة.', 'Передайте владение сюда, когда эта копия полностью догонит текущую.'],
+  ['%1% complete', '%1% completo', '%1% مكتمل', '%1% готово'],
+  ['Replicas appear once the other phones connect.', 'As cópias aparecem quando os outros celulares se conectarem.', 'تظهر النسخ عندما تتصل الهواتف الأخرى.', 'Копии появятся, когда подключатся остальные телефоны.'],
+  ['This module is enabled on more than one phone and no phone owns it yet. Nothing is stopped until you choose.', 'Este módulo está ativado em mais de um celular e nenhum celular o possui ainda. Nada é parado até você escolher.', 'هذه الوحدة مفعّلة على أكثر من هاتف ولا يملكها أي هاتف بعد. لن يتوقف شيء حتى تختار.', 'Модуль включён более чем на одном телефоне, и пока ни у кого нет владения им. Ничего не остановится, пока вы не выберите.'],
+  ['Choose which phone keeps it:', 'Escolha qual celular o mantém:', 'اختر الهاتف الذي يبقيها:', 'Выберите, какой телефон его сохранит:'],
+  ['Keep on this phone', 'Manter neste celular', 'الإبقاء على هذا الهاتف', 'Оставить на этом телефоне'],
+  ['Sync turned on', 'Sincronização ativada', 'تم تشغيل المزامنة', 'Синхронизация включена'],
+  ['Sync turned off', 'Sincronização desativada', 'تم إيقاف المزامنة', 'Синхронизация выключена'],
+  ['Takeover started', 'Assunção iniciada', 'بدأت الاستعادة', 'Принятие владения начато'],
+  ['Take-back started', 'Retomada iniciada', 'بدأت الاستعادة', 'Возврат владения начат'],
+  ['Ownership resolved', 'Propriedade resolvida', 'تم حل التعارض', 'Владение разрешено'],
 // ---- rows end
 ];
 /** The dashboard language: the saved choice (localStorage hd.lang) or the browser's, if a catalogue exists for it. */
@@ -7992,6 +8032,27 @@ Object.assign(ACT, {
     catch (e) { toast(e.message, true); }
     refresh();
   },
+  async syToggle(b) {
+    const id = b.dataset.id, on = b.dataset.enabled === '1';
+    b.disabled = true;
+    await run(api('sync/enable', {method: 'POST', body: {module: id, enabled: on}}),
+      on ? t('Sync turned on') : t('Sync turned off'));
+  },
+  async syTakeover(b) {
+    const id = b.dataset.id;
+    b.disabled = true;
+    await run(api('sync/takeover', {method: 'POST', body: {module: id}}), t('Takeover started'));
+  },
+  async syTakeback(b) {
+    const id = b.dataset.id;
+    b.disabled = true;
+    await run(api('sync/takeback', {method: 'POST', body: {module: id}}), t('Take-back started'));
+  },
+  async syResolve(b) {
+    const id = b.dataset.id, owner = b.dataset.owner;
+    b.disabled = true;
+    await run(api('sync/resolve', {method: 'POST', body: {module: id, owner}}), t('Ownership resolved'));
+  },
 });
 // The upload goes straight from the file picker to the phone as the request body; the job checks its metadata.
 document.addEventListener('change', async e => {
@@ -8017,6 +8078,80 @@ document.addEventListener('change', async e => {
 });
 registerPage('export-import', renderExportImport, 4000);
 // ---- End export-import ---------------------------------------------------------------------------
+
+// ---- Sync (cluster replication) -------------------------------------------------------------------
+const sy = {};
+async function renderSync() {
+  const s = await api('sync');
+  sy.s = s;
+  const unpaired = !s.cluster.paired;
+  setHTML($('#syHead'), unpaired
+    ? notice('info', t('Pair phones in Cluster to use Sync — once they are paired, each phone replicates the selected modules to all the others.'),
+        `<a class="btn sm" href="#cluster">${icon('cluster')}${t('Open Cluster')}</a>`)
+    : '');
+  setHTML($('#syEngine'), unpaired ? '' : syEngineHtml(s));
+  setHTML($('#syModules'), unpaired ? '' : syModulesHtml(s));
+}
+const SY_ENGINE_STATE = {running: 'running', starting: 'starting', stopped: 'stopped', off: 'not started'};
+function syEngineHtml(s) {
+  const chips = [`<span class="chip">${icon('sync')}${esc(t('Sync engine'))}: ${esc(t(SY_ENGINE_STATE[s.engine.state] || s.engine.state))}</span>`];
+  if (s.engine.version) chips.push(`<span class="chip" translate="no">Syncthing ${esc(s.engine.version)}</span>`);
+  const members = s.cluster.members.map(m => m.name);
+  chips.push(members.length
+    ? `<span class="chip">${icon('cluster')}${esc(members.join(', '))}</span>`
+    : `<span class="hint">${esc(t('No other phones in the cluster yet.'))}</span>`);
+  return `<div class="card pad"><div class="row" style="gap:8px;flex-wrap:wrap">${chips.join('')}</div></div>`;
+}
+function syModulesHtml(s) {
+  if (!s.modules.length) return `<div class="card pad"><div class="hint">${esc(t('Install a module first — Sync replicates the data of installed modules.'))}</div></div>`;
+  return s.modules.map(m => syModuleHtml(s, m)).join('');
+}
+function syModuleHtml(s, m) {
+  const role = m.role === 'owner' ? `<span class="chip">${icon('check')}${esc(t('Owner'))}</span>`
+    : m.role === 'replica' ? `<span class="chip">${icon('download')}${esc(t('Replica'))}</span>`
+    : m.role === 'conflict' ? `<span class="chip">${icon('alert')}${esc(t('Conflict'))}</span>` : '';
+  const size = m.size == null ? esc(t('Measuring…')) : esc(bytes(m.size));
+  const toggle = `<button type="button" class="switch" role="switch" aria-checked="${!!m.syncEnabled}" aria-label="${esc(t('Sync %1', m.name))}" data-act="syToggle" data-id="${esc(m.id)}" data-enabled="${m.syncEnabled ? '0' : '1'}"></button>`;
+  return `<div class="card pad stack">
+    <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><b style="flex:1 1 auto">${esc(m.name)}</b>${role}<span class="hint" translate="no">${size}</span>${toggle}</div>
+    ${m.role === 'conflict' ? syConflictHtml(m) : ''}
+    ${m.role === 'replica' ? syReplicaHtml(s, m) : ''}
+    ${m.role === 'owner' ? syOwnerHtml(s, m) : ''}
+  </div>`;
+}
+function syReplicaHtml(s, m) {
+  const seeding = m.seeding && m.seeding.pct != null
+    ? `<div class="stack" style="gap:4px"><span class="hint">${esc(t('Seeding %1%', m.seeding.pct))}</span><progress max="100" value="${m.seeding.pct}" aria-label="${esc(t('Seeding'))}"></progress></div>` : '';
+  return `<div class="stack" style="gap:6px">
+    <span class="hint">${esc(t('Owned by %1', m.owner || ''))} — ${esc(t('Read-only: edits on this copy are overwritten by the owner.'))}</span>
+    ${seeding}
+    <div class="row" style="gap:8px;flex-wrap:wrap">
+      <button type="button" class="btn sm" data-act="syTakeover" data-id="${esc(m.id)}" title="${esc(t('Become the owner now.'))}">${icon('upload')}${esc(t('Take over'))}</button>
+      <button type="button" class="btn sm" data-act="syTakeback" data-id="${esc(m.id)}" title="${esc(t('Move ownership here after this copy has fully caught up.'))}">${icon('download')}${esc(t('Take back'))}</button>
+    </div>
+  </div>`;
+}
+function syOwnerHtml(s, m) {
+  const reps = m.replicas || [];
+  const list = reps.length
+    ? reps.map(r => `<span class="chip">${icon('cluster')}${esc(r.phone)}${r.completion == null ? '' : ' · ' + esc(t('%1% complete', r.completion))}</span>`).join('')
+    : `<span class="hint">${esc(t('Replicas appear once the other phones connect.'))}</span>`;
+  return `<div class="row" style="gap:8px;flex-wrap:wrap">${list}</div>`;
+}
+function syConflictHtml(m) {
+  const self = sy.s.cluster.self;
+  const members = sy.s.cluster.members.filter(x => x.id !== self);
+  return `<div class="stack" style="gap:6px">
+    ${notice('bad', t('This module is enabled on more than one phone and no phone owns it yet. Nothing is stopped until you choose.'))}
+    <span class="hint">${esc(t('Choose which phone keeps it:'))}</span>
+    <div class="row" style="gap:8px;flex-wrap:wrap">
+      <button type="button" class="btn primary sm" data-act="syResolve" data-id="${esc(m.id)}" data-owner="${esc(self)}">${esc(t('Keep on this phone'))}</button>
+      ${members.map(x => `<button type="button" class="btn sm" data-act="syResolve" data-id="${esc(m.id)}" data-owner="${esc(x.id)}">${esc(x.name)}</button>`).join('')}
+    </div>
+  </div>`;
+}
+registerPage('sync', renderSync, 10000);
+// ---- End sync -------------------------------------------------------------------------------------
 
 
 
