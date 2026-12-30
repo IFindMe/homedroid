@@ -35,7 +35,7 @@ object AppUpdates {
             "stamp" -> stampStatus(ctx, alpine, app, spec, nowSec)
             "apk" -> onlineCache[app.id] ?: AppUpdatesCore.UpdateInfo(
                 status = if (checking) AppUpdatesCore.STATUS_CHECKING else AppUpdatesCore.STATUS_UNKNOWN,
-                installedVersion = spec.packages.firstOrNull()?.let { readApkInstalled(alpine)[it] },
+                installedVersion = spec.packages.firstOrNull()?.let { readApkInstalledCached(alpine)[it] },
             )
             "pypi" -> onlineCache[app.id] ?: AppUpdatesCore.UpdateInfo(
                 status = if (checking) AppUpdatesCore.STATUS_CHECKING else AppUpdatesCore.STATUS_UNKNOWN,
@@ -52,6 +52,7 @@ object AppUpdates {
         synchronized(this) {
             if (appId == null) onlineCache.clear() else onlineCache.remove(appId)
             lastNetworkCheckMs = 0L
+            apkDbCache = null
         }
     }
 
@@ -150,12 +151,14 @@ object AppUpdates {
                         lines.clear()
                         rc = alpine.run("apk update && apk version -l '<'", lines::add)
                     }
-                    if (rc == 0) {
+                    if (rc == 0 && !Jobs.running) {
                         val upgradable = AppUpdatesCore.parseApkUpgradable(lines.joinToString("\n"), apkInstalled)
                         for (app in apkApps) {
                             onlineCache[app.id] = AppUpdatesCore.checkApk(app.update.packages, apkInstalled, upgradable, nowSec)
                         }
                     } else if (Jobs.running) {
+                        // A job started while the check ran: its apk work invalidates these
+                        // results, and the check runs again once the job is done.
                         restore(apkApps)
                     } else {
                         val reason = lines.lastOrNull { it.isNotBlank() }?.trim() ?: "apk update exited with $rc"
@@ -265,6 +268,19 @@ object AppUpdates {
         val db = File(alpine.root, "lib/apk/db/installed")
         if (!db.isFile) return emptyMap()
         return runCatching { AppUpdatesCore.parseApkInstalled(db.readText()) }.getOrDefault(emptyMap())
+    }
+
+    @Volatile private var apkDbCache: Pair<Long, Map<String, String>>? = null
+
+    /**
+     * [readApkInstalled] with a short TTL: the polled status asks for it per apk app while no
+     * check result is cached, and the database can be megabytes — one parse per 30 s is enough.
+     */
+    private fun readApkInstalledCached(alpine: Alpine): Map<String, String> {
+        apkDbCache?.let { (at, db) -> if (System.currentTimeMillis() - at < 30_000) return db }
+        val db = readApkInstalled(alpine)
+        apkDbCache = System.currentTimeMillis() to db
+        return db
     }
 
     private fun readPypiInstalled(alpine: Alpine, spec: UpdateSpec): Pair<String?, String?> =

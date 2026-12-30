@@ -104,6 +104,7 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
         libDir = paths.libDir.path,
         volumeRoots = if (Storage.hasAccess(ctx)) Storage.volumes(ctx).map { it.root.path } else emptyList(),
         specBinds = binds,
+        shmDir = shmDir(root).path,
     )
 
     /** Environment for the proot process itself. */

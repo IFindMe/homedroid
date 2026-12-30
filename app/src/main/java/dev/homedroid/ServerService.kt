@@ -182,11 +182,6 @@ class ServerService : Service() {
         fun syncAuthGates() {
         }
 
-        fun restartAppServices(app: AppDef) {
-            val daemons = supervisor?.daemons ?: return
-            app.serviceNames.mapNotNull { name -> daemons.firstOrNull { it.spec.name == name } }.lastOrNull()?.restart()
-        }
-
         fun stop(ctx: Context) {
             ctx.stopService(Intent(ctx, ServerService::class.java))
         }
@@ -322,11 +317,10 @@ class ServerService : Service() {
         refreshAlpine(paths, alpine)
         alpine.refreshShellRc()
         val cfg = Config(this)
-        val gated = syncDomainsAndGate(paths, alpine, cfg)
         val next = Supervisor(
-            paths, Services.enabled(this, paths, cfg, skipAppIds = gated + PausedApps.snapshot()),
+            paths, Services.enabled(this, paths, cfg, skipAppIds = PausedApps.snapshot()),
             rootSignal = RootChroot.stopHook(this), onExit = RootChroot.exitHook(this),
-            startWaits = Services.startWaits(this, paths, cfg, skipAppIds = gated + PausedApps.snapshot()),
+            startWaits = Services.startWaits(this, paths, cfg, skipAppIds = PausedApps.snapshot()),
         )
         if (stopping) return
         ownedSupervisor = next
@@ -378,24 +372,6 @@ class ServerService : Service() {
         }
     }
 
-    private fun syncDomainsAndGate(paths: Paths, alpine: Alpine, cfg: Config): Set<String> {
-        val domainError = try {
-        } catch (e: Exception) {
-            e.message ?: e.javaClass.simpleName
-        }
-        return if (domainError != null && alpine.installed) {
-            val apps = Apps(this, paths)
-            val blocked = apps.installed()
-                .filter { !cfg.isDisabled(it.id) && it.authSetup != null && !AppAuth.isLoginConfigured(apps, it) }
-                .map { it.id }
-                .toSet()
-            if (blocked.isNotEmpty()) {
-                Jobs.line("Skipping unconfigured apps while domain gate failed: $domainError")
-            }
-            blocked
-        } else emptySet()
-    }
-
     private fun reconcileNow(forceRestart: Set<String> = emptySet()) {
         if (stopping) return
         try {
@@ -437,9 +413,8 @@ class ServerService : Service() {
         val alpine = Alpine(this, paths)
         refreshAlpine(paths, alpine)
         val cfg = Config(this)
-        val gated = syncDomainsAndGate(paths, alpine, cfg)
-        val desired = Services.enabled(this, paths, cfg, skipAppIds = gated + PausedApps.snapshot())
-        val plan = sv.reconcile(desired, forceRestart, Services.startWaits(this, paths, cfg, skipAppIds = gated + PausedApps.snapshot()))
+        val desired = Services.enabled(this, paths, cfg, skipAppIds = PausedApps.snapshot())
+        val plan = sv.reconcile(desired, forceRestart, Services.startWaits(this, paths, cfg, skipAppIds = PausedApps.snapshot()))
         Root.get(this).refresh()
         Ethernet.get(this).startAuto()
         if (cfg.tailscaleEnabled && plan.toStart.any { it.name == "tailscaled" }) {
@@ -528,6 +503,9 @@ class ServerService : Service() {
                 // Stop affected apps first: packages and images are replaced under them. They stay
                 // installed throughout, even if the update fails half way or Android kills the app.
                 withAppsStopped(group.appIds, group.serviceNames) {
+                    // Root-owned files from an earlier chroot run would block replacing the
+                    // packages and images underneath: hand them back while everything is stopped.
+                    if (!RootChroot.returnFilesToApp(this)) Jobs.line("Could not hand root-owned files back to the app; the update may fail")
                     alpine.ensure(Jobs::line)
                     if (apkUpgrade) {
                         Jobs.line("Upgrading Alpine packages")
@@ -544,6 +522,9 @@ class ServerService : Service() {
                 val routeRemoved = removeTailscaleRoute(app)
                 reconcileSync()
                 if (routeRemoved) applyTailscaleAsync(paths)
+                // A chroot daemon wrote files as real root; the app's uid cannot delete them (nor
+                // anything inside root-owned folders), so hand them back before the uninstall runs.
+                if (!RootChroot.returnFilesToApp(this)) Jobs.line("Could not hand root-owned files back to the app; removing ${app.name} may fail")
                 val rc = alpine.run(app.uninstall, Jobs::line)
                 // Images are just programs; the app's data lives in appdata/ and is kept.
                 for (key in app.images.keys) alpine.removeGuestHost(apps.imageDir(app, key))
@@ -846,13 +827,16 @@ class ServerService : Service() {
             }
 
             Jobs.line("Copying from ${src.name}…")
+            // Its own deadline: the one above served the "did it stop there" wait, and a slow
+            // stop must not eat the 409 retry window of the copy itself.
+            val copyDeadline = System.currentTimeMillis() + 120_000
             val roots = apps.archiveRoots(app, cfg, alpine, library)
             val total = bytes + libraryBytes
             var shown = 0L
             while (true) {
                 val res = cluster.peerStream(src, "/api/modules/${app.id}/export?library=${if (library) 1 else 0}")
                 try {
-                    if (res.status == 409 && System.currentTimeMillis() < deadline) {
+                    if (res.status == 409 && System.currentTimeMillis() < copyDeadline) {
                         res.close()
                         Thread.sleep(1000)
                         continue
@@ -904,6 +888,9 @@ class ServerService : Service() {
      * it may be one the user picked.
      */
     private fun wipe(app: AppDef, apps: Apps, alpine: Alpine, deleteLibrary: Boolean) {
+        // Root-owned files from a chroot run would block the deletion (and root-owned folders
+        // cannot be emptied by the app's uid at all): hand them back first.
+        if (!RootChroot.returnFilesToApp(this)) Jobs.line("Could not hand root-owned files back to the app; clearing ${app.name} may fail")
         val library = apps.libraryDir(app, Config(this), alpine)?.canonicalFile
         for (p in app.data) {
             Jobs.line("Deleting $p")

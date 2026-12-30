@@ -406,6 +406,31 @@ class SupervisorTest {
         assertSame(dA, daemon(sv, "alpha"))
     }
 
+    @Test fun reconcileRefreshesTheSpecOfAHeldDaemonWithoutStartingIt() {
+        val specA = helperSpec("alpha")
+        val sv = newSupervisor(listOf(specA)).also { it.start() }
+        val dA = daemon(sv, "alpha")
+        val pidA = awaitReadyPid(dA)
+        assertTrue(sv.stopDaemon("alpha"))
+        awaitDead(pidA)
+
+        // While alpha is held, its Spec changes (a storage move, a config edit): the held
+        // daemon must not come back running the old one when it is started again.
+        val moved = helperSpec("alpha", tag = "moved")
+        sv.reconcile(listOf(moved))
+        val d2 = daemon(sv, "alpha")
+        assertNotSame(dA, d2)
+        assertTrue("the refreshed daemon stays held", d2.held)
+        assertEquals(moved, d2.spec)
+        assertEquals(Supervisor.State.STOPPED, d2.state)
+        assertFalse(isAlive(pidA))
+
+        assertTrue(sv.startDaemon("alpha"))
+        assertFalse(d2.held)
+        val pid2 = awaitReadyPid(d2, excludePid = pidA)
+        assertNotEquals(pidA, pid2)
+    }
+
     @Test fun reconcileForceRestartsOnlyListedIds() {
         val specA = helperSpec("alpha")
         val specB = helperSpec("beta")

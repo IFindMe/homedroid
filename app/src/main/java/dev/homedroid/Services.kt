@@ -101,7 +101,12 @@ object Services {
                 if (app.requiresChroot) {
                     val sysvipc = app.services.associate { "${app.id}-${it.name}" to it.sysvipc }
                     if (app.serviceNames.any { !RootChroot.wantsImage(ctx, it, sysvipc[it] ?: false) }) {
-                        Jobs.line("${app.name} needs the chroot root feature (real root): enable it under Settings → Root, then start the module again. It does not run under proot.")
+                        Jobs.line(
+                            if (RootChroot.active(ctx))
+                                "${app.name} keeps failing to start in the chroot on this phone, so it stays stopped — it does not run under proot. Retry the chroot feature under Settings → Root, or restart the server."
+                            else
+                                "${app.name} needs the chroot root feature (real root): enable it under Settings → Root, then start the module again. It does not run under proot."
+                        )
                         continue
                     }
                 }
