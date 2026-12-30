@@ -164,6 +164,12 @@ bind_one() {
         [ "$req" = 1 ] && fail "$host does not exist"
         return 0
     fi
+    if [ ! -e "$target" ]; then
+        # The point can live inside a kernel mount bound just before it (the phone's /dev has
+        # no shm, so /dev/shm only exists after that bind): root makes it, and being inside a
+        # kernel mount it is ephemeral — nothing for the app to be handed back afterwards.
+        mkdir -p "$target" 2> /dev/null
+    fi
     if [ ! -e "$target" ] || ! inside "$target"; then
         [ "$req" = 1 ] && fail "no mount point for $host at $3"
         echo "homedroid-chroot: skipped $host (no mount point $3)" >&2

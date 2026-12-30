@@ -88,11 +88,15 @@ object RootChroot : RootFeature {
         val chrootBinds = RootChrootCore.imageBinds(
             volumeRoots = if (Storage.hasAccess(ctx)) Storage.volumes(ctx).map { it.root.path } else emptyList(),
             specBinds = binds,
+            shmDir = ShmCore.hostDir(ctx.filesDir.path, imageRoot.name).also { File(it).mkdirs() },
         )
-        prepareMountPoints(imageRoot, chrootBinds, aliasesFor(imageRoot))
+        // The rootfs self-bind at the hard-link emulation paths is only needed when proot has run
+        // in this image before (its --link2symlink left *.l2s symlinks); a fresh image has none.
+        val aliases = if (RootChrootCore.hasLink2Symlinks(imageRoot)) aliasesFor(imageRoot) else emptyList()
+        prepareMountPoints(imageRoot, chrootBinds, aliases)
         val su = RootCore.SU_PATHS.firstOrNull { File(it).exists() } ?: RootCore.SU_PATHS.first()
         return RootChrootCore.launchCommand(
-            su, RootChrootCore.rootLauncherPath(ctx.packageName), name, imageRoot.path, workdir, aliasesFor(imageRoot), chrootBinds,
+            su, RootChrootCore.rootLauncherPath(ctx.packageName), name, imageRoot.path, workdir, aliases, chrootBinds,
             baseEnv.plus(env).map { (k, v) -> "$k=$v" } + argv,
         )
     }

@@ -99,9 +99,14 @@ object RootChrootCore {
         libDir: String,
         volumeRoots: List<String>,
         specBinds: List<Pair<String, String>>,
+        shmDir: String? = null,
     ): List<Bind> {
         val all = buildList {
             for (d in systemDirs) add(Bind(d, d, true))
+            // POSIX shared memory: the phone's /dev (bound above) has no shm, like proot gets a
+            // writable /dev/shm from the app's own folder. Optional: a failure here must not stop
+            // a daemon that never touches it.
+            if (shmDir != null) add(Bind(shmDir, "/dev/shm", false))
             for (d in androidDirs) add(Bind(d, d, false))
             if (linkerConfig != null) add(Bind(linkerConfig, linkerConfig, false))
             add(Bind(libDir, libDir, false))
@@ -126,10 +131,20 @@ object RootChrootCore {
      * userland, so Android's and Alpine's userland are not bound in), the storage volumes and the
      * module's own binds. Same duplicate rule as [binds]: the first guest path wins.
      */
-    fun imageBinds(volumeRoots: List<String>, specBinds: List<Pair<String, String>>): List<Bind> =
+    fun imageBinds(volumeRoots: List<String>, specBinds: List<Pair<String, String>>, shmDir: String? = null): List<Bind> =
         (KERNEL_MOUNTS.map { Bind(it, it, true) } +
+            listOfNotNull(shmDir?.let { Bind(it, "/dev/shm", false) }) +
             volumeRoots.map { Bind(it, it, false) } +
             specBinds.map { Bind(it.first, it.second, true) }).distinctBy { it.guest }
+
+    /**
+     * Whether [dir] holds proot's hard-link emulation symlinks (`*.l2s`, see `--link2symlink`).
+     * Only then does a chroot need the rootfs bound at the symlinks' absolute host paths; a
+     * freshly unpacked image has none, and binding the rootfs onto itself there would only
+     * litter the image folder. Checked where the probe looks: `usr/bin`.
+     */
+    fun hasLink2Symlinks(dir: java.io.File): Boolean =
+        java.io.File(dir, "usr/bin").listFiles()?.any { it.name.endsWith(".l2s") } == true
 
     /**
      * argv for a supervised daemon: an app-side `sh` that `exec`s the user's `su`. Its pid is the su client's, and the

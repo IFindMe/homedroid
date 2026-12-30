@@ -43,6 +43,35 @@ class RootChrootCoreTest {
         assertEquals(1, binds.count { it.guest == "/proc" })
     }
 
+    @Test fun sharedMemoryGoesInAsAnOptionalBindAfterDev() {
+        // /dev/shm: the phone's /dev has none, so the app's own folder is bound in — optional,
+        // and after /dev so the kernel mount lands first (the launcher makes the point inside it).
+        val alpineBinds = RootChrootCore.binds(
+            systemDirs = listOf("/dev", "/proc", "/sys"),
+            androidDirs = emptyList(), linkerConfig = null, libDir = "/lib",
+            volumeRoots = emptyList(), specBinds = emptyList(), shmDir = "/data/shm/alpine",
+        )
+        val shm = alpineBinds.first { it.guest == "/dev/shm" }
+        assertEquals("/data/shm/alpine", shm.host)
+        assertFalse("a daemon that never touches shm must not fail without it", shm.required)
+        assertTrue(alpineBinds.indexOf(shm) > alpineBinds.indexOf(alpineBinds.first { it.guest == "/dev" }))
+        val imageBinds = RootChrootCore.imageBinds(emptyList(), emptyList(), shmDir = "/data/shm/wgeasy-server")
+        assertEquals("/dev/shm", imageBinds.first { it.guest == "/dev/shm" }.guest)
+        assertEquals(listOf("/dev", "/proc", "/sys"), imageBinds.take(3).map { it.guest })
+        // No shmDir: no entry at all.
+        assertFalse(RootChrootCore.imageBinds(emptyList(), emptyList()).any { it.guest == "/dev/shm" })
+    }
+
+    @Test fun onlyImagesProotRanBeforeNeedTheRootfsSelfBindAliases() {
+        val img = tmp.newFolder("image")
+        assertFalse("a fresh image has no hard-link emulation symlinks", RootChrootCore.hasLink2Symlinks(img))
+        java.io.File(img, "usr/bin").mkdirs()
+        java.io.File(img, "usr/bin/nothing.interesting").writeText("x")
+        assertFalse(RootChrootCore.hasLink2Symlinks(img))
+        java.io.File(img, "usr/bin/jellyfin.l2s").writeText("/data/user/0/p/files/images/x/usr/bin/jellyfin")
+        assertTrue("proot's --link2symlink leftovers are what the aliases are for", RootChrootCore.hasLink2Symlinks(img))
+    }
+
     @Test fun recognisesChrootCommandsAnywhereInTheArgv() {
         val cmd = RootChrootCore.launchCommand("/debug_ramdisk/su", launcher, "x", "/r", "/root", emptyList(), emptyList(), listOf("true"))
         assertTrue(RootChrootCore.isChroot(cmd))
