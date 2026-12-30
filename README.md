@@ -237,6 +237,7 @@ On Tailscale's own server, an app's HTTPS address can also be set to **Service**
 | WireGuard (wg-easy) | Self-hosted WireGuard VPN server with a web interface; new clients are DNS-only by default | UI 8097, VPN UDP 51820 |
 | Eclipse Mosquitto | Password-protected MQTT broker for Home Assistant and other smart home devices | 18830 |
 | Cluster | Paired phones, service management and file/app moves over mutual TLS | 8801 |
+| Sync engine | Hidden Syncthing replicating selected modules between paired phones ([guide](docs/guides/sync.md)) | sync 22001, discovery 21028, API 127.0.0.1:8385 |
 | MCP server | Assistant tools, separate token, off by default | 8800, `/mcp` |
 | Mail (Stalwart) | SMTP, IMAP and JMAP for your own domain; web admin | 2525, 2587, 4650, 9930, 8825 |
 | Syncthing | Peer-to-peer folder sync with your computers and phones, no cloud account | UI 8384, sync 22000, discovery 21027 |
@@ -840,6 +841,20 @@ Android’s tethering rules. A few things to know:
 move apps with their data, copy files directly between phones and view every camera together.
 Cluster traffic uses mutual TLS on 8801. Paired phones can control one another, so protect
 every dashboard. General app failover is not automatic.
+
+## Cluster sync
+
+**Sync** (System group in the dashboard) replicates the data of selected modules to every paired
+phone, continuously: a module runs on one phone — the *owner* — and the others hold read-only
+replicas that seed from it and can **take over** with one tap if the owner goes away. Ownership
+moves with an epoch counter that merges deterministically on every phone, so an old owner that
+comes back is fenced and can never overwrite the new one; **take-back** moves ownership back the
+safe way, only after the replica has fully caught up. A module runs on at most one phone in the
+cluster at a time; if two phones have it enabled and nobody owns it yet, the Sync page asks which
+phone keeps it — nothing is stopped by magic. The engine is a hidden Syncthing instance with its
+own ports (22001/21028, never colliding with the Syncthing module) and no telemetry; it runs only
+while at least one module is selected, using ≈ 40–80 MB. Libraries on `@storage` volumes and the
+module installations themselves are not synced. See [the cluster sync guide](docs/guides/sync.md).
 
 ## Root features (optional)
 
