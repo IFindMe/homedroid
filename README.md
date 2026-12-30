@@ -852,9 +852,10 @@ See [docs/guides/root.md](docs/guides/root.md).
 To turn it on, open **Settings → Root** on the phone (it opens the dashboard's Root page) or **System → Root** in the dashboard,
 read the explanation, and switch on **Root features**; your root manager then asks whether Homedroid may use root. Each feature has
 its own switch, and switching one off undoes what it changed. Limits to know: the chroot mode runs module daemons as real root, so
-a compromised module is a compromised phone, and modules that need System V IPC, container-image modules, the terminal and installs
-stay on proot. None of this has been verified on every phone: root features depend on your kernel and root manager. Only the phone's own
-signed-in admin can change them; other phones in a cluster cannot.
+a compromised module is a compromised phone, and modules that need System V IPC, the terminal and installs stay on proot. Container
+image daemons chroot into their unpacked image — that is how wg-easy gets the real root its WireGuard interface needs; without the
+feature such a module stays stopped instead of failing under proot. None of this has been verified on every phone: root features
+depend on your kernel and root manager. Only the phone's own signed-in admin can change them; other phones in a cluster cannot.
 
 ## Permissions
 
@@ -915,7 +916,8 @@ use one of its HTTPS options and keep the raw dashboard port off the public inte
 Android will not run downloaded executables from app storage. Homedroid’s native servers are
 packaged as `lib*.so` files so Android extracts them into the executable native-library path.
 Linux apps run in Alpine under proot. Container images are unpacked and their processes run
-under proot; there is no Docker daemon.
+under proot — or, with the chroot root feature on, in a chroot of the unpacked image; there is
+no Docker daemon.
 
 For Jellyfin, an FFmpeg shim redirects hardware encoding to an Android-built FFmpeg using
 MediaCodec. The rest goes to Jellyfin’s own FFmpeg. Patches and build scripts live in
