@@ -16,4 +16,5 @@ scan sshd "$here/sshd" ./...
 scan caddy "$here/.work/caddy-$CADDY_VERSION" ./cmd/caddy
 scan cloudflared "$here/.work/cloudflared-$CLOUDFLARED_VERSION" ./cmd/cloudflared
 scan tailscaled "$here/.work/tailscale-$TAILSCALE_VERSION" -tags="$TAILSCALE_TAGS" ./cmd/tailscaled
+scan syncthing "$here/.work/syncthing-$SYNCTHING_VERSION" -tags=noassets ./cmd/syncthing
 if ((${#failed[@]})); then echo "Vulnerable: ${failed[*]}" >&2; exit 1; fi

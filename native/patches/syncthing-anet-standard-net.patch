@@ -1,0 +1,32 @@
+diff --git a/lib/netutil/interfaces_android.go b/lib/netutil/interfaces_android.go
+index b3f3be0..a1e7667 100644
+--- a/lib/netutil/interfaces_android.go
++++ b/lib/netutil/interfaces_android.go
+@@ -4,18 +4,20 @@
+ // License, v. 2.0. If a copy of the MPL was not distributed with this file,
+ // You can obtain one at https://mozilla.org/MPL/2.0/.
+ 
+-package netutil
++// Homedroid modification: use the standard net package here, like every other
++// platform. Upstream delegates to github.com/wlynxg/anet, whose //go:linkname
++// references into net.zoneCache are rejected by recent Go toolchains (the
++// engine runs with static addresses and no discovery, so the anet fast path
++// buys nothing here).
+ 
+-import (
+-	"net"
++package netutil
+ 
+-	"github.com/wlynxg/anet"
+-)
++import "net"
+ 
+ func Interfaces() ([]net.Interface, error) {
+-	return anet.Interfaces()
++	return net.Interfaces()
+ }
+ 
+ func InterfaceAddrsByInterface(intf *net.Interface) ([]net.Addr, error) {
+-	return anet.InterfaceAddrsByInterface(intf)
++	return intf.Addrs()
+ }
