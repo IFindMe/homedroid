@@ -1235,7 +1235,7 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
         <h2>Where apps run</h2>
         <div id="clJobs"></div>
         <div class="card" style="overflow-x:auto"><table class="ftable placement" id="clPlacement"></table></div>
-        <div class="hint" style="margin-top:8px">Move an app to run it on another phone: its settings and database go with it, and its library if you choose.</div>
+        <div class="hint" style="margin-top:8px">Move an app to run it on another phone: its settings and database go with it, its container image is copied too when both phones use the same CPU, and its library if you choose.</div>
       </div>
       <div class="row" style="margin-top:20px"><button class="btn ghost sm danger hidden" data-act="leaveCluster" id="clLeave" style="margin-left:auto">Leave the cluster</button></div>
     </section>
@@ -1554,7 +1554,7 @@ const DASH_ROWS = [
   ['Add a phone', 'Adicionar um celular', 'إضافة هاتف', 'Добавить телефон'],
   ['Phones', 'Celulares', 'الهواتف', 'Телефоны'],
   ['Where apps run', 'Onde os apps rodam', 'أين تعمل التطبيقات', 'Где работают приложения'],
-  ['Move an app to run it on another phone: its settings and database go with it, and its library if you choose.', 'Mova um app para rodar em outro celular: as configurações e o banco de dados vão junto, e a biblioteca também, se você quiser.', 'انقل تطبيقًا ليعمل على هاتف آخر: تنتقل إعداداته وقاعدة بياناته معه، ومكتبته أيضًا إن اخترت ذلك.', 'Перенесите приложение, чтобы оно работало на другом телефоне: его настройки и база данных переедут вместе с ним, а медиатека — по вашему выбору.'],
+  ['Move an app to run it on another phone: its settings and database go with it, its container image is copied too when both phones use the same CPU, and its library if you choose.', 'Mova um app para rodar em outro celular: as configurações e o banco de dados vão junto, a imagem do container também é copiada quando os dois celulares usam a mesma CPU, e a biblioteca também, se você quiser.', 'انقل تطبيقًا ليعمل على هاتف آخر: تنتقل إعداداته وقاعدة بياناته معه، وتُنسخ صورة الحاوية أيضًا عندما يستخدم الهاتفان وحدة المعالجة نفسها، ومكتبته أيضًا إن اخترت ذلك.', 'Перенесите приложение, чтобы оно работало на другом телефоне: его настройки и база данных переедут вместе с ним, образ контейнера тоже скопируется, если у обоих телефонов один и тот же процессор, а медиатека — по вашему выбору.'],
   ['Leave the cluster', 'Sair do cluster', 'مغادرة المجموعة', 'Покинуть кластер'],
   ['Chat with a model on this phone or a cloud service you connect, and use them from your other apps.', 'Converse com um modelo neste celular ou com um serviço na nuvem que você conectar, e use-os nos seus outros apps.', 'تحدّث مع نموذج على هذا الهاتف أو مع خدمة سحابية تربطها، واستخدمها في تطبيقاتك الأخرى.', 'Общайтесь с моделью на этом телефоне или с подключённым облачным сервисом и используйте их в других приложениях.'],
   ['Model', 'Modelo', 'النموذج', 'Модель'],

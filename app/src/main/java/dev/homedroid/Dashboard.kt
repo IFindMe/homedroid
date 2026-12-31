@@ -855,12 +855,18 @@ class Dashboard(private val ctx: Context) {
         val app = apps.catalog.firstOrNull { it.id == id } ?: return Response.error(404, "no module $id")
         if (!apps.isInstalled(app)) return Response.error(409, "${app.name} isn't installed on ${cluster.name}")
         val library = r.query["library"] == "1"
-        val roots = apps.archiveRoots(app, cfg, alpine, library)
+        // images=1 exports only the pulled container images (for a move that copies them instead
+        // of pulling); the data archive and the image archive are separate streams.
+        val roots = if (r.query["images"] == "1") apps.imageRoots(app) else apps.archiveRoots(app, cfg, alpine, library)
         if (r.query["size"] == "1") {
             val lib = roots.firstOrNull { it.name == "library" }
             return Response.json(JSONObject()
                 .put("bytes", AppArchive.size(roots.filter { it !== lib }))
                 .put("libraryBytes", lib?.let { AppArchive.size(listOf(it)) } ?: 0)
+                .put("imageBytes", AppArchive.size(apps.imageRoots(app)))
+                // The mover only copies images when both phones share a CPU; an image pulled for
+                // another architecture is useless here and would be downloaded anyway.
+                .put("arch", Oci.archFor(paths.libDir))
                 .put("sharedWith", jsonArray(apps.sharing(app).map { it.name })))
         }
         if (!cfg.isDisabled(app.id) || app.serviceNames.any { daemon(it) != null }) {

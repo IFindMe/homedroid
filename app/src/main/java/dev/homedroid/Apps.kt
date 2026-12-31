@@ -102,6 +102,15 @@ class Apps(ctx: Context, private val paths: Paths) {
     /** Where [app]'s image [key] is unpacked. */
     fun imageDir(app: AppDef, key: String) = File(paths.root, "images/${app.id}-$key")
 
+    /**
+     * The app's pulled container images as [AppArchive] roots ("image-<key>"), for copying them
+     * to another phone during a move instead of pulling them from the registry again. Each dir
+     * carries the image config and its ref/digest meta, so the target's [Oci.isUpToDate] accepts
+     * the copy and [ServerService.installApp] skips the download.
+     */
+    fun imageRoots(app: AppDef): List<AppArchive.Root> =
+        imageRootPairs(app.images).map { (name, key) -> AppArchive.Root(name, imageDir(app, key)) }
+
     /** Persistent data of [app] that lives outside Alpine and its images. */
     fun dataDir(app: AppDef) = dataDir(app.id)
 
@@ -160,6 +169,14 @@ class Apps(ctx: Context, private val paths: Paths) {
     }
 
     companion object {
+        /**
+         * (archive root name, image key) pairs for an app's pulled images. The exporting phone and
+         * the moving phone both go through [imageRoots], so the names can never drift apart; the
+         * test pins the convention anyway.
+         */
+        fun imageRootPairs(images: Map<String, String>): List<Pair<String, String>> =
+            images.map { (key, _) -> "image-$key" to key }
+
         fun parse(json: String): List<AppDef> {
             val arr = JSONArray(json)
             return (0 until arr.length()).map { i ->
