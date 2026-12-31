@@ -52,6 +52,9 @@ for abi in "${abis[@]}"; do
   ts_version="${TAILSCALE_VERSION#v}"
   gobuild "$abi" "$work/tailscale-$TAILSCALE_VERSION" ./cmd/tailscaled tailscaled \
     "-X tailscale.com/version.longStamp=$ts_version -X tailscale.com/version.shortStamp=$ts_version" "$TAILSCALE_TAGS"
+  # The hidden Syncthing of the cluster sync engine (docs/design/sync.md), built headless:
+  # the engine is orchestrated over its REST API, so the embedded web GUI assets are left out.
+  gobuild "$abi" "$work/syncthing-$SYNCTHING_VERSION" ./cmd/syncthing syncthing "" noassets
 done
 
 ls -lh "$out"/*/

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Fetches the pinned Caddy, cloudflared and Tailscale sources into native/.work and applies the
+# Fetches the pinned Caddy, cloudflared, Tailscale and Syncthing sources into native/.work and applies the
 # dependency pins (go-security-deps.txt) and patches. Needs only git and Go, no NDK, so CI can
 # run native/security-check.sh without a full native build. native/build.sh runs this first.
 set -euo pipefail
@@ -20,6 +20,7 @@ mkdir -p "$work"
 fetch https://github.com/caddyserver/caddy.git "$CADDY_VERSION" "caddy-$CADDY_VERSION"
 fetch https://github.com/cloudflare/cloudflared.git "$CLOUDFLARED_VERSION" "cloudflared-$CLOUDFLARED_VERSION"
 fetch https://github.com/tailscale/tailscale.git "$TAILSCALE_VERSION" "tailscale-$TAILSCALE_VERSION"
+fetch https://github.com/syncthing/syncthing.git "$SYNCTHING_VERSION" "syncthing-$SYNCTHING_VERSION"
 (cd "$here/terminal" && go mod tidy)
 
 # Upstream release tags can lag dependency security fixes. Use the same explicit pins
@@ -44,4 +45,11 @@ patchdeps tailscaled "$work/tailscale-$TAILSCALE_VERSION"
     patch="$here/patches/$name.patch"
     if ! git apply --reverse --check "$patch" 2>/dev/null; then git apply "$patch"; fi
   done
+})
+(cd "$work/syncthing-$SYNCTHING_VERSION" && {
+  # anet's //go:linkname references into net.zoneCache are rejected by recent Go
+  # toolchains; the sync engine runs with static addresses, so the standard net
+  # interface path is all it needs.
+  patch="$here/patches/syncthing-anet-standard-net.patch"
+  if ! git apply --reverse --check "$patch" 2>/dev/null; then git apply "$patch"; fi
 })

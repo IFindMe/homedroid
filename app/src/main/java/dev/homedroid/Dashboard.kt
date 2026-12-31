@@ -175,6 +175,7 @@ class Dashboard(private val ctx: Context) {
             seg.firstOrNull() == "ethernet" -> Ethernet.get(ctx).handle(r, seg.drop(1))
 
             seg.firstOrNull() == "export-import" -> exportImport.handle(r, seg.drop(1))
+            seg.firstOrNull() == "sync" -> syncRoute(r, seg.drop(1))
             seg.firstOrNull() == "ui" && seg.getOrNull(1) == "prefs" -> uiPrefs.handle(r, seg.drop(2))
             r.method == "GET" && seg == listOf("status") -> Response.json(status())
             // Everything the overview shows, in one request instead of four.
@@ -222,6 +223,40 @@ class Dashboard(private val ctx: Context) {
             seg[0] == "tailscale" -> tailscaleRoute(r, seg.drop(1))
             else -> Response.error(404, "no such endpoint")
         }
+    }
+
+    // --- sync (docs/design/sync.md) ---------------------------------------------------------
+
+    private fun syncRoute(r: Request, seg: List<String>): Response = when {
+        r.method == "GET" && seg.isEmpty() -> Response.json(Sync.syncStatus(ctx))
+        r.method == "POST" && seg == listOf("enable") -> syncAction(r) { o ->
+            Sync.setEnabled(ctx, o.optString("module"), o.optBoolean("enabled"))
+        }
+        r.method == "POST" && seg == listOf("resolve") -> syncAction(r) { o ->
+            Sync.resolveConflict(ctx, o.optString("module"), o.optString("owner"))
+        }
+        r.method == "POST" && seg == listOf("takeover") -> syncAction(r) { o ->
+            Sync.takeover(ctx, o.optString("module"))
+        }
+        r.method == "POST" && seg == listOf("takeback") -> syncAction(r) { o ->
+            Sync.takeback(ctx, o.optString("module"))
+        }
+        else -> Response.error(404, "no such endpoint")
+    }
+
+    /**
+     * Runs one sync mutation as a job on the install queue — serialized with installs and
+     * updates, progress in the job view. [block] returns an error message or null; a rejected
+     * queue (the server is off) or a busy job is a 409, never a crash.
+     */
+    private fun syncAction(r: Request, block: (JSONObject) -> String?): Response {
+        if (Jobs.running) return Response.error(409, "another job is running")
+        val o = runCatching { r.json() }.getOrNull() ?: return Response.error(400, "a JSON body is required")
+        if (ServerService.submitJob {
+                Jobs.begin("Sync")
+                Jobs.finish(runCatching { block(o) }.getOrElse { it.message ?: "the sync job failed" })
+            } == null) return Response.error(409, "the server is not running")
+        return Response.ok()
     }
 
     // --- auth ---------------------------------------------------------------------------

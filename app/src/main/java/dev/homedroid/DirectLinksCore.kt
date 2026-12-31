@@ -13,7 +13,7 @@ object DirectLinksCore {
     val TABS = setOf(
         "dashboard", "services", "mail", "files",
          "hotspot", "ethernet", "tailscale", "pihole", "wgeasy",
-        "cluster", "desktop", "export-import", "terminal", "root", "settings",
+        "cluster", "desktop", "export-import", "sync", "terminal", "root", "settings",
     )
 
     /** The menu a path opens: "/dashboard" and "/dashboard/" both give "dashboard"; anything else is null. */

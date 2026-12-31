@@ -103,7 +103,10 @@ class Apps(ctx: Context, private val paths: Paths) {
     fun imageDir(app: AppDef, key: String) = File(paths.root, "images/${app.id}-$key")
 
     /** Persistent data of [app] that lives outside Alpine and its images. */
-    fun dataDir(app: AppDef) = File(paths.root, "appdata/${app.id}")
+    fun dataDir(app: AppDef) = dataDir(app.id)
+
+    /** The same, by module id — the sync coordinator configures folders without the catalog at hand. */
+    fun dataDir(id: String) = File(paths.root, "appdata/$id")
 
     /** A random password for [app], created on first use. */
     fun secret(app: AppDef): String {

@@ -16,6 +16,10 @@ Notable endpoints: settings (`sshPort`, password change), `modules/<id>/update`,
 WebSocket, and `GET/PUT/DELETE /api/ui/prefs` (JSON object up to 256 KB; writes need the `X-Homedroid-Request: 1` header and return the saved
 object with `updated`).
 
+Sync (`sync.cjs`): `GET /api/sync` (engine state, members, per-module role/size/replicas), `POST /api/sync/enable|resolve|takeover|takeback`.
+The phone starts with no claims, so adguard — installed and enabled on this phone and both members — is a conflict until resolved; enabling
+claims an unclaimed module, takeover claims it outright, and take-back refuses when this phone already owns it.
+
 
 `visual-check.cjs` is optional browser QA (needs a Playwright module and Chrome). `node --test tests/` covers the server shapes.
 

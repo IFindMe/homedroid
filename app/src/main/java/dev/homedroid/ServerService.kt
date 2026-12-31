@@ -317,6 +317,17 @@ class ServerService : Service() {
         refreshAlpine(paths, alpine)
         alpine.refreshShellRc()
         val cfg = Config(this)
+        // Cluster sync (docs/design/sync.md): enabling a module auto-claims it for this phone
+        // (never steals from another phone), and a registry change from a peer reconciles so the
+        // one-instance rule takes effect without waiting for the next action.
+        cfg.onModuleEnabled = { id -> Sync.autoClaim(this, id) }
+        // A registry change from a peer (claim, conflict resolution, member departure) reconciles
+        // so the one-instance rule takes effect, and re-applies the engine's folders so their
+        // roles follow the new ownership.
+        Sync.onRegistryChanged = {
+            ServerService.reconcile(it)
+            Sync.applyFolders(it)
+        }
         val next = Supervisor(
             paths, Services.enabled(this, paths, cfg, skipAppIds = PausedApps.snapshot()),
             rootSignal = RootChroot.stopHook(this), onExit = RootChroot.exitHook(this),
