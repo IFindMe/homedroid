@@ -54,7 +54,10 @@ for abi in "${abis[@]}"; do
     "-X tailscale.com/version.longStamp=$ts_version -X tailscale.com/version.shortStamp=$ts_version" "$TAILSCALE_TAGS"
   # The hidden Syncthing of the cluster sync engine (docs/design/sync.md), built headless:
   # the engine is orchestrated over its REST API, so the embedded web GUI assets are left out.
-  gobuild "$abi" "$work/syncthing-$SYNCTHING_VERSION" ./cmd/syncthing syncthing "" noassets
+  # Inject the pinned version (upstream does the same in build.go) so the engine reports
+  # v2.2.0 over its REST API and the Sync page, instead of the "unknown-dev" placeholder.
+  gobuild "$abi" "$work/syncthing-$SYNCTHING_VERSION" ./cmd/syncthing syncthing \
+    "-X github.com/syncthing/syncthing/lib/build.Version=$SYNCTHING_VERSION" noassets
 done
 
 ls -lh "$out"/*/
