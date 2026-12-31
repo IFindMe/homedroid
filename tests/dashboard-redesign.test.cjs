@@ -61,25 +61,30 @@ test('the Mosquitto card localizes connection details and reads them on demand',
   dialog.onclose();
   assert.equal(form.innerHTML, '');
 });
-test('a running app card shows how it runs — proot or chroot — beside the state badge', async () => {
+test('a running app card folds how it runs — proot or chroot — into the state badge', async () => {
   const start = script.indexOf('// ---- Modules');
   const end = script.indexOf('const findMod =', start);
   const ctx = vm.createContext({
-    esc: s => String(s ?? '').replaceAll('<', '&lt;'), icon: () => '', badge: state => `<span class="badge ${state}">${state}</span>`, GUIDES: {},
-    hostFor: () => 'phone.local', toast: () => {}, navigator: {language: 'en'},
+    esc: s => String(s ?? '').replaceAll('<', '&lt;'), icon: () => '',
+    badge: (state, restarts, suffix = '', title = '') => `<span class="badge ${state}"${title ? ` title="${title}"` : ''}>${state}${restarts ? ` · ${restarts} restart${restarts > 1 ? 's' : ''}` : ''}${suffix}</span>`,
+    GUIDES: {}, hostFor: () => 'phone.local', toast: () => {}, navigator: {language: 'en'},
     api: async () => ({}), $: () => null,
   });
   vm.runInContext(script.slice(start, end), ctx);
   const card = x => vm.runInContext(`modules = {job: {running: false}}; modCard(${JSON.stringify({id: 'jellyfin', name: 'Jellyfin', kind: 'app', installed: true, enabled: true, port: 8096, openable: false, hasConnection: false, ...x})})`, ctx);
-  // Running: the runtime tag sits right beside the state badge, with an explanatory tooltip.
+  // Running: one pill in the badge's own colour - "running · proot" - with the explanation on hover.
   assert.match(card({state: 'running', runtime: 'proot'}),
-    /<span class="badge running">running<\/span><span class="badge plain" title="Runs under proot, the user-space Linux layer on Android">proot<\/span>/);
+    /<span class="badge running" title="Runs under proot, the user-space Linux layer on Android">running · proot<\/span>/);
   assert.match(card({state: 'running', runtime: 'chroot'}),
-    /<span class="badge running">running<\/span><span class="badge plain" title="Runs in a real Linux chroot as root \(experimental root feature\)">chroot<\/span>/);
-  // Stopped, or an app the server gave no runtime for: no tag beside the state.
-  assert.doesNotMatch(card({state: 'stopped', runtime: 'proot'}), /badge plain"[^>]*>(proot|chroot)</);
-  assert.doesNotMatch(card({state: 'running'}), /badge plain"[^>]*>(proot|chroot)</);
-  assert.doesNotMatch(card({state: 'running', runtime: 'proot', installed: false}), /badge plain"[^>]*>(proot|chroot)</);
+    /<span class="badge running" title="Runs in a real Linux chroot as root \(experimental root feature\)">running · chroot<\/span>/);
+  // With restarts the pill reads "running · 1 restart · proot", all in one badge.
+  assert.match(card({state: 'running', runtime: 'proot', restarts: 1}), /running · 1 restart · proot/);
+  // Stopped, or an app the server gave no runtime for: no runtime inside the state badge.
+  assert.doesNotMatch(card({state: 'stopped', runtime: 'proot'}), / · (proot|chroot)/);
+  assert.doesNotMatch(card({state: 'running'}), / · (proot|chroot)/);
+  assert.doesNotMatch(card({state: 'running', runtime: 'proot', installed: false}), / · (proot|chroot)/);
+  // The separate gray runtime pill is gone for good.
+  assert.doesNotMatch(card({state: 'running', runtime: 'proot'}), /badge plain"[^>]*>(proot|chroot)</);
 });
 test('a masked login notice gets a button that reads the real text on demand', async () => {
   const start = script.indexOf('// ---- Modules');
