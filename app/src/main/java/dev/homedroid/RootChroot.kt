@@ -65,6 +65,18 @@ object RootChroot : RootFeature {
     fun wantsImage(ctx: Context, name: String, sysvipc: Boolean): Boolean =
         RootChrootCore.imageEligible(sysvipc, name) && !fallback.isFallback(name) && active(ctx) && launcherReady(ctx)
 
+    /**
+     * Whether every daemon of a [Apps.requiresChroot] module could start in the chroot right now —
+     * the same condition [Services] uses to keep such a module stopped instead of letting it
+     * crash-loop under proot. Cheap (cached flags plus file checks, no root calls). The dashboard
+     * uses it to refuse the enable toggle with an explanation instead of a switch that flips to a
+     * silent no-op.
+     */
+    fun runnableFor(ctx: Context, app: AppDef): Boolean {
+        val sysvipc = app.services.associate { "${app.id}-${it.name}" to it.sysvipc }
+        return app.serviceNames.all { wantsImage(ctx, it, sysvipc[it] ?: false) }
+    }
+
     /** Whether the launcher file can be written (false: every chroot launch would fall back to proot). */
     fun launcherReady(ctx: Context): Boolean = ensureLauncher(ctx) != null
 

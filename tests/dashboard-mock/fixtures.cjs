@@ -476,6 +476,9 @@ function modules(p) {
     // As Sync.serviceSync: the Service Manager's cluster awareness (who runs the module), present
     // only when the scenario sets it - a standalone phone reports nothing.
     if (p.syncViews && p.syncViews[def.id]) o.sync = p.syncViews[def.id];
+    // As Dashboard.modules(): a module whose daemon needs real root reports that, plus whether
+    // root is usable right now (usable unless the scenario sets p.rootReady = false).
+    if (def.requiresChroot) { o.requiresChroot = true; o.rootReady = p.rootReady !== false; }
     // As Dashboard.runtimeOf: installed apps report how they run. The mock never enables the chroot
     // root feature (p.root starts disabled), so every installed app is a proot one.
     if (a.installed) o.runtime = 'proot';
