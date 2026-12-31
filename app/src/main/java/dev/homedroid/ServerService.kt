@@ -805,13 +805,21 @@ class ServerService : Service() {
             val size = call("GET", "/api/modules/${app.id}/export?size=1&library=${if (library) 1 else 0}")
             val bytes = size.optLong("bytes")
             val libraryBytes = if (library) size.optLong("libraryBytes") else 0
-            Jobs.line("${app.name} has ${mb(bytes)} of settings and data" + if (library) " and ${mb(libraryBytes)} in its library" else "")
+            val imageBytes = size.optLong("imageBytes")
+            // Copy the pulled container images instead of downloading them again — but only when
+            // both phones run the same CPU; an image pulled for another architecture is useless
+            // here. An older source phone reports no arch, which safely means "download".
+            val copyImages = app.images.isNotEmpty() && size.optString("arch") == Oci.archFor(paths.libDir)
+            Jobs.line("${app.name} has ${mb(bytes)} of settings and data" +
+                (if (library) " and ${mb(libraryBytes)} in its library" else "") +
+                (if (copyImages) " and ${mb(imageBytes)} in its container image" else ""))
             val room = paths.root.usableSpace - (256L shl 20)
             val libRoom = apps.libraryDir(app, cfg, alpine)?.let { generateSequence(it) { f -> f.parentFile }.firstOrNull(File::exists)?.usableSpace }
-            if (bytes + (if (libRoom == null) libraryBytes else 0) > room) throw java.io.IOException("Not enough space here: needs ${mb(bytes)}, ${mb(room)} free")
+            if (bytes + (if (copyImages) imageBytes else 0L) + (if (libRoom == null) libraryBytes else 0) > room) throw java.io.IOException("Not enough space here: needs ${mb(bytes + (if (copyImages) imageBytes else 0L))}, ${mb(room)} free")
             if (libRoom != null && libraryBytes > libRoom) throw java.io.IOException("Not enough space for the library here: needs ${mb(libraryBytes)}, ${mb(libRoom)} free")
+            if (app.images.isNotEmpty() && !copyImages) Jobs.line("The phones' CPUs differ; downloading the container image here instead of copying it")
 
-            if (!apps.isInstalled(app)) {
+            if (!copyImages && !apps.isInstalled(app)) {
                 Jobs.line("Installing ${app.name} on this phone first")
                 installApp(app, apps, alpine, paths)?.let { throw java.io.IOException(it) }
             }
@@ -837,34 +845,69 @@ class ServerService : Service() {
                 Thread.sleep(2000)
             }
 
+            // Streams one archive from the source, retrying while it answers 409 (the module is
+            // still stopping there). Its own deadline: a slow stop must not eat the retry window.
+            fun streamArchive(query: String, roots: List<AppArchive.Root>, total: Long, onOpen: () -> Unit = {}) {
+                val streamDeadline = System.currentTimeMillis() + 120_000
+                var shown = 0L
+                while (true) {
+                    val res = cluster.peerStream(src, "/api/modules/${app.id}/export?$query")
+                    try {
+                        if (res.status == 409 && System.currentTimeMillis() < streamDeadline) {
+                            res.close()
+                            Thread.sleep(1000)
+                            continue
+                        }
+                        if (res.status != 200) throw java.io.IOException(try { org.json.JSONObject(res.text()).optString("error") } catch (_: Exception) { "" }.ifEmpty { "${src.name} answered ${res.status}" })
+                        onOpen()
+                        AppArchive.read(roots, res.body, foldersOnly = true) { done ->
+                            Jobs.reportBytes(done, total.takeIf { it > 0 }, JobProgressCore.PHASE_COPY)
+                            if (done - shown >= maxOf(total / 20, 32L shl 20)) { shown = done; Jobs.line("  ${mb(done)} of ${mb(total)}") }
+                        }
+                        return
+                    } finally {
+                        res.close()
+                    }
+                }
+            }
+
+            if (copyImages) {
+                // An image pulled here before would race the copy (and a stale one would make
+                // Oci.isUpToDate lie); clear it first. Root-owned files from a chroot run cannot
+                // be deleted by the app's uid: hand them back, as when clearing data.
+                for (key in app.images.keys) {
+                    val dir = apps.imageDir(app, key)
+                    if (dir.exists() && !dir.deleteRecursively()) {
+                        RootChroot.returnFilesToApp(this)
+                        dir.deleteRecursively()
+                    }
+                    if (dir.exists()) throw java.io.IOException("Could not clear this phone's old ${app.name} image")
+                }
+                Jobs.line("Copying the container image from ${src.name}…")
+                val failed = runCatching { streamArchive("images=1", apps.imageRoots(app), imageBytes) }.exceptionOrNull()
+                if (failed == null) {
+                    // The copied resolv.conf is the source phone's; refresh it for this one.
+                    for (key in app.images.keys) alpine.prepareRootfs(apps.imageDir(app, key))
+                    Jobs.line("Container image copied from ${src.name} — nothing to download")
+                } else {
+                    // Never keep a half-written image: drop it so the install below pulls a fresh one.
+                    for (key in app.images.keys) apps.imageDir(app, key).deleteRecursively()
+                    Jobs.line("Copying the image failed (${failed.message}); downloading it here instead")
+                }
+            }
+            if (!apps.isInstalled(app)) {
+                Jobs.line("Installing ${app.name} on this phone")
+                installApp(app, apps, alpine, paths)?.let { throw java.io.IOException(it) }
+            }
+
             Jobs.line("Copying from ${src.name}…")
-            // Its own deadline: the one above served the "did it stop there" wait, and a slow
-            // stop must not eat the 409 retry window of the copy itself.
-            val copyDeadline = System.currentTimeMillis() + 120_000
             val roots = apps.archiveRoots(app, cfg, alpine, library)
             val total = bytes + libraryBytes
-            var shown = 0L
-            while (true) {
-                val res = cluster.peerStream(src, "/api/modules/${app.id}/export?library=${if (library) 1 else 0}")
-                try {
-                    if (res.status == 409 && System.currentTimeMillis() < copyDeadline) {
-                        res.close()
-                        Thread.sleep(1000)
-                        continue
-                    }
-                    if (res.status != 200) throw java.io.IOException(try { org.json.JSONObject(res.text()).optString("error") } catch (_: Exception) { "" }.ifEmpty { "${src.name} answered ${res.status}" })
-                    // Replace this phone's settings and database; a library is merged, never emptied.
-                    for (p in app.data) alpine.removeGuest(p)
-                    val lib = apps.libraryDir(app, cfg, alpine)?.canonicalFile
-                    apps.dataDir(app).listFiles().orEmpty().filter { lib == null || it.canonicalFile != lib }.forEach(alpine::removeGuestHost)
-                    AppArchive.read(roots, res.body, foldersOnly = true) { done ->
-                        Jobs.reportBytes(done, total.takeIf { it > 0 }, JobProgressCore.PHASE_COPY)
-                        if (done - shown >= maxOf(total / 20, 32L shl 20)) { shown = done; Jobs.line("  ${mb(done)} of ${mb(total)}") }
-                    }
-                    break
-                } finally {
-                    res.close()
-                }
+            streamArchive("library=${if (library) 1 else 0}", roots, total) {
+                // Replace this phone's settings and database; a library is merged, never emptied.
+                for (p in app.data) alpine.removeGuest(p)
+                val lib = apps.libraryDir(app, cfg, alpine)?.canonicalFile
+                apps.dataDir(app).listFiles().orEmpty().filter { lib == null || it.canonicalFile != lib }.forEach(alpine::removeGuestHost)
             }
             Jobs.line("Copied ${mb(total)}")
 

@@ -424,4 +424,19 @@ class AppsTest {
         assertEquals("oci", apps[0].update.kind)
         assertEquals("manual", apps[1].update.kind)
     }
+
+    @Test fun imageRootPairsNameEveryPulledImageForTheMoveArchive() {
+        // The exporting phone (Dashboard.exportApp?images=1) and the moving phone
+        // (ServerService.runMoveApp) both build their roots from this, so a drift would
+        // fail the move with "unexpected data in archive" instead of copying silently wrong.
+        assertEquals(
+            listOf("image-server" to "server", "image-postgres" to "postgres"),
+            Apps.imageRootPairs(linkedMapOf("server" to "ghcr.io/example/app:v1", "postgres" to "postgres:14")),
+        )
+        assertEquals(emptyList<Pair<String, String>>(), Apps.imageRootPairs(emptyMap()))
+        val file = listOf(File("src/main/assets/apps.json"), File("app/src/main/assets/apps.json")).first(File::isFile)
+        val byId = Apps.parse(file.readText()).associateBy { it.id }
+        assertEquals(listOf("image-server" to "server", "image-postgres" to "postgres"), Apps.imageRootPairs(byId.getValue("immich").images))
+        assertEquals(emptyList<Pair<String, String>>(), Apps.imageRootPairs(byId.getValue("jellyfin").images))
+    }
 }
