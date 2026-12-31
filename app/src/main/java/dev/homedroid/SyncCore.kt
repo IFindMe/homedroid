@@ -142,6 +142,24 @@ object SyncCore {
     /** The Sync page's per-module role. */
     enum class Role { OWNER, REPLICA, CONFLICT, UNSYNCED }
 
+    /** The Service Manager's per-module view of where the module runs in the cluster. */
+    enum class ServiceRole { OWNER, REPLICA, REMOTE, CONFLICT, NONE }
+
+    /**
+     * The Service Manager's sync awareness, per phone. The Sync page answers "what should this
+     * phone do with this module"; the Service Manager answers "why does this card look the way it
+     * does", so it also names modules another phone owns even when this phone has not selected
+     * them ([REMOTE]) - a stopped card there means standby, not broken. An unpaired phone
+     * (empty [self]) is never aware of anything.
+     */
+    fun serviceRole(self: String, syncEnabled: Boolean, conflict: Boolean, registryOwner: String?): ServiceRole = when {
+        self.isEmpty() -> ServiceRole.NONE
+        conflict -> ServiceRole.CONFLICT
+        registryOwner != null && registryOwner != self -> if (syncEnabled) ServiceRole.REPLICA else ServiceRole.REMOTE
+        syncEnabled -> ServiceRole.OWNER
+        else -> ServiceRole.NONE
+    }
+
     /** A cluster phone as far as sync cares: the modules it has installed and enabled. */
     data class MemberView(val id: String, val installedEnabled: Set<String>)
 

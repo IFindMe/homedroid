@@ -256,4 +256,21 @@ class SyncCoreTest {
             dir.deleteRecursively()
         }
     }
+
+    @Test fun serviceRoleNamesWhereEachModuleRuns() {
+        // An unpaired phone is never aware of anything.
+        assertEquals(SyncCore.ServiceRole.NONE, SyncCore.serviceRole("", true, false, "other"))
+        // A conflict outranks everything: it is about the one-instance rule, not the selection.
+        assertEquals(
+            SyncCore.ServiceRole.CONFLICT,
+            SyncCore.serviceRole("self", false, true, "other"),
+        )
+        // The owner sees itself as owner only while it selects the module for sync.
+        assertEquals(SyncCore.ServiceRole.OWNER, SyncCore.serviceRole("self", true, false, "self"))
+        assertEquals(SyncCore.ServiceRole.NONE, SyncCore.serviceRole("self", false, false, "self"))
+        assertEquals(SyncCore.ServiceRole.NONE, SyncCore.serviceRole("self", false, false, null))
+        // Another phone owns it: a selected phone is a standby replica, an unselected one is remote.
+        assertEquals(SyncCore.ServiceRole.REPLICA, SyncCore.serviceRole("self", true, false, "other"))
+        assertEquals(SyncCore.ServiceRole.REMOTE, SyncCore.serviceRole("self", false, false, "other"))
+    }
 }

@@ -494,6 +494,41 @@ object Sync {
         }
     }
 
+    // --- cluster awareness for the rest of the dashboard -------------------------------------
+
+    /** The conflict set for this phone (the one-instance rule), from the local registry and member views. */
+    fun conflicts(ctx: Context): Set<String> = SyncCore.conflicts(
+        selfId(), installedEnabled(ctx),
+        Cluster.instance?.state?.peers().orEmpty().map { SyncCore.MemberView(it.id, memberInstalled[it.id].orEmpty()) },
+        store(ctx).get(),
+    )
+
+    /**
+     * The Service Manager's per-module sync awareness for /api/modules: the role plus the owner's
+     * name when another phone owns the module. Local reads only (registry file, config, in-memory
+     * member views) - that endpoint is polled every 5 s and relayed to peers, so nothing here
+     * touches the engine, the network or proot. Modules with [SyncCore.ServiceRole.NONE] are
+     * omitted; the dashboard only renders what is present.
+     */
+    fun serviceSync(ctx: Context): Map<String, JSONObject> {
+        val self = selfId()
+        if (self.isEmpty()) return emptyMap()
+        val selected = selected(ctx)
+        val registry = store(ctx).get()
+        val conflicted = conflicts(ctx)
+        val out = mutableMapOf<String, JSONObject>()
+        for (m in registry.records.keys + selected) {
+            val role = SyncCore.serviceRole(self, m in selected, m in conflicted, registry.owner(m))
+            if (role == SyncCore.ServiceRole.NONE) continue
+            val o = JSONObject().put("role", role.name.lowercase())
+            if (role == SyncCore.ServiceRole.REPLICA || role == SyncCore.ServiceRole.REMOTE) {
+                o.put("owner", ownerName(registry.owner(m).orEmpty()))
+            }
+            out[m] = o
+        }
+        return out
+    }
+
     // --- the Sync page's status payload -----------------------------------------------------
 
     /**
@@ -511,11 +546,7 @@ object Sync {
         val peers = cluster?.state?.peers().orEmpty()
         refreshSizesAsync(ctx)
         val sizes = sizes(ctx)
-        val conflicts = SyncCore.conflicts(
-            self, installedEnabled(ctx),
-            peers.map { SyncCore.MemberView(it.id, memberInstalled[it.id].orEmpty()) },
-            registry,
-        )
+        val conflicts = conflicts(ctx)
         val engine = rest(ctx)
         val modules = JSONArray()
         for (app in apps.installed()) {
