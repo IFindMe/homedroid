@@ -395,6 +395,10 @@ class Dashboard(private val ctx: Context) {
                 .put("startAfterUser", jsonArray(cfg.startAfter(a.id)))
                 .put("setupNotice", SetupNoticeCore.visible(a.setupNotice, installed, apps.dataDir(a)))
                 .apply { syncViews[a.id]?.let { put("sync", it) } }
+                // A requiresChroot module (its daemon needs real root, e.g. to create a kernel
+                // interface) cannot start under proot: report that so the dashboard refuses the
+                // enable toggle with an explanation instead of a switch that flips to no-op.
+                .apply { if (a.requiresChroot) { put("requiresChroot", true); put("rootReady", RootChroot.runnableFor(ctx, a)) } }
             var mcState: MinecraftCore.State? = null
             if (installed) {
                 AppUpdates.statusFor(ctx, apps, alpine, a)?.let { o.put("update", it.toJson()) }

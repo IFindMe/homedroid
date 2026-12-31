@@ -1706,6 +1706,8 @@ const DASH_ROWS = [
   ['Enable IPCam access in the phone app, then you can turn the display off. Android privacy indicators stay active. Video and microphone audio are saved separately.', 'Ative o acesso à IPCam no app do celular; depois você pode apagar a tela. Os indicadores de privacidade do Android continuam ativos. O vídeo e o áudio do microfone são salvos separadamente.', 'فعّل الوصول إلى IPCam في تطبيق الهاتف، وبعدها يمكنك إطفاء الشاشة. تبقى مؤشرات الخصوصية في Android نشطة. يُحفظ الفيديو وصوت الميكروفون منفصلين.', 'Включите доступ к IPCam в приложении на телефоне, после этого экран можно выключить. Индикаторы конфиденциальности Android остаются активными. Видео и звук микрофона сохраняются отдельно.'],
   ['Live', 'Ao vivo', 'مباشر', 'Прямой эфир'],
   ['Close', 'Fechar', 'إغلاق', 'Закрыть'],
+  ['Open Root settings', 'Abrir configurações de Root', 'فتح إعدادات الروت', 'Открыть настройки Root'],
+  ['%1 needs real root to run: it creates a kernel interface that proot cannot. Turn on the Root feature and grant root access, then switch it on here.', '%1 precisa de root real para rodar: cria uma interface de kernel que o proot não consegue. Ative o recurso Root e conceda o acesso root, depois ligue aqui.', '%1 يحتاج إلى root حقيقي للعمل: ينشئ واجهة kernel لا يستطيع proot إنشاءها. فعّل ميزة Root امنح صلاحية الروت، ثم شغّلها هنا.', '%1 требует настоящего root для работы: он создаёт интерфейс ядра, недоступный proot. Включите функцию Root и предоставьте root, затем включите модуль здесь.'],
   ['Starting the camera…', 'Iniciando a câmera…', 'جارٍ تشغيل الكاميرا…', 'Запуск камеры…'],
   ['Live camera view', 'Visualização da câmera ao vivo', 'عرض الكاميرا المباشر', 'Прямой просмотр камеры'],
   ['Camera settings', 'Configurações da câmera', 'إعدادات الكاميرا', 'Настройки камеры'],
@@ -4652,6 +4654,19 @@ async function clearMod(x) {
 }
 async function toggleMod(b) {
   const x = findMod(b.dataset.id), on = !x.enabled;
+  // Switching on a requiresChroot module while root is not usable would flip the switch to a
+  // silent no-op - its daemon never starts under proot. Refuse with the reason and a way to fix
+  // it instead of a lie: the switch stays where it is and the popup explains.
+  if (on && x.requiresChroot && x.rootReady === false) {
+    const open = await ask({
+      title: x.name,
+      text: t('%1 needs real root to run: it creates a kernel interface that proot cannot. Turn on the Root feature and grant root access, then switch it on here.', x.name),
+      confirm: t('Open Root settings'),
+      cancel: t('Close'),
+    });
+    if (open) location.hash = '#root';
+    return;
+  }
   b.setAttribute('aria-checked', on); b.disabled = true;
   run(api(`modules/${x.id}/${on ? 'enable' : 'disable'}`, {method: 'POST'}), `Turning ${on ? 'on' : 'off'} ${x.name}`);
 }

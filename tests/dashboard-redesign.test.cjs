@@ -9,6 +9,7 @@ const script = html.split('<script>')[1].split('</script>')[0];
 // real markup contains, and null for one it never had — the browser's rule, so a slice that
 // writes into an element the page does not draw fails here instead of hiding behind a fabricated {}.
 const {strictNodes, staticIds} = require('./standin-dom.cjs');
+const {createMockServer} = require('./dashboard-mock/server.cjs');
 const STATIC = staticIds(html);
 const strictDom = () => strictNodes(STATIC);
 // The stand-in modal form resolves the attribute selectors ($('[data-host]', form)) that the real
@@ -1115,4 +1116,65 @@ test('start order: the card names what a module waits for, and the dialog saves 
   dialog.returnValue = 'cancel'; dialog.onclose();
   await cancelled;
   assert.equal(calls.length, 1);
+});
+
+test('switching on a requiresChroot module without root is refused with an explanation, not a no-op', async () => {
+  const start = script.indexOf('async function toggleMod(b)');
+  const end = script.indexOf('function appLoginDialog(x)', start);
+  const asked = [], calls = [], location = {hash: ''};
+  const mod = {id: 'wgeasy', name: 'WireGuard (wg-easy)', enabled: false, requiresChroot: true, rootReady: false};
+  let confirm = true;
+  const ctx = vm.createContext({
+    findMod: () => mod,
+    ask: async opts => { asked.push(opts); return confirm ? {} : null; },
+    run: (p, msg) => calls.push(['run', msg]),
+    api: async (path, options) => { calls.push([path, options]); return {}; },
+    t: (s, ...a) => s.replace(/%\d/, () => a[0] ?? ''),
+    location,
+  });
+  vm.runInContext(script.slice(start, end), ctx);
+  const toggle = vm.runInContext('toggleMod', ctx);
+  const button = {dataset: {id: 'wgeasy'}, disabled: false, setAttribute() {}};
+  // Blocked: the popup explains, nothing is sent, and confirming opens the Root page.
+  await toggle(button);
+  assert.equal(asked.length, 1);
+  assert.match(asked[0].text, /needs real root to run/);
+  assert.equal(asked[0].confirm, 'Open Root settings');
+  assert.equal(asked[0].cancel, 'Close');
+  assert.deepEqual(calls, []);
+  assert.equal(button.disabled, false, 'the switch is never touched');
+  assert.equal(location.hash, '#root');
+  // Cancelling stays put.
+  location.hash = ''; confirm = false;
+  await toggle(button);
+  assert.equal(asked.length, 2);
+  assert.equal(location.hash, '');
+  // Switching off is never blocked - the module is not running anyway.
+  mod.enabled = true; confirm = true;
+  await toggle(button);
+  assert.equal(asked.length, 2);
+  assert.equal(calls[0][0], 'modules/wgeasy/disable');
+  assert.equal(calls[0][1].method, 'POST');
+  // With root usable the switch behaves normally again.
+  calls.length = 0; mod.enabled = false; mod.rootReady = true;
+  await toggle(button);
+  assert.equal(asked.length, 2);
+  assert.equal(calls[0][0], 'modules/wgeasy/enable');
+  assert.equal(calls[0][1].method, 'POST');
+});
+
+test('the mock reports the root gate on /api/modules only for requiresChroot modules', async (t) => {
+  const server = createMockServer({log() {}, delayMs: 1, jobStepMs: 1});
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  t.after(() => { server.closeAllConnections(); server.close(); });
+  const modules = async () => (await (await fetch(base + '/api/modules', {headers: {Authorization: 'Bearer demo'}})).json()).apps;
+  const byId = (apps, id) => apps.find(a => a.id === id);
+  let apps = await modules();
+  assert.equal(byId(apps, 'wgeasy').requiresChroot, true);
+  assert.equal(byId(apps, 'wgeasy').rootReady, true);
+  assert.equal(byId(apps, 'mosquitto').requiresChroot, undefined);
+  server.state.self.rootReady = false;
+  apps = await modules();
+  assert.equal(byId(apps, 'wgeasy').rootReady, false);
 });
