@@ -358,6 +358,9 @@ class Dashboard(private val ctx: Context) {
 
     /** Every module the user can add or remove: built-ins and catalog apps. */
     private fun modules(): JSONObject {
+        // Cluster awareness per module (who owns it), local reads only: this list is polled every
+        // 5 s and relayed to peers, so it must never touch the sync engine or the network.
+        val syncViews = Sync.serviceSync(ctx)
         val core = jsonArray(CORE.map { m ->
             serviceJson(
                 JSONObject()
@@ -391,6 +394,7 @@ class Dashboard(private val ctx: Context) {
                 .put("startAfterCatalog", jsonArray(a.after))
                 .put("startAfterUser", jsonArray(cfg.startAfter(a.id)))
                 .put("setupNotice", SetupNoticeCore.visible(a.setupNotice, installed, apps.dataDir(a)))
+                .apply { syncViews[a.id]?.let { put("sync", it) } }
             var mcState: MinecraftCore.State? = null
             if (installed) {
                 AppUpdates.statusFor(ctx, apps, alpine, a)?.let { o.put("update", it.toJson()) }

@@ -2526,6 +2526,16 @@ const DASH_ROWS = [
   ['Become the owner now.', 'Torne-se o proprietário agora.', 'كن المالك الآن.', 'Стать владельцем сейчас.'],
   ['Take over', 'Assumir', 'تولّي', 'Принять владение'],
   ['Take back', 'Retomar', 'استعادة', 'Вернуть владение'],
+  ['Sync owner', 'Proprietário da sync', 'مالك المزامنة', 'Владелец синхронизации'],
+  ['Standby', 'Em espera', 'وضع الانتظار', 'Ожидание'],
+  ['Standby: owned by %1', 'Em espera: propriedade de %1', 'في الانتظار: المِلك لـ %1', 'Ожидание: владелец %1'],
+  ['Runs on %1', 'Ativo em %1', 'يعمل على %1', 'Работает на %1'],
+  ['Sync conflict', 'Conflito de sync', 'تعارض في المزامنة', 'Конфликт синхронизации'],
+  ['Open Sync', 'Abrir Sync', 'فتح المزامنة', 'Открыть синхронизацию'],
+  ['This phone runs the module and shares its data with the cluster.', 'Este celular executa o módulo e compartilha seus dados com o cluster.', 'يعمل هذا الهاتف الوحدة ويتشارك بياناتها مع العنقود.', 'Этот телефон запускает модуль и делится его данными с кластером.'],
+  ['Runs on %1 — this phone keeps a read-only replica.', 'Ativo em %1 — este celular mantém uma cópia somente leitura.', 'يعمل على %1 — يحتفظ هذا الهاتف بنسخة للقراءة فقط.', 'Работает на %1 — этот телефон хранит копию только для чтения.'],
+  ['Another phone owns this module; this phone has not selected it for sync.', 'Outro celular possui este módulo; este celular não o selecionou para a sync.', 'هاتف آخر يملك هذه الوحدة؛ لم يخترها هذا الهاتف للمزامنة.', 'Этот модуль принадлежит другому телефону; этот телефон не выбрал его для синхронизации.'],
+  ['This module is enabled on more than one phone and no phone owns it yet. Resolve it on the Sync page.', 'Este módulo está ativado em mais de um celular e nenhum o possui ainda. Resolva na página Sync.', 'هذه الوحدة مفعّلة على أكثر من هاتف ولا يملكها أي هاتف بعد. حلّ التعارض في صفحة المزامنة.', 'Модуль включён более чем на одном телефоне и пока никому не принадлежит. Разрешите конфликт на странице синхронизации.'],
   ['Move ownership here after this copy has fully caught up.', 'Transfira a propriedade para cá depois que esta cópia estiver totalmente atualizada.', 'انقل الملكية إلى هذا الهاتف بعد أن تكتمل هذه النسخة.', 'Передайте владение сюда, когда эта копия полностью догонит текущую.'],
   ['%1% complete', '%1% completo', '%1% مكتمل', '%1% готово'],
   ['Replicas appear once the other phones connect.', 'As cópias aparecem quando os outros celulares se conectarem.', 'تظهر النسخ عندما تتصل الهواتف الأخرى.', 'Копии появятся, когда подключатся остальные телефоны.'],
@@ -4492,18 +4502,34 @@ function startAfterNames(x) {
     .filter(id => id !== x.id).map(id => apps.find(a => a.id === id)?.name).filter(Boolean);
 }
 // ---- End start order: card chip ----
+// ---- Service Manager: cluster awareness chips ----
+/** The cluster chip on a module card: who runs the module, and what this phone holds of it. */
+function syncChipHtml(x) {
+  const s = x.sync;
+  if (!s) return '';
+  if (s.role === 'owner') return `<span class="chip" title="${esc(t('This phone runs the module and shares its data with the cluster.'))}">${icon('cluster')}${esc(t('Sync owner'))}</span>`;
+  if (s.role === 'replica') return `<span class="chip" title="${esc(t('Runs on %1 — this phone keeps a read-only replica.', s.owner))}">${icon('cluster')}${esc(t('Standby: owned by %1', s.owner))}</span>`;
+  if (s.role === 'remote') return `<span class="chip" title="${esc(t('Another phone owns this module; this phone has not selected it for sync.'))}">${icon('cluster')}${esc(t('Runs on %1', s.owner))}</span>`;
+  if (s.role === 'conflict') return `<span class="chip" title="${esc(t('This module is enabled on more than one phone and no phone owns it yet. Resolve it on the Sync page.'))}">${icon('alert')}${esc(t('Sync conflict'))}</span>`;
+  return '';
+}
+// ---- End cluster awareness chips ----
 function modCard(x) {
   const busy = modules.job.running;
   const locale = moduleConnectionLocale(), copy = moduleConnectionCopy[locale], mcCopy = minecraftServerCopy[locale];
   const localized = localizedModules[x.id]?.[locale];
   const loginCopy = APP_LOGIN_COPY[locale] || APP_LOGIN_COPY.en;
   const notice = localizeModuleNotice(x, locale);
-  const state = !x.installed ? '<span class="badge plain">Not installed</span>' : x.state === 'stopping' ? badge(x.state, x.restarts) : !x.enabled ? '<span class="badge">off</span>' : badge(x.state, x.restarts);
+  // A fenced replica reads as standby, not as a broken or user-disabled module: the registry says
+  // another phone owns it and this phone keeps the read-only copy.
+  const state = !x.installed ? '<span class="badge plain">Not installed</span>' : x.state === 'stopping' ? badge(x.state, x.restarts) : !x.enabled ? (x.sync?.role === 'replica' ? `<span class="badge">${esc(t('Standby'))}</span>` : '<span class="badge">off</span>') : badge(x.state, x.restarts);
   // How the running app's processes actually work, from the daemon's own spec: proot, or a real chroot
   // when the experimental root feature puts them on the chroot launcher. Beside the state badge only.
   const runtime = x.installed && x.state === 'running' && x.runtime ? `<span class="badge plain" title="${esc(x.runtime === 'chroot' ? 'Runs in a real Linux chroot as root (experimental root feature)' : 'Runs under proot, the user-space Linux layer on Android')}">${esc(x.runtime)}</span>` : '';
   const chips = [];
   if (x.port) chips.push(`<span class="chip">${icon('port')}Port ${x.port}</span>`);
+  const sy = syncChipHtml(x);
+  if (sy) chips.push(sy);
   if (x.id === 'minecraft' && x.installed && x.server?.version) chips.push(`<span class="chip">${icon('sparkle')}Paper ${esc(x.server.version)} · Java ${esc(x.server.javaMajor ?? 25)}</span>`);
   if (x.size) chips.push(`<span class="chip">${icon('download')}${esc(x.size)}</span>`);
   const waitsFor = x.installed ? startAfterNames(x) : [];
@@ -4528,6 +4554,7 @@ function modCard(x) {
     ${x.kind === 'app' && x.installed && x.update?.status === 'error' ? `<div class="notice">${icon('alert')}<span>Couldn't check for updates: ${esc(x.update.error || 'check failed')}</span></div>` : ''}
     <div class="mod-foot">
       ${!x.installed ? `<button class="btn primary sm" data-act="install" data-id="${esc(x.id)}" ${busy ? 'disabled' : ''}>${icon('download')}Install</button>` : ''}
+      ${x.sync ? `<a class="btn sm" href="#sync">${icon('sync')}${esc(t('Open Sync'))}</a>` : ''}
       ${x.id === 'ai' && x.enabled ? `<a class="btn sm" href="#ai">${icon('sparkle')}Open AI</a>` : ''}
       ${needsLogin ? `<button class="btn primary sm" lang="${locale}" data-act="setupAppLogin" data-id="${esc(x.id)}" ${busy ? 'disabled' : ''}>${icon('key')}${esc(loginCopy.button)}</button>` : ''}
       ${openable ? `<a class="btn sm" href="${appUrl(x.port)}" target="_blank" rel="noopener">${icon('external')}Open</a>` : ''}

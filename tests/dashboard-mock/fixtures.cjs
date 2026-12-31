@@ -473,6 +473,9 @@ function modules(p) {
       if (a.enabled && !p.minecraft.eula) o.notice = 'The Minecraft EULA has to be accepted before the server can start. Accept it from this card, or set eula=true in the Minecraft folder under Files.';
     }
     o.services = serviceNames(def);
+    // As Sync.serviceSync: the Service Manager's cluster awareness (who runs the module), present
+    // only when the scenario sets it - a standalone phone reports nothing.
+    if (p.syncViews && p.syncViews[def.id]) o.sync = p.syncViews[def.id];
     // As Dashboard.runtimeOf: installed apps report how they run. The mock never enables the chroot
     // root feature (p.root starts disabled), so every installed app is a proot one.
     if (a.installed) o.runtime = 'proot';
