@@ -32,13 +32,17 @@ function status(p, st, members) {
     const id = a.def.id;
     const owner = st.owners[id] || null;
     const syncEnabled = st.selected.has(id);
-    const role = conflicts.has(id) ? 'conflict' : !syncEnabled ? 'none' : (!owner || owner === self) ? 'owner' : 'replica';
+    // As Sync.syncStatus/sourceOf: the dataset this phone runs on - the owner phone id it stands
+    // by on, or null for its own local data (the storage dialog's radio). Unset defaults to the
+    // registry owner when another phone owns it, else local.
+    const source = (st.sources && st.sources[id] !== undefined) ? (st.sources[id] || null) : (owner && owner !== self ? owner : null);
+    // Standby = this phone actually holds the owner's read-only copy. A foreign-owned module the
+    // user pointed at local data runs standalone here, so it has no replica role (SyncCore.serviceRole).
+    const standby = owner && owner !== self && source === owner;
+    const role = conflicts.has(id) ? 'conflict' : !syncEnabled ? 'none' : (!owner || owner === self) ? 'owner' : (standby ? 'replica' : 'none');
     const m = {
-      id, name: a.def.name, size: sizeOf(id), syncEnabled, role,
+      id, name: a.def.name, size: sizeOf(id), syncEnabled, role, source,
       owner: role === 'replica' ? members.find(x => x.id === owner)?.name || owner : null,
-      // As Sync.syncStatus/sourceOf: the dataset this phone runs on - the owner phone id it
-      // stands by on, or null for its own local data (the storage dialog's radio).
-      source: (st.sources && st.sources[id] !== undefined) ? (st.sources[id] || null) : (owner && owner !== self ? owner : null),
     };
     if (role === 'owner') m.replicas = members.map(mem => ({phone: mem.name, completion: mem.online ? 100 : null}));
     if (role === 'replica') m.seeding = {pct: 2 + ((sizeOf(id) % 96))};

@@ -151,11 +151,24 @@ object SyncCore {
      * does", so it also names modules another phone owns even when this phone has not selected
      * them ([REMOTE]) - a stopped card there means standby, not broken. An unpaired phone
      * (empty [self]) is never aware of anything.
+     *
+     * [standby] is whether this phone actually holds the owner's read-only copy (the storage
+     * dialog's data-source radio points at the owner). When the user pointed a foreign-owned
+     * module at its own local data the phone does not stand by on it - it runs standalone on its
+     * own data - so there is no cluster role to show ([NONE]), not a misleading "Standby".
      */
-    fun serviceRole(self: String, syncEnabled: Boolean, conflict: Boolean, registryOwner: String?): ServiceRole = when {
+    fun serviceRole(
+        self: String,
+        syncEnabled: Boolean,
+        conflict: Boolean,
+        registryOwner: String?,
+        standby: Boolean = true,
+    ): ServiceRole = when {
         self.isEmpty() -> ServiceRole.NONE
         conflict -> ServiceRole.CONFLICT
-        registryOwner != null && registryOwner != self -> if (syncEnabled) ServiceRole.REPLICA else ServiceRole.REMOTE
+        registryOwner != null && registryOwner != self ->
+            if (!standby) ServiceRole.NONE
+            else if (syncEnabled) ServiceRole.REPLICA else ServiceRole.REMOTE
         syncEnabled -> ServiceRole.OWNER
         else -> ServiceRole.NONE
     }

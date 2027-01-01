@@ -179,23 +179,34 @@ object Sync {
             )
         }
         val selected = selected(ctx)
-        for (m in selected) {
+        // A module another phone owns that the user pointed at local data is not replicated here:
+        // it runs on this phone's own data, like a standalone install. Giving its dataDir a
+        // sendreceive folder would two-way merge with the owner's folder of the same id and
+        // overwrite the owner's data, so such modules get no engine folder at all.
+        val replicated = selected.filter { m ->
+            val owner = registry.owner(m)
+            owner == null || owner == self || sourceOf(ctx, m) != null
+        }
+        for (m in replicated) {
             // The dataset role follows what the user picked in the storage dialog: the stored
             // standby source, or the registry owner when there is none (Sync.sourceOf).
             val owner = sourceOf(ctx, m)
             val isOwner = self.isEmpty() || owner == null || owner == self
             // A replica's folder is its read-only copy in appdata/cluster-<owner-id>/; the owner's
             // own data stays at appdata/<id>. Roles change never move data between the two.
-            val path = when {
-                owner == null || owner == self || self.isEmpty() -> apps.dataDir(m).path
-                else -> apps.clusterDir(owner, apps.catalog.first { it.id == m }).path
+            val dir = when {
+                owner == null || owner == self || self.isEmpty() -> apps.dataDir(m)
+                else -> apps.clusterDir(owner, apps.catalog.first { it.id == m })
             }
+            // The engine errors out ("folder path missing") on a scan of a folder that does not
+            // exist, and Syncthing never creates one itself — make sure it is there first.
+            if (!dir.isDirectory) dir.mkdirs()
             rest.put(
                 "/rest/config/folders/${SyncCore.folderId(m)}",
-                SyncEngineCore.folderJson(m, names[m] ?: m, path, isOwner, remote),
+                SyncEngineCore.folderJson(m, names[m] ?: m, dir.path, isOwner, remote),
             )
         }
-        val keep = selected.map { SyncCore.folderId(it) }.toSet()
+        val keep = replicated.map { SyncCore.folderId(it) }.toSet()
         val existing = rest.getArray("/rest/config/folders") ?: JSONArray()
         for (i in 0 until existing.length()) {
             val id = existing.optJSONObject(i)?.optString("id").orEmpty()
@@ -217,14 +228,15 @@ object Sync {
                 val rest = rest(ctx) ?: return false
                 // The folder a phone syncs is the dataset it holds: its own data while it owns the
                 // module, its read-only copy in appdata/cluster-<owner-id>/ while it does not.
-                val path = when (val src = sourceOf(ctx, module)) {
-                    null -> apps.dataDir(module).path
-                    else -> apps.clusterDir(src, apps.catalog.first { it.id == module }).path
+                val dir = when (val src = sourceOf(ctx, module)) {
+                    null -> apps.dataDir(module)
+                    else -> apps.clusterDir(src, apps.catalog.first { it.id == module })
                 }
+                if (!dir.isDirectory) dir.mkdirs()
                 rest.put(
                     "/rest/config/folders/${SyncCore.folderId(module)}",
                     SyncEngineCore.folderJson(
-                        module, names[module] ?: module, path,
+                        module, names[module] ?: module, dir.path,
                         cmd == "make-read-write", remoteDeviceIds(ctx),
                     ),
                 )
@@ -559,7 +571,11 @@ object Sync {
         val conflicted = conflicts(ctx)
         val out = mutableMapOf<String, JSONObject>()
         for (m in registry.records.keys + selected) {
-            val role = SyncCore.serviceRole(self, m in selected, m in conflicted, registry.owner(m))
+            // Standby = this phone actually holds the owner's read-only copy (the radio points at
+            // the owner). A foreign-owned module the user pointed at local data is standalone here.
+            val owner = registry.owner(m)
+            val standby = owner != null && owner != self && sourceOf(ctx, m) == owner
+            val role = SyncCore.serviceRole(self, m in selected, m in conflicted, owner, standby)
             if (role == SyncCore.ServiceRole.NONE) continue
             val o = JSONObject().put("role", role.name.lowercase())
             if (role == SyncCore.ServiceRole.REPLICA || role == SyncCore.ServiceRole.REMOTE) {
@@ -598,12 +614,17 @@ object Sync {
             val owner = registry.owner(app.id)
             val isOwner = self.isEmpty() || owner == null || owner == self
             val syncEnabled = app.id in selected
+            // Standby = this phone holds the owner's read-only copy (the radio points at the owner).
+            val standby = owner != null && owner != self && sourceOf(ctx, app.id) == owner
             // A conflict surfaces even when nobody selected the module: it is about the
             // one-instance rule (running on two phones), and the Sync page is where it gets resolved.
             val role = when {
                 app.id in conflicts -> "conflict"
                 !syncEnabled -> "none"
                 isOwner -> "owner"
+                // A foreign-owned module the user pointed at local data is not replicated here:
+                // it runs standalone on this phone's own data, so it has no replica role.
+                !standby -> "none"
                 else -> "replica"
             }
             val m = JSONObject()

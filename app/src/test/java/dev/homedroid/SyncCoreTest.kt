@@ -272,5 +272,11 @@ class SyncCoreTest {
         // Another phone owns it: a selected phone is a standby replica, an unselected one is remote.
         assertEquals(SyncCore.ServiceRole.REPLICA, SyncCore.serviceRole("self", true, false, "other"))
         assertEquals(SyncCore.ServiceRole.REMOTE, SyncCore.serviceRole("self", false, false, "other"))
+        // Pointing a foreign-owned module at local data (standby=false) means this phone runs it
+        // standalone on its own data — there is no cluster role, not a misleading "Standby".
+        assertEquals(SyncCore.ServiceRole.NONE, SyncCore.serviceRole("self", true, false, "other", standby = false))
+        assertEquals(SyncCore.ServiceRole.NONE, SyncCore.serviceRole("self", false, false, "other", standby = false))
+        // standby only matters for a foreign owner; the phone's own modules are unaffected.
+        assertEquals(SyncCore.ServiceRole.OWNER, SyncCore.serviceRole("self", true, false, "self", standby = false))
     }
 }
