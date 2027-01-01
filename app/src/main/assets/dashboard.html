@@ -1568,6 +1568,9 @@ const DASH_ROWS = [
   ['Can be large; it’s copied over the network. Without it, the app starts with an empty %1 there.', 'Pode ser grande; é copiado pela rede. Sem isso, o app inicia com um %1 vazio lá.', 'قد يكون كبيرًا؛ يُنسخ عبر الشبكة. بدونها يبدأ التطبيق مع %1 فارغ هناك.', 'Может быть большим; копируется по сети. Без него приложение запустится с пустым %1 там.'],
   ['This module has no library folder.', 'Este módulo não tem pasta de biblioteca.', 'هذه الوحدة لا تملك مجلد مكتبة.', 'У этого модуля нет папки медиатеки.'],
   ['The copy installs and starts %1 here and leaves the old phone alone; turn it off there first when its data should travel in a consistent state.', 'A cópia instala e inicia %1 aqui e não mexe no celular antigo; desligue-o lá primeiro quando os dados devem viajar em um estado consistente.', 'النسخة تثبّت وتبدأ %1 هنا ولا تمس الهاتف القديم؛ أوقفه هناك أولاً عندما ينبغي أن تنتقل بياناته في حالة متسقة.', 'Копия установит и запустит %1 здесь и не трогает старый телефон; выключите его там сначала, если данные должны переехать в согласованном состоянии.'],
+  ['has it', 'já tem', 'لديه', 'уже есть'],
+  ['I understand the copy replaces the data already on that phone.', 'Eu entendo que a cópia substitui os dados já existentes nesse celular.', 'أفهم أن النسخة تستبدل البيانات الموجودة بالفعل على ذلك الهاتف.', 'Я понимаю, что копия заменит данные, уже имеющиеся на этом телефоне.'],
+  ['Only needed when the phone you pick already has this module: copying its data replaces what is on that phone.', 'Só é necessário quando o celular escolhido já tem este módulo: copiar seus dados substitui o que já está nele.', 'يلزم فقط عندما يكون الهاتف الذي تختاره لديه هذه الوحدة بالفعل: نسخ بياناتها يستبدل ما يوجد عليه بالفعل.', 'Нужно только когда у выбранного телефона уже есть этот модуль: копирование его данных заменит то, что на нём есть.'],
   ['Leave the cluster', 'Sair do cluster', 'مغادرة المجموعة', 'Покинуть кластер'],
   ['Chat with a model on this phone or a cloud service you connect, and use them from your other apps.', 'Converse com um modelo neste celular ou com um serviço na nuvem que você conectar, e use-os nos seus outros apps.', 'تحدّث مع نموذج على هذا الهاتف أو مع خدمة سحابية تربطها، واستخدمها في تطبيقاتك الأخرى.', 'Общайтесь с моделью на этом телефоне или с подключённым облачным сервисом и используйте их в других приложениях.'],
   ['Model', 'Modelo', 'النموذج', 'Модель'],
@@ -5618,6 +5621,9 @@ function placeApp(id) {
     `<label class="check${on ? '' : ' dim'}"><input type="checkbox" name="${name}"${on ? ' checked' : ' disabled'}><span>${esc(label)}<br><span class="hint">${esc(hint)}</span></span></label>`;
   const imageOn = !!item.hasImages, libOn = !!item.storageLabel;
   const lib = item.storageLabel ? item.storageLabel.toLowerCase() : 'library';
+  // A phone that already has the module is a valid target too — the copy replaces the data
+  // already on it, so the To list marks it and the dialog asks an explicit confirmation.
+  const toOption = p => `<option value="${esc(p.id || '')}">${esc(p.name)}${has(p) ? ' · ' + esc(t('has it')) : ''}</option>`;
   form.innerHTML = `<div class="dlg-head"><h3 id="modalTitle">${sources.length ? esc(t('Copy')) : esc(t('Install'))} ${esc(item.name)}</h3></div>
     <div class="dlg-body">
       ${sources.length ? `<label class="field">${esc(t('From'))}<select name="from">${sources.map(option).join('')}</select></label>` : ''}
@@ -5629,17 +5635,27 @@ function placeApp(id) {
         + check('library', t('Also copy the %1', lib),
           libOn ? t('Can be large; it’s copied over the network. Without it, the app starts with an empty %1 there.', lib)
                 : t('This module has no library folder.'), libOn)
+        + `<label class="check dim"><input type="checkbox" name="replace" disabled><span>${esc(t('I understand the copy replaces the data already on that phone.'))}<br><span class="hint">${esc(t('Only needed when the phone you pick already has this module: copying its data replaces what is on that phone.'))}</span></span></label>`
         + `<div class="hint">${esc(t('The copy installs and starts %1 here and leaves the old phone alone; turn it off there first when its data should travel in a consistent state.', item.name))}</div>` : ''}
     </div>
     <div class="dlg-foot"><button class="btn primary" value="ok" id="placeOk" disabled>${sources.length ? esc(t('Copy')) : esc(t('Install'))}</button><button class="btn" value="cancel" formnovalidate>${esc(t('Cancel'))}</button></div>`;
   const f = form.elements;
-  // Copy stays grey until at least one option the module actually offers is picked.
+  // Copy stays grey until at least one option the module actually offers is picked; copying over
+  // a phone that already has the module additionally needs the explicit replacement confirmation.
   const gate = () => {
+    const target = phones.find(p => (p.id || '') === f.to.value);
+    const rep = !!target && has(target) && !!(f.data && f.data.checked);
+    if (f.replace) {
+      f.replace.disabled = !rep;
+      if (!rep) f.replace.checked = false;
+      f.replace.parentElement?.classList?.toggle('dim', !rep);
+    }
     const picked = ['image', 'data', 'library'].some(n => f[n] && !f[n].disabled && f[n].checked);
-    $('#placeOk').disabled = !(f.to.value !== '-' && (!sources.length || picked));
+    $('#placeOk').disabled = !(f.to.value !== '-' && (!sources.length || (picked && (!rep || f.replace.checked))));
   };
-  const targets = () => { const from = f.from?.value ?? null; setHTML(f.to, phones.filter(p => (p.id || '') !== from && !has(p)).map(option).join('') || '<option value="-" disabled selected>No other phone available</option>'); gate(); };
-  for (const n of ['image', 'data', 'library']) if (f[n]) f[n].onchange = gate;
+  const targets = () => { const from = f.from?.value ?? null; setHTML(f.to, phones.filter(p => (p.id || '') !== from).map(toOption).join('') || '<option value="-" disabled selected>No other phone available</option>'); gate(); };
+  for (const n of ['image', 'data', 'library', 'replace']) if (f[n]) f[n].onchange = gate;
+  if (f.to) f.to.onchange = gate;
   if (f.from) { f.from.value = running.id || ''; f.from.onchange = targets; }
   targets();
   dlg.onclose = () => {

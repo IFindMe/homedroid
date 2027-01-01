@@ -135,6 +135,29 @@ test('submitting posts the picked options to the copy endpoint and leaves the so
   assert.equal(a.requests.length, 2);
 });
 
+test('copying over a phone that already has the module needs an explicit confirmation', () => {
+  const a = openDialog('audiobookshelf', placementFor([app()], [app()])); // Den phone has it too
+  const f = a.form.elements;
+  // The To list offers it, marked "has it", and the confirmation row arms itself (data is checked).
+  assert.match(a.form.elements.to._html, /value="q3f8d2c6e1a7">Den phone · has it/);
+  assert.equal(f.replace.disabled, false);
+  assert.equal(a.ok().disabled, true, 'Copy grey until the replacement is confirmed');
+  f.replace.checked = true;
+  f.replace.onchange(); // ticking the confirmation re-runs the gate
+  assert.equal(a.ok().disabled, false);
+  // Data unchecked: nothing is replaced, so the confirmation is not needed (and disarms).
+  f.data.checked = false;
+  f.data.onchange();
+  assert.equal(f.replace.disabled, true);
+  assert.equal(f.replace.checked, false);
+  assert.equal(a.ok().disabled, false, 'the image is still picked: Copy pressable without confirmation');
+  // A target without the module never arms the confirmation.
+  const b = openDialog('audiobookshelf', placementFor([app()], [app({installed: false, enabled: false})]));
+  assert.doesNotMatch(b.form.elements.to._html, /has it/);
+  assert.equal(b.form.elements.replace.disabled, true);
+  assert.equal(b.ok().disabled, false);
+});
+
 test('an app nobody has installed keeps the plain Install flow', () => {
   const a = openDialog('audiobookshelf', placementFor([app({installed: false, enabled: false})], [app({id: 'audiobookshelf', installed: false, enabled: false})]));
   const h = a.html();
@@ -213,4 +236,19 @@ test('the mock copies the picked parts and never touches the source phone', asyn
   // An apk module cannot copy an image it does not have (self runs mosquitto, den does not).
   const apk = await request(`modules/mosquitto/copy`, 'POST', {from: state.self.id, data: false, image: true});
   assert.equal(apk.status, 400);
+});
+
+test('the mock copies over an install the target already has', async t => {
+  const {request, waitFor, state} = await fixture(t);
+  // Both phones have Audiobookshelf: the copy replaces the target's data; the source keeps running.
+  const selfAbs = state.self.apps.find(a => a.def.id === 'audiobookshelf');
+  selfAbs.installed = selfAbs.enabled = true;
+  const denAbs = state.members[0].apps.find(a => a.def.id === 'audiobookshelf');
+  denAbs.installed = denAbs.enabled = true;
+  const r = await request(`modules/audiobookshelf/copy`, 'POST', {from: state.members[0].id, data: true, image: false, library: false});
+  assert.equal(r.status, 200);
+  await waitFor(j => !j.running);
+  assert.equal(selfAbs.installed, true);
+  assert.equal(selfAbs.enabled, true);
+  assert.equal(denAbs.enabled, true, 'the source keeps running: a copy leaves it alone');
 });

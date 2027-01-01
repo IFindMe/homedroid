@@ -838,7 +838,8 @@ Android’s tethering rules. A few things to know:
 
 
 **Cluster → Add a phone** pairs devices with a matching code. Switch phones in one dashboard,
-move apps with their data, copy files directly between phones and view every camera together.
+copy apps with their data to another phone — replacing its existing data only after you confirm —
+transfer files directly between phones and view every camera together.
 Cluster traffic uses mutual TLS on 8801. Paired phones can control one another, so protect
 every dashboard. General app failover is not automatic.
 
