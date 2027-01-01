@@ -452,7 +452,7 @@ local discovery uses UDP 21027.
 Install **filex** from Modules to share files from the phone with other people: links with a
 PIN, an expiry and a download limit, file requests for people without an account, and accounts
 of their own with per-folder access. Open its web UI on port 5212 with the initial login under
-**Connection details** on the dashboard's filex card and change that password after the first sign-in. Share links are built on filex's
+**Connections** under Network & Access and change that password after the first sign-in. Share links are built on filex's
 public address: set the phone's Wi-Fi address or your tunnel's in filex under **Admin →
 Settings → General → Public address**. Until it is set, a link you copy uses the address you
 opened filex at, and links filex sends by email point at `localhost`. The same files mount
@@ -478,7 +478,7 @@ datapacks; Forge and Fabric mods need a modded client and are not supported.
 
 Install **n8n** on a 64-bit phone to build visual workflows connecting webhooks, APIs and schedules.
 Homedroid seeds the owner account before opening port 5678: get the initial login (`admin@homedroid.local`
-and the generated password) from **Connection details** on the n8n card (or **Manage** in the phone
+and the generated password) from **Connections** under Network & Access (or **Manage** in the phone
 app) and change it under **Settings → Personal** after signing in. Use n8n on a trusted network,
 or expose it over HTTPS via **Domains** or a tunnel for public webhooks and OAuth callbacks.
 
@@ -486,8 +486,8 @@ or expose it over HTTPS via **Domains** or a tunnel for public webhooks and OAut
 
 Install **Node-RED** on a 64-bit phone to wire MQTT, HTTP, webhooks, schedules and devices together
 in a browser flow editor on port 1880. The editor can run code on the phone, so Homedroid sets up an
-`admin` login before the port opens: the generated password is under **Connection details** on the
-Node-RED card (or **Manage** in the phone app). Flows, credentials and palette nodes live in the
+`admin` login before the port opens: the generated password is under **Connections**
+(or **Manage** in the phone app). Flows, credentials and palette nodes live in the
 module's data and survive restarts and updates; `settings.js` is written once and never overwritten,
 so edit it to change the login (`node-red admin hash-pw`). To use **Eclipse Mosquitto**, add an MQTT
 broker at `127.0.0.1:18830` with the user and password from the Mosquitto card. The image has no
@@ -506,8 +506,8 @@ inside Romm.
 Install **Fireshare** on a 64-bit phone to share game clips and videos as a gallery with public
 links. Put the files in the card's **Video library** folder (the module's `/videos`); Homedroid
 rescans it every 15 minutes and makes thumbnails, so a long library keeps the phone busy for a
-while. Sign in as `admin` with the generated password from **Connection details** on the
-Fireshare card (or **Manage** in the phone app) and change it after the first sign-in. Shared
+while. Sign in as `admin` with the generated password from **Connections**
+(or **Manage** in the phone app) and change it after the first sign-in. Shared
 links use the address you open Fireshare at, so reach it through **Domains** or a tunnel when
 people outside your network need the links. Transcoding stays off: files are served as they are.
 
@@ -554,9 +554,9 @@ to the AI provider you configure**, so treat access to it like a shell on the ph
 
 Homedroid has no login proxy in front of module pages, so opencode's own password is the lock:
 its server refuses every request without it. Homedroid generates a long random password on install
-(sign in as `opencode`; it is under Connection details, which needs your dashboard login) and keeps
-it out of the module settings and logs. The server also listens on `127.0.0.1` only and the card
-has no Open button, so nothing on your LAN can reach it directly. Loopback alone is not a boundary:
+(sign in as `opencode`; it is under **Connections**, which needs your dashboard login) and keeps
+it out of the module settings and logs. The server also listens on `127.0.0.1` only and the
+Connections page has no Open button for it, so nothing on your LAN can reach it directly. Loopback alone is not a boundary:
 Tailscale, tunnels and other apps on the phone reach `127.0.0.1` too, which is why the password
 matters. Reach it over the Tailscale card's **App HTTPS addresses** set to **Tailnet** for opencode,
 or through a private domain, and never set it to **Public** (Funnel).
@@ -578,7 +578,7 @@ building the web assets). It runs PostgreSQL, Gunicorn and a background worker
 inside the module (PostgreSQL listens on 127.0.0.1 only and every connection needs a password;
 its unix socket sits in a private directory), keeping uploaded assets in the card's **Media library** folder (the module's
 `/var/lib/brightbean-studio/media`). Sign in as `admin@homedroid.local` with the generated
-password under **Connection details** (or **Manage** in the phone app) and change it after first
+password under **Connections** (or **Manage** in the phone app) and change it after first
 sign-in. Open sign-up starts off (`SIGNUP_MODE=invite`); edit `/var/lib/brightbean-studio/config/env`
 to set your public `APP_URL`, SMTP, or platform OAuth credentials when exposing it behind
 **Domains** or a tunnel for OAuth callbacks and webhooks.
@@ -599,7 +599,7 @@ stay in the module's data. The server image is AFFiNE's Enterprise Edition under
 
 Install **ByteStash** to keep a private library of code snippets with tags, language
 filters and share links. Open it on port 5000 and sign in as `admin` with the password
-under **Connection details**; Homedroid creates that admin on the first start, so open
+under **Connections**; Homedroid creates that admin on the first start, so open
 sign-ups stay closed. Snippets and the SQLite database live in the module's data folder.
 The MCP endpoint at `/mcp` lets AI assistants search and edit snippets with an API key made
 in **Settings → API Keys**.
@@ -607,7 +607,7 @@ in **Settings → API Keys**.
 
 Install **Frigate** on a 64-bit phone to watch and record IP cameras with local object
 detection. Open its web UI on port 8971, sign in as `admin` with the password under
-**Connection details**, and add cameras in the config. Recordings and snapshots go to the
+**Connections**, and add cameras in the config. Recordings and snapshots go to the
 card's **Recordings** folder, which can be moved to an SD card or USB drive; the config and
 database stay in the module data folder. There is no Coral or GPU inside Homedroid, so
 detection runs on the CPU: use a low-resolution detect stream and start with one or two
@@ -641,7 +641,7 @@ reached over HTTPS: keep it on a trusted network or use **Domains** or a tunnel,
 
 Install **RunWisp** on a 64-bit phone to run scheduled jobs and keep long-running services
 alive with one small daemon. Its web dashboard is on port 9477; sign in with the generated
-password under **Connection details** on the RunWisp card. Define jobs and services in
+password under **Connections**. Define jobs and services in
 `runwisp.toml` inside the module's data folder. Run history, logs and the SQLite database live
 beside it, so everything survives restarts and updates. It binds to loopback only: reach it
 through the dashboard, Tailscale or a private domain. The upstream update check is off, since
@@ -703,8 +703,8 @@ traffic reach `127.0.0.1`. **Vaultwarden** starts with open sign-up off: create 
 account by inviting your own email in `/admin` (see the [guide](docs/guides/vaultwarden.md)).
 AdGuard Home's new configs rate-limit each client address to 100 queries per second.
 
-Install **Eclipse Mosquitto** from Modules for smart home messaging. Open **Connection details**
-on its card or **Manage** in the phone app to get the username and generated password. In Home
+Install **Eclipse Mosquitto** from Modules for smart home messaging. Open **Connections** under
+Network & Access (or **Manage** in the phone app) to get the username and generated password. In Home
 Assistant's MQTT integration or another MQTT client, use the phone's LAN or Tailscale address and
 port `18830`. The broker requires authentication and keeps retained messages across restarts.
 The default MQTT listener uses plain TCP, so use it on your trusted LAN or encrypted tailnet.
@@ -977,7 +977,7 @@ on every connection, this phone included. Its random password is on the module c
 `/var/lib/qbittorrent/.homedroid-webui`); the `torrent` helper, Radarr, Sonarr and Prowlarr use
 it. Older installs get a login when qBittorrent is next updated. Radarr, Sonarr and Prowlarr create
 an initial login only if Forms authentication is
-enabled and the app has no account. Open **Connection details** on the dashboard module card,
+enabled and the app has no account. Open **Connections** under Network & Access,
 then change the initial password in the app's settings after signing in. Existing logins stay
 in place.
 

@@ -1182,6 +1182,7 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
         <a title="Tailscale" href="#tailscale" data-tab="tailscale"><svg class="i"><use href="#i-net"/></svg><span class="nav-label">Tailscale</span></a>
         <a title="Pi-hole" href="#pihole" data-tab="pihole"><svg class="i"><use href="#i-net"/></svg><span class="nav-label">Pi-hole</span></a>
         <a title="WireGuard" href="#wgeasy" data-tab="wgeasy"><svg class="i"><use href="#i-net"/></svg><span class="nav-label">WireGuard</span></a>
+        <a title="Connections" href="#connections" data-tab="connections"><svg class="i"><use href="#i-key"/></svg><span class="nav-label">Connections</span></a>
       </div></div>
       <div class="ng" data-group="devices"><div class="nav-group" id="ng-devices">Devices</div><div class="ng-items" role="group" aria-labelledby="ng-devices">
         <a title="Cluster" href="#cluster" data-tab="cluster"><svg class="i"><use href="#i-cluster"/></svg><span class="nav-label">Cluster</span><span class="count hidden" data-pairdot title="A phone asks to join"></span></a>
@@ -1401,6 +1402,11 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
     <section data-view="wgeasy" class="hidden">
       <div class="page-head"><div class="grow"><h1>WireGuard</h1><div class="sub">Your own VPN hub: join your devices into a private LAN, managed from a web interface.</div></div></div>
       <div id="wgeBody"><div class="card pad"><div class="skeleton" style="height:18px;width:50%"></div></div></div>
+    </section>
+
+    <section data-view="connections" class="hidden">
+      <div class="page-head"><div class="grow"><h1>Connections</h1><div class="sub">How to reach your apps: address, port, and logins for everything installed on this phone.</div></div></div>
+      <div class="stack" id="cnList"><div class="card pad"><div class="skeleton" style="height:18px;width:50%"></div></div></div>
     </section>
 
     <section data-view="tailscale" class="hidden">
@@ -2184,7 +2190,6 @@ const DASH_ROWS = [
   ['Tailnet HTTPS', 'HTTPS da tailnet', 'HTTPS لشبكة tailnet', 'HTTPS tailnet'],
   ['Check for updates', 'Verificar atualizações', 'التحقق من التحديثات', 'Проверить обновления'],
   ['Update all (%1)', 'Atualizar tudo (%1)', 'تحديث الكل (%1)', 'Обновить всё (%1)'],
-  ['Connection details', 'Dados de conexão', 'تفاصيل الاتصال', 'Данные подключения'],
   ['Update', 'Atualizar', 'تحديث', 'Обновить'],
   ['Clear data', 'Limpar dados', 'مسح البيانات', 'Очистить данные'],
   ['Not installed', 'Não instalado', 'غير مثبّت', 'Не установлено'],
@@ -2578,6 +2583,11 @@ const DASH_ROWS = [
   ['Another phone owns this module; this phone has not selected it for sync.', 'Outro celular possui este módulo; este celular não o selecionou para a sync.', 'هاتف آخر يملك هذه الوحدة؛ لم يخترها هذا الهاتف للمزامنة.', 'Этот модуль принадлежит другому телефону; этот телефон не выбрал его для синхронизации.'],
   ['Also delete the standby copy of %1’s data', 'Excluir também a cópia em espera de %1', 'كما احذف النسخة الاحتياطية لـ %1', 'Также удалить резервную копию %1'],
   ['A read-only copy: deleting it just makes the sync engine fetch the owner’s version again.', 'Uma cópia somente leitura: excluí-la apenas faz o mecanismo de sincronização buscar a versão do proprietário novamente.', 'نسخة للقراءة فقط: حذفها يجعل محرك المزامنة يجلب نسخة المالك مرة أخرى.', 'Копия только для чтения: её удаление просто заставит движок синхронизации снова загрузить версию владельца.'],
+  // 10-connections
+  ['How to reach your apps: address, port, and logins for everything installed on this phone.', 'Como acessar seus apps: endereço, porta e logins de tudo que está instalado neste celular.', 'كيف تصل إلى تطبيقاتك: العنوان والمنفذ وبيانات الدخول لكل تطبيق مثبّت على هذا الهاتف.', 'Как подключаться к приложениям: адрес, порт и данные для входа всего, установленного на этом телефоне.'],
+  ['Show login details', 'Mostrar dados de conexão', 'إظهار بيانات الاتصال', 'Показать данные подключения'],
+  ['Hide login details', 'Ocultar dados de conexão', 'إخفاء بيانات الاتصال', 'Скрыть данные подключения'],
+  ['Nothing to connect to yet — install an app and its address and logins appear here.', 'Ainda nada para conectar — instale um app e seu endereço e logins aparecem aqui.', 'لا يوجد ما يمكن الاتصال به بعد — ثبّت تطبيقاً وسيظهر عنوانه وبيانات دخوله هنا.', 'Пока нечего подключать — установите приложение, и его адрес и данные для входа появятся здесь.'],
 // ---- rows end
 ];
 /** The dashboard language: the saved choice (localStorage hd.lang) or the browser's, if a catalogue exists for it. */
@@ -3408,10 +3418,10 @@ const localizedModules = {
     ru: {description: 'Делитесь файлами по ссылкам и запросам файлов, управляйте аккаунтами с доступом по папкам и используйте WebDAV.', note: 'Индексация и создание миниатюр повышают нагрузку на процессор после больших отправок.'},
   },
   bytestash: {
-    en: {description: 'Self-hosted code snippet library: save, tag, search and share snippets in a web UI, with SQLite on the phone and an MCP endpoint for AI assistants. Sign in as admin with the password under Connection details; new sign-ups stay closed.', note: 'A single Node process with SQLite. Light while browsing; saving or searching many snippets adds a little CPU.'},
-    'pt-BR': {description: 'Biblioteca de snippets de código hospedada no seu celular: salve, marque, pesquise e compartilhe trechos em uma interface web, com SQLite no aparelho e um endpoint MCP para assistentes de IA. Entre como admin com a senha em Dados de conexão; novos cadastros ficam fechados.', note: 'Um único processo Node com SQLite. Leve durante a navegação; salvar ou pesquisar muitos snippets usa um pouco mais de CPU.'},
-    ar: {description: 'مكتبة مقتطفات برمجية مستضافة على هاتفك: احفظ المقتطفات ووسمها وابحث عنها وشاركها عبر واجهة ويب، مع SQLite على الهاتف ونقطة MCP لمساعدات الذكاء الاصطناعي. سجّل الدخول باسم admin بكلمة المرور في بيانات الاتصال؛ ويبقى إنشاء الحسابات الجديدة مغلقًا.', note: 'عملية Node واحدة مع SQLite. خفيفة أثناء التصفح؛ ويستهلك حفظ أو بحث العديد من المقتطفات قليلًا من المعالج.'},
-    ru: {description: 'Собственная библиотека фрагментов кода: сохраняйте, помечайте, ищите и делитесь сниппетами в веб-интерфейсе, с SQLite на телефоне и точкой MCP для ИИ-ассистентов. Войдите как admin с паролем из «Данных подключения»; регистрация новых аккаунтов закрыта.', note: 'Один процесс Node с SQLite. Немного ресурсов при просмотре; сохранение или поиск множества сниппетов добавляет нагрузку на процессор.'},
+    en: {description: 'Self-hosted code snippet library: save, tag, search and share snippets in a web UI, with SQLite on the phone and an MCP endpoint for AI assistants. Sign in as admin with the password on the Connections page; new sign-ups stay closed.', note: 'A single Node process with SQLite. Light while browsing; saving or searching many snippets adds a little CPU.'},
+    'pt-BR': {description: 'Biblioteca de snippets de código hospedada no seu celular: salve, marque, pesquise e compartilhe trechos em uma interface web, com SQLite no aparelho e um endpoint MCP para assistentes de IA. Entre como admin com a senha na página Conexões; novos cadastros ficam fechados.', note: 'Um único processo Node com SQLite. Leve durante a navegação; salvar ou pesquisar muitos snippets usa um pouco mais de CPU.'},
+    ar: {description: 'مكتبة مقتطفات برمجية مستضافة على هاتفك: احفظ المقتطفات ووسمها وابحث عنها وشاركها عبر واجهة ويب، مع SQLite على الهاتف ونقطة MCP لمساعدات الذكاء الاصطناعي. سجّل الدخول باسم admin بكلمة المرور في صفحة الاتصالات؛ ويبقى إنشاء الحسابات الجديدة مغلقًا.', note: 'عملية Node واحدة مع SQLite. خفيفة أثناء التصفح؛ ويستهلك حفظ أو بحث العديد من المقتطفات قليلًا من المعالج.'},
+    ru: {description: 'Собственная библиотека фрагментов кода: сохраняйте, помечайте, ищите и делитесь сниппетами в веб-интерфейсе, с SQLite на телефоне и точкой MCP для ИИ-ассистентов. Войдите как admin с паролем на странице «Подключения»; регистрация новых аккаунтов закрыта.', note: 'Один процесс Node с SQLite. Немного ресурсов при просмотре; сохранение или поиск множества сниппетов добавляет нагрузку на процессор.'},
   },
   frigate: {
     en: {description: 'NVR for your IP cameras with live views, object detection, recording and review in a web UI. Add cameras in its config; recordings go to a storage folder you can move. No Coral or GPU inside Homedroid, so detection runs on the CPU: keep the detect stream small and use few cameras.', note: 'Several ffmpeg processes per camera plus the CPU detector. A few low-resolution cameras fit a modern phone; more cameras raise CPU and memory fast.'},
@@ -3420,10 +3430,10 @@ const localizedModules = {
     ru: {description: 'Сетевой видеорегистратор для IP-камер с живым просмотром, распознаванием объектов, записью и просмотром архива в веб-интерфейсе. Камеры добавляются в конфигурации; записи хранятся в папке, которую можно перенести. Coral или GPU в Homedroid недоступны, поэтому детекция идёт на процессоре: держите поток детекции небольшим и подключайте немного камер.', note: 'Несколько процессов ffmpeg на камеру плюс детектор на процессоре. Несколько камер с низким разрешением посильны современному телефону; с каждой новой камерой нагрузка на процессор и память быстро растёт.'},
   },
   runwisp: {
-    en: {description: 'Cron and supervisord in one place. Schedule jobs, keep services running, watch run history and live logs, and get alerts when something fails. Sign in with the password under Connection details; your jobs live in runwisp.toml.', note: 'About 30 MB with no jobs running; each job or service adds its own process, and live log streaming adds a little more.'},
-    'pt-BR': {description: 'Cron e supervisord em um só lugar. Agende tarefas, mantenha serviços rodando, acompanhe histórico e logs ao vivo e receba alertas quando algo falhar. Entre com a senha em Dados de conexão; suas tarefas ficam em runwisp.toml.', note: 'Cerca de 30 MB sem tarefas rodando; cada tarefa ou serviço adiciona seu próprio processo, e os logs ao vivo usam um pouco mais.'},
-    ar: {description: 'أداة cron وsupervisord في مكان واحد. جدول المهام، وأبقِ الخدمات تعمل، وتابع سجل التشغيل والسجلات المباشرة، واستقبل تنبيهات عند الفشل. سجّل الدخول بكلمة المرور الظاهرة في بيانات الاتصال؛ ومهامك محفوظة في runwisp.toml.', note: 'نحو 30 MB دون مهام تعمل؛ وكل مهمة أو خدمة تضيف عمليتها الخاصة، والبث المباشر للسجلات يستهلك القليل إضافيًا.'},
-    ru: {description: 'cron и supervisord в одном месте. Планируйте задания, держите сервисы запущенными, смотрите историю и живые логи и получайте уведомления о сбоях. Войдите с паролем из «Данных подключения»; задания хранятся в runwisp.toml.', note: 'Около 30 MB без запущенных заданий; каждое задание или сервис добавляет свой процесс, а потоковые логи немного больше.'},
+    en: {description: 'Cron and supervisord in one place. Schedule jobs, keep services running, watch run history and live logs, and get alerts when something fails. Sign in with the password on the Connections page; your jobs live in runwisp.toml.', note: 'About 30 MB with no jobs running; each job or service adds its own process, and live log streaming adds a little more.'},
+    'pt-BR': {description: 'Cron e supervisord em um só lugar. Agende tarefas, mantenha serviços rodando, acompanhe histórico e logs ao vivo e receba alertas quando algo falhar. Entre com a senha na página Conexões; suas tarefas ficam em runwisp.toml.', note: 'Cerca de 30 MB sem tarefas rodando; cada tarefa ou serviço adiciona seu próprio processo, e os logs ao vivo usam um pouco mais.'},
+    ar: {description: 'أداة cron وsupervisord في مكان واحد. جدول المهام، وأبقِ الخدمات تعمل، وتابع سجل التشغيل والسجلات المباشرة، واستقبل تنبيهات عند الفشل. سجّل الدخول بكلمة المرور الظاهرة في صفحة الاتصالات؛ ومهامك محفوظة في runwisp.toml.', note: 'نحو 30 MB دون مهام تعمل؛ وكل مهمة أو خدمة تضيف عمليتها الخاصة، والبث المباشر للسجلات يستهلك القليل إضافيًا.'},
+    ru: {description: 'cron и supervisord в одном месте. Планируйте задания, держите сервисы запущенными, смотрите историю и живые логи и получайте уведомления о сбоях. Войдите с паролем на странице «Подключения»; задания хранятся в runwisp.toml.', note: 'Около 30 MB без запущенных заданий; каждое задание или сервис добавляет свой процесс, а потоковые логи немного больше.'},
   },
   minecraft: {
     en: {description: 'Host a Minecraft Java Edition server with Paper. Pick a Paper version, accept the Minecraft EULA from the module card, turn it on, and join this phone on TCP port 25565 with a matching Java Edition client.', note: 'World generation raises CPU use. The Java heap is 1 GB by default; change it in the server settings.'},
@@ -3432,16 +3442,16 @@ const localizedModules = {
     ru: {description: 'Разверните собственный сервер Minecraft Java Edition с Paper. Выберите версию Paper, примите EULA Minecraft на карточке модуля, включите его и подключайтесь к этому телефону по TCP-порту 25565 в совместимом клиенте Java Edition.', note: 'Генерация мира повышает нагрузку на процессор. По умолчанию куча Java занимает 1 GB; измените это в настройках сервера.'},
   },
   n8n: {
-    en: {description: 'Visual workflow automation platform. Connect apps, webhooks, APIs and schedules with a drag-and-drop editor. Open with the initial login under Connection details and change that password after first sign-in.', note: 'About 400 MB idle; rises while running workflows and code nodes.'},
-    'pt-BR': {description: 'Plataforma visual de automação de fluxos. Conecte apps, webhooks, APIs e agendamentos em um editor visual. Entre com o login inicial em Dados de conexão e troque a senha após o primeiro acesso.', note: 'Cerca de 400 MB ocioso; sobe ao executar fluxos e nós de código.'},
-    ar: {description: 'منصة بصرية لأتمتة سير العمل. اربط التطبيقات والـ webhooks وواجهات API والجداول الزمنية عبر محرر السحب والإفلات. سجّل الدخول أول مرة بالبيانات الظاهرة في بيانات الاتصال وغيّر كلمة المرور بعدها.', note: 'نحو 400 MB في وضع الخمول؛ ويرتفع أثناء تشغيل التدفقات وعُقد البرمجة.'},
-    ru: {description: 'Визуальная платформа автоматизации рабочих процессов. Соединяйте приложения, webhooks, API и расписания в наглядном редакторе. Войдите с начальным логином из «Данных подключения» и смените пароль после первого входа.', note: 'Около 400 MB в простое; нагрузка растёт при выполнении сценариев и кодовых узлов.'},
+    en: {description: 'Visual workflow automation platform. Connect apps, webhooks, APIs and schedules with a drag-and-drop editor. Open with the initial login on the Connections page and change that password after first sign-in.', note: 'About 400 MB idle; rises while running workflows and code nodes.'},
+    'pt-BR': {description: 'Plataforma visual de automação de fluxos. Conecte apps, webhooks, APIs e agendamentos em um editor visual. Entre com o login inicial na página Conexões e troque a senha após o primeiro acesso.', note: 'Cerca de 400 MB ocioso; sobe ao executar fluxos e nós de código.'},
+    ar: {description: 'منصة بصرية لأتمتة سير العمل. اربط التطبيقات والـ webhooks وواجهات API والجداول الزمنية عبر محرر السحب والإفلات. سجّل الدخول أول مرة بالبيانات الظاهرة في صفحة الاتصالات وغيّر كلمة المرور بعدها.', note: 'نحو 400 MB في وضع الخمول؛ ويرتفع أثناء تشغيل التدفقات وعُقد البرمجة.'},
+    ru: {description: 'Визуальная платформа автоматизации рабочих процессов. Соединяйте приложения, webhooks, API и расписания в наглядном редакторе. Войдите с начальным логином на странице «Подключения» и смените пароль после первого входа.', note: 'Около 400 MB в простое; нагрузка растёт при выполнении сценариев и кодовых узлов.'},
   },
   'node-red': {
-    en: {description: 'Low-code flow editor for IoT and home automation. Wire MQTT, HTTP, webhooks, schedules and devices together in the browser. Sign in as admin with the password under Connection details; to use Mosquitto, add an MQTT broker at 127.0.0.1:18830 with its credentials.', note: 'About 115 MB idle; rises with busy flows and extra palette nodes. Nodes that need native builds cannot be installed from the palette.'},
-    'pt-BR': {description: 'Editor de fluxos low-code para IoT e automação residencial. Conecte MQTT, HTTP, webhooks, agendamentos e dispositivos no navegador. Entre como admin com a senha em Dados de conexão; para usar o Mosquitto, adicione um broker MQTT em 127.0.0.1:18830 com as credenciais dele.', note: 'Cerca de 115 MB ocioso; sobe com fluxos movimentados e nós extras da paleta. Nós que exigem compilação nativa não podem ser instalados pela paleta.'},
-    ar: {description: 'محرر تدفقات منخفض الشيفرة لإنترنت الأشياء وأتمتة المنزل. اربط MQTT وHTTP والـ webhooks والجداول الزمنية والأجهزة معًا من المتصفح. سجّل الدخول باسم admin بكلمة المرور الظاهرة في بيانات الاتصال؛ ولاستخدام Mosquitto أضف وسيط MQTT على 127.0.0.1:18830 ببيانات اعتماده.', note: 'نحو 115 MB في وضع الخمول؛ ويرتفع مع التدفقات النشطة وعُقد اللوحة الإضافية. لا يمكن تثبيت العُقد التي تحتاج إلى بناء أصلي من اللوحة.'},
-    ru: {description: 'Low-code редактор потоков для IoT и умного дома. Соединяйте MQTT, HTTP, webhooks, расписания и устройства прямо в браузере. Войдите как admin с паролем из «Данных подключения»; чтобы использовать Mosquitto, добавьте MQTT-брокер 127.0.0.1:18830 с его учётными данными.', note: 'Около 115 MB в простое; растёт при активных потоках и дополнительных узлах из палитры. Узлы, требующие нативной сборки, нельзя установить из палитры.'},
+    en: {description: 'Low-code flow editor for IoT and home automation. Wire MQTT, HTTP, webhooks, schedules and devices together in the browser. Sign in as admin with the password on the Connections page; to use Mosquitto, add an MQTT broker at 127.0.0.1:18830 with its credentials.', note: 'About 115 MB idle; rises with busy flows and extra palette nodes. Nodes that need native builds cannot be installed from the palette.'},
+    'pt-BR': {description: 'Editor de fluxos low-code para IoT e automação residencial. Conecte MQTT, HTTP, webhooks, agendamentos e dispositivos no navegador. Entre como admin com a senha na página Conexões; para usar o Mosquitto, adicione um broker MQTT em 127.0.0.1:18830 com as credenciais dele.', note: 'Cerca de 115 MB ocioso; sobe com fluxos movimentados e nós extras da paleta. Nós que exigem compilação nativa não podem ser instalados pela paleta.'},
+    ar: {description: 'محرر تدفقات منخفض الشيفرة لإنترنت الأشياء وأتمتة المنزل. اربط MQTT وHTTP والـ webhooks والجداول الزمنية والأجهزة معًا من المتصفح. سجّل الدخول باسم admin بكلمة المرور الظاهرة في صفحة الاتصالات؛ ولاستخدام Mosquitto أضف وسيط MQTT على 127.0.0.1:18830 ببيانات اعتماده.', note: 'نحو 115 MB في وضع الخمول؛ ويرتفع مع التدفقات النشطة وعُقد اللوحة الإضافية. لا يمكن تثبيت العُقد التي تحتاج إلى بناء أصلي من اللوحة.'},
+    ru: {description: 'Low-code редактор потоков для IoT и умного дома. Соединяйте MQTT, HTTP, webhooks, расписания и устройства прямо в браузере. Войдите как admin с паролем на странице «Подключения»; чтобы использовать Mosquitto, добавьте MQTT-брокер 127.0.0.1:18830 с его учётными данными.', note: 'Около 115 MB в простое; растёт при активных потоках и дополнительных узлах из палитры. Узлы, требующие нативной сборки, нельзя установить из палитры.'},
   },
   romm: {
     en: {description: 'Self-hosted ROM library for retro games. Scrape box art and metadata, browse your collection by platform, and play in the browser. MariaDB runs alongside it, and the first visit creates your administrator account.', note: 'MariaDB and the Python processes stay resident; scraping a new library keeps a core busy for a while.'},
@@ -3456,10 +3466,10 @@ const localizedModules = {
     ru: {description: 'Самостоятельно размещённое рабочее пространство для документов, досок, баз данных и таблиц. Рядом работают PostgreSQL и Valkey, а первый визит создаёт учётную запись администратора.', note: 'Около 370 MB в простое вместе с базой данных и кешем; редактирование и импорт содержимого нагружают процессор сильнее.'},
   },
   fireshare: {
-    en: {description: 'Share game clips and videos as a browsable gallery. Fireshare scans a videos folder, makes thumbnails, and serves public links, tags and game pages. Sign in with the admin password under Connection details and change it after the first sign-in.', note: 'About 200 MB idle; making thumbnails and transcoded previews after an upload keeps a core busy for a while.'},
-    'pt-BR': {description: 'Compartilhe clipes de jogos e vídeos em uma galeria navegável. O Fireshare analisa uma pasta de vídeos, cria miniaturas e serve links públicos, tags e páginas de jogos. Entre com a senha de administrador em Dados de conexão e troque-a após o primeiro acesso.', note: 'Cerca de 200 MB ocioso; criar miniaturas e prévias transcodificadas após um envio usa um núcleo por um tempo.'},
-    ar: {description: 'شارك مقاطع اللعب والفيديو في معرض يمكن تصفّحه. يفحص Fireshare مجلد الفيديو، وينشئ صورًا مصغّرة، ويقدّم روابط عامة ووسومًا وصفحات للألعاب. سجّل الدخول بكلمة مرور المسؤول الظاهرة في بيانات الاتصال وغيّرها بعد أول دخول.', note: 'نحو 200 MB في وضع الخمول؛ ويستهلك إنشاء الصور المصغّرة والمعاينات المحوّلة نواة معالجة لبعض الوقت.'},
-    ru: {description: 'Делитесь игровыми клипами и видео в удобной галерее. Fireshare сканирует папку с видео, создаёт миниатюры и отдаёт публичные ссылки, теги и страницы игр. Войдите с паролем администратора из «Данных подключения» и смените его после первого входа.', note: 'Около 200 MB в простое; создание миниатюр и перекодированных превью после отправки на время занимает одно ядро.'},
+    en: {description: 'Share game clips and videos as a browsable gallery. Fireshare scans a videos folder, makes thumbnails, and serves public links, tags and game pages. Sign in with the admin password on the Connections page and change it after the first sign-in.', note: 'About 200 MB idle; making thumbnails and transcoded previews after an upload keeps a core busy for a while.'},
+    'pt-BR': {description: 'Compartilhe clipes de jogos e vídeos em uma galeria navegável. O Fireshare analisa uma pasta de vídeos, cria miniaturas e serve links públicos, tags e páginas de jogos. Entre com a senha de administrador na página Conexões e troque-a após o primeiro acesso.', note: 'Cerca de 200 MB ocioso; criar miniaturas e prévias transcodificadas após um envio usa um núcleo por um tempo.'},
+    ar: {description: 'شارك مقاطع اللعب والفيديو في معرض يمكن تصفّحه. يفحص Fireshare مجلد الفيديو، وينشئ صورًا مصغّرة، ويقدّم روابط عامة ووسومًا وصفحات للألعاب. سجّل الدخول بكلمة مرور المسؤول الظاهرة في صفحة الاتصالات وغيّرها بعد أول دخول.', note: 'نحو 200 MB في وضع الخمول؛ ويستهلك إنشاء الصور المصغّرة والمعاينات المحوّلة نواة معالجة لبعض الوقت.'},
+    ru: {description: 'Делитесь игровыми клипами и видео в удобной галерее. Fireshare сканирует папку с видео, создаёт миниатюры и отдаёт публичные ссылки, теги и страницы игр. Войдите с паролем администратора на странице «Подключения» и смените его после первого входа.', note: 'Около 200 MB в простое; создание миниатюр и перекодированных превью после отправки на время занимает одно ядро.'},
   },
   'opentubex-sync': {
     en: {description: 'Sync server for OpenTubeX. Keeps subscriptions, playlists, watch history and settings in step across your devices; the app encrypts them before they leave the device. In OpenTubeX, set the sync server to this phone\'s address on port 8180, for example http://192.168.1.20:8180, and create an account.', note: 'About 21 MB idle; a sync uses a little CPU for a moment.'},
@@ -3474,15 +3484,15 @@ const localizedModules = {
     ru: {description: 'Веб-интерфейс для yt-dlp: ставьте в очередь загрузки с YouTube и многих других сайтов, создавайте пресеты и задачи по расписанию, смотрите или скачивайте результаты в браузере. Создайте аккаунт администратора при первом открытии. Загрузки сохраняются в папку Downloads; yt-dlp — версия из закреплённого образа, и она меняется только при обновлении модуля.', note: 'Почти не нагружает систему между загрузками; скачивание, склейка и конвертация в ffmpeg занимают ядро, пока обрабатывается видео.'},
   },
   opencode: {
-    en: {description: 'AI coding agent with a web interface. It edits files and runs commands on this phone and sends your code to the AI provider you configure. Add your provider key in the web interface and keep the module private: open it over Tailscale HTTPS set to Tailnet (never Funnel) or a private domain, and sign in as opencode with the password under Connection details. Projects live in the Projects folder, which is only a default, not a sandbox.', note: 'Mostly idle between requests; while the agent builds or indexes a project or runs commands, CPU and memory use rise.'},
-    'pt-BR': {description: 'Agente de programação com IA e interface web. Ele edita arquivos e executa comandos neste celular e envia seu código ao provedor de IA que você configurar. Adicione a chave do provedor na interface web e mantenha o módulo privado: abra-o pelo HTTPS do Tailscale definido como Tailnet (nunca Funnel) ou por um domínio privado e entre como opencode com a senha em Dados de conexão. Os projetos ficam na pasta Projects, que é apenas um padrão, não um sandbox.', note: 'Quase ocioso entre solicitações; enquanto o agente compila ou indexa um projeto ou executa comandos, o uso de CPU e de memória aumenta.'},
-    ar: {description: 'وكيل برمجة بالذكاء الاصطناعي بواجهة ويب. يعدّل الملفات وينفّذ الأوامر على هذا الهاتف ويرسل شيفرتك إلى مزوّد الذكاء الاصطناعي الذي تضبطه. أضف مفتاح المزوّد في واجهة الويب وأبقِ الوحدة خاصة: افتحها عبر HTTPS في Tailscale مضبوطًا على Tailnet (وليس Funnel أبدًا) أو عبر نطاق خاص، وسجّل الدخول باسم opencode وكلمة المرور الظاهرة في بيانات الاتصال. توجد المشاريع في المجلد Projects، وهو مجرد مجلد افتراضي وليس بيئة معزولة.', note: 'شبه خامل بين الطلبات؛ وعندما يبني الوكيل مشروعًا أو يفهرسه أو ينفّذ أوامر يرتفع استهلاك المعالج والذاكرة.'},
+    en: {description: 'AI coding agent with a web interface. It edits files and runs commands on this phone and sends your code to the AI provider you configure. Add your provider key in the web interface and keep the module private: open it over Tailscale HTTPS set to Tailnet (never Funnel) or a private domain, and sign in as opencode with the password on the Connections page. Projects live in the Projects folder, which is only a default, not a sandbox.', note: 'Mostly idle between requests; while the agent builds or indexes a project or runs commands, CPU and memory use rise.'},
+    'pt-BR': {description: 'Agente de programação com IA e interface web. Ele edita arquivos e executa comandos neste celular e envia seu código ao provedor de IA que você configurar. Adicione a chave do provedor na interface web e mantenha o módulo privado: abra-o pelo HTTPS do Tailscale definido como Tailnet (nunca Funnel) ou por um domínio privado e entre como opencode com a senha na página Conexões. Os projetos ficam na pasta Projects, que é apenas um padrão, não um sandbox.', note: 'Quase ocioso entre solicitações; enquanto o agente compila ou indexa um projeto ou executa comandos, o uso de CPU e de memória aumenta.'},
+    ar: {description: 'وكيل برمجة بالذكاء الاصطناعي بواجهة ويب. يعدّل الملفات وينفّذ الأوامر على هذا الهاتف ويرسل شيفرتك إلى مزوّد الذكاء الاصطناعي الذي تضبطه. أضف مفتاح المزوّد في واجهة الويب وأبقِ الوحدة خاصة: افتحها عبر HTTPS في Tailscale مضبوطًا على Tailnet (وليس Funnel أبدًا) أو عبر نطاق خاص، وسجّل الدخول باسم opencode وكلمة المرور الظاهرة في صفحة الاتصالات. توجد المشاريع في المجلد Projects، وهو مجرد مجلد افتراضي وليس بيئة معزولة.', note: 'شبه خامل بين الطلبات؛ وعندما يبني الوكيل مشروعًا أو يفهرسه أو ينفّذ أوامر يرتفع استهلاك المعالج والذاكرة.'},
     ru: {description: 'ИИ-агент для программирования с веб-интерфейсом. Он правит файлы и выполняет команды на этом телефоне и отправляет ваш код выбранному вами ИИ-провайдеру. Добавьте ключ провайдера в веб-интерфейсе и держите модуль закрытым: открывайте его через HTTPS Tailscale в режиме Tailnet (никогда Funnel) или через частный домен и входите как opencode с паролем из «Деталей подключения». Проекты лежат в папке Projects — это лишь папка по умолчанию, а не песочница.', note: 'Почти не нагружает систему между запросами; пока агент собирает или индексирует проект либо выполняет команды, нагрузка на процессор и память растёт.'},
   },
   brightbean: {
-    en: {description: 'Self-hosted social media scheduling, approvals, inbox and media library across 10+ platforms. Sign in with the admin account under Connection details and change the password after first sign-in.', note: 'PostgreSQL, Gunicorn and the background worker stay resident; processing uploaded media and scheduled posts uses more CPU briefly.'},
-    'pt-BR': {description: 'Agendamento de redes sociais, aprovações, caixa de entrada e biblioteca de mídia em mais de 10 plataformas no seu celular. Entre com a conta de administrador em Dados de conexão e troque a senha após o primeiro acesso.', note: 'PostgreSQL, Gunicorn e o worker em segundo plano ficam residentes; processar mídias enviadas e publicações agendadas usa mais CPU brevemente.'},
-    ar: {description: 'جدولة منشورات الشبكات الاجتماعية والموافقات وصندوق الوارد ومكتبة الوسائط عبر أكثر من 10 منصات على هاتفك. سجّل الدخول بحساب المسؤول الظاهر في بيانات الاتصال وغيّر كلمة المرور بعد أول دخول.', note: 'يبقى PostgreSQL وGunicorn وعامل الخلفية في الذاكرة؛ وتستهلك معالجة الوسائط المرفوعة والمنشورات المجدولة قدرًا أكبر من المعالج لفترة وجيزة.'},
+    en: {description: 'Self-hosted social media scheduling, approvals, inbox and media library across 10+ platforms. Sign in with the admin account on the Connections page and change the password after first sign-in.', note: 'PostgreSQL, Gunicorn and the background worker stay resident; processing uploaded media and scheduled posts uses more CPU briefly.'},
+    'pt-BR': {description: 'Agendamento de redes sociais, aprovações, caixa de entrada e biblioteca de mídia em mais de 10 plataformas no seu celular. Entre com a conta de administrador na página Conexões e troque a senha após o primeiro acesso.', note: 'PostgreSQL, Gunicorn e o worker em segundo plano ficam residentes; processar mídias enviadas e publicações agendadas usa mais CPU brevemente.'},
+    ar: {description: 'جدولة منشورات الشبكات الاجتماعية والموافقات وصندوق الوارد ومكتبة الوسائط عبر أكثر من 10 منصات على هاتفك. سجّل الدخول بحساب المسؤول الظاهر في صفحة الاتصالات وغيّر كلمة المرور بعد أول دخول.', note: 'يبقى PostgreSQL وGunicorn وعامل الخلفية في الذاكرة؛ وتستهلك معالجة الوسائط المرفوعة والمنشورات المجدولة قدرًا أكبر من المعالج لفترة وجيزة.'},
     ru: {description: 'Самостоятельная платформа для планирования публикаций в соцсетях, согласований, единого ящика и медиатеки на более чем 10 платформах. Войдите под учётной записью администратора из «Деталей подключения» и смените пароль после первого входа.', note: 'PostgreSQL, Gunicorn и фоновый воркер остаются в памяти; обработка загруженных медиафайлов и отложенных публикаций ненадолго повышает нагрузку на процессор.'},
   },
   gitea: {
@@ -3583,10 +3593,10 @@ const APP_LOGIN_COPY = {
   },
 };
 const moduleConnectionCopy = {
-  en: {mosquitto: 'MQTT broker for Home Assistant, Zigbee2MQTT and other smart home devices.', mosquittoNote: 'Memory use grows with connected devices and queued messages.', connection: 'Connection details', host: 'Host', port: 'Port', user: 'Username', password: 'Default password', failed: 'Connection details are unavailable', close: 'Close'},
-  'pt-BR': {mosquitto: 'Broker MQTT para Home Assistant, Zigbee2MQTT e outros dispositivos de automação residencial.', mosquittoNote: 'O uso de memória aumenta com a quantidade de dispositivos conectados e mensagens na fila.', connection: 'Dados de conexão', host: 'Servidor', port: 'Porta', user: 'Usuário', password: 'Senha padrão', failed: 'Os dados de conexão não estão disponíveis', close: 'Fechar'},
-  ar: {mosquitto: 'وسيط MQTT لأنظمة Home Assistant وZigbee2MQTT وأجهزة المنزل الذكي الأخرى.', mosquittoNote: 'يزداد استخدام الذاكرة مع عدد الأجهزة المتصلة والرسائل في قائمة الانتظار.', connection: 'بيانات الاتصال', host: 'الخادم', port: 'المنفذ', user: 'اسم المستخدم', password: 'كلمة المرور الافتراضية', failed: 'بيانات الاتصال غير متاحة', close: 'إغلاق'},
-  ru: {mosquitto: 'Брокер MQTT для Home Assistant, Zigbee2MQTT и других устройств умного дома.', mosquittoNote: 'Потребление памяти растёт с числом подключённых устройств и сообщений в очереди.', connection: 'Данные подключения', host: 'Сервер', port: 'Порт', user: 'Имя пользователя', password: 'Пароль по умолчанию', failed: 'Данные подключения недоступны', close: 'Закрыть'},
+  en: {mosquitto: 'MQTT broker for Home Assistant, Zigbee2MQTT and other smart home devices.', mosquittoNote: 'Memory use grows with connected devices and queued messages.', user: 'Username', password: 'Default password', failed: 'Connection details are unavailable'},
+  'pt-BR': {mosquitto: 'Broker MQTT para Home Assistant, Zigbee2MQTT e outros dispositivos de automação residencial.', mosquittoNote: 'O uso de memória aumenta com a quantidade de dispositivos conectados e mensagens na fila.', user: 'Usuário', password: 'Senha padrão', failed: 'Os dados de conexão não estão disponíveis'},
+  ar: {mosquitto: 'وسيط MQTT لأنظمة Home Assistant وZigbee2MQTT وأجهزة المنزل الذكي الأخرى.', mosquittoNote: 'يزداد استخدام الذاكرة مع عدد الأجهزة المتصلة والرسائل في قائمة الانتظار.', user: 'اسم المستخدم', password: 'كلمة المرور الافتراضية', failed: 'بيانات الاتصال غير متاحة'},
+  ru: {mosquitto: 'Брокер MQTT для Home Assistant, Zigbee2MQTT и других устройств умного дома.', mosquittoNote: 'Потребление памяти растёт с числом подключённых устройств и сообщений в очереди.', user: 'Имя пользователя', password: 'Пароль по умолчанию', failed: 'Данные подключения недоступны'},
 };
 // Apps whose first-run wizard makes the first visitor the administrator (setupNotice in apps.json).
 const setupNoticeCopy = {
@@ -3687,32 +3697,8 @@ function localizeModuleNotice(x, locale) {
   }
   return {text: x.notice, locale: null};
 }
-async function showModuleConnection(id) {
-  const locale = moduleConnectionLocale(), copy = moduleConnectionCopy[locale], host = hostFor();
-  let connection;
-  try { connection = await api(`modules/${encodeURIComponent(id)}/connection`); }
-  catch { toast(copy.failed, true); return; }
-  const details = [[copy.host, host], [copy.port, connection.port], [copy.user, connection.username], [copy.password, connection.password]];
-  const dialog = $('#modal'), form = $('#modalForm');
-  form.innerHTML = `<div lang="${locale}"><div class="dlg-head"><h3 id="modalTitle">${esc(copy.connection)}</h3></div>
-    <div class="dlg-body"><dl>${details.map(([label, value]) => `<dt>${esc(label)}</dt><dd class="mono">${esc(value)}</dd>`).join('')}</dl></div>
-    <div class="dlg-foot"><button class="btn primary" value="cancel">${esc(copy.close)}</button></div></div>`;
-  dialog.onclose = () => form.replaceChildren();
-  dialog.showModal();
-}
-// Generated logins (apps.json notice.fields) are masked in the polled module list; this fetches the real text on demand.
-async function showModuleNotice(id) {
-  const locale = moduleConnectionLocale(), copy = moduleConnectionCopy[locale];
-  let notice;
-  try { notice = (await api(`modules/${encodeURIComponent(id)}/notice`)).notice; }
-  catch { toast(copy.failed, true); return; }
-  const dialog = $('#modal'), form = $('#modalForm');
-  form.innerHTML = `<div lang="${locale}"><div class="dlg-head"><h3 id="modalTitle">${esc(copy.connection)}</h3></div>
-    <div class="dlg-body"><p class="mono" style="word-break:break-word" translate="no">${esc(notice)}</p></div>
-    <div class="dlg-foot"><button class="btn primary" value="cancel">${esc(copy.close)}</button></div></div>`;
-  dialog.onclose = () => form.replaceChildren();
-  dialog.showModal();
-}
+// Generated logins (apps.json notice.fields) are masked in the polled module list; the Connections
+// page fetches the real text on demand (see ACT.connReveal).
 // One-tap Paper setup: accepts the EULA gate, edits settings, and switches Paper release versions
 // with automatic Java 17/21/25 installation. Only settings changes prompt to restart a running server.
 const MINECRAFT_EULA_URL = 'https://aka.ms/MinecraftEULA';
@@ -4558,7 +4544,6 @@ function modCard(x) {
   const rt = x.installed && x.state === 'running' && x.runtime;
   const state = !x.installed ? '<span class="badge plain">Not installed</span>' : x.state === 'stopping' ? badge(x.state, x.restarts) : !x.enabled ? (x.sync?.role === 'replica' ? `<span class="badge">${esc(t('Standby'))}</span>` : '<span class="badge">off</span>') : badge(x.state, x.restarts, rt ? ` · ${esc(x.runtime)}` : '', rt ? (x.runtime === 'chroot' ? 'Runs in a real Linux chroot as root (experimental root feature)' : 'Runs under proot, the user-space Linux layer on Android') : '');
   const chips = [];
-  if (x.port) chips.push(`<span class="chip">${icon('port')}Port ${x.port}</span>`);
   const sy = syncChipHtml(x);
   if (sy) chips.push(sy);
   if (x.id === 'minecraft' && x.installed && x.server?.version) chips.push(`<span class="chip">${icon('sparkle')}Paper ${esc(x.server.version)} · Java ${esc(x.server.javaMajor ?? 25)}</span>`);
@@ -4566,7 +4551,6 @@ function modCard(x) {
   const waitsFor = x.installed ? startAfterNames(x) : [];
   if (waitsFor.length) chips.push(`<span class="chip" title="Waits for these modules to accept connections before it starts">${icon('port')}Starts after: <span class="ellipsis" translate="no">${esc(waitsFor.join(', '))}</span></span>`);
   const needsLogin = x.installed && x.enabled && x.state === 'running' && !!x.loginSetup?.pending;
-  const openable = x.installed && x.enabled && x.state === 'running' && x.port && x.id !== 'ai' && x.openable !== false && !needsLogin;
   const expanded = expandedMods.has(x.id);
   return `<div class="card mod${expanded ? ' open' : ''}" data-mod="${esc(x.id)}">
     <div class="mod-head">
@@ -4595,9 +4579,6 @@ function modCard(x) {
       ${x.sync ? `<a class="btn sm" href="#shared-data">${icon('sync')}${esc(t('Open Shared data'))}</a>` : ''}
       ${x.id === 'ai' && x.enabled ? `<a class="btn sm" href="#ai">${icon('sparkle')}Open AI</a>` : ''}
       ${needsLogin ? `<button class="btn primary sm" lang="${locale}" data-act="setupAppLogin" data-id="${esc(x.id)}" ${busy ? 'disabled' : ''}>${icon('key')}${esc(loginCopy.button)}</button>` : ''}
-      ${openable ? `<a class="btn sm" href="${appUrl(x.port)}" target="_blank" rel="noopener">${icon('external')}Open</a>` : ''}
-      ${x.hasLoginNotice ? `<button class="btn sm" lang="${locale}" data-act="modNotice" data-id="${esc(x.id)}">${esc(copy.connection)}</button>` : ''}
-      ${x.hasConnection ? `<button class="btn sm" lang="${locale}" data-act="modConnection" data-id="${esc(x.id)}">${esc(copy.connection)}</button>` : ''}
       ${x.id === 'minecraft' && x.installed && x.server && !x.server.eula ? `<button class="btn primary sm" lang="${locale}" data-act="mcEula">${icon('shield')}${esc(mcCopy.eula)}</button>` : ''}
       ${x.id === 'minecraft' && x.installed ? `<button class="btn sm" lang="${locale}" data-act="mcSettings" ${busy ? 'disabled' : ''}>${icon('settings')}${esc(mcCopy.settings)}</button>` : ''}
       ${GUIDES[x.id] ? `<button class="btn ghost sm" data-act="guide" data-id="${esc(x.id)}">${icon('book')}Setup guide</button>` : ''}
@@ -5749,8 +5730,23 @@ const ACT = {
   },
   toggleJob(b) { const el = b.closest('#jobBox, #eiJob'); el._open = !el.querySelector('pre'); el._html = null; refresh(); },
   install(b) { const x = findMod(b.dataset.id); run(api(`modules/${x.id}/install`, {method: 'POST'}), `Installing ${x.name}`); },
-  modConnection: b => showModuleConnection(b.dataset.id),
-  modNotice: b => showModuleNotice(b.dataset.id),
+  // The Connections page's reveal toggle: fetches the real login (and the generated notice) on
+  // demand, keeps them in connCache so the polling refresh does not hide them again, and toasts
+  // when neither endpoint answers (the module stopped offering credentials).
+  async connReveal(b) {
+    const id = b.dataset.id, x = connList.find(m => m.id === id);
+    if (!x) return;
+    const key = connKey(id);
+    if (connShown.has(key)) { connShown.delete(key); refresh(); return; }
+    const cache = connCache[key] = {};
+    await Promise.all([
+      x.hasConnection ? api(`modules/${encodeURIComponent(id)}/connection`).then(d => { cache.login = d; }, () => {}) : null,
+      x.hasLoginNotice ? api(`modules/${encodeURIComponent(id)}/notice`).then(d => { cache.notice = d.notice; }, () => {}) : null,
+    ]);
+    if (!cache.login && !cache.notice) { toast(moduleConnectionCopy[moduleConnectionLocale()].failed, true); return; }
+    connShown.add(key);
+    refresh();
+  },
   async modStorage(b) {
     const x = findMod(b.dataset.id);
     const s = await api(`modules/${encodeURIComponent(x.id)}/storage`);
@@ -7970,6 +7966,55 @@ Object.assign(ACT, {
   },
 });
 // ---- End wgeasy ----------------------------------------------------------------------------------
+
+// ---- Connections ----------------------------------------------------------------------------------
+// Everything about reaching an app, collected on one page: the app cards keep install, toggle,
+// update and removal, while the address, the Open button and the logins live here — one row per
+// installed app that can be reached. Logins are fetched on demand (the polled module list only
+// carries the masked notice) and stay revealed across the 5 s refreshes via connShown/connCache.
+const connShown = new Set(); // "<node>|<id>" keys whose login block is revealed
+const connCache = {};        // "<node>|<id>" -> {login: {username, password}, notice: text}
+let connList = [];           // the modules the last render drew, so the actions can look flags up
+const connKey = id => `${node}|${id}`;
+
+function connRow(x, copy, locale) {
+  const localized = localizedModules[x.id]?.[locale];
+  const notice = localizeModuleNotice(x, locale);
+  const needsLogin = x.enabled && x.state === 'running' && !!x.loginSetup?.pending;
+  const openable = x.enabled && x.state === 'running' && x.port && x.id !== 'ai' && x.openable !== false && !needsLogin;
+  const state = !x.enabled ? (x.sync?.role === 'replica' ? `<span class="badge">${esc(t('Standby'))}</span>` : '<span class="badge">off</span>') : badge(x.state, x.restarts);
+  const shown = connShown.has(connKey(x.id)), cache = connCache[connKey(x.id)] || {};
+  let secret = '';
+  if (x.hasConnection || x.hasLoginNotice) {
+    secret = `<div class="row" style="gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px">
+      <button class="btn sm ghost" data-act="connReveal" data-id="${esc(x.id)}">${shown ? esc(t('Hide login details')) : esc(t('Show login details'))}</button>
+      ${!shown && notice ? `<span class="hint ellipsis" translate="no"${notice.locale ? ` lang="${notice.locale}"` : ''}>${esc(notice.text)}</span>` : ''}
+      ${shown && cache.login ? `<span class="hint">${esc(copy.user)}</span><span class="mono" translate="no">${esc(cache.login.username)}</span><span class="hint">${esc(copy.password)}</span><span class="mono" translate="no">${esc(cache.login.password)}</span>` : ''}
+    </div>`;
+    if (shown && cache.notice) secret += `<div class="notice" style="margin-top:8px">${icon('alert')}<span class="mono" style="word-break:break-word" translate="no">${esc(cache.notice)}</span></div>`;
+  }
+  return `<div class="card pad" data-mod="${esc(x.id)}">
+    <div class="row" style="gap:10px;align-items:center;flex-wrap:wrap">
+      ${moduleAvatar(x.id)}
+      <div class="grow" style="min-width:160px"><div class="title ellipsis"${localized?.name ? ` lang="${locale}"` : ''} translate="no">${esc(localized?.name || x.name)}</div><div class="hint">${state}</div></div>
+      ${x.port ? `<span class="chip mono" translate="no">${icon('port')}${esc(appUrl(x.port))}</span>` : ''}
+      ${openable ? `<a class="btn sm" href="${esc(appUrl(x.port))}" target="_blank" rel="noopener">${icon('external')}${esc(t('Open'))}</a>` : ''}
+    </div>${secret}
+  </div>`;
+}
+
+async function renderConnections() {
+  const mods = await api('modules');
+  connList = [...mods.core.filter(x => !['tailscale', 'hotspot'].includes(x.id)), ...mods.apps]
+    .filter(x => x.installed && (x.port || x.hasConnection || x.hasLoginNotice))
+    .sort((a, b) => a.name.localeCompare(b.name, 'en', {sensitivity: 'base'}));
+  const copy = moduleConnectionCopy[moduleConnectionLocale()];
+  setHTML($('#cnList'), connList.length
+    ? connList.map(x => connRow(x, copy, moduleConnectionLocale())).join('')
+    : `<div class="card pad"><div class="hint">${esc(t('Nothing to connect to yet — install an app and its address and logins appear here.'))}</div></div>`);
+}
+registerPage('connections', renderConnections, 5000);
+// ---- End connections ----------------------------------------------------------------------------
 
 // ---- Export & Import helpers ------------------------------------------------------------------
 // Pure helpers for the Export & Import page; they mirror ExportImportCore.kt and are tested in node:vm (tests/export-import.test.cjs).

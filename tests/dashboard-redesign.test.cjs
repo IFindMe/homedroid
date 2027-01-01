@@ -33,34 +33,24 @@ test('module update calls the selected-phone API and recovers its button after f
   assert.equal(calls[0].path, 'modules/jellyfin/update'); assert.equal(calls[0].options.method, 'POST');
   assert.equal(button.disabled, false);
 });
-test('the Mosquitto card localizes connection details and reads them on demand', async () => {
+test('the Mosquitto card keeps its localized blurb but carries no connection UI', () => {
   const start = script.indexOf('// ---- Modules');
   const end = script.indexOf('const findMod =', start);
-  const requests = [], errors = [], form = formQuery({innerHTML: '', replaceChildren() { this.innerHTML = ''; }});
-  const dialog = {showModal() { this.open = true; }};
   const ctx = vm.createContext({
     esc: s => String(s ?? '').replaceAll('<', '&lt;'), icon: () => '', badge: () => '', GUIDES: {},
-    hostFor: () => 'remote-phone.local', toast: message => errors.push(message), navigator: {language: 'pt-BR'},
-    api: async path => { requests.push(path); return {port: 18830, username: 'homedroid', password: '<secret>'}; },
-    $: (selector, root) => selector === '#modal' ? dialog : selector === '#modalForm' ? form : root === form && form.querySelector ? form.querySelector(selector) : null,
+    hostFor: () => 'remote-phone.local', toast: () => {}, navigator: {language: 'pt-BR'},
+    api: async () => ({}), $: () => null,
   });
   vm.runInContext(script.slice(start, end), ctx);
+  // The address, the Open button and the login details moved to the Connections page (see
+  // tests/connections.test.cjs); the card keeps install, toggle, update and its description.
   const card = vm.runInContext(`modules = {job: {running: false}}; modCard({id: 'mosquitto', name: 'Eclipse Mosquitto',
     kind: 'app', installed: true, enabled: true, port: 18830, openable: false, hasConnection: true})`, ctx);
   assert.match(card, /Broker MQTT.*automação residencial/);
-  assert.match(card, /Dados de conexão/);
+  assert.doesNotMatch(card, /Dados de conexão/);
+  assert.doesNotMatch(card, /data-act="(modConnection|modNotice)"/);
   assert.doesNotMatch(card, />Open</);
-  assert.deepEqual(requests, []);
-  const action = script.slice(script.indexOf('  modConnection: b =>'), script.indexOf('  async updateMod(b)'));
-  await vm.runInContext(`const testActions = {${action}}; testActions.modConnection({dataset: {id: 'mosquitto'}})`, ctx);
-  assert.deepEqual(requests, ['modules/mosquitto/connection']);
-  assert.equal(dialog.open, true);
-  assert.match(form.innerHTML, /remote-phone\.local/);
-  assert.match(form.innerHTML, /Senha padrão/);
-  assert.match(form.innerHTML, /&lt;secret>/);
-  assert.deepEqual(errors, []);
-  dialog.onclose();
-  assert.equal(form.innerHTML, '');
+  assert.doesNotMatch(card, /Port 18830/);
 });
 test('a running app card folds how it runs — proot or chroot — into the state badge', async () => {
   const start = script.indexOf('// ---- Modules');
@@ -87,29 +77,22 @@ test('a running app card folds how it runs — proot or chroot — into the stat
   // The separate gray runtime pill is gone for good.
   assert.doesNotMatch(card({state: 'running', runtime: 'proot'}), /badge plain"[^>]*>(proot|chroot)</);
 });
-test('a masked login notice gets a button that reads the real text on demand', async () => {
+test('the card shows the masked login notice but no button — the Connections page reveals the real text', () => {
   const start = script.indexOf('// ---- Modules');
   const end = script.indexOf('const findMod =', start);
-  const requests = [], errors = [], form = formQuery({innerHTML: '', replaceChildren() { this.innerHTML = ''; }});
-  const dialog = {showModal() { this.open = true; }};
   const ctx = vm.createContext({
     esc: s => String(s ?? '').replaceAll('<', '&lt;'), icon: () => '', badge: () => '', GUIDES: {},
-    hostFor: () => 'remote-phone.local', toast: message => errors.push(message), navigator: {language: 'en'},
-    api: async path => { requests.push(path); return {notice: 'Web UI login: admin / s3cret-pw'}; },
-    $: (selector, root) => selector === '#modal' ? dialog : selector === '#modalForm' ? form : root === form && form.querySelector ? form.querySelector(selector) : null,
+    hostFor: () => 'remote-phone.local', toast: () => {}, navigator: {language: 'en'},
+    api: async () => ({}), $: () => null,
   });
   vm.runInContext(script.slice(start, end), ctx);
   const card = vm.runInContext(`modules = {job: {running: false}}; modCard({id: 'adguard', name: 'AdGuard Home',
     kind: 'app', installed: true, enabled: true, port: 3000, notice: 'Web UI login: admin / \u2022\u2022\u2022\u2022\u2022\u2022', hasLoginNotice: true})`, ctx);
-  assert.match(card, /data-act="modNotice" data-id="adguard"/);
+  // The masked notice stays on the card; the reveal button and the real text moved to the
+  // Connections page (tests/connections.test.cjs).
+  assert.match(card, /Web UI login: admin/);
   assert.doesNotMatch(card, /s3cret-pw/);
-  assert.deepEqual(requests, []);
-  const action = script.slice(script.indexOf('  modNotice: b =>'), script.indexOf('  dismissSetupNotice:'));
-  await vm.runInContext(`const testActions = {${action}}; testActions.modNotice({dataset: {id: 'adguard'}})`, ctx);
-  assert.deepEqual(requests, ['modules/adguard/notice']);
-  assert.equal(dialog.open, true);
-  assert.match(form.innerHTML, /admin \/ s3cret-pw/);
-  assert.deepEqual(errors, []);
+  assert.doesNotMatch(card, /data-act="modNotice"/);
 });
 test('the in-app panel (localhost) links modules on 127.0.0.1 so cookies stay out of them', () => {
   const start = script.indexOf('function hostFor()');
@@ -419,10 +402,11 @@ test('Vaultwarden setup guide renders all steps and module card shows Setup guid
   const card = modCtx.exports.modCard(vwApp);
   assert.match(card, /data-act="guide" data-id="vaultwarden"/);
   assert.match(card, /Setup guide/);
+  // The Open button and the address live on the Connections page now, so no card renders them.
   assert.doesNotMatch(card, />.*Open</);
-  assert.match(modCtx.exports.modCard(jfApp), />.*Open</);
+  assert.doesNotMatch(modCtx.exports.modCard(jfApp), />.*Open</);
 });
-test('pending loginSetup shows Set up login, hides Open on both LAN and loopback, localizes copy, and submits setup-login', async () => {
+test('pending loginSetup shows Set up login, keeps the card free of Open on both LAN and loopback, localizes copy, and submits setup-login', async () => {
   const modSlice = script.slice(script.indexOf('// ---- Modules'), script.indexOf('const findMod ='));
   let hostBase = 'http://192.168.1.50';
   const makeCtx = (lang = 'en-US') => {
@@ -471,14 +455,15 @@ test('pending loginSetup shows Set up login, hides Open on both LAN and loopback
   assert.doesNotMatch(localCard, /http:\/\/127\.0\.0\.1:13378/);
   assert.doesNotMatch(localCard, /target="_blank"[^>]*>.*Open<\/a>/);
 
-  // Configured (no loginSetup): Open restored on LAN, Set up login hidden
+  // Configured (no loginSetup): Set up login hidden; the card carries neither the Open button nor
+  // the address any more — the Connections page shows both (tests/connections.test.cjs).
   hostBase = 'http://192.168.1.50';
   const absConfigured = {...absPending, loginSetup: null};
   ctx.exports.setModules({job: {running: false}, core: [], apps: [absConfigured]});
   const lanCard = ctx.exports.modCard(absConfigured);
   assert.doesNotMatch(lanCard, /data-act="setupAppLogin"/);
-  assert.match(lanCard, /http:\/\/192\.168\.1\.50:13378/);
-  assert.match(lanCard, /Open<\/a>/);
+  assert.doesNotMatch(lanCard, /http:\/\/192\.168\.1\.50:13378/);
+  assert.doesNotMatch(lanCard, /Open<\/a>/);
   assert.doesNotMatch(lanCard, /data-act="(stopSvc|startSvc|restartSvc|logs)"/);
 
   // PT-BR card & appLoginDialog copy + cleanup
@@ -863,7 +848,7 @@ test('the dashboard nav, its direct links and DirectLinksCore.kt list the same m
   assert.deepEqual([...tabs].sort(), [...NAV_TABS].sort());
 });
 
-test('aria2 omits the Open button in the Service Manager while keeping Port 6800', () => {
+test('aria2 omits the Open button and the Port chip from the Service Manager card', () => {
   const modSlice = script.slice(script.indexOf('// ---- Modules'), script.indexOf('const findMod ='));
   const ctx = vm.createContext({
     esc: s => String(s ?? ''),
@@ -892,7 +877,8 @@ test('aria2 omits the Open button in the Service Manager while keeping Port 6800
   };
   ctx.exports.setModules({job: {running: false}, core: [], apps: [aria2App, jfApp]});
   const card = ctx.exports.modCard(aria2App);
-  assert.match(card, /Port 6800/);
+  // The port chip moved to the Connections page with the Open button: the card carries neither.
+  assert.doesNotMatch(card, /Port 6800/);
   assert.doesNotMatch(card, />.*Open</);
   assert.doesNotMatch(card, /http:\/\/host:6800/);
 

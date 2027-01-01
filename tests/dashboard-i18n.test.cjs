@@ -131,5 +131,6 @@ test('the render templates for user data carry translate="no"', () => {
 
 test('login notices are never translated', () => {
   const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'app', 'src', 'main', 'assets', 'dashboard.html'), 'utf8');
-  assert.match(html, /translate="no">\$\{esc\(notice\)\}<\/p>/);
+  // The Connections page shows the fetched notice verbatim: translate="no" keeps it as generated.
+  assert.match(html, /translate="no">\$\{esc\(cache\.notice\)\}<\/span>/);
 });
