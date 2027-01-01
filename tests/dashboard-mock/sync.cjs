@@ -42,16 +42,34 @@ function status(p, st, members) {
     const standby = sharedIn && source === ownerId;
     const role = conflicts.has(id) ? 'conflict' : !syncEnabled ? 'none' : sharedIn ? (standby ? 'replica' : 'none') : 'owner';
     const m = {
-      id, name: a.def.name, size: sizeOf(id), syncEnabled, role, source, ownerId,
+      id, name: a.def.name, size: sizeOf(id), syncEnabled, role, installed: true, source, ownerId,
       ownerName: sharedIn ? members.find(x => x.id === ownerId)?.name || ownerId : null,
       // The Shared data page's two switches (SyncCore.sharingSwitch/availableOfflineSwitch).
       sharing: syncEnabled && !sharedIn,
       availableOffline: syncEnabled && standby,
     };
-    if (role === 'owner') m.replicas = members.map(mem => ({phone: mem.name, completion: mem.online ? 100 : null}));
+    if (role === 'owner') m.replicas = members.map(mem => {
+      // As Sync's memberPresent sets: what the member has installed, enabled or not. A member
+      // without the module gets installed:false — the page greys the chip instead of claiming a
+      // completion that never arrives.
+      const present = mem.apps.some(x => x.def.id === id && x.installed);
+      return {phone: mem.name, completion: present ? (mem.online ? 100 : null) : null, installed: present};
+    });
     if (role === 'replica') m.seeding = {pct: 2 + ((sizeOf(id) % 96))};
     return m;
   });
+  // Shared-in entries for modules this phone lacks but another phone owns (SyncCore.sharedInMissing):
+  // a share is never invisible here — the page shows the row greyed with the reason.
+  for (const [id, ownerId] of Object.entries(st.owners || {})) {
+    if (ownerId === self || p.apps.some(a => a.def.id === id && a.installed)) continue;
+    const def = p.apps.find(a => a.def.id === id)?.def;
+    if (!def) continue;
+    modules.push({
+      id, name: def.name, size: null, syncEnabled: false, role: 'none', installed: false, source: null,
+      ownerId, ownerName: members.find(x => x.id === ownerId)?.name || ownerId,
+      sharing: false, availableOffline: false,
+    });
+  }
   const running = st.selected.size > 0;
   return {
     engine: {state: running ? 'running' : st.startedOnce ? 'stopped' : 'off', version: running ? ENGINE_VERSION : null},

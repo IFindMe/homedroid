@@ -114,6 +114,10 @@ class Cluster(context: Context, private val route: (Request, Peer) -> Response) 
                 val devChanged = o.optString("deviceId").takeIf { it.isNotEmpty() }
                     ?.let { Sync.devices(ctx).set(peer.id, it) } == true
                 Sync.noteMemberInstalled(peer.id, Sync.idArray(o.optJSONArray("installed")))
+                // The present set (installed, enabled or not) backs the Shared data page's replica
+                // chips: a member without the module gets a greyed "not installed" chip, never a
+                // completion figure that never arrives. Absent on older peers — treated as unknown.
+                o.optJSONArray("present")?.let { Sync.noteMemberPresent(peer.id, Sync.idArray(it)) }
                 val incoming = SyncCore.Registry.fromJson(o.optString("registry", "{}"))
                 val changed = Sync.store(ctx).applyRemote(incoming)
                 // A new device id changes the folder sharing list (this phone must now share with,
@@ -122,7 +126,8 @@ class Cluster(context: Context, private val route: (Request, Peer) -> Response) 
                 Response.json(JSONObject()
                     .put("registry", Sync.store(ctx).get().toJson())
                     .put("deviceId", Sync.rest(ctx)?.myId().orEmpty())
-                    .put("installed", JSONArray(Sync.installedEnabled(ctx).toList())))
+                    .put("installed", JSONArray(Sync.installedEnabled(ctx).toList()))
+                    .put("present", JSONArray(Sync.installedIds(ctx).toList())))
             }
             r.method == "GET" && r.path == "/cluster/sync/registry" ->
                 Response.json(JSONObject().put("registry", Sync.store(ctx).get().toJson()))
@@ -246,11 +251,13 @@ class Cluster(context: Context, private val route: (Request, Peer) -> Response) 
                     .put("registry", Sync.store(ctx).get().toJson())
                     .put("deviceId", Sync.rest(ctx)?.myId().orEmpty())
                     .put("installed", JSONArray(Sync.installedEnabled(ctx).toList()))
+                    .put("present", JSONArray(Sync.installedIds(ctx).toList()))
                 val (status, reply) = PeerHttp.json(identity, p.address, p.port, p.fingerprint, "POST", "/cluster/sync/registry", body)
                 if (status == 200) {
                     val devChanged = reply.optString("deviceId").takeIf { it.isNotEmpty() }
                         ?.let { Sync.devices(ctx).set(p.id, it) } == true
                     Sync.noteMemberInstalled(p.id, Sync.idArray(reply.optJSONArray("installed")))
+                    reply.optJSONArray("present")?.let { Sync.noteMemberPresent(p.id, Sync.idArray(it)) }
                     val incoming = SyncCore.Registry.fromJson(reply.optString("registry", "{}"))
                     // Same as the receiving side: a new device id or a registry change re-applies folders.
                     if (devChanged || Sync.store(ctx).applyRemote(incoming) != null) Sync.onRegistryChanged?.invoke(ctx)

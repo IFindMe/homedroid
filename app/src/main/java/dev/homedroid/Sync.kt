@@ -109,8 +109,9 @@ object Sync {
      * Pushes the local registry to every member and merges what comes back (best effort, like
      * [Cluster.announceMembers]): a phone that is unreachable keeps its copy and converges when
      * it next hears from the cluster — pairing, a member change or the Sync page opening.
-     * The exchange also carries both engines' device ids and the installed+enabled sets, so
-     * folder sharing and conflict detection converge here too.
+     * The exchange also carries both engines' device ids, the installed+enabled sets and the
+     * installed (present) sets, so folder sharing, conflict detection and the Shared data page's
+     * replica chips converge here too.
      */
     fun propagate(ctx: Context) {
         val cluster = Cluster.instance ?: return
@@ -119,6 +120,7 @@ object Sync {
             .put("registry", store.get().toJson())
             .put("deviceId", rest(ctx)?.myId().orEmpty())
             .put("installed", JSONArray(installedEnabled(ctx).toList()))
+            .put("present", JSONArray(installedIds(ctx).toList()))
         for (p in cluster.state.peers()) {
             propagatePool.execute {
                 runCatching {
@@ -127,6 +129,7 @@ object Sync {
                         val devChanged = reply.optString("deviceId").takeIf { it.isNotEmpty() }
                             ?.let { devices(ctx).set(p.id, it) } == true
                         noteMemberInstalled(p.id, idArray(reply.optJSONArray("installed")))
+                        reply.optJSONArray("present")?.let { noteMemberPresent(p.id, idArray(it)) }
                         val incoming = SyncCore.Registry.fromJson(reply.optString("registry", "{}"))
                         // A new device id or a registry change both re-apply the folders.
                         if (devChanged || store.applyRemote(incoming) != null) onRegistryChanged?.invoke(ctx)
@@ -138,6 +141,22 @@ object Sync {
 
     /** Called after the registry changed from a peer's push or a local claim, so enforcement can reconcile. */
     @Volatile var onRegistryChanged: ((Context) -> Unit)? = null
+
+    // The Shared data page's replica chips need to know what each member has installed; that set
+    // rides the registry exchange (pairing, member changes, propagation). After both phones
+    // restart no exchange may have happened yet, so a Shared data load probes once (throttled)
+    // until every member's view is known — async and best-effort, like propagate itself. The
+    // current render keeps the plain chip for unknown views; the next load shows the truth.
+    @Volatile private var lastPresentProbe = 0L
+
+    fun ensureMemberViews(ctx: Context) {
+        val peers = Cluster.instance?.state?.peers().orEmpty()
+        if (peers.isEmpty() || peers.all { memberPresent.containsKey(it.id) }) return
+        val now = System.currentTimeMillis()
+        if (now - lastPresentProbe < PRESENT_PROBE_MS) return
+        lastPresentProbe = now
+        propagate(ctx)
+    }
 
     /** The engine device ids of all members except this phone (the folder sharing list). */
     private fun remoteDeviceIds(ctx: Context): List<String> {
@@ -267,11 +286,24 @@ object Sync {
         memberInstalled = memberInstalled + (phoneId to ids.toSet())
     }
 
+    // What each member has installed at all (enabled or not) — the Shared data page's replica
+    // chips use it to say "not installed" about a phone that cannot receive the module's data,
+    // instead of claiming a completion that never arrives. Separate from [memberInstalled]
+    // (installed+enabled, which drives conflict detection) on purpose.
+    @Volatile private var memberPresent: Map<String, Set<String>> = emptyMap()
+
+    fun noteMemberPresent(phoneId: String, ids: Collection<String>) {
+        memberPresent = memberPresent + (phoneId to ids.toSet())
+    }
+
     /** This phone's installed+enabled module ids — what [SyncCore.conflicts] sees for it. */
     fun installedEnabled(ctx: Context): Set<String> {
         val cfg = Config(ctx)
         return Apps(ctx, Paths(ctx)).installed().filterNot { cfg.isDisabled(it.id) }.map { it.id }.toSet()
     }
+
+    /** This phone's installed module ids (enabled or not) — what members report as their "present" set. */
+    fun installedIds(ctx: Context): Set<String> = Apps(ctx, Paths(ctx)).installed().map { it.id }.toSet()
 
     /** Parses a JSON array of module ids; anything malformed is dropped, never fatal. */
     fun idArray(a: JSONArray?): Set<String> = buildSet {
@@ -618,6 +650,7 @@ object Sync {
         val selected = selected(ctx)
         val peers = cluster?.state?.peers().orEmpty()
         refreshSizesAsync(ctx)
+        ensureMemberViews(ctx) // best-effort: fills the replica chips' member views over the next load
         val sizes = sizes(ctx)
         val conflicts = conflicts(ctx)
         val engine = rest(ctx)
@@ -646,6 +679,7 @@ object Sync {
                 .put("size", sizes[app.id] ?: JSONObject.NULL)
                 .put("syncEnabled", syncEnabled)
                 .put("role", role)
+                .put("installed", true)
                 // Shared data page: ownerId routes the module to Shared out (this phone or nobody
                 // owns it) or Shared in (another phone does); the two switches are the row state.
                 .put("ownerId", owner ?: JSONObject.NULL)
@@ -658,10 +692,16 @@ object Sync {
             if (role == "owner") {
                 val reps = JSONArray()
                 for (p in peers) {
-                    val eid = devices(ctx).get()[p.id] ?: continue
+                    val eid = devices(ctx).get()[p.id] ?: continue // its engine has not answered yet
+                    // A member known not to have the module gets a greyed "not installed" chip:
+                    // that is the honest reason no data travels to it, instead of a completion
+                    // figure that never arrives. An unknown member view keeps the plain chip.
+                    val present = memberPresent[p.id]
+                    val missing = SyncCore.replicaMissing(present != null, present?.contains(app.id) == true)
                     reps.put(JSONObject()
                         .put("phone", p.name)
-                        .put("completion", engine?.completion(SyncCore.folderId(app.id), eid) ?: JSONObject.NULL))
+                        .put("completion", if (missing) JSONObject.NULL else engine?.completion(SyncCore.folderId(app.id), eid) ?: JSONObject.NULL)
+                        .put("installed", !missing))
                 }
                 m.put("replicas", reps)
             }
@@ -673,6 +713,26 @@ object Sync {
                     JSONObject().put("pct", (local * 100 / global).toInt()) else JSONObject.NULL)
             }
             modules.put(m)
+        }
+        // Shared in even when this phone lacks the module: a share must never be invisible here.
+        // The row shows greyed out with the owner and a "not installed" reason; installing the
+        // module here (or copying it over from the Cluster page) is what makes its data receivable.
+        val installedHere = apps.installed().map { it.id }.toSet()
+        for (id in SyncCore.sharedInMissing(registry, self, apps.catalog.map { it.id }, installedHere)) {
+            val app = apps.catalog.first { it.id == id }
+            val owner = registry.owner(id)!!
+            modules.put(JSONObject()
+                .put("id", id)
+                .put("name", app.name)
+                .put("size", JSONObject.NULL)
+                .put("syncEnabled", false)
+                .put("role", "none")
+                .put("installed", false)
+                .put("ownerId", owner)
+                .put("ownerName", ownerName(owner))
+                .put("sharing", false)
+                .put("availableOffline", false)
+                .put("source", JSONObject.NULL))
         }
         val members = JSONArray()
         for (p in peers) members.put(JSONObject().put("id", p.id).put("name", p.name))
@@ -689,6 +749,7 @@ object Sync {
 
     private const val ENGINE_WAIT_MS = 10_000L
     private const val CONVERGENCE_TIMEOUT_MS = 120_000L
+    private const val PRESENT_PROBE_MS = 30_000L
     private const val SIZE_TTL_MS = 60_000L
     private const val PROBE_TIMEOUT_MS = 5_000
 
