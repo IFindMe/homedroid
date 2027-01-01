@@ -791,9 +791,16 @@ class Dashboard(private val ctx: Context) {
                             Sync.applyFolders(ctx)
                         }
                     }
-                    // Moving the library turns the failover option off: only the @data folders
-                    // replicate, so a library on a volume has no shared copy to fail over to.
+                    // Moving the library or staying inside the app means this phone runs on its
+                    // own data: the failover option and the standby source (the Shared data page's
+                    // Available offline switch) both come off, and the engine re-points the folder
+                    // back to the local data. Picking a local location never leaves the module
+                    // stopped as a standby copy.
                     if (!cfg.sharedRunStored(id).isNullOrEmpty()) cfg.setSharedRun(id, "")
+                    if (!body.has("source") && !cfg.syncSourceStored(id).isNullOrEmpty()) {
+                        cfg.setSyncSource(id, "")
+                        Sync.applyFolders(ctx)
+                    }
                     val idx = body.optInt("volume", -2)
                     if (idx == -1) {
                         cfg.setStorageDir(app, null)

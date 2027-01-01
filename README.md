@@ -867,7 +867,10 @@ running the app: a heartbeat every 10 seconds makes this immediate in both direc
 owner's beats stop arriving the module starts here on its copy, and when the owner is back and
 running it, the module stops here and the copy goes read-only again. Ownership in the registry
 never changes (this is failover, not a takeover), and this phone's own copy of the data stays
-untouched. Only the app's `@data` folders fail over; a library on a `@storage` volume does not.
+untouched. Picking a local location instead — inside the app, or the library on a volume — runs
+the module on this phone's own data again, and the Shared data page's **Available offline** switch
+follows the choice either way. Only the app's `@data` folders fail over; a library on a `@storage`
+volume does not.
 
 ## Root features (optional)
 

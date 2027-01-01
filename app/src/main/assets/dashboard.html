@@ -5759,7 +5759,7 @@ const ACT = {
     // it points the module at the owner's synced copy and runs it here while the owner is gone or
     // not running it; it stops here again the moment the owner runs it.
     const sharedHtml = s.cluster
-      ? `<div class="vol-cat">Shared data</div>${opt('shared', `Shared data from ${s.cluster.ownerName}`, `Runs here when ${s.cluster.ownerName} is off or not running the app`, !!s.sharedRun)}`
+      ? `<div class="vol-cat">Shared data</div>${opt('shared', `Shared data from ${s.cluster.ownerName}`, `Runs here when ${s.cluster.ownerName} is off or not running the app`, !!s.sharedRun || s.sync?.source === s.cluster.owner)}`
       : '';
     const body = `<div class="vol-opts">${s.library ? opt(-1, 'Inside the app', 'Default · no permission needed', !s.current) : ''}
         ${s.volumes.map(v => opt(v.index, v.label, `${bytes(v.free)} free${v.needsAccess ? ' · needs file access' : ''}`, s.currentIndex === v.index)).join('')}${sharedHtml}</div>
