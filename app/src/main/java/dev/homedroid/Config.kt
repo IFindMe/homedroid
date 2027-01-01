@@ -227,6 +227,18 @@ class Config(ctx: Context) {
 
     fun setSyncSource(id: String, ownerId: String) = prefs.edit().putString("syncsource.$id", ownerId).apply()
 
+    /**
+     * The owner phone id a foreign-owned module fails over to when the owner is gone (the storage
+     * dialog's "Shared data from <phone>" option), or null when the option is off. The module then
+     * runs here on its synced copy while the owner is gone or not running it, and stops again when
+     * the owner runs it — see [SyncCore.failoverRun].
+     */
+    fun sharedRunStored(id: String): String? = prefs.getString("sharedrun.$id", null)
+
+    fun setSharedRun(id: String, ownerId: String) = prefs.edit().apply {
+        if (ownerId.isEmpty()) remove("sharedrun.$id") else putString("sharedrun.$id", ownerId)
+    }.apply()
+
     /** Modules [id] waits for before it starts (the user's choice, on top of the catalog's); see [StartOrderCore]. */
     fun startAfter(id: String): List<String> = StartOrderCore.parse(prefs.getString("startafter.$id", null))
 

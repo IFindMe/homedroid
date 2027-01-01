@@ -709,27 +709,35 @@ class Dashboard(private val ctx: Context) {
     /** Where a service keeps its bulk data: the volumes it can use, and moving it to one. Existing files are not moved. */
     private fun moduleStorage(id: String, r: Request): Response {
         val app = apps.catalog.firstOrNull { it.id == id } ?: return Response.error(404, "no module $id")
-        if (app.storagePath == null) return Response.error(400, "${app.name} has no library to move")
+        val clusterOwner = Sync.ownedElsewhere(ctx)[id]
+        // The dialog also serves modules with no library of their own — a foreign-owned module
+        // whose only data location is the owner's shared copy (the dialog's Shared data option).
+        if (app.storagePath == null && clusterOwner == null) return Response.error(400, "${app.name} has no library to move")
         val volumes = Storage.volumes(ctx)
         fun json(): JSONObject {
             val o = JSONObject()
                 .put("label", app.storageLabel ?: "Library")
+                .put("library", app.storagePath != null)
                 .put("current", cfg.storageDir(app) ?: JSONObject.NULL)
                 .put("currentIndex", volumes.indexOfFirst { Storage.folderOn(it, app).path == cfg.storageDir(app) })
                 .put("sharedWith", jsonArray(apps.sharing(app).map { it.name }))
                 // The dialog also hosts the module's cluster dataset radio: the same local-only
                 // view the Service Manager chips use (Sync.serviceSync), null when not shared.
                 .put("sync", Sync.serviceSync(ctx)[id] ?: JSONObject.NULL)
+                // The failover option (the dialog's "Shared data from <phone>"): the owner phone id
+                // it points at, null when off, and whether the module is running here on the copy
+                // right now because its owner is gone or not running it.
+                .put("sharedRun", cfg.sharedRunStored(id) ?: JSONObject.NULL)
+                .put("failover", Sync.failoverDesired(ctx).contains(id))
                 .put("volumes", jsonArray(volumes.mapIndexed { i, v ->
                     JSONObject().put("index", i).put("label", v.label).put("free", v.free)
                         .put("needsAccess", Storage.needsAccess(v) && !Storage.hasAccess(ctx))
                 }))
             // The read-only copy this phone holds when another phone owns the module:
             // appdata/cluster-<owner-id>/<id>, with its size for the radio's subtitle.
-            val ownerId = Sync.ownedElsewhere(ctx)[id]
-            o.put("cluster", if (ownerId == null) JSONObject.NULL else {
-                val dir = apps.clusterDir(ownerId, app)
-                JSONObject().put("owner", ownerId).put("ownerName", Sync.ownerName(ownerId))
+            o.put("cluster", if (clusterOwner == null) JSONObject.NULL else {
+                val dir = apps.clusterDir(clusterOwner, app)
+                JSONObject().put("owner", clusterOwner).put("ownerName", Sync.ownerName(clusterOwner))
                     .put("exists", dir.isDirectory).put("size", SyncCore.dirSize(dir))
             })
             return o
@@ -738,35 +746,72 @@ class Dashboard(private val ctx: Context) {
             "GET" -> Response.json(json())
             "POST" -> {
                 val body = r.json()
-                // The radio's dataset choice: the standby source phone id, or "" for local data.
-                if (body.has("source")) {
-                    val src = body.optString("source")
-                    val owner = Sync.ownedElsewhere(ctx)[id]
-                    if (src.isNotEmpty() && (owner == null || src != owner)) {
-                        return Response.error(400, "Only the phone that owns ${app.name} in the cluster can be its standby source")
+                if (body.has("shared")) {
+                    // The dialog's Shared data option: point the module at the owner's synced copy
+                    // (the same choice as the Shared data page's Available offline switch) and let
+                    // it fail over here while the owner is gone or not running it. An empty value
+                    // turns the option off; the standby source itself stays as it was.
+                    val src = body.optString("shared")
+                    if (src.isEmpty()) {
+                        cfg.setSharedRun(id, "")
+                    } else {
+                        val owner = Sync.ownedElsewhere(ctx)[id]
+                        if (owner == null || src != owner) {
+                            return Response.error(400, "Only the phone that owns ${app.name} in the cluster can be its shared data source")
+                        }
+                        if (!apps.hasSyncableData(app)) {
+                            return Response.error(400, "${app.name} has no data for the cluster to sync")
+                        }
+                        if (cfg.syncSourceStored(id) != owner) {
+                            cfg.setSyncSource(id, owner)
+                            // The dataset choice changes which folder this phone syncs and with which
+                            // role; the engine re-points the folder now.
+                            Sync.applyFolders(ctx)
+                        }
+                        cfg.setSharedRun(id, owner)
+                        // The option means "run here when the owner is gone", so the module must be
+                        // enabled on this phone; the standby rule keeps it stopped while the owner
+                        // runs it, so enabling never double-runs anything.
+                        if (cfg.isDisabled(id)) cfg.setDisabled(id, false)
                     }
-                    if (cfg.syncSourceStored(id) != src) {
-                        cfg.setSyncSource(id, src)
-                        // The dataset choice changes which folder this phone syncs and with which
-                        // role (owner: its own data read-write; replica: the cluster copy read-only).
-                        // The engine re-points the folder now; the supervisor re-checks whether the
-                        // module runs here in the reconcile below.
-                        Sync.applyFolders(ctx)
-                    }
-                }
-                val idx = body.optInt("volume", -2)
-                if (idx == -1) {
-                    cfg.setStorageDir(app, null)
                 } else {
-                    val v = volumes.getOrNull(idx) ?: return Response.error(400, "Unknown storage volume")
-                    if (Storage.needsAccess(v) && !Storage.hasAccess(ctx)) {
-                        return Response.error(409, "Allow file access (All files access) for Homedroid first, then try again.")
+                    // The dataset choice: the standby source phone id, or "" for local data.
+                    if (body.has("source")) {
+                        val src = body.optString("source")
+                        val owner = Sync.ownedElsewhere(ctx)[id]
+                        if (src.isNotEmpty() && (owner == null || src != owner)) {
+                            return Response.error(400, "Only the phone that owns ${app.name} in the cluster can be its standby source")
+                        }
+                        if (cfg.syncSourceStored(id) != src) {
+                            cfg.setSyncSource(id, src)
+                            // The dataset choice changes which folder this phone syncs and with which
+                            // role (owner: its own data read-write; replica: the cluster copy read-only).
+                            // The engine re-points the folder now; the supervisor re-checks whether the
+                            // module runs here in the reconcile below.
+                            Sync.applyFolders(ctx)
+                        }
                     }
-                    val dir = Storage.folderOn(v, app)
-                    if (!dir.isDirectory && !dir.mkdirs()) return Response.error(500, "Couldn't create $dir")
-                    cfg.setStorageDir(app, dir.path)
+                    // Moving the library turns the failover option off: only the @data folders
+                    // replicate, so a library on a volume has no shared copy to fail over to.
+                    if (!cfg.sharedRunStored(id).isNullOrEmpty()) cfg.setSharedRun(id, "")
+                    val idx = body.optInt("volume", -2)
+                    if (idx == -1) {
+                        cfg.setStorageDir(app, null)
+                    } else {
+                        val v = volumes.getOrNull(idx) ?: return Response.error(400, "Unknown storage volume")
+                        if (Storage.needsAccess(v) && !Storage.hasAccess(ctx)) {
+                            return Response.error(409, "Allow file access (All files access) for Homedroid first, then try again.")
+                        }
+                        val dir = Storage.folderOn(v, app)
+                        if (!dir.isDirectory && !dir.mkdirs()) return Response.error(500, "Couldn't create $dir")
+                        cfg.setStorageDir(app, dir.path)
+                    }
                 }
                 if (ServerService.running) ServerService.reconcile(ctx)
+                // The option may have just flipped the failover set (on: the owner is gone → the
+                // module starts here now; off: it stops); applyFailover logs the reason and is a
+                // no-op when nothing changed.
+                Sync.applyFailover(ctx)
                 Response.json(json())
             }
             else -> Response.error(405, "GET or POST only")

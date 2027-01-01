@@ -138,6 +138,15 @@ class Cluster(context: Context, private val route: (Request, Peer) -> Response) 
                 if (Sync.applyCommand(ctx, o.optString("cmd"), o.optString("module"))) Response.ok()
                 else Response.error(400, "The command did not apply here")
             }
+            // The owner's heartbeat: which modules it runs right now. A replica reacts immediately
+            // — the beat arriving with a module in it stops that module's failover here, and beats
+            // going missing are what declare the owner gone (SyncCore.BEAT_GONE_MS). Applied off
+            // this thread: it reconciles daemons and re-points the engine folders.
+            r.method == "POST" && r.path == "/cluster/sync/heartbeat" -> {
+                Sync.onHeartbeat(peer.id, SyncCore.parseHeartbeat(r.json()))
+                pool.execute { runCatching { Sync.applyFailover(ctx) } }
+                Response.ok()
+            }
             r.path.startsWith("/api/") -> {
                 // Pairing and forwarding stay with the phone they happen on.
                 val first = r.path.removePrefix("/api/").substringBefore('/')
@@ -237,6 +246,19 @@ class Cluster(context: Context, private val route: (Request, Peer) -> Response) 
         peers.forEach { members.put(it.toJson()) }
         val body = JSONObject().put("members", members)
         for (p in peers) pool.execute { call(p) { PeerHttp.json(identity, p.address, p.port, p.fingerprint, "POST", "/cluster/members", body) } }
+    }
+
+    /**
+     * The owner's heartbeat (docs/design/sync.md failover): which modules this phone runs right
+     * now, sent on ServerService's [SyncCore.BEAT_INTERVAL_MS] tick. Members without a failover
+     * option for any of these modules ignore it; a member whose owner stops beating fails its
+     * modules over to their shared copies.
+     */
+    fun sendHeartbeat(running: Set<String>) {
+        val peers = state.peers()
+        if (peers.isEmpty()) return
+        val body = SyncCore.heartbeatJson(running)
+        for (p in peers) pool.execute { call(p) { PeerHttp.json(identity, p.address, p.port, p.fingerprint, "POST", "/cluster/sync/heartbeat", body) } }
     }
 
     /**

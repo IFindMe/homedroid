@@ -44,20 +44,21 @@ phone in the cluster at a time, enforced cluster-wide for every module.
 |---|----------|--------|
 | 1 | One-instance rule scope | **All catalog modules, cluster-wide** (Syncthing engine instances are infrastructure, exempt) |
 | 2 | Replication engine | **Separate hidden Syncthing instance** per phone (own binary dir, config, ports) |
-| 3 | Auto-failover (phase 2) | **~5 min offline** (two consecutive missed probes), designated fallbacks only |
+| 3 | Auto-failover | **Opt-in per module** (shipped): the storage dialog's *Shared data* category points a foreign-owned module at the owner's copy; the owner beats with its running modules every 10 s, and a replica runs the module on the copy once the beats stop for 25 s (owner gone) or a beat excludes it (owner stopped it there). The module stops here again the moment the owner runs it. No designated fallbacks; ownership never changes |
 | 4 | Sync scope | **All cluster devices**: owner shares to every member; every member receives read-only |
-| 5 | Failover UX (phase 2) | Hybrid: designated fallback → automatic; plain replica → one-tap takeover |
+| 5 | Failover UX | The *Shared data* option in the app's **Change** dialog (shown only for a shared-in match); **no takeover button** — failover is automatic and reverses itself when the owner returns |
 
 ## User scenario
 
 vaultwarden runs on device1 (owner). device2 and device3 are paired cluster phones with
-read-only replicas of vaultwarden's data. device1's battery dies. On device2 the user taps
-**Take over** (phase 2: automatic if designated): device2 flips its replica read-write, claims
-ownership, starts vaultwarden — with data current to the last replicated write. When device1
-comes back, Homedroid on device1 sees the registry: vaultwarden belongs to device2 (higher
-epoch); vaultwarden stays stopped on device1 and device1's replica converges to device2. A
-**take-back** later moves ownership back, but only after device2's writes have flowed back to
-device1 and Syncthing reports convergence.
+read-only replicas of vaultwarden's data. The user opts device2 into failover from vaultwarden's
+Change dialog → **Shared data from device1**. device1's battery dies: its heartbeats stop, and
+device2 notices within ~25 s — it flips the copy read-write (its `@data` binds point there) and
+starts vaultwarden, with data current to the last replicated write; registry ownership is still
+device1's. When device1 comes back and starts vaultwarden, the next heartbeat reaches device2,
+which stops vaultwarden there and flips the copy read-only again — what device2 wrote flowed back
+to device1 through Syncthing. A module never runs on two phones, and no ownership change is
+needed for any of it.
 
 ## Architecture
 

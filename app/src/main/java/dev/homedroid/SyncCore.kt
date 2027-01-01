@@ -173,6 +173,47 @@ object SyncCore {
         else -> ServiceRole.NONE
     }
 
+    // --- failover: run the shared copy when the owner is gone ---------------------------------
+
+    /** How often an owner phone beats with the modules it runs (ServerService's scheduler). */
+    const val BEAT_INTERVAL_MS = 10_000L
+
+    /**
+     * How long without a beat before the owner counts as gone: a couple of missed beats, so a
+     * single dropped packet never fails a module over. A never-beaten owner is measured from
+     * [baseline] (this phone's cluster boot), so a fresh boot does not instantly run everything.
+     */
+    const val BEAT_GONE_MS = 25_000L
+
+    /**
+     * Whether this phone should run a shared-in module on the owner's copy right now. The user
+     * opts in per module (the storage dialog's "Shared data from <phone>" option); after that the
+     * module runs here as soon as the owner is gone — no recent beat — or an online beat does not
+     * include it (the user stopped it there). A never-beaten owner ([lastBeat] <= 0) only counts
+     * as gone once [BEAT_GONE_MS] passed the [baseline] (this phone's cluster boot), so a fresh
+     * boot never fails a module over before its first beats arrive. It stops again the moment the
+     * owner runs it, so the copy never runs twice and registry ownership never changes.
+     */
+    fun failoverRun(optedIn: Boolean, now: Long, lastBeat: Long, baseline: Long, ownerRunsIt: Boolean): Boolean {
+        if (!optedIn) return false
+        if (now - maxOf(lastBeat, baseline) > BEAT_GONE_MS) return true // no recent beat: gone
+        return lastBeat > 0 && !ownerRunsIt // online, and the module is not running there
+    }
+
+    /** An owner's heartbeat: the modules it currently runs. Older peers send nothing at all. */
+    fun heartbeatJson(running: Collection<String>): JSONObject =
+        JSONObject().put("running", JSONArray(running.toList()))
+
+    /** Whether [owner]'s last beat lists [module] among the modules it runs. */
+    fun ownerRunsIt(ownerRunning: Map<String, Set<String>>, owner: String, module: String): Boolean =
+        module in ownerRunning[owner].orEmpty()
+
+    /** The running set of a heartbeat body; empty for a malformed one (never fails a module over). */
+    fun parseHeartbeat(body: JSONObject?): Set<String> {
+        val a = body?.optJSONArray("running") ?: return emptySet()
+        return buildSet { for (i in 0 until a.length()) a.optString(i).takeIf { it.isNotEmpty() }?.let(::add) }
+    }
+
     /**
      * Which section of the Shared data page a module belongs to: [OUT] when this phone owns it —
      * or nobody does yet, so sharing it claims it — and [IN] when another phone owns it. A module
