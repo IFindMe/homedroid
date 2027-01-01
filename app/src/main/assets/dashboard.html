@@ -172,6 +172,8 @@ label.field { display: flex; flex-direction: column; gap: 5px; font-size: calc(1
 label.check { display: flex; align-items: flex-start; gap: 10px; font-size: calc(13.5px * var(--fs)); color: var(--text); cursor: pointer; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-sm); }
 label.check:hover { background: var(--surface-2); }
 label.check input { margin-top: 2px; }
+label.check.dim { opacity: .55; cursor: default; }
+label.check.dim:hover { background: none; }
 .hint { font-size: calc(12.5px * var(--fs)); color: var(--muted); }
 pre { margin: 0; background: var(--code); border-radius: var(--r-sm); padding: 12px; overflow: auto; font: calc(12px * var(--fs))/1.55 var(--font-mono); white-space: pre-wrap; word-break: break-word; }
 .notice { display: flex; gap: 8px; align-items: flex-start; background: var(--warn-soft); color: var(--text); border-radius: var(--r-sm); padding: 8px 10px; font-size: calc(12.5px * var(--fs)); word-break: break-word; }
@@ -1236,7 +1238,7 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
         <h2>Where apps run</h2>
         <div id="clJobs"></div>
         <div class="card" style="overflow-x:auto"><table class="ftable placement" id="clPlacement"></table></div>
-        <div class="hint" style="margin-top:8px">Move an app to run it on another phone: its settings and database go with it, its container image is copied too when both phones use the same CPU, and its library if you choose.</div>
+        <div class="hint" style="margin-top:8px">Copy an app to another phone: pick what travels — its data, its container image, its library — and it installs and starts there. The copy leaves the old phone alone: stop or remove it there yourself.</div>
       </div>
       <div class="row" style="margin-top:20px"><button class="btn ghost sm danger hidden" data-act="leaveCluster" id="clLeave" style="margin-left:auto">Leave the cluster</button></div>
     </section>
@@ -1555,7 +1557,17 @@ const DASH_ROWS = [
   ['Add a phone', 'Adicionar um celular', 'إضافة هاتف', 'Добавить телефон'],
   ['Phones', 'Celulares', 'الهواتف', 'Телефоны'],
   ['Where apps run', 'Onde os apps rodam', 'أين تعمل التطبيقات', 'Где работают приложения'],
-  ['Move an app to run it on another phone: its settings and database go with it, its container image is copied too when both phones use the same CPU, and its library if you choose.', 'Mova um app para rodar em outro celular: as configurações e o banco de dados vão junto, a imagem do container também é copiada quando os dois celulares usam a mesma CPU, e a biblioteca também, se você quiser.', 'انقل تطبيقًا ليعمل على هاتف آخر: تنتقل إعداداته وقاعدة بياناته معه، وتُنسخ صورة الحاوية أيضًا عندما يستخدم الهاتفان وحدة المعالجة نفسها، ومكتبته أيضًا إن اخترت ذلك.', 'Перенесите приложение, чтобы оно работало на другом телефоне: его настройки и база данных переедут вместе с ним, образ контейнера тоже скопируется, если у обоих телефонов один и тот же процессор, а медиатека — по вашему выбору.'],
+  ['Copy an app to another phone: pick what travels — its data, its container image, its library — and it installs and starts there. The copy leaves the old phone alone: stop or remove it there yourself.', 'Copie um app para outro celular: escolha o que viaja — seus dados, sua imagem de container, sua biblioteca — e ele instala e inicia lá. A cópia não mexe no celular antigo: pare ou remova lá você mesmo.', 'انسخ تطبيقًا إلى هاتف آخر: اختر ما سيسافر — بياناته، صورة الحاوية، مكتبته — وسيُثبَّت ويبدأ هناك. النسخة لا تمس الهاتف القديم: أوقفه أو أزله هناك بنفسك.', 'Скопируйте приложение на другой телефон: выберите, что переедет — данные, образ контейнера, медиатеку — и оно установится и запустится там. Копия не трогает старый телефон: остановите или удалите его там сами.'],
+  ['To', 'Para', 'إلى', 'Куда'],
+  ['Include the container image', 'Incluir a imagem do container', 'تضمين صورة الحاوية', 'Включить образ контейнера'],
+  ['Copied from the old phone when both use the same CPU, downloaded here otherwise.', 'Copiada do celular antigo quando os dois usam a mesma CPU; baixada aqui nos demais casos.', 'تُنسخ من الهاتف القديم عندما يستخدم الهاتفان وحدة المعالجة نفسها، وتُنزَّل هنا في الحالة الأخرى.', 'Копируется со старого телефона, если у обоих один и тот же процессор; иначе скачивается здесь.'],
+  ['This module has no container image to copy.', 'Este módulo não tem imagem de container para copiar.', 'هذه الوحدة لا تملك صورة حاوية لنسخها.', 'У этого модуля нет образа контейнера для копирования.'],
+  ['Include app data', 'Incluir os dados do app', 'تضمين بيانات التطبيق', 'Включить данные приложения'],
+  ['Settings and database. Without it the app starts fresh here.', 'Configurações e banco de dados. Sem isso, o app inicia zerado aqui.', 'الإعدادات وقاعدة البيانات. بدونها يبدأ التطبيق جديدًا هنا.', 'Настройки и база данных. Без них приложение здесь запустится с нуля.'],
+  ['Also copy the %1', 'Copiar também %1', 'نسخ أيضًا %1', 'Также скопировать %1'],
+  ['Can be large; it’s copied over the network. Without it, the app starts with an empty %1 there.', 'Pode ser grande; é copiado pela rede. Sem isso, o app inicia com um %1 vazio lá.', 'قد يكون كبيرًا؛ يُنسخ عبر الشبكة. بدونها يبدأ التطبيق مع %1 فارغ هناك.', 'Может быть большим; копируется по сети. Без него приложение запустится с пустым %1 там.'],
+  ['This module has no library folder.', 'Este módulo não tem pasta de biblioteca.', 'هذه الوحدة لا تملك مجلد مكتبة.', 'У этого модуля нет папки медиатеки.'],
+  ['The copy installs and starts %1 here and leaves the old phone alone; turn it off there first when its data should travel in a consistent state.', 'A cópia instala e inicia %1 aqui e não mexe no celular antigo; desligue-o lá primeiro quando os dados devem viajar em um estado consistente.', 'النسخة تثبّت وتبدأ %1 هنا ولا تمس الهاتف القديم؛ أوقفه هناك أولاً عندما ينبغي أن تنتقل بياناته في حالة متسقة.', 'Копия установит и запустит %1 здесь и не трогает старый телефон; выключите его там сначала, если данные должны переехать в согласованном состоянии.'],
   ['Leave the cluster', 'Sair do cluster', 'مغادرة المجموعة', 'Покинуть кластер'],
   ['Chat with a model on this phone or a cloud service you connect, and use them from your other apps.', 'Converse com um modelo neste celular ou com um serviço na nuvem que você conectar, e use-os nos seus outros apps.', 'تحدّث مع نموذج على هذا الهاتف أو مع خدمة سحابية تربطها، واستخدمها في تطبيقاتك الأخرى.', 'Общайтесь с моделью на этом телефоне или с подключённым облачным сервисом и используйте их в других приложениях.'],
   ['Model', 'Modelo', 'النموذج', 'Модель'],
@@ -1916,7 +1928,7 @@ const DASH_ROWS = [
   ['offline', 'offline', 'غير متصل', 'не в сети'],
   ['Phone is offline or unreachable', 'O celular está offline ou inacessível', 'الهاتف غير متصل أو يتعذر الوصول إليه', 'Телефон не в сети или недоступен'],
   ['App', 'App', 'التطبيق', 'Приложение'],
-  ['Move…', 'Mover…', 'نقل…', 'Перенести…'],
+  ['Copy…', 'Copiar…', 'نسخ…', 'Копировать…'],
   ['Install on…', 'Instalar em…', 'تثبيت على…', 'Установить на…'],
   ['failed', 'falhou', 'فشل', 'ошибка'],
   ['%1 · Android %2 · up %3', '%1 · Android %2 · ativo há %3', '%1 · Android %2 · يعمل منذ %3', '%1 · Android %2 · работает %3'],
@@ -3592,7 +3604,7 @@ const ALPINE_MIGRATION_COPY = {
       adguard: 'AdGuard Home 0.107 → 1.0.',
       ffmpeg: "ffmpeg gets a major update (8 → 9; Jellyfin's ffmpeg 7 → 8).",
     },
-    backup: 'Back up first. Copy your apps\' data to another phone from Files ("Copy to another phone…") or with a module\'s "Move" option, leaving "Remove it from the old phone" unticked.',
+    backup: 'Back up first. Copy your apps\' data to another phone from Files ("Copy to another phone…") or with a module\'s "Copy" option on the Cluster page.',
     confirm: to => `Move to Alpine ${to} and update`,
     cancel: 'Cancel',
   },
@@ -3605,7 +3617,7 @@ const ALPINE_MIGRATION_COPY = {
       adguard: 'AdGuard Home 0.107 → 1.0.',
       ffmpeg: 'O ffmpeg recebe uma atualização de versão principal (8 → 9; o ffmpeg do Jellyfin, 7 → 8).',
     },
-    backup: 'Faça um backup antes. Copie os dados dos seus apps para outro celular em Files ("Copy to another phone…") ou com a opção "Move" do módulo, deixando "Remove it from the old phone" desmarcado.',
+    backup: 'Faça um backup antes. Copie os dados dos seus apps para outro celular em Files ("Copy to another phone…") ou com a opção "Copy" do módulo na página Cluster.',
     confirm: to => `Mover para o Alpine ${to} e atualizar`,
     cancel: 'Cancelar',
   },
@@ -3618,7 +3630,7 @@ const ALPINE_MIGRATION_COPY = {
       adguard: 'AdGuard Home 0.107 ← 1.0.',
       ffmpeg: 'يحصل ffmpeg على تحديث رئيسي (8 ← 9؛ وffmpeg الخاص بـ Jellyfin من 7 ← 8).',
     },
-    backup: 'خذ نسخة احتياطية أولاً. انسخ بيانات تطبيقاتك إلى هاتف آخر من Files عبر "Copy to another phone…" أو بخيار "Move" في الوحدة مع ترك "Remove it from the old phone" غير محدد.',
+    backup: 'خذ نسخة احتياطية أولاً. انسخ بيانات تطبيقاتك إلى هاتف آخر من Files عبر "Copy to another phone…" أو بخيار "Copy" في الوحدة في صفحة Cluster.',
     confirm: to => `الانتقال إلى Alpine ${to} والتحديث`,
     cancel: 'إلغاء',
   },
@@ -3631,7 +3643,7 @@ const ALPINE_MIGRATION_COPY = {
       adguard: 'AdGuard Home 0.107 → 1.0.',
       ffmpeg: 'ffmpeg получает обновление основной версии (8 → 9; ffmpeg в Jellyfin: 7 → 8).',
     },
-    backup: 'Сначала сделайте резервную копию. Скопируйте данные приложений на другой телефон в разделе Files («Copy to another phone…») или параметром модуля «Move», не отмечая «Remove it from the old phone».',
+    backup: 'Сначала сделайте резервную копию. Скопируйте данные приложений на другой телефон в разделе Files («Copy to another phone…») или параметром модуля «Copy» на странице Cluster.',
     confirm: to => `Перейти на Alpine ${to} и обновить`,
     cancel: 'Отмена',
   },
@@ -5584,10 +5596,10 @@ async function renderPlacement(c) {
       const has = phones.some(p => p.online && r.cell(p));
       return `<tr><td><div class="name" translate="no">${esc(r.name)}</div><div class="hint">App</div></td>
         ${phones.map(p => `<td>${where(p, r.cell)}</td>`).join('')}
-        <td><button class="btn sm" data-act="placeApp" data-id="${esc(r.id)}">${has ? 'Move…' : 'Install on…'}</button></td></tr>`;
+        <td><button class="btn sm" data-act="placeApp" data-id="${esc(r.id)}">${has ? 'Copy…' : 'Install on…'}</button></td></tr>`;
     }).join('') + '</tbody>');
 }
-/** Picks phones for moving (or installing) an app, then starts it on the target phone. */
+/** Picks phones for copying (or installing) an app, then starts it on the target phone. */
 function placeApp(id) {
   const phones = placement.phones.filter(p => p.online);
   const has = p => p.modules?.apps.find(x => x.id === id)?.installed;
@@ -5595,19 +5607,36 @@ function placeApp(id) {
   const sources = phones.filter(has);
   const dlg = $('#modal'), form = $('#modalForm');
   const option = p => `<option value="${esc(p.id || '')}">${esc(p.name)}</option>`;
-  // Prefer moving from where it's running.
+  // Prefer copying from where it's running.
   const running = sources.find(p => p.modules.apps.find(x => x.id === id).enabled) || sources[0];
-  form.innerHTML = `<div class="dlg-head"><h3 id="modalTitle">${sources.length ? 'Move' : 'Install'} ${esc(item.name)}</h3></div>
+  // Every option appears; the ones this module cannot offer stay visible but greyed out, so the
+  // dialog looks the same for every app. An option is checkable only when there is something to it.
+  const check = (name, label, hint, on) =>
+    `<label class="check${on ? '' : ' dim'}"><input type="checkbox" name="${name}"${on ? ' checked' : ' disabled'}><span>${esc(label)}<br><span class="hint">${esc(hint)}</span></span></label>`;
+  const imageOn = !!item.hasImages, libOn = !!item.storageLabel;
+  const lib = item.storageLabel ? item.storageLabel.toLowerCase() : 'library';
+  form.innerHTML = `<div class="dlg-head"><h3 id="modalTitle">${sources.length ? esc(t('Copy')) : esc(t('Install'))} ${esc(item.name)}</h3></div>
     <div class="dlg-body">
-      ${sources.length ? `<label class="field">From<select name="from">${sources.map(option).join('')}</select></label>` : ''}
-      <label class="field">${sources.length ? 'To' : 'On'}<select name="to"></select></label>
-      ${sources.length && item.storageLabel ? `<label class="check"><input type="checkbox" name="library"><span>Also copy the ${esc(item.storageLabel.toLowerCase())}<br><span class="hint">Can be large; it's copied over the network. Without it, the app starts with an empty ${esc(item.storageLabel.toLowerCase())} there.</span></span></label>` : ''}
-      ${sources.length ? `<label class="check"><input type="checkbox" name="removeSource"><span>Remove it from the old phone afterwards<br><span class="hint">Frees space there. A library other apps there still use is kept.</span></span></label>
-      <div class="hint">${esc(item.name)} is turned off on the old phone while its data is copied, then runs on the new one. Its address changes to the new phone's.</div>` : ''}
+      ${sources.length ? `<label class="field">${esc(t('From'))}<select name="from">${sources.map(option).join('')}</select></label>` : ''}
+      <label class="field">${sources.length ? esc(t('To')) : 'On'}<select name="to"></select></label>
+      ${sources.length ? check('image', t('Include the container image'),
+          imageOn ? t('Copied from the old phone when both use the same CPU, downloaded here otherwise.')
+                  : t('This module has no container image to copy.'), imageOn)
+        + check('data', t('Include app data'), t('Settings and database. Without it the app starts fresh here.'), true)
+        + check('library', t('Also copy the %1', lib),
+          libOn ? t('Can be large; it’s copied over the network. Without it, the app starts with an empty %1 there.', lib)
+                : t('This module has no library folder.'), libOn)
+        + `<div class="hint">${esc(t('The copy installs and starts %1 here and leaves the old phone alone; turn it off there first when its data should travel in a consistent state.', item.name))}</div>` : ''}
     </div>
-    <div class="dlg-foot"><button class="btn primary" value="ok">${sources.length ? 'Move' : 'Install'}</button><button class="btn" value="cancel" formnovalidate>Cancel</button></div>`;
+    <div class="dlg-foot"><button class="btn primary" value="ok" id="placeOk" disabled>${sources.length ? esc(t('Copy')) : esc(t('Install'))}</button><button class="btn" value="cancel" formnovalidate>${esc(t('Cancel'))}</button></div>`;
   const f = form.elements;
-  const targets = () => { const from = f.from?.value ?? null; setHTML(f.to, phones.filter(p => (p.id || '') !== from && !has(p)).map(option).join('') || '<option value="-" disabled selected>No other phone available</option>'); };
+  // Copy stays grey until at least one option the module actually offers is picked.
+  const gate = () => {
+    const picked = ['image', 'data', 'library'].some(n => f[n] && !f[n].disabled && f[n].checked);
+    $('#placeOk').disabled = !(f.to.value !== '-' && (!sources.length || picked));
+  };
+  const targets = () => { const from = f.from?.value ?? null; setHTML(f.to, phones.filter(p => (p.id || '') !== from && !has(p)).map(option).join('') || '<option value="-" disabled selected>No other phone available</option>'); gate(); };
+  for (const n of ['image', 'data', 'library']) if (f[n]) f[n].onchange = gate;
   if (f.from) { f.from.value = running.id || ''; f.from.onchange = targets; }
   targets();
   dlg.onclose = () => {
@@ -5616,8 +5645,8 @@ function placeApp(id) {
     placement.at = 0;
     if (!sources.length) return run(api(`modules/${encodeURIComponent(id)}/install`, {method: 'POST', at: to}), `Installing ${item.name} on ${toName}`);
     const from = f.from.value || cluster.self.id;
-    run(api(`modules/${encodeURIComponent(id)}/move`, {method: 'POST', at: to,
-      body: {from, library: !!f.library?.checked, removeSource: f.removeSource.checked}}), `Moving ${item.name} to ${toName}`);
+    run(api(`modules/${encodeURIComponent(id)}/copy`, {method: 'POST', at: to,
+      body: {from, library: !!f.library?.checked, data: !!f.data?.checked, image: !!f.image?.checked}}), `Copying ${item.name} to ${toName}`);
   };
   dlg.returnValue = ''; dlg.showModal();
 }

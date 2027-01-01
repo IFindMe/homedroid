@@ -454,7 +454,10 @@ function modules(p) {
     const def = a.def;
     const shared = def.storage?.shared ? p.apps.filter(x => x !== a && x.installed && x.def.storage?.shared === def.storage.shared).map(x => x.def.name) : [];
     const o = {id: def.id, name: def.name, description: def.description, port: def.port, openable: def.openable !== false, size: def.size || '', kind: 'app',
-      installed: a.installed, enabled: a.enabled, hasConnection: a.installed && !!def.connection, storageLabel: def.storage?.label ?? null, storageDir: a.storageDir, sharedWith: shared};
+      installed: a.installed, enabled: a.enabled, hasConnection: a.installed && !!def.connection, storageLabel: def.storage?.label ?? null, storageDir: a.storageDir, sharedWith: shared,
+      // As Dashboard.modules(): the Cluster page's copy dialog offers the image option only for
+      // image-based modules.
+      hasImages: Object.keys(def.images || {}).length > 0};
     o.setupNotice = a.installed && !!def.setupNotice && !a.setupNoticeDismissed;
     o.startAfterCatalog = def.after || [];
     o.startAfterUser = a.startAfter || [];

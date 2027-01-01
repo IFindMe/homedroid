@@ -49,8 +49,13 @@ class ServerService : Service() {
         private const val EXTRA_DELETE_DATA = "deleteData"
         private const val EXTRA_DELETE_LIBRARY = "deleteLibrary"
         private const val EXTRA_DELETE_CLUSTER = "deleteCluster"
-        private const val ACTION_MOVE = "dev.homedroid.MOVE"
+        private const val ACTION_COPY = "dev.homedroid.COPY"
         private const val EXTRA_FROM = "from"
+        // The Cluster page's copy dialog: what travels to the other phone. The source phone is
+        // never stopped or removed by a copy — that stays the user's own manual step.
+        private const val EXTRA_COPY_LIBRARY = "copyLibrary"
+        private const val EXTRA_COPY_DATA = "copyData"
+        private const val EXTRA_COPY_IMAGE = "copyImage"
         private const val CHANNEL = "server"
         private const val NOTIFICATION_ID = 1
         // Keep stop/start ordered even if Android creates a new service while the old one stops.
@@ -160,12 +165,13 @@ class ServerService : Service() {
             )
         }
 
-        /** Takes over app [id] from cluster member [from]. */
-        fun move(ctx: Context, id: String, from: String, library: Boolean, removeSource: Boolean) {
+        /** Copies app [id] from cluster member [from]: installs it here with the picked parts. */
+        fun copy(ctx: Context, id: String, from: String, library: Boolean, data: Boolean, image: Boolean) {
             ctx.startForegroundService(
-                Intent(ctx, ServerService::class.java).setAction(ACTION_MOVE)
+                Intent(ctx, ServerService::class.java).setAction(ACTION_COPY)
                     .putExtra(EXTRA_APP, id).putExtra(EXTRA_FROM, from)
-                    .putExtra(EXTRA_DELETE_LIBRARY, library).putExtra(EXTRA_DELETE_DATA, removeSource)
+                    .putExtra(EXTRA_COPY_LIBRARY, library).putExtra(EXTRA_COPY_DATA, data)
+                    .putExtra(EXTRA_COPY_IMAGE, image)
             )
         }
 
@@ -259,13 +265,13 @@ class ServerService : Service() {
                 val ids = intent.getStringArrayListExtra(EXTRA_APPS).orEmpty()
                 installer.execute { runUpdateAllJob(ids) }
             }
-            ACTION_MOVE -> {
+            ACTION_COPY -> {
                 val id = intent.getStringExtra(EXTRA_APP) ?: return START_STICKY
                 val from = intent.getStringExtra(EXTRA_FROM) ?: return START_STICKY
-                // Reusing the extras: library to copy, and whether to remove it from the source.
-                val library = intent.getBooleanExtra(EXTRA_DELETE_LIBRARY, false)
-                val removeSource = intent.getBooleanExtra(EXTRA_DELETE_DATA, false)
-                installer.execute { runMoveApp(id, from, library, removeSource) }
+                val library = intent.getBooleanExtra(EXTRA_COPY_LIBRARY, false)
+                val data = intent.getBooleanExtra(EXTRA_COPY_DATA, true)
+                val image = intent.getBooleanExtra(EXTRA_COPY_IMAGE, true)
+                installer.execute { runCopyApp(id, from, library, data, image) }
             }
             ACTION_EXPORT -> {
                 val module = intent.getStringExtra(EXTRA_APP) ?: return START_STICKY
@@ -796,11 +802,13 @@ class ServerService : Service() {
     }
 
     /**
-     * Takes over app [id] from cluster member [from]: installs it here if needed, turns it off
-     * there, copies its data (and with [library] its library) straight from that phone, and
-     * starts it here. If anything fails once it was turned off there, it's turned back on there.
+     * Copies app [id] from cluster member [from]: installs it here if needed and copies the
+     * picked parts straight from that phone — its settings and database with [data], its library
+     * with [library], and its container image when both phones share the CPU and [image] is on.
+     * The source phone keeps running its own copy: stopping or removing it there is the user's
+     * manual step, never part of a copy.
      */
-    private fun runMoveApp(id: String, from: String, library: Boolean, removeSource: Boolean) {
+    private fun runCopyApp(id: String, from: String, library: Boolean, data: Boolean, image: Boolean) {
         val paths = Paths(this)
         val apps = Apps(this, paths)
         val app = apps.catalog.firstOrNull { it.id == id } ?: return
@@ -808,8 +816,7 @@ class ServerService : Service() {
         val cfg = Config(this)
         val cluster = Cluster.instance
         val src = cluster?.state?.peer(from)
-        Jobs.begin("Moving ${app.name} from ${src?.name ?: "another phone"}", app.name)
-        var stoppedThere = false
+        Jobs.begin("Copying ${app.name} from ${src?.name ?: "another phone"}", app.name)
         val error = try {
             if (cluster == null || src == null) throw java.io.IOException("That phone left the cluster")
             fun call(method: String, path: String, body: org.json.JSONObject? = null): org.json.JSONObject {
@@ -822,17 +829,20 @@ class ServerService : Service() {
             val libraryBytes = if (library) size.optLong("libraryBytes") else 0
             val imageBytes = size.optLong("imageBytes")
             // Copy the pulled container images instead of downloading them again — but only when
-            // both phones run the same CPU; an image pulled for another architecture is useless
-            // here. An older source phone reports no arch, which safely means "download".
-            val copyImages = app.images.isNotEmpty() && size.optString("arch") == Oci.archFor(paths.libDir)
+            // the user picked the image and both phones run the same CPU; an image pulled for
+            // another architecture is useless here. An older source phone reports no arch, which
+            // safely means "download".
+            val copyImages = app.images.isNotEmpty() && image && size.optString("arch") == Oci.archFor(paths.libDir)
             Jobs.line("${app.name} has ${mb(bytes)} of settings and data" +
                 (if (library) " and ${mb(libraryBytes)} in its library" else "") +
-                (if (copyImages) " and ${mb(imageBytes)} in its container image" else ""))
+                (if (copyImages) " and ${mb(imageBytes)} in its container image" else "") +
+                if (data) "" else " — its data stays there: this copy starts fresh")
+            val want = (if (data) bytes else 0L) + (if (copyImages) imageBytes else 0L)
             val room = paths.root.usableSpace - (256L shl 20)
             val libRoom = apps.libraryDir(app, cfg, alpine)?.let { generateSequence(it) { f -> f.parentFile }.firstOrNull(File::exists)?.usableSpace }
-            if (bytes + (if (copyImages) imageBytes else 0L) + (if (libRoom == null) libraryBytes else 0) > room) throw java.io.IOException("Not enough space here: needs ${mb(bytes + (if (copyImages) imageBytes else 0L))}, ${mb(room)} free")
+            if (want + (if (libRoom == null) libraryBytes else 0) > room) throw java.io.IOException("Not enough space here: needs ${mb(want + (if (libRoom == null) libraryBytes else 0))}, ${mb(room)} free")
             if (libRoom != null && libraryBytes > libRoom) throw java.io.IOException("Not enough space for the library here: needs ${mb(libraryBytes)}, ${mb(libRoom)} free")
-            if (app.images.isNotEmpty() && !copyImages) Jobs.line("The phones' CPUs differ; downloading the container image here instead of copying it")
+            if (image && app.images.isNotEmpty() && !copyImages) Jobs.line("The phones' CPUs differ; downloading the container image here instead of copying it")
 
             if (!copyImages && !apps.isInstalled(app)) {
                 Jobs.line("Installing ${app.name} on this phone first")
@@ -841,24 +851,6 @@ class ServerService : Service() {
             // Off here too, so the copy doesn't race the fresh install.
             cfg.setDisabled(app.id, true)
             reconcileSync()
-
-            Jobs.line("Turning ${app.name} off on ${src.name}")
-            call("POST", "/api/modules/${app.id}/disable")
-            stoppedThere = true
-            val deadline = System.currentTimeMillis() + 120_000
-            val svcNames = app.serviceNames.toSet()
-            while (true) {
-                val overview = call("GET", "/api/overview")
-                val m = overview.getJSONObject("modules").getJSONArray("apps")
-                    .let { a -> (0 until a.length()).map(a::getJSONObject) }
-                    .first { it.getString("id") == app.id }
-                val activeServices = overview.optJSONArray("services")?.let { s ->
-                    (0 until s.length()).any { s.getJSONObject(it).optString("name") in svcNames }
-                } ?: false
-                if (m.optString("state") == "stopped" && !activeServices) break
-                if (System.currentTimeMillis() > deadline) throw java.io.IOException("${app.name} didn't stop on ${src.name}")
-                Thread.sleep(2000)
-            }
 
             // Streams one archive from the source, retrying while it answers 409 (the module is
             // still stopping there). Its own deadline: a slow stop must not eat the retry window.
@@ -915,35 +907,24 @@ class ServerService : Service() {
                 installApp(app, apps, alpine, paths)?.let { throw java.io.IOException(it) }
             }
 
-            Jobs.line("Copying from ${src.name}…")
-            val roots = apps.archiveRoots(app, cfg, alpine, library)
-            val total = bytes + libraryBytes
-            streamArchive("library=${if (library) 1 else 0}", roots, total) {
-                // Replace this phone's settings and database; a library is merged, never emptied.
-                for (p in app.data) alpine.removeGuest(p)
-                val lib = apps.libraryDir(app, cfg, alpine)?.canonicalFile
-                apps.dataDir(app).listFiles().orEmpty().filter { lib == null || it.canonicalFile != lib }.forEach(alpine::removeGuestHost)
+            if (data) {
+                Jobs.line("Copying from ${src.name}…")
+                val roots = apps.archiveRoots(app, cfg, alpine, library)
+                val total = bytes + libraryBytes
+                streamArchive("library=${if (library) 1 else 0}", roots, total) {
+                    // Replace this phone's settings and database; a library is merged, never emptied.
+                    for (p in app.data) alpine.removeGuest(p)
+                    val lib = apps.libraryDir(app, cfg, alpine)?.canonicalFile
+                    apps.dataDir(app).listFiles().orEmpty().filter { lib == null || it.canonicalFile != lib }.forEach(alpine::removeGuestHost)
+                }
+                Jobs.line("Copied ${mb(total)}")
             }
-            Jobs.line("Copied ${mb(total)}")
 
             cfg.setDisabled(app.id, false)
             reconcileSync()
-            Jobs.line("${app.name} now runs on this phone")
-            if (removeSource) {
-                // Never empty a library another app on that phone still uses.
-                val deleteLibrary = library && (size.optJSONArray("sharedWith")?.length() ?: 0) == 0
-                Jobs.line("Removing ${app.name} from ${src.name}" + if (library && !deleteLibrary) " (its library stays: other apps there use it)" else "")
-                try { call("POST", "/api/modules/${app.id}/remove", org.json.JSONObject().put("deleteData", true).put("deleteLibrary", deleteLibrary)
-                    // The user chose to move the library here, so the copy left behind may go.
-                    .apply { if (deleteLibrary) put(LibraryDeleteCore.FIELD, LibraryDeleteCore.PHRASE) }) }
-                catch (e: Exception) { Jobs.line("Couldn't remove it there: ${e.message}. Remove it from ${src.name}'s Modules page.") }
-            }
+            Jobs.line("${app.name} now runs on this phone — the old phone is left exactly as you left it")
             null
         } catch (e: Exception) {
-            if (stoppedThere && cluster != null && src != null) {
-                Jobs.line("Turning ${app.name} back on on ${src.name}")
-                try { cluster.peerJson(src, "POST", "/api/modules/${app.id}/enable") } catch (_: Exception) {}
-            }
             e.message ?: e.toString()
         }
         Jobs.finish(error)
