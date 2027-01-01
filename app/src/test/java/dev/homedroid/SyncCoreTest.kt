@@ -272,5 +272,36 @@ class SyncCoreTest {
         // Another phone owns it: a selected phone is a standby replica, an unselected one is remote.
         assertEquals(SyncCore.ServiceRole.REPLICA, SyncCore.serviceRole("self", true, false, "other"))
         assertEquals(SyncCore.ServiceRole.REMOTE, SyncCore.serviceRole("self", false, false, "other"))
+        // Pointing a foreign-owned module at local data (standby=false) means this phone runs it
+        // standalone on its own data — there is no cluster role, not a misleading "Standby".
+        assertEquals(SyncCore.ServiceRole.NONE, SyncCore.serviceRole("self", true, false, "other", standby = false))
+        assertEquals(SyncCore.ServiceRole.NONE, SyncCore.serviceRole("self", false, false, "other", standby = false))
+        // standby only matters for a foreign owner; the phone's own modules are unaffected.
+        assertEquals(SyncCore.ServiceRole.OWNER, SyncCore.serviceRole("self", true, false, "self", standby = false))
+    }
+
+    @Test fun sharedSectionRoutesEachModuleToExactlyOneSection() {
+        // Nobody owns it yet: shared-out, so sharing it claims it here.
+        assertEquals(SyncCore.SharedSection.OUT, SyncCore.sharedSection(null, "self"))
+        // This phone owns it: shared-out.
+        assertEquals(SyncCore.SharedSection.OUT, SyncCore.sharedSection("self", "self"))
+        // Another phone owns it: shared-in, even when this phone replicates it.
+        assertEquals(SyncCore.SharedSection.IN, SyncCore.sharedSection("other", "self"))
+        // An unpaired phone (empty self) sees foreign ownership only when there is a registry owner.
+        assertEquals(SyncCore.SharedSection.OUT, SyncCore.sharedSection("", "self"))
+    }
+
+    @Test fun sharingAndOfflineSwitchesAreIndependentPerSection() {
+        // Shared out: the sharing switch is the selection; available-offline never applies.
+        assertTrue(SyncCore.sharingSwitch(null, "self", true))
+        assertFalse(SyncCore.sharingSwitch("self", "self", false))
+        assertFalse(SyncCore.availableOfflineSwitch(null, "self", true, null))
+        assertFalse(SyncCore.availableOfflineSwitch("self", "self", true, "self"))
+        // Shared in: available-offline needs selection AND the source pointing at the owner.
+        assertTrue(SyncCore.availableOfflineSwitch("other", "self", true, "other"))
+        assertFalse(SyncCore.availableOfflineSwitch("other", "self", false, "other")) // not selected
+        assertFalse(SyncCore.availableOfflineSwitch("other", "self", true, null)) // local data
+        assertFalse(SyncCore.availableOfflineSwitch("other", "self", true, "third")) // stale source
+        assertFalse(SyncCore.sharingSwitch("other", "self", true)) // shared-in is never shared-out
     }
 }

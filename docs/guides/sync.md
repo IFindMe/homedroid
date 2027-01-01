@@ -14,17 +14,19 @@ module: it has its own ports, its own config and no web UI of its own.
 - At least two phones paired in **Cluster** (Sync without a cluster has nothing to replicate to).
 - The module **installed on the replica too** — sync replicates data, not installations. Install
   it from the Service Manager like any other module; its data then arrives by sync.
-- Space on every replica for the synced data (the Sync page shows each module's size before you
-  enable it).
+- Space on every replica for the synced data (the Shared data page shows each module's size before
+  you enable it).
 
 ## Enable sync for a module
 
-1. Open the dashboard's **Sync** page (System group, after Import & Export).
-2. Flip the **Sync** switch on a module's row. The first phone to select a module owns it; the
-   engine starts on every phone that selects something and stops when nothing is selected.
-3. On the other phones, install the module (if needed) and flip its Sync switch too. Each phone
-   receives the folder read-only and seeds from the owner — chunked, hashed and resumable, so a
-   big folder survives interruptions. The row shows seeding progress.
+1. Open the dashboard's **Shared data** page (Files & Data group, after Files).
+2. Under **Shared out**, flip a module's switch on. The first phone to share a module owns it; the
+   engine starts on every phone that shares or keeps a copy, and stops when nothing is shared.
+3. On the other phones the module appears under **Shared in**, owned by the first phone. Install it
+   there (if needed) and flip **Available offline** to keep an up-to-date read-only copy of its
+   data on this phone. Each copy seeds from the owner — chunked, hashed and resumable, so a big
+   folder survives interruptions — and its row shows seeding progress. The module itself keeps
+   running only on its owner.
 
 The owner shares its module's data folder (`appdata/<module>`) with every member; replicas never
 send anything back. **Do not edit replica data**: local edits are overwritten by the owner's
@@ -34,8 +36,8 @@ accidental deletion stays recoverable.
 ## One module, one phone
 
 A catalog module runs on at most one phone in the cluster at a time. Enabling a module on a phone
-that is not its owner does not start it — the Sync page and the job log say which phone owns it.
-Moving a module is an explicit act:
+that is not its owner does not start it — the Shared data page and the job log say which phone
+owns it. Moving a module is an explicit act:
 
 - **Take over** (on a replica): promote this phone to owner now. If the current owner answers, it
   is asked to stop its module first; if it is unreachable (a dead battery, say), the takeover
@@ -52,7 +54,7 @@ this release; takeover is one tap, always explicit.
 
 If two phones have the same module installed and enabled and no phone owns it yet — for example
 after pairing two phones that both ran it, or after upgrading an existing multi-phone setup into
-sync — the Sync page marks the module **Conflict** and offers a choice: *keep on this phone* or
+sync — the Shared data page marks the module **Conflict** and offers a choice: *keep on this phone* or
 give it to a member. Nothing is stopped until you choose. The loser's module stops after the
 confirmation, and the registry is updated so the rule holds everywhere.
 

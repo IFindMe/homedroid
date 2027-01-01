@@ -52,6 +52,27 @@ object Sync {
             .associate { it.module to it.owner }
     }
 
+    /**
+     * The dataset [module] uses on this phone: the id of the phone whose read-only copy this phone
+     * holds, or null for this phone's own local data. The Shared data page's "Available offline"
+     * switch stores the choice; unset means local data — a module installed on two phones runs on
+     * each phone's own data until one of them opts into holding the other's copy.
+     */
+    fun sourceOf(ctx: Context, module: String): String? =
+        Config(ctx).syncSourceStored(module)?.ifEmpty { null }
+
+    /**
+     * Modules this phone holds as a read-only standby copy of another phone's data: owned elsewhere
+     * AND pointed at that owner through the Shared data page's "Available offline" switch (opt-in).
+     * This is what keeps the module stopped here while the owner is up; switching available-offline
+     * off takes a module out of this set and it runs on its own data instead.
+     */
+    fun standby(ctx: Context): Map<String, String> {
+        val owned = ownedElsewhere(ctx)
+        if (owned.isEmpty()) return emptyMap()
+        return owned.filter { (module, owner) -> sourceOf(ctx, module) == owner }
+    }
+
     /** A member's name for its id, for log lines; the id itself when the member is unknown. */
     fun ownerName(ownerId: String): String =
         Cluster.instance?.state?.peers()?.firstOrNull { it.id == ownerId }?.name ?: ownerId
@@ -154,17 +175,34 @@ object Sync {
             )
         }
         val selected = selected(ctx)
-        for (m in selected) {
+        // A module another phone owns that the user pointed at local data is not replicated here:
+        // it runs on this phone's own data, like a standalone install. Giving its dataDir a
+        // sendreceive folder would two-way merge with the owner's folder of the same id and
+        // overwrite the owner's data, so such modules get no engine folder at all.
+        val replicated = selected.filter { m ->
             val owner = registry.owner(m)
-            // No record means nobody claimed it: this phone is the owner (a standalone phone
-            // owns everything, and claims happen when a module is enabled).
+            owner == null || owner == self || sourceOf(ctx, m) != null
+        }
+        for (m in replicated) {
+            // The dataset role follows what the user picked in the storage dialog: the stored
+            // standby source, or the registry owner when there is none (Sync.sourceOf).
+            val owner = sourceOf(ctx, m)
             val isOwner = self.isEmpty() || owner == null || owner == self
+            // A replica's folder is its read-only copy in appdata/cluster-<owner-id>/; the owner's
+            // own data stays at appdata/<id>. Roles change never move data between the two.
+            val dir = when {
+                owner == null || owner == self || self.isEmpty() -> apps.dataDir(m)
+                else -> apps.clusterDir(owner, apps.catalog.first { it.id == m })
+            }
+            // The engine errors out ("folder path missing") on a scan of a folder that does not
+            // exist, and Syncthing never creates one itself — make sure it is there first.
+            if (!dir.isDirectory) dir.mkdirs()
             rest.put(
                 "/rest/config/folders/${SyncCore.folderId(m)}",
-                SyncEngineCore.folderJson(m, names[m] ?: m, apps.dataDir(m).path, isOwner, remote),
+                SyncEngineCore.folderJson(m, names[m] ?: m, dir.path, isOwner, remote),
             )
         }
-        val keep = selected.map { SyncCore.folderId(it) }.toSet()
+        val keep = replicated.map { SyncCore.folderId(it) }.toSet()
         val existing = rest.getArray("/rest/config/folders") ?: JSONArray()
         for (i in 0 until existing.length()) {
             val id = existing.optJSONObject(i)?.optString("id").orEmpty()
@@ -184,10 +222,17 @@ object Sync {
         return when (cmd) {
             "make-read-write", "make-read-only" -> {
                 val rest = rest(ctx) ?: return false
+                // The folder a phone syncs is the dataset it holds: its own data while it owns the
+                // module, its read-only copy in appdata/cluster-<owner-id>/ while it does not.
+                val dir = when (val src = sourceOf(ctx, module)) {
+                    null -> apps.dataDir(module)
+                    else -> apps.clusterDir(src, apps.catalog.first { it.id == module })
+                }
+                if (!dir.isDirectory) dir.mkdirs()
                 rest.put(
                     "/rest/config/folders/${SyncCore.folderId(module)}",
                     SyncEngineCore.folderJson(
-                        module, names[module] ?: module, apps.dataDir(module).path,
+                        module, names[module] ?: module, dir.path,
                         cmd == "make-read-write", remoteDeviceIds(ctx),
                     ),
                 )
@@ -267,17 +312,33 @@ object Sync {
      * steals), updates the selection, restarts the engine as the selection requires, propagates
      * and applies the folders. Runs on the job queue (the engine may need a moment to come up).
      */
-    fun setEnabled(ctx: Context, module: String, enabled: Boolean): String? {
+    /**
+     * Turns this phone's replication of [module] on or off — the Shared data page's switches.
+     * [source] optionally moves the dataset choice in the same call: the owner's phone id for
+     * "Available offline" (hold a synced read-only copy of the owner's data) or "" for local
+     * data. Switching available-offline off returns a foreign-owned module to local data — the
+     * standby gate lifts and any copy already on disk just stops updating, never gets deleted.
+     */
+    fun setEnabled(ctx: Context, module: String, enabled: Boolean, source: String? = null): String? {
         val paths = Paths(ctx)
         val apps = Apps(ctx, paths)
         val app = apps.catalog.firstOrNull { it.id == module } ?: return "no such module"
         if (enabled && !apps.isInstalled(app)) return "$module is not installed on this phone"
+        val foreignOwner = ownedElsewhere(ctx)[module]
+        if (!source.isNullOrEmpty() && source != foreignOwner) {
+            return "Only the phone that owns ${app.name} in the cluster can be its standby source"
+        }
         val current = selected(ctx).toMutableSet()
+        var src = source
         if (enabled) {
             current += module
             autoClaim(ctx, module)
         } else {
             current -= module
+            if (foreignOwner != null) src = "" // back to local data: the gate lifts, the copy goes stale in place
+        }
+        if (src != null && Config(ctx).syncSourceStored(module) != src) {
+            Config(ctx).setSyncSource(module, src)
         }
         setSelected(ctx, current)
         ServerService.reconcile(ctx) // the engine starts with the first selection and stops with the last
@@ -483,9 +544,13 @@ object Sync {
         sizesBusy = true
         propagatePool.execute {
             try {
-                val paths = Paths(ctx)
+                // A standby module's meaningful size is its read-only copy, not its dormant local data.
+                val standby = standby(ctx)
                 for (app in stale) {
-                    sizeCache[app.id] = SyncCore.dirSize(apps.dataDir(app.id))
+                    val owner = standby[app.id]
+                    sizeCache[app.id] = SyncCore.dirSize(
+                        if (owner == null) apps.dataDir(app.id) else apps.clusterDir(owner, app),
+                    )
                     sizeTimes[app.id] = System.currentTimeMillis()
                 }
             } finally {
@@ -518,12 +583,20 @@ object Sync {
         val conflicted = conflicts(ctx)
         val out = mutableMapOf<String, JSONObject>()
         for (m in registry.records.keys + selected) {
-            val role = SyncCore.serviceRole(self, m in selected, m in conflicted, registry.owner(m))
+            // Standby = this phone actually holds the owner's read-only copy (the radio points at
+            // the owner). A foreign-owned module the user pointed at local data is standalone here.
+            val owner = registry.owner(m)
+            val standby = owner != null && owner != self && sourceOf(ctx, m) == owner
+            val role = SyncCore.serviceRole(self, m in selected, m in conflicted, owner, standby)
             if (role == SyncCore.ServiceRole.NONE) continue
             val o = JSONObject().put("role", role.name.lowercase())
             if (role == SyncCore.ServiceRole.REPLICA || role == SyncCore.ServiceRole.REMOTE) {
                 o.put("owner", ownerName(registry.owner(m).orEmpty()))
+                o.put("ownerId", registry.owner(m).orEmpty())
             }
+            // The dataset this phone runs on: the phone id it stands by on, or null for its own
+            // local data (the storage dialog's radio). Local reads only, like everything else here.
+            o.put("source", sourceOf(ctx, m))
             out[m] = o
         }
         return out
@@ -553,21 +626,35 @@ object Sync {
             val owner = registry.owner(app.id)
             val isOwner = self.isEmpty() || owner == null || owner == self
             val syncEnabled = app.id in selected
+            // Standby = this phone holds the owner's read-only copy (the radio points at the owner).
+            val standby = owner != null && owner != self && sourceOf(ctx, app.id) == owner
             // A conflict surfaces even when nobody selected the module: it is about the
             // one-instance rule (running on two phones), and the Sync page is where it gets resolved.
             val role = when {
                 app.id in conflicts -> "conflict"
                 !syncEnabled -> "none"
                 isOwner -> "owner"
+                // A foreign-owned module the user pointed at local data is not replicated here:
+                // it runs standalone on this phone's own data, so it has no replica role.
+                !standby -> "none"
                 else -> "replica"
             }
+            val source = sourceOf(ctx, app.id)
             val m = JSONObject()
                 .put("id", app.id)
                 .put("name", app.name)
                 .put("size", sizes[app.id] ?: JSONObject.NULL)
                 .put("syncEnabled", syncEnabled)
                 .put("role", role)
-                .put("owner", if (role == "replica") ownerName(owner ?: "") else JSONObject.NULL)
+                // Shared data page: ownerId routes the module to Shared out (this phone or nobody
+                // owns it) or Shared in (another phone does); the two switches are the row state.
+                .put("ownerId", owner ?: JSONObject.NULL)
+                .put("ownerName", if (owner != null && owner != self) ownerName(owner) else JSONObject.NULL)
+                .put("sharing", SyncCore.sharingSwitch(owner, self, syncEnabled))
+                .put("availableOffline", SyncCore.availableOfflineSwitch(owner, self, syncEnabled, source))
+                // The dataset this phone runs on: the owner phone id it holds a copy of, or null
+                // for its own local data (Sync.sourceOf holds the rule).
+                .put("source", source ?: JSONObject.NULL)
             if (role == "owner") {
                 val reps = JSONArray()
                 for (p in peers) {

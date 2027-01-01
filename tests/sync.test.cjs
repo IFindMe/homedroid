@@ -1,8 +1,8 @@
 'use strict';
-// The Sync page and /api/sync (docs/design/sync.md): the nav wiring, the copy in all four
+// The Shared data page and /api/sync (docs/design/sync.md): the nav wiring, the copy in all four
 // languages, the render states against the strict stand-in DOM, and the mock's registry
-// simulation — the natural adguard conflict, claims on enable, resolve, takeover and the
-// take-back refusal. The phone side (SyncCore/Sync/SyncEngineCore) has its own JVM tests.
+// simulation — shared-out claiming, shared-in available-offline, the conflict, and the source
+// rules. The phone side (SyncCore/Sync/SyncEngineCore) has its own JVM tests.
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -12,7 +12,7 @@ const {strictNodes, staticIds} = require('./standin-dom.cjs');
 const html = fs.readFileSync('app/src/main/assets/dashboard.html', 'utf8').replace(/\r\n/g, '\n');
 const slice = (from, to) => html.slice(html.indexOf(from), html.indexOf(to));
 const copySection = slice('// ---- Dashboard copy', '// ---- End dashboard copy');
-const pageCode = slice('// ---- Sync (cluster replication)', '// ---- End sync');
+const pageCode = slice('// ---- Shared data (cluster sharing)', '// ---- End shared data');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[ch]));
 const DEN = 'q3f8d2c6e1a7', GARAGE = 'r9b4a7e3c2f5';
 
@@ -25,39 +25,42 @@ async function fixture(t) {
     const res = await fetch(base + '/api/' + route, {method, headers: {Authorization: 'Bearer demo', ...(body === undefined ? {} : {'Content-Type': 'application/json'})}, body: body === undefined ? undefined : JSON.stringify(body)});
     return {status: res.status, data: await res.json()};
   };
-  return {request};
+  return {request, state: server.state};
 }
 
 // ---- wiring and copy ----------------------------------------------------------------------------
 
-test('the Sync page is wired into the dashboard', () => {
+test('the Shared data page is wired into the dashboard', () => {
   assert.ok(pageCode.length > 1000);
-  assert.match(html, /<a title="Sync" href="#sync" data-tab="sync">/);
-  assert.match(html, /<section data-view="sync" class="hidden">/);
-  for (const id of ['syHead', 'syEngine', 'syModules']) assert.ok(html.includes(`id="${id}"`), id);
-  for (const act of ['syToggle', 'syTakeover', 'syTakeback', 'syResolve']) assert.match(pageCode, new RegExp(`data-act="${act}"`));
-  assert.ok(html.includes("registerPage('sync', renderSync, 10000);"));
-  // The entry sits in the System group, after Import & Export.
-  const nav = html.indexOf('data-group="system"');
-  assert.ok(nav > 0);
-  assert.ok(html.indexOf('data-tab="export-import"', nav) < html.indexOf('data-tab="sync"', nav));
-  assert.ok(html.indexOf('data-tab="sync"', nav) < html.indexOf('</nav>', nav), 'the entry is inside the nav');
-  // The direct link mirrors the nav entry, and the activity allowlist knows the Sync page, so the
+  // The nav entry lives in the Files & Data group, right after Files; the old Sync entry is gone.
+  assert.match(html, /<a title="Shared data" href="#shared-data" data-tab="shared-data">/);
+  assert.match(html, /<section data-view="shared-data" class="hidden">/);
+  assert.doesNotMatch(html, /data-tab="sync"/);
+  assert.doesNotMatch(html, /href="#sync"/);
+  assert.doesNotMatch(html, /renderSync|syncSourceHtml|syToggle/);
+  for (const id of ['shHead', 'shEngine', 'shOut', 'shIn']) assert.ok(html.includes(`id="${id}"`), id);
+  for (const act of ['shShare', 'shOffline', 'shResolve']) assert.match(pageCode, new RegExp(`data-act="${act}"`));
+  assert.ok(html.includes("registerPage('shared-data', renderShared, 10000);"));
+  const dataGroup = html.indexOf('data-group="data"');
+  assert.ok(dataGroup > 0);
+  assert.ok(html.indexOf('data-tab="files"', dataGroup) < html.indexOf('data-tab="shared-data"', dataGroup));
+  assert.ok(html.indexOf('data-tab="shared-data"', dataGroup) < html.indexOf('data-group="network"', dataGroup));
+  // The direct link mirrors the nav entry, and the activity allowlist knows the page, so the
   // phone's own link to it does not silently fall back to the dashboard.
   const direct = fs.readFileSync('app/src/main/java/dev/homedroid/DirectLinksCore.kt', 'utf8');
-  assert.match(direct, /"export-import", "sync"/);
+  assert.match(direct, /"export-import", "shared-data"/);
   const activity = fs.readFileSync('app/src/main/java/dev/homedroid/DashboardActivity.kt', 'utf8');
-  assert.match(activity.match(/private val pages = setOf\(([^)]*)\)/)[1], /"sync"/);
+  assert.match(activity.match(/private val pages = setOf\(([^)]*)\)/)[1], /"shared-data"/);
 });
 
-test('every phrase the Sync page shows has a row in all four languages', () => {
+test('every phrase the Shared data page shows has a row in all four languages', () => {
   const found = new Set(), add = s => found.add(s.replace(/\s+/g, ' ').trim());
   for (const m of pageCode.matchAll(/\bt\('((?:[^'\\]|\\.)*)'/g)) add(m[1].replace(/\\'/g, "'"));
-  // Static markup: the heading and its blurb, and the engine-state words the chip translates.
-  // "Sync", "Syncthing" and module names are product names and stay untranslated where they appear.
+  // Static markup: the title and its blurb, and the engine-state words the chip translates.
+  // "Syncthing" and module names are product names and stay untranslated where they appear.
   for (const s of [
-    'Sync',
-    'Replicate a module’s data to every phone in the cluster. The module runs on one phone, the owner; the others keep a read-only copy and can take over if the owner goes away.',
+    'Shared data',
+    'Share a module’s data with the other phones, or keep an offline copy of a module another phone owns. The module itself runs only on its owner.',
     'running', 'starting', 'stopped', 'not started',
   ]) add(s);
   const ctx = vm.createContext({navigator: {language: 'en'}, localStorage: {getItem: () => null}, MutationObserver: class { observe() {} takeRecords() { return []; } }, Intl,
@@ -88,150 +91,213 @@ async function draw(s) {
     api: async () => s,
     registerPage: () => {}, ACT: {},
   });
-  vm.runInContext(`${pageCode}\nthis.render = renderSync;`, ctx);
+  vm.runInContext(`${pageCode}\nthis.render = renderShared;`, ctx);
   await ctx.render();
   return dom;
 }
 
-const paired = (modules, self = 'p7c1e0a2b9d4') => ({
+const SELF = 'p7c1e0a2b9d4';
+const paired = (modules, self = SELF) => ({
   engine: {state: 'running', version: 'v2.2.0'},
   cluster: {paired: true, self, members: [{id: DEN, name: 'Den phone'}, {id: GARAGE, name: 'Garage cam'}]},
   modules,
 });
+// The API's per-module shape (Sync.syncStatus): ownerId routes the section, the switches are its state.
+const outMod = (over = {}) => ({id: 'jellyfin', name: 'Jellyfin', size: 5, syncEnabled: false, role: 'none',
+  ownerId: null, ownerName: null, sharing: false, availableOffline: false, source: null, ...over});
+const inMod = (over = {}) => ({id: 'vaultwarden', name: 'Vaultwarden', size: 9, syncEnabled: false, role: 'none',
+  ownerId: DEN, ownerName: 'Den phone', sharing: false, availableOffline: false, source: DEN, ...over});
 
 test('an unpaired phone is pointed at the Cluster page', async () => {
-  const dom = await draw({engine: {state: 'off', version: null}, cluster: {paired: false, self: 'p7c1e0a2b9d4', members: []}, modules: []});
-  assert.match(dom.nodes['#syHead'].innerHTML, /Pair phones in Cluster to use Sync/);
-  assert.match(dom.nodes['#syHead'].innerHTML, /href="#cluster"[^>]*>.*Open Cluster/);
-  assert.equal(dom.nodes['#syEngine'].innerHTML, '');
-  assert.equal(dom.nodes['#syModules'].innerHTML, '');
+  const dom = await draw({engine: {state: 'off', version: null}, cluster: {paired: false, self: SELF, members: []}, modules: []});
+  assert.match(dom.nodes['#shHead'].innerHTML, /Pair phones in Cluster to share data/);
+  assert.match(dom.nodes['#shHead'].innerHTML, /href="#cluster"[^>]*>.*Open Cluster/);
+  assert.equal(dom.nodes['#shEngine'].innerHTML, '');
+  assert.equal(dom.nodes['#shOut'].innerHTML, '');
+  assert.equal(dom.nodes['#shIn'].innerHTML, '');
 });
 
-test('an owner sees its replicas and their freshness', async () => {
+test('shared out lists this phone’s modules with the share switch', async () => {
   const dom = await draw(paired([
-    {id: 'jellyfin', name: 'Jellyfin', size: 123_456_789, syncEnabled: true, role: 'owner',
-      replicas: [{phone: 'Den phone', completion: 100}, {phone: 'Garage cam', completion: null}]},
+    outMod({syncEnabled: true, role: 'owner', sharing: true, replicas: [{phone: 'Den phone', completion: 100}, {phone: 'Garage cam', completion: null}]}),
+    outMod({id: 'frigate', name: 'Frigate', size: null}),
   ]));
-  const h = dom.nodes['#syModules'].innerHTML;
+  const h = dom.nodes['#shOut'].innerHTML;
+  assert.match(h, /Shared out/);
   assert.match(h, /Jellyfin/);
-  assert.match(h, />Owner</);
-  assert.match(h, /123456789 B/);
+  assert.match(h, /5 B/);
+  assert.match(h, /aria-checked="true"[^>]*data-act="shShare"[^>]*data-id="jellyfin"/);
   assert.match(h, /Den phone · 100% complete/);
   assert.match(h, /Garage cam(?! ·)/); // the offline member has no completion, never a fake 100
-  assert.doesNotMatch(h, /Replicas appear/);
-  assert.match(h, /aria-checked="true"[^>]*data-act="syToggle"/);
+  // An unshared module: the switch is off, and no replica list before it shares.
+  assert.match(h, /Frigate/);
+  assert.match(h, /Measuring…/);
+  assert.match(h, /aria-checked="false"[^>]*data-act="shShare"[^>]*data-enabled="1"/);
+  assert.equal((h.match(/Replicas appear/g) || []).length, 0);
+  // No shared-in modules: the section shows its empty state, never a fake list.
+  assert.match(dom.nodes['#shIn'].innerHTML, /Nothing shared in yet/);
 });
 
-test('an owner with no connected replicas says so', async () => {
-  const dom = await draw(paired([
-    {id: 'jellyfin', name: 'Jellyfin', size: 5, syncEnabled: true, role: 'owner', replicas: []},
-  ]));
-  assert.match(dom.nodes['#syModules'].innerHTML, /Replicas appear once the other phones connect\./);
+test('a shared-out owner with no connected replicas says so', async () => {
+  const dom = await draw(paired([outMod({syncEnabled: true, role: 'owner', sharing: true, replicas: []})]));
+  assert.match(dom.nodes['#shOut'].innerHTML, /Replicas appear once the other phones connect\./);
 });
 
-test('a replica shows its owner, the read-only rule, seeding and both moves', async () => {
+test('shared in lists foreign-owned modules with the available-offline switch', async () => {
   const dom = await draw(paired([
-    {id: 'vaultwarden', name: 'Vaultwarden', size: 9, syncEnabled: true, role: 'replica', owner: 'Den phone', seeding: {pct: 45}},
+    inMod(),
+    inMod({id: 'adguard', name: 'AdGuard Home', size: 7, syncEnabled: true, role: 'replica',
+      availableOffline: true, seeding: {pct: 45}}),
   ]));
-  const h = dom.nodes['#syModules'].innerHTML;
+  const h = dom.nodes['#shIn'].innerHTML;
+  assert.match(h, /Shared in/);
+  assert.match(h, /Vaultwarden/);
   assert.match(h, /Owned by Den phone/);
-  assert.match(h, /Read-only: edits on this copy are overwritten by the owner\./);
+  assert.match(h, /aria-checked="false"[^>]*data-act="shOffline"[^>]*data-id="vaultwarden"[^>]*data-owner="q3f8d2c6e1a7"/);
+  assert.match(h, /Switch on Available offline to keep an up-to-date read-only copy/);
+  // The switch on: seeding progress and the read-only rule; the module never runs here.
+  assert.match(h, /AdGuard Home/);
+  assert.match(h, /aria-checked="true"[^>]*data-act="shOffline"[^>]*data-id="adguard"/);
   assert.match(h, /Seeding 45%/);
   assert.match(h, /<progress max="100" value="45"/);
-  assert.match(h, /data-act="syTakeover"[^>]*data-id="vaultwarden"/);
-  assert.match(h, /data-act="syTakeback"[^>]*data-id="vaultwarden"/);
-  assert.match(h, />Replica</);
+  assert.match(h, /Read-only: edits on this copy are overwritten by the owner\./);
+  // A shared-in module is never in the shared-out list.
+  assert.doesNotMatch(dom.nodes['#shOut'].innerHTML, /Vaultwarden|AdGuard/);
 });
 
 test('a conflict offers the keeper choice, never a magic winner', async () => {
-  const dom = await draw(paired([
-    // Conflicts surface even while sync is off for the module: it is about the one-instance rule.
-    {id: 'adguard', name: 'AdGuard Home', size: 7, syncEnabled: false, role: 'conflict'},
-  ]));
-  const h = dom.nodes['#syModules'].innerHTML;
+  const dom = await draw(paired([outMod({id: 'adguard', name: 'AdGuard Home', size: 7, role: 'conflict'})]));
+  const h = dom.nodes['#shOut'].innerHTML;
   assert.match(h, /This module is enabled on more than one phone and no phone owns it yet\./);
   assert.match(h, /Choose which phone keeps it:/);
-  assert.match(h, /data-act="syResolve"[^>]*data-id="adguard"[^>]*data-owner="p7c1e0a2b9d4"[^>]*>Keep on this phone/);
-  assert.match(h, new RegExp(`data-act="syResolve"[^>]*data-owner="${DEN}"[^>]*>Den phone`));
-  assert.match(h, /data-act="syResolve"[^>]*data-owner="r9b4a7e3c2f5"[^>]*>Garage cam/);
-  assert.match(h, />Conflict</);
-  assert.match(h, /aria-checked="false"[^>]*data-act="syToggle"[^>]*data-enabled="1"/);
+  assert.match(h, /data-act="shResolve"[^>]*data-id="adguard"[^>]*data-owner="p7c1e0a2b9d4"[^>]*>Keep on this phone/);
+  assert.match(h, new RegExp(`data-act="shResolve"[^>]*data-owner="${DEN}"[^>]*>Den phone`));
+  assert.match(h, /data-act="shResolve"[^>]*data-owner="r9b4a7e3c2f5"[^>]*>Garage cam/);
 });
 
-test('a module nobody selected shows no role and an off toggle', async () => {
-  const dom = await draw(paired([
-    {id: 'frigate', name: 'Frigate', size: null, syncEnabled: false, role: 'none'},
-  ]));
-  const h = dom.nodes['#syModules'].innerHTML;
-  assert.match(h, /Frigate/);
-  assert.match(h, /Measuring…/); // the size cache has not filled yet
-  assert.match(h, /aria-checked="false"[^>]*data-act="syToggle"[^>]*data-enabled="1"/);
-  assert.doesNotMatch(h, />Owner</);
-  assert.doesNotMatch(h, />Replica</);
+test('empty states: install first, and nothing shared either way', async () => {
+  const none = await draw(paired([]));
+  assert.match(none.nodes['#shOut'].innerHTML, /Install a module first — Shared data shares the data of installed modules\./);
+  const onlyIn = await draw(paired([inMod()]));
+  assert.match(onlyIn.nodes['#shOut'].innerHTML, /Nothing shared out yet/);
+  assert.doesNotMatch(onlyIn.nodes['#shOut'].innerHTML, /Install a module first/);
 });
 
-test('a phone with no installed modules is told to install one first', async () => {
-  const dom = await draw(paired([]));
-  assert.match(dom.nodes['#syModules'].innerHTML, /Install a module first — Sync replicates the data of installed modules\./);
+// ---- the mock registry simulation -------------------------------------------------------------------
+
+test('sharing a module claims it and renders it as shared out', async t => {
+  const {request, state} = await fixture(t);
+  const before = await request('sync');
+  assert.equal(before.data.engine.state, 'off');
+  const r = await request('sync/enable', 'POST', {module: 'jellyfin', enabled: true});
+  assert.equal(r.status, 200);
+  const st = await request('sync');
+  const jellyfin = st.data.modules.find(m => m.id === 'jellyfin');
+  assert.equal(jellyfin.role, 'owner');
+  assert.equal(jellyfin.ownerId, SELF);
+  assert.equal(jellyfin.sharing, true);
+  assert.equal(jellyfin.availableOffline, false);
+  assert.equal(st.data.engine.state, 'running');
+  assert.equal(state.self.sync.owners.jellyfin, SELF); // enabling claims — it never steals
+  // The page renders the claim under Shared out.
+  const dom = await draw(st.data);
+  assert.match(dom.nodes['#shOut'].innerHTML, /Jellyfin/);
+  assert.match(dom.nodes['#shOut'].innerHTML, /aria-checked="true"[^>]*data-act="shShare"/);
 });
 
-// ---- the mock's registry simulation -----------------------------------------------------------------
+test('a foreign-owned module stays out of shared out until the offline switch claims a copy', async t => {
+  const {request, state} = await fixture(t);
+  // Den phone owns adguard; this phone has it installed but must not run a two-way merge over it.
+  state.self.sync = {selected: new Set(), startedOnce: false, owners: {adguard: DEN}, sources: {}};
+  const plain = await request('sync');
+  const m = plain.data.modules.find(x => x.id === 'adguard');
+  assert.equal(m.ownerId, DEN);
+  assert.equal(m.ownerName, 'Den phone');
+  assert.equal(m.role, 'none'); // standalone on local data until the user opts in
+  assert.equal(m.sharing, false);
+  assert.equal(m.availableOffline, false);
+  // Without the switch the module never appears in shared out.
+  let dom = await draw(plain.data);
+  assert.doesNotMatch(dom.nodes['#shOut'].innerHTML, /AdGuard/);
+  assert.match(dom.nodes['#shIn'].innerHTML, /AdGuard Home/);
+  // Available offline on: the copy follows the owner.
+  const r = await request('sync/enable', 'POST', {module: 'adguard', enabled: true, source: DEN});
+  assert.equal(r.status, 200);
+  const on = await request('sync');
+  const m2 = on.data.modules.find(x => x.id === 'adguard');
+  assert.equal(m2.role, 'replica');
+  assert.equal(m2.availableOffline, true);
+  assert.equal(m2.sharing, false);
+  assert.equal(state.self.sync.sources.adguard, DEN);
+  dom = await draw(on.data);
+  assert.match(dom.nodes['#shIn'].innerHTML, /aria-checked="true"[^>]*data-act="shOffline"[^>]*data-id="adguard"/);
+  // Switching it off returns the module to local data.
+  const off = await request('sync/enable', 'POST', {module: 'adguard', enabled: false});
+  assert.equal(off.status, 200);
+  assert.equal(state.self.sync.sources.adguard, '');
+  const m3 = (await request('sync')).data.modules.find(x => x.id === 'adguard');
+  assert.equal(m3.availableOffline, false);
+  assert.equal(m3.role, 'none');
+});
 
-test('the mock starts with nothing selected and adguard as a natural conflict', async (t) => {
+test('a standby source must be the phone that owns the module', async t => {
+  const {request, state} = await fixture(t);
+  state.self.sync = {selected: new Set(), startedOnce: false, owners: {adguard: DEN}, sources: {}};
+  const bad = await request('sync/enable', 'POST', {module: 'adguard', enabled: true, source: GARAGE});
+  assert.equal(bad.status, 400);
+  assert.match(bad.data.error || '', /Only the phone that owns AdGuard Home/);
+  const selfSource = await request('sync/enable', 'POST', {module: 'adguard', enabled: true, source: SELF});
+  assert.equal(selfSource.status, 400); // your own id is not a foreign standby source
+});
+
+test('a conflict resolves to a chosen keeper, never a magic winner', async t => {
+  const {request, state} = await fixture(t);
+  // adguard is installed and enabled on this phone and both members: a conflict until claimed.
+  const first = await request('sync');
+  assert.equal(first.data.modules.find(m => m.id === 'adguard').role, 'conflict');
+  let dom = await draw(first.data);
+  assert.match(dom.nodes['#shOut'].innerHTML, /Choose which phone keeps it:/);
+  const bad = await request('sync/resolve', 'POST', {module: 'adguard', owner: 'no-such-phone'});
+  assert.equal(bad.status, 400);
+  const r = await request('sync/resolve', 'POST', {module: 'adguard', owner: DEN});
+  assert.equal(r.status, 200);
+  assert.equal(state.self.sync.owners.adguard, DEN);
+  const after = await request('sync');
+  assert.equal(after.data.modules.find(m => m.id === 'adguard').role, 'none'); // shared-in, no copy yet
+});
+
+test('takeover and take-back respect the registry', async t => {
+  const {request, state} = await fixture(t);
+  state.self.sync = {selected: new Set(), startedOnce: false, owners: {adguard: DEN}, sources: {}};
+  const taken = await request('sync/takeover', 'POST', {module: 'adguard'});
+  assert.equal(taken.status, 200);
+  assert.equal(state.self.sync.owners.adguard, SELF);
+  const again = await request('sync/takeover', 'POST', {module: 'adguard'});
+  assert.equal(again.status, 400); // already ours
+  const back = await request('sync/takeback', 'POST', {module: 'adguard'});
+  assert.equal(back.status, 400);
+});
+
+test('the storage endpoint still reports the cluster view and validates the source', async t => {
+  const {request, state} = await fixture(t);
+  const before = await request('modules/jellyfin/storage');
+  assert.equal(before.status, 200);
+  assert.equal(before.data.cluster, null, 'no standby copy while nobody owns the module elsewhere');
+  state.self.syncViews = {jellyfin: {role: 'replica', owner: 'Den phone', ownerId: 'q3f8d2c6e1a7'}};
+  const after = await request('modules/jellyfin/storage');
+  assert.deepEqual(after.data.cluster, {owner: 'q3f8d2c6e1a7', ownerName: 'Den phone', exists: true, size: 123_456_789});
+  // The Shared data page no longer posts a source from the storage dialog, but the API still
+  // validates it: "" clears the standby, the owner id selects it, anything else fails.
+  state.self.sync = {selected: new Set(), startedOnce: false, owners: {jellyfin: DEN}, sources: {}};
+  assert.equal((await request('modules/jellyfin/storage', 'POST', {volume: -1, source: ''})).status, 200);
+  assert.equal((await request('modules/jellyfin/storage', 'POST', {volume: -1, source: DEN})).status, 200);
+  assert.equal((await request('modules/jellyfin/storage', 'POST', {volume: -1, source: 'zzzz'})).status, 400);
+});
+
+test('the mock refuses unknown modules and unknown keepers', async t => {
   const {request} = await fixture(t);
-  const {status: code, data: s} = await request('sync');
-  assert.equal(code, 200);
-  assert.equal(s.engine.state, 'off');
-  assert.equal(s.cluster.paired, true);
-  assert.deepEqual(s.cluster.members.map(m => m.name), ['Den phone', 'Garage cam']);
-  const adguard = s.modules.find(m => m.id === 'adguard');
-  assert.equal(adguard.role, 'conflict', 'installed+enabled on three phones, nobody owns it');
-  assert.equal(s.modules.find(m => m.id === 'jellyfin').role, 'none');
-  assert.ok(s.modules.find(m => m.id === 'jellyfin').size > 0);
-});
-
-test('enabling selects and claims; the owner sees its replicas', async (t) => {
-  const {request} = await fixture(t);
+  assert.equal((await request('sync/enable', 'POST', {module: 'no-such-app', enabled: true})).status, 400);
   assert.equal((await request('sync/enable', 'POST', {module: 'jellyfin', enabled: true})).status, 200);
-  const s = (await request('sync')).data;
-  assert.equal(s.engine.state, 'running');
-  assert.equal(s.engine.version, 'v2.2.0');
-  const jf = s.modules.find(m => m.id === 'jellyfin');
-  assert.equal(jf.syncEnabled, true);
-  assert.equal(jf.role, 'owner', 'enabling an unclaimed module claims it here');
-  assert.deepEqual(jf.replicas, [{phone: 'Den phone', completion: 100}, {phone: 'Garage cam', completion: null}]);
-  // Turning it off again leaves the claim behind, like the real registry (only a takeover moves it).
-  await request('sync/enable', 'POST', {module: 'jellyfin', enabled: false});
-  const after = (await request('sync')).data.modules.find(m => m.id === 'jellyfin');
-  assert.equal(after.role, 'none');
-  assert.equal((await request('sync')).data.engine.state, 'stopped');
-});
-
-test('resolve gives the conflict to a member, which then sees a replica', async (t) => {
-  const {request} = await fixture(t);
-  assert.equal((await request('sync/resolve', 'POST', {module: 'adguard', owner: DEN})).status, 200);
-  assert.equal((await request('sync/enable', 'POST', {module: 'adguard', enabled: true})).status, 200);
-  const ag = (await request('sync')).data.modules.find(m => m.id === 'adguard');
-  assert.equal(ag.role, 'replica');
-  assert.equal(ag.owner, 'Den phone');
-  assert.ok(ag.seeding && ag.seeding.pct >= 0 && ag.seeding.pct <= 100);
-  // Enabling never steals: the claim stays with Den.
-  assert.equal((await request('sync/resolve', 'POST', {module: 'adguard', owner: 'p7c1e0a2b9d4'})).status, 200);
-});
-
-test('takeover claims the module; take-back refuses when already the owner', async (t) => {
-  const {request} = await fixture(t);
-  await request('sync/resolve', 'POST', {module: 'adguard', owner: DEN});
-  await request('sync/enable', 'POST', {module: 'adguard', enabled: true});
-  assert.equal((await request('sync/takeover', 'POST', {module: 'adguard'})).status, 200);
-  assert.equal((await request('sync')).data.modules.find(m => m.id === 'adguard').role, 'owner');
-  const tb = await request('sync/takeback', 'POST', {module: 'adguard'});
-  assert.equal(tb.status, 400);
-});
-
-test('the mock refuses unknown modules and unknown keepers', async (t) => {
-  const {request} = await fixture(t);
-  assert.equal((await request('sync/enable', 'POST', {module: 'nope', enabled: true})).status, 400);
-  assert.equal((await request('sync/resolve', 'POST', {module: 'adguard', owner: 'zzzz'})).status, 400);
-  assert.equal((await request('sync/resolve', 'POST', {module: 'adguard'})).status, 400);
+  assert.equal((await request('sync/resolve', 'POST', {module: 'no-such-app', owner: DEN})).status, 400);
+  assert.equal((await request('sync/resolve', 'POST', {module: 'jellyfin', owner: ''})).status, 400);
 });

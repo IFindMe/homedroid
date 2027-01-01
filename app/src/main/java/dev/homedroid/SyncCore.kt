@@ -151,14 +151,54 @@ object SyncCore {
      * does", so it also names modules another phone owns even when this phone has not selected
      * them ([REMOTE]) - a stopped card there means standby, not broken. An unpaired phone
      * (empty [self]) is never aware of anything.
+     *
+     * [standby] is whether this phone actually holds the owner's read-only copy (the storage
+     * dialog's data-source radio points at the owner). When the user pointed a foreign-owned
+     * module at its own local data the phone does not stand by on it - it runs standalone on its
+     * own data - so there is no cluster role to show ([NONE]), not a misleading "Standby".
      */
-    fun serviceRole(self: String, syncEnabled: Boolean, conflict: Boolean, registryOwner: String?): ServiceRole = when {
+    fun serviceRole(
+        self: String,
+        syncEnabled: Boolean,
+        conflict: Boolean,
+        registryOwner: String?,
+        standby: Boolean = true,
+    ): ServiceRole = when {
         self.isEmpty() -> ServiceRole.NONE
         conflict -> ServiceRole.CONFLICT
-        registryOwner != null && registryOwner != self -> if (syncEnabled) ServiceRole.REPLICA else ServiceRole.REMOTE
+        registryOwner != null && registryOwner != self ->
+            if (!standby) ServiceRole.NONE
+            else if (syncEnabled) ServiceRole.REPLICA else ServiceRole.REMOTE
         syncEnabled -> ServiceRole.OWNER
         else -> ServiceRole.NONE
     }
+
+    /**
+     * Which section of the Shared data page a module belongs to: [OUT] when this phone owns it —
+     * or nobody does yet, so sharing it claims it — and [IN] when another phone owns it. A module
+     * appears in exactly one section: one owner, the other phones get it as shared-in.
+     */
+    enum class SharedSection { OUT, IN }
+
+    fun sharedSection(registryOwner: String?, self: String): SharedSection =
+        if (!registryOwner.isNullOrEmpty() && registryOwner != self) SharedSection.IN else SharedSection.OUT
+
+    /**
+     * The Shared data page's two switches. [sharing] (a shared-out module) is whether this phone
+     * replicates the module to the cluster; [availableOffline] (a shared-in module) is whether this
+     * phone holds a synced read-only copy of the owner's data — the module itself keeps running
+     * only on the owner until the standby copy is allowed to take over.
+     */
+    fun sharingSwitch(registryOwner: String?, self: String, syncEnabled: Boolean): Boolean =
+        syncEnabled && sharedSection(registryOwner, self) == SharedSection.OUT
+
+    fun availableOfflineSwitch(
+        registryOwner: String?,
+        self: String,
+        syncEnabled: Boolean,
+        source: String?,
+    ): Boolean = sharedSection(registryOwner, self) == SharedSection.IN &&
+        syncEnabled && !registryOwner.isNullOrEmpty() && source == registryOwner
 
     /** A cluster phone as far as sync cares: the modules it has installed and enabled. */
     data class MemberView(val id: String, val installedEnabled: Set<String>)

@@ -117,6 +117,14 @@ class Apps(ctx: Context, private val paths: Paths) {
     /** The same, by module id — the sync coordinator configures folders without the catalog at hand. */
     fun dataDir(id: String) = File(paths.root, "appdata/$id")
 
+    /**
+     * Where a replica keeps its read-only synced copy of [app]: appdata/cluster-<owner-id>/<id>.
+     * The owner's own data stays at [dataDir] untouched; the cluster folder is pure plumbing for
+     * the standby copy (and for failover once the owner drops), so nothing is ever moved between
+     * the two when a phone changes roles.
+     */
+    fun clusterDir(ownerId: String, app: AppDef) = File(paths.root, "appdata/cluster-$ownerId/${app.id}")
+
     /** A random password for [app], created on first use. */
     fun secret(app: AppDef): String {
         val f = File(dataDir(app).also { it.mkdirs() }, ".secret")

@@ -16,7 +16,7 @@ const MIME = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.c
 // Direct links: a dashboard menu is also served on its own path (mirrors DirectLinksCore.kt).
 // "mcp" is left out because /mcp belongs to MCP clients, not to a dashboard page.
 const TAB_PATHS = ['dashboard', 'services', 'mail', 'files',
-  'hotspot', 'ethernet', 'tailscale', 'cluster', 'desktop', 'export-import', 'sync', 'terminal', 'settings'];
+  'hotspot', 'ethernet', 'tailscale', 'cluster', 'desktop', 'export-import', 'shared-data', 'terminal', 'settings'];
 const isTabPath = pathname => TAB_PATHS.includes(pathname.replace(/\/$/, '').slice(1));
 const fail = (code, message) => { throw Object.assign(new Error(message), {code}); };
 const need = (value, message = 'Not found') => value || fail(404, message);
@@ -541,12 +541,28 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
       const volumes = [{index: 0, label: 'Internal storage', free: 8.3e9, needsAccess: false}, {index: 1, label: 'USB drive', free: 512e9, needsAccess: false}];
       const folder = v => `/storage/7A1B-22F0/Homedroid/${a.def.storage.shared || a.def.name}`;
       const json = () => ({label: a.def.storage.label, current: a.storageDir ?? null, currentIndex: a.storageDir === folder() ? 1 : -1,
-        sharedWith: a.def.storage.shared ? p.apps.filter(x => x !== a && x.installed && x.def.storage?.shared === a.def.storage.shared).map(x => x.def.name) : [], volumes});
+        sharedWith: a.def.storage.shared ? p.apps.filter(x => x !== a && x.installed && x.def.storage?.shared === a.def.storage.shared).map(x => x.def.name) : [],
+        // As Dashboard.moduleStorage: the cluster view the dialog's data-source radio renders; null when unshared.
+        sync: (p.syncViews && p.syncViews[a.def.id]) || null,
+        // As Dashboard.moduleStorage: the read-only standby copy this phone holds (appdata/cluster-<owner-id>/),
+        // null when nobody else owns the module. Mirrors Sync.ownedElsewhere + Apps.clusterDir.
+        cluster: (p.syncViews && p.syncViews[a.def.id]) ? {owner: p.syncViews[a.def.id].ownerId ?? 'q3f8d2c6e1a7',
+          ownerName: p.syncViews[a.def.id].owner ?? 'Den phone', exists: true, size: 123_456_789} : null,
+        volumes});
       if (method === 'POST') {
         const idx = b.volume;
         if (idx === -1) a.storageDir = null;
         else if (idx === 1) a.storageDir = folder();
         else fail(400, 'Unknown storage volume');
+        // As Dashboard.moduleStorage POST: the radio's dataset choice. The mock owns the module
+        // when nobody claims it, so the only valid standby source is the natural owner.
+        if (b.source !== undefined) {
+          const src = String(b.source || '');
+          const owners = p.syncViews && p.syncViews[a.def.id];
+          if (src && (!owners || src !== (owners.ownerId ?? 'q3f8d2c6e1a7'))) fail(400, 'Only the phone that owns the module in the cluster can be its standby source');
+          p.sync ||= require('./sync.cjs').initial();
+          p.sync.sources[a.def.id] = src;
+        }
         return send(res, json());
       }
       return send(res, json());
