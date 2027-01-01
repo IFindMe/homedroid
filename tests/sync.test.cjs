@@ -25,7 +25,7 @@ async function fixture(t) {
     const res = await fetch(base + '/api/' + route, {method, headers: {Authorization: 'Bearer demo', ...(body === undefined ? {} : {'Content-Type': 'application/json'})}, body: body === undefined ? undefined : JSON.stringify(body)});
     return {status: res.status, data: await res.json()};
   };
-  return {request};
+  return {request, state: server.state};
 }
 
 // ---- wiring and copy ----------------------------------------------------------------------------
@@ -35,7 +35,10 @@ test('the Sync page is wired into the dashboard', () => {
   assert.match(html, /<a title="Sync" href="#sync" data-tab="sync">/);
   assert.match(html, /<section data-view="sync" class="hidden">/);
   for (const id of ['syHead', 'syEngine', 'syModules']) assert.ok(html.includes(`id="${id}"`), id);
-  for (const act of ['syToggle', 'syTakeover', 'syTakeback', 'syResolve']) assert.match(pageCode, new RegExp(`data-act="${act}"`));
+  for (const act of ['syToggle', 'syResolve']) assert.match(pageCode, new RegExp(`data-act="${act}"`));
+  // The ownership moves left the Sync page for the module card's storage dialog (Cluster section).
+  assert.doesNotMatch(pageCode, /data-act="syTakeover"|data-act="syTakeback"/);
+  for (const act of ['syncRunHere', 'syncOwnBack']) assert.match(html, new RegExp(`data-act="${act}"`));
   assert.ok(html.includes("registerPage('sync', renderSync, 10000);"));
   // The entry sits in the System group, after Import & Export.
   const nav = html.indexOf('data-group="system"');
@@ -129,7 +132,7 @@ test('an owner with no connected replicas says so', async () => {
   assert.match(dom.nodes['#syModules'].innerHTML, /Replicas appear once the other phones connect\./);
 });
 
-test('a replica shows its owner, the read-only rule, seeding and both moves', async () => {
+test('a replica shows its owner, the read-only rule and seeding, but hosts no ownership moves', async () => {
   const dom = await draw(paired([
     {id: 'vaultwarden', name: 'Vaultwarden', size: 9, syncEnabled: true, role: 'replica', owner: 'Den phone', seeding: {pct: 45}},
   ]));
@@ -138,9 +141,9 @@ test('a replica shows its owner, the read-only rule, seeding and both moves', as
   assert.match(h, /Read-only: edits on this copy are overwritten by the owner\./);
   assert.match(h, /Seeding 45%/);
   assert.match(h, /<progress max="100" value="45"/);
-  assert.match(h, /data-act="syTakeover"[^>]*data-id="vaultwarden"/);
-  assert.match(h, /data-act="syTakeback"[^>]*data-id="vaultwarden"/);
   assert.match(h, />Replica</);
+  // The moves live on the module card's storage dialog now (see the syncClusterHtml test).
+  assert.doesNotMatch(h, /data-act="syTakeover"|data-act="syTakeback"/);
 });
 
 test('a conflict offers the keeper choice, never a magic winner', async () => {
@@ -234,4 +237,42 @@ test('the mock refuses unknown modules and unknown keepers', async (t) => {
   assert.equal((await request('sync/enable', 'POST', {module: 'nope', enabled: true})).status, 400);
   assert.equal((await request('sync/resolve', 'POST', {module: 'adguard', owner: 'zzzz'})).status, 400);
   assert.equal((await request('sync/resolve', 'POST', {module: 'adguard'})).status, 400);
+});
+
+// ---- the ownership moves live on the module card's storage dialog ------------------------------
+
+test("the storage dialog's Cluster section shows the role and only the moves this phone can make", () => {
+  const code = slice('function syncClusterHtml', '\nconst ACT = {');
+  const ctx = vm.createContext({esc, t: (x, ...args) => String(x).replace(/%(\d)/g, (m, i) => args[i - 1] ?? m), icon: () => ''});
+  vm.runInContext(code, ctx);
+  const render = vm.runInContext('syncClusterHtml', ctx);
+  const x = {id: 'vaultwarden'};
+  const unshared = render({sync: null}, x);
+  assert.match(unshared, /Not shared with the cluster yet/);
+  assert.doesNotMatch(unshared, /data-act=/);
+  const owner = render({sync: {role: 'owner'}}, x);
+  assert.match(owner, /Runs on this phone; the other phones keep read-only replicas\./);
+  assert.doesNotMatch(owner, /data-act=/);
+  const replica = render({sync: {role: 'replica', owner: 'Den phone'}}, x);
+  assert.match(replica, /Owned by Den phone/);
+  assert.match(replica, /data-act="syncRunHere"[^>]*data-id="vaultwarden"/);
+  assert.match(replica, /data-act="syncOwnBack"[^>]*data-id="vaultwarden"/);
+  const remote = render({sync: {role: 'remote', owner: 'Den phone'}}, x);
+  assert.match(remote, /Runs on Den phone\. Sync is off on this phone, so it has no local copy\./);
+  assert.match(remote, /data-act="syncRunHere"/);
+  assert.doesNotMatch(remote, /data-act="syncOwnBack"/);
+  const conflict = render({sync: {role: 'conflict'}}, x);
+  assert.match(conflict, /Two phones claim ownership\. Resolve the conflict on the Sync page\./);
+  assert.doesNotMatch(conflict, /data-act=/);
+});
+
+test('the storage endpoint reports the cluster view, and null while the module is unshared', async (t) => {
+  const {request, state} = await fixture(t);
+  const before = await request('modules/jellyfin/storage');
+  assert.equal(before.status, 200);
+  assert.equal(before.data.sync, null);
+  state.self.syncViews = {jellyfin: {role: 'replica', owner: 'Den phone'}};
+  const after = await request('modules/jellyfin/storage');
+  assert.equal(after.data.sync.role, 'replica');
+  assert.equal(after.data.sync.owner, 'Den phone');
 });

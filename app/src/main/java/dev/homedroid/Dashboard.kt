@@ -710,6 +710,10 @@ class Dashboard(private val ctx: Context) {
             .put("current", cfg.storageDir(app) ?: JSONObject.NULL)
             .put("currentIndex", volumes.indexOfFirst { Storage.folderOn(it, app).path == cfg.storageDir(app) })
             .put("sharedWith", jsonArray(apps.sharing(app).map { it.name }))
+            // The dialog also hosts the module's cluster-ownership control, so it gets the same
+            // local-only view the Service Manager chips use (Sync.serviceSync); null when the
+            // module is not shared with the cluster.
+            .put("sync", Sync.serviceSync(ctx)[id] ?: JSONObject.NULL)
             .put("volumes", jsonArray(volumes.mapIndexed { i, v ->
                 JSONObject().put("index", i).put("label", v.label).put("free", v.free)
                     .put("needsAccess", Storage.needsAccess(v) && !Storage.hasAccess(ctx))

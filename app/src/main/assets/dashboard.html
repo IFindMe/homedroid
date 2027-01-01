@@ -2526,8 +2526,12 @@ const DASH_ROWS = [
   ['Seeding %1%', 'Compartilhando %1%', 'بثّ %1%', 'Раздача %1%'],
   ['Seeding', 'Compartilhando', 'بثّ', 'Раздача'],
   ['Become the owner now.', 'Torne-se o proprietário agora.', 'كن المالك الآن.', 'Стать владельцем сейчас.'],
-  ['Take over', 'Assumir', 'تولّي', 'Принять владение'],
-  ['Take back', 'Retomar', 'استعادة', 'Вернуть владение'],
+  ['Run on this phone', 'Rodar neste celular', 'التشغيل على هذا الهاتف', 'Запускать на этом телефоне'],
+  ['Move ownership back here', 'Devolver a posse para cá', 'إعادة الملكية إلى هنا', 'Вернуть владение сюда'],
+  ['Not shared with the cluster yet. Turn on Sync for this module on the Sync page.', 'Ainda não compartilhado com o cluster. Ative o Sync deste módulo na página Sync.', 'لم تتم مشاركته بعد مع المجموعة. فعّل المزامنة لهذه الوحدة في صفحة المزامنة.', 'Пока не передано в кластер. Включите Sync для этого модуля на странице Sync.'],
+  ['Runs on this phone; the other phones keep read-only replicas.', 'Roda neste celular; os outros celulares mantêm cópias somente leitura.', 'يعمل على هذا الهاتف؛ وتحتفظ الهواتف الأخرى بنسخ للقراءة فقط.', 'Работает на этом телефоне; остальные телефоны хранят копии только для чтения.'],
+  ['Runs on %1. Sync is off on this phone, so it has no local copy.', 'Roda em %1. O Sync está desligado neste celular, então ele não tem cópia local.', 'يعمل على %1. المزامنة معطلة على هذا الهاتف، لذا لا توجد نسخة محلية هنا.', 'Работает на %1. Sync выключен на этом телефоне, поэтому локальной копии нет.'],
+  ['Two phones claim ownership. Resolve the conflict on the Sync page.', 'Dois celulares reivindicam a posse. Resolva o conflito na página Sync.', 'هاتفان يطالبان بالملكية. حل التعارض في صفحة المزامنة.', 'Два телефона претендуют на владение. Разрешите конфликт на странице Sync.'],
   ['Sync owner', 'Proprietário da sync', 'مالك المزامنة', 'Владелец синхронизации'],
   ['Standby', 'Em espera', 'وضع الانتظار', 'Ожидание'],
   ['Standby: owned by %1', 'Em espera: propriedade de %1', 'في الانتظار: المِلك لـ %1', 'Ожидание: владелец %1'],
@@ -5643,6 +5647,29 @@ function addPhone() {
 }
 
 // ---- Actions: one delegated listener for every button ------------------------------------
+/**
+ * The Cluster section of a module's storage dialog: who owns the module in the cluster and the
+ * ownership moves this phone can make. The Sync page keeps the status only; the moves live here
+ * (and on the Sync page's conflict resolution), next to where the library folder changes.
+ */
+function syncClusterHtml(s, x) {
+  const sy = s.sync;
+  const status = !sy ? esc(t('Not shared with the cluster yet. Turn on Sync for this module on the Sync page.'))
+    : sy.role === 'owner' ? esc(t('Runs on this phone; the other phones keep read-only replicas.'))
+    : sy.role === 'replica' ? `${esc(t('Owned by %1', sy.owner || ''))} — ${esc(t('Read-only: edits on this copy are overwritten by the owner.'))}`
+    : sy.role === 'remote' ? esc(t('Runs on %1. Sync is off on this phone, so it has no local copy.', sy.owner || ''))
+    : esc(t('Two phones claim ownership. Resolve the conflict on the Sync page.'));
+  const acts = sy && (sy.role === 'replica' || sy.role === 'remote')
+    ? `<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px">
+        <button type="button" class="btn sm" data-act="syncRunHere" data-id="${esc(x.id)}" title="${esc(t('Become the owner now.'))}">${icon('upload')}${esc(t('Run on this phone'))}</button>
+        ${sy.role === 'replica' ? `<button type="button" class="btn sm" data-act="syncOwnBack" data-id="${esc(x.id)}" title="${esc(t('Move ownership here after this copy has fully caught up.'))}">${icon('download')}${esc(t('Move ownership back here'))}</button>` : ''}
+      </div>` : '';
+  return `<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">
+    <div class="hint" style="font-weight:600">${esc(t('Cluster'))}</div>
+    <div class="hint" style="margin-top:4px">${status}</div>${acts}
+  </div>`;
+}
+
 const ACT = {
   theme() { cycleMode(); },
   async logout() { await api('logout', {method: 'POST'}).catch(() => {}); showLogin(); },
@@ -5682,7 +5709,8 @@ const ACT = {
     formDialog({title: `${s.label} location`, confirm: 'Save',
       body: `<div class="vol-opts">${opt(-1, 'Inside the app', 'Default · no permission needed', !s.current)}
         ${s.volumes.map(v => opt(v.index, v.label, `${bytes(v.free)} free${v.needsAccess ? ' · needs file access' : ''}`, s.currentIndex === v.index)).join('')}</div>
-        ${notice('', 'Existing files are not moved.' + (s.sharedWith?.length ? ` ${esc(x.name)} and ${esc(s.sharedWith.join(', '))} share this library.` : ''))}`,
+        ${notice('', 'Existing files are not moved.' + (s.sharedWith?.length ? ` ${esc(x.name)} and ${esc(s.sharedWith.join(', '))} share this library.` : ''))}
+        ${syncClusterHtml(s, x)}`,
       submit: async form => {
         const volume = Number(form.elements.volume.value);
         await api(`modules/${encodeURIComponent(x.id)}/storage`, {method: 'POST', body: {volume}});
@@ -8080,14 +8108,15 @@ Object.assign(ACT, {
     await run(api('sync/enable', {method: 'POST', body: {module: id, enabled: on}}),
       on ? t('Sync turned on') : t('Sync turned off'));
   },
-  async syTakeover(b) {
-    const id = b.dataset.id;
-    b.disabled = true;
+  async syncRunHere(b) {
+    const id = b.dataset.id; b.disabled = true;
+    // The dialog that hosted the button is done with it; the job tray takes over.
+    $('#modal')?.close?.();
     await run(api('sync/takeover', {method: 'POST', body: {module: id}}), t('Takeover started'));
   },
-  async syTakeback(b) {
-    const id = b.dataset.id;
-    b.disabled = true;
+  async syncOwnBack(b) {
+    const id = b.dataset.id; b.disabled = true;
+    $('#modal')?.close?.();
     await run(api('sync/takeback', {method: 'POST', body: {module: id}}), t('Take-back started'));
   },
   async syResolve(b) {
@@ -8167,10 +8196,6 @@ function syReplicaHtml(s, m) {
   return `<div class="stack" style="gap:6px">
     <span class="hint">${esc(t('Owned by %1', m.owner || ''))} — ${esc(t('Read-only: edits on this copy are overwritten by the owner.'))}</span>
     ${seeding}
-    <div class="row" style="gap:8px;flex-wrap:wrap">
-      <button type="button" class="btn sm" data-act="syTakeover" data-id="${esc(m.id)}" title="${esc(t('Become the owner now.'))}">${icon('upload')}${esc(t('Take over'))}</button>
-      <button type="button" class="btn sm" data-act="syTakeback" data-id="${esc(m.id)}" title="${esc(t('Move ownership here after this copy has fully caught up.'))}">${icon('download')}${esc(t('Take back'))}</button>
-    </div>
   </div>`;
 }
 function syOwnerHtml(s, m) {

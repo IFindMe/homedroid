@@ -541,7 +541,9 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
       const volumes = [{index: 0, label: 'Internal storage', free: 8.3e9, needsAccess: false}, {index: 1, label: 'USB drive', free: 512e9, needsAccess: false}];
       const folder = v => `/storage/7A1B-22F0/Homedroid/${a.def.storage.shared || a.def.name}`;
       const json = () => ({label: a.def.storage.label, current: a.storageDir ?? null, currentIndex: a.storageDir === folder() ? 1 : -1,
-        sharedWith: a.def.storage.shared ? p.apps.filter(x => x !== a && x.installed && x.def.storage?.shared === a.def.storage.shared).map(x => x.def.name) : [], volumes});
+        sharedWith: a.def.storage.shared ? p.apps.filter(x => x !== a && x.installed && x.def.storage?.shared === a.def.storage.shared).map(x => x.def.name) : [],
+        // As Dashboard.moduleStorage: the cluster view the dialog's Cluster section renders; null when unshared.
+        sync: (p.syncViews && p.syncViews[a.def.id]) || null, volumes});
       if (method === 'POST') {
         const idx = b.volume;
         if (idx === -1) a.storageDir = null;
