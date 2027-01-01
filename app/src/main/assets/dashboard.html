@@ -1171,6 +1171,7 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
       </div></div>
       <div class="ng" data-group="data"><div class="nav-group" id="ng-data">Files &amp; Data</div><div class="ng-items" role="group" aria-labelledby="ng-data">
         <a title="Files" href="#files" data-tab="files"><svg class="i"><use href="#i-folder"/></svg><span class="nav-label">Files</span></a>
+        <a title="Shared data" href="#shared-data" data-tab="shared-data"><svg class="i"><use href="#i-sync"/></svg><span class="nav-label">Shared data</span></a>
       </div></div>
       <div class="ng" data-group="network" ><div class="nav-group" id="ng-network">Network &amp; Access</div><div class="ng-items" role="group" aria-labelledby="ng-network">
         <a title="Hotspot" href="#hotspot" data-tab="hotspot"><svg class="i"><use href="#i-wifi"/></svg><span class="nav-label">Hotspot</span></a>
@@ -1185,7 +1186,7 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
       </div></div>
       <div class="ng" data-group="system"><div class="nav-group" id="ng-system">System</div><div class="ng-items" role="group" aria-labelledby="ng-system">
         <a title="Import & Export" href="#export-import" data-tab="export-import"><svg class="i"><use href="#i-archive"/></svg><span class="nav-label">Import &amp; Export</span></a>
-        <a title="Sync" href="#sync" data-tab="sync"><svg class="i"><use href="#i-sync"/></svg><span class="nav-label">Sync</span></a>
+
         <a title="Terminal" href="#terminal" data-tab="terminal"><svg class="i"><use href="#i-terminal"/></svg><span class="nav-label">Terminal</span></a>
         <a title="Root" href="#root" data-tab="root"><svg class="i"><use href="#i-shield"/></svg><span class="nav-label">Root</span></a>
         <a title="Settings" href="#settings" data-tab="settings"><svg class="i"><use href="#i-settings"/></svg><span class="nav-label">Settings</span></a>
@@ -1410,9 +1411,9 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
         <div id="eiJob"></div><div id="eiExport"></div><div id="eiImport"></div><div id="eiHow"></div></div>
     </section>
 
-    <section data-view="sync" class="hidden">
-      <div class="page-head"><div class="grow"><h1>Sync</h1><div class="sub">Replicate a module’s data to every phone in the cluster. The module runs on one phone, the owner; the others keep a read-only copy and can take over if the owner goes away.</div></div></div>
-      <div class="stack"><div id="syHead"></div><div id="syEngine"></div><div id="syModules" class="stack"></div></div>
+    <section data-view="shared-data" class="hidden">
+      <div class="page-head"><div class="grow"><h1>Shared data</h1><div class="sub">Share a module’s data with the other phones, or keep an offline copy of a module another phone owns. The module itself runs only on its owner.</div></div></div>
+      <div class="stack"><div id="shHead"></div><div id="shEngine"></div><div id="shOut"></div><div id="shIn"></div></div>
     </section>
 
     <section data-view="root" class="hidden">
@@ -2506,62 +2507,53 @@ const DASH_ROWS = [
   ['New clients are DNS-only by default: names resolve through the DNS module on the phone (Pi-hole on port 53) and internet traffic does not go through the tunnel.', 'Novos clientes são apenas DNS por padrão: os nomes são resolvidos pelo módulo de DNS no celular (Pi-hole na porta 53) e o tráfego de internet não passa pelo túnel.', 'العملاء الجدد يعتمدون على DNS فقط افتراضيًا: تُحَل الأسماء عبر وحدة DNS على الهاتف (Pi-hole على المنفذ 53) ولا يمر ترافيك الإنترنت عبر النفق.', 'Новые клиенты по умолчанию используют только DNS: имена разрешаются DNS-модулем на телефоне (Pi-hole на порту 53), а интернет-трафик не проходит через туннель.'],
   ['Devices connect to this phone on UDP port 51820; forward that port on your router to reach the VPN from outside your LAN.', 'Os dispositivos se conectam a este celular na porta 51820 UDP; encaminhe essa porta no seu roteador para alcançar a VPN de fora da sua LAN.', 'تتصل الأجهزة بهذا الهاتف على المنفذ 51820 UDP؛ وجّه المنفذ في الراوتر الخاص بك للوصول إلى VPN من خارج شبكتك.', 'Устройства подключаются к этому телефону на порт 51820 UDP; пробросьте этот порт на роутере, чтобы использовать VPN вне вашей LAN.'],
 // 09-sync
-  ['Sync', 'Sincronização', 'المزامنة', 'Синхронизация'],
-  ['Replicate a module’s data to every phone in the cluster. The module runs on one phone, the owner; the others keep a read-only copy and can take over if the owner goes away.', 'Replique os dados de um módulo para todos os celulares do cluster. O módulo roda em um celular, o proprietário; os outros mantêm uma cópia somente leitura e podem assumir se o proprietário sair.', 'انسخ بيانات الوحدة إلى كل الهواتف في العنقود. تعمل الوحدة على هاتف واحد هو المالك؛ وتحافظ بقية الهواتف على نسخة للقراءة فقط يمكنها تولّي الملكية إذا غاب المالك.', 'Копируйте данные модуля на все телефоны в кластере. Модуль работает на одном телефоне — владельце; остальные хранят копию только для чтения и могут принять владение, если владелец исчезнет.'],
-  ['Pair phones in Cluster to use Sync — once they are paired, each phone replicates the selected modules to all the others.', 'Emparelhe celulares em Cluster para usar a Sincronização — depois de emparelhados, cada celular replica os módulos selecionados para todos os outros.', 'ازوِج الهواتف في العنقود لاستخدام المزامنة — بعد المزامنة، يُنسخ كل هاتف الوحدات المحددة إلى بقية الهواتف.', 'Сопрягите телефоны в разделе «Кластер», чтобы использовать синхронизацию — после сопряжения каждый телефон копирует выбранные модули на все остальные.'],
+  ['Shared data', 'Dados compartilhados', 'البيانات المشتركة', 'Общие данные'],
+  ['Share a module’s data with the other phones, or keep an offline copy of a module another phone owns. The module itself runs only on its owner.', 'Compartilhe os dados de um módulo com os outros celulares, ou mantenha uma cópia offline de um módulo pertencente a outro celular. O módulo em si roda apenas no seu proprietário.', 'شارك بيانات الوحدة مع الهواتف الأخرى، أو احتفظ بنسخة دون اتصال من وحدة يملكها هاتف آخر. الوحدة نفسها تعمل فقط على هاتف المالك.', 'Добавляйте данные модуля в кластер или храните автономную копию модуля, принадлежащего другому телефону. Сам модуль работает только у владельца.'],
+  ['Shared out', 'Compartilhados', 'مُشارَكٌ بها', 'Предоставленные'],
+  ['Modules this phone runs and shares with the cluster — turn one on and the other phones can keep a copy.', 'Módulos que este celular executa e compartilha com o cluster — ative um e os outros celulares poderão manter uma cópia.', 'وحدات يشغّلها هذا الهاتف ويشاركها مع العنقود — فعّل واحدة لتتمكن الهواتف الأخرى من الاحتفاظ بنسخة.', 'Модули, которые этот телефон запускает и предоставляет в кластер — включите модуль, и остальные телефоны смогут хранить копию.'],
+  ['Nothing shared out yet — switch a module on to share its data.', 'Nada compartilhado ainda — ative um módulo para compartilhar seus dados.', 'لا توجد مشاركة بها بعد — فعّل وحدة لمشاركة بياناتها.', 'Пока ничего не предоставляется — включите модуль, чтобы делиться его данными.'],
+  ['Share %1', 'Compartilhar %1', 'مشاركة %1', 'Предоставлять %1'],
+  ['Now shared with the cluster', 'Agora compartilhado com o cluster', 'أصبح مشتركًا مع العنقود الآن', 'Теперь предоставлено в кластер'],
+  ['Stopped sharing with the cluster', 'Compartilhamento com o cluster encerrado', 'توقفت المشاركة مع العنقود', 'Предоставление в кластер остановлено'],
+  ['Shared in', 'Compartilhados comigo', 'مُشارَكٌ معي', 'Полученные'],
+  ['Modules another phone owns. Available offline keeps an up-to-date read-only copy here.', 'Módulos pertencentes a outro celular. Disponível offline mantém aqui uma cópia somente leitura sempre atualizada.', 'وحدات يملكها هاتف آخر. «متاح دون اتصال» يحافظ هنا على نسخة حديثة للقراءة فقط دائمًا.', 'Модули, принадлежащие другому телефону. «Доступно офлайн» хранит здесь всегда актуальную копию только для чтения.'],
+  ['Nothing shared in yet — modules other phones share appear here.', 'Nada compartilhado comigo ainda — módulos que outros celulares compartilham aparecem aqui.', 'لا يوجد ما يُشارَك معي بعد — الوحدات التي تشاركها الهواتف الأخرى تظهر هنا.', 'Пока ничего не получено — здесь появятся модули, которыми делятся другие телефоны.'],
+  ['Available offline', 'Disponível offline', 'متاح دون اتصال', 'Доступно офлайн'],
+  ['Keep %1 available offline', 'Manter %1 disponível offline', 'إبقاء %1 متاحًا دون اتصال', 'Хранить %1 офлайн'],
+  ['Switch on Available offline to keep an up-to-date read-only copy of its data here.', 'Ative Disponível offline para manter aqui uma cópia somente leitura sempre atualizada desses dados.', 'فعّل «متاح دون اتصال» للاحتفاظ هنا بنسخة حديثة للقراءة فقط من بياناتها.', 'Включите «Доступно офлайн», чтобы хранить здесь актуальную копию его данных только для чтения.'],
+  ['Offline copy turned on', 'Cópia offline ativada', 'تم تشغيل النسخة دون اتصال', 'Автономная копия включена'],
+  ['Offline copy turned off', 'Cópia offline desativada', 'تم إيقاف النسخة دون اتصال', 'Автономная копия выключена'],
+  ['Pair phones in Cluster to share data — once they are paired, each phone can share a module or keep an offline copy of another phone’s module.', 'Emparelhe celulares em Cluster para compartilhar dados — depois de emparelhados, cada celular pode compartilhar um módulo ou manter uma cópia offline do módulo de outro celular.', 'ازوِج الهواتف في العنقود لمشاركة البيانات — بعد الاقتران، يمكن لكل هاتف مشاركة وحدة أو الاحتفاظ بنسخة دون اتصال من وحدة يملكها هاتف آخر.', 'Сопрягите телефоны в «Кластере», чтобы делиться данными — после сопряжения каждый телефон может делиться модулем или хранить автономную копию модуля другого телефона.'],
+  ['Install a module first — Shared data shares the data of installed modules.', 'Instale um módulo primeiro — Dados compartilhados compartilha os dados dos módulos instalados.', 'ثبّت وحدة أولاً — «البيانات المشتركة» تشارك بيانات الوحدات المثبتة.', 'Сначала установите модуль — «Общие данные» предоставляет данные установленных модулей.'],
+  ['Open Shared data', 'Abrir Dados compartilhados', 'فتح «البيانات المشتركة»', 'Открыть «Общие данные»'],
+  ['This module is enabled on more than one phone and no phone owns it yet. Resolve it on the Shared data page.', 'Este módulo está ativado em mais de um celular e nenhum o possui ainda. Resolva na página Dados compartilhados.', 'هذه الوحدة مفعّلة على أكثر من هاتف ولا يملكها أي هاتف بعد. حلّ التعارض في صفحة «البيانات المشتركة».', 'Модуль включён более чем на одном телефоне и пока никому не принадлежит. Разрешите конфликт на странице «Общие данные».'],
   ['Open Cluster', 'Abrir Cluster', 'فتح العنقود', 'Открыть «Кластер»'],
   ['Sync engine', 'Mechanismo de sincronização', 'محرّك المزامنة', 'Механизм синхронизации'],
   ['starting', 'iniciando', 'يبدأ', 'запускается'],
   ['stopped', 'parado', 'متوقف', 'остановлен'],
   ['not started', 'não iniciado', 'لم يبدأ', 'не запускался'],
   ['No other phones in the cluster yet.', 'Ainda não há outros celulares no cluster.', 'لا توجد هواتف أخرى في العنقود بعد.', 'В кластере пока нет других телефонов.'],
-  ['Install a module first — Sync replicates the data of installed modules.', 'Instale um módulo primeiro — a Sincronização replica os dados dos módulos instalados.', 'ثبّت وحدة أولاً — تنسخ المزامنة بيانات الوحدات المثبتة.', 'Сначала установите модуль — синхронизация копирует данные установленных модулей.'],
-  ['Owner', 'Proprietário', 'المالك', 'Владелец'],
-  ['Replica', 'Cópia', 'نسخة', 'Копия'],
-  ['Conflict', 'Conflito', 'تعارض', 'Конфликт'],
   ['Measuring…', 'Medindo…', 'جارٍ القياس…', 'Измеряется…'],
-  ['Sync %1', 'Sincronizar %1', 'مزامنة %1', 'Синхронизировать %1'],
   ['Owned by %1', 'Propriedade de %1', 'ملك %1', 'Владение: %1'],
   ['Read-only: edits on this copy are overwritten by the owner.', 'Somente leitura: edições nesta cópia são substituídas pela do proprietário.', 'للقراءة فقط: التعديلات على هذه النسخة تُستبدل بنسخة المالك.', 'Только чтение: правки в этой копии перезаписываются копией владельца.'],
   ['Seeding %1%', 'Compartilhando %1%', 'بثّ %1%', 'Раздача %1%'],
   ['Seeding', 'Compartilhando', 'بثّ', 'Раздача'],
-  ['Become the owner now.', 'Torne-se o proprietário agora.', 'كن المالك الآن.', 'Стать владельцем сейчас.'],
-  ['Run on this phone', 'Rodar neste celular', 'التشغيل على هذا الهاتف', 'Запускать на этом телефоне'],
-  ['Move ownership back here', 'Devolver a posse para cá', 'إعادة الملكية إلى هنا', 'Вернуть владение сюда'],
-  ['Not shared with the cluster yet. Turn on Sync for this module on the Sync page.', 'Ainda não compartilhado com o cluster. Ative o Sync deste módulo na página Sync.', 'لم تتم مشاركته بعد مع المجموعة. فعّل المزامنة لهذه الوحدة في صفحة المزامنة.', 'Пока не передано в кластер. Включите Sync для этого модуля на странице Sync.'],
-  ['Runs on this phone; the other phones keep read-only replicas.', 'Roda neste celular; os outros celulares mantêm cópias somente leitura.', 'يعمل على هذا الهاتف؛ وتحتفظ الهواتف الأخرى بنسخ للقراءة فقط.', 'Работает на этом телефоне; остальные телефоны хранят копии только для чтения.'],
-  ['Runs on %1. Sync is off on this phone, so it has no local copy.', 'Roda em %1. O Sync está desligado neste celular, então ele não tem cópia local.', 'يعمل على %1. المزامنة معطلة على هذا الهاتف، لذا لا توجد نسخة محلية هنا.', 'Работает на %1. Sync выключен на этом телефоне, поэтому локальной копии нет.'],
-  ['Two phones claim ownership. Resolve the conflict on the Sync page.', 'Dois celulares reivindicam a posse. Resolva o conflito na página Sync.', 'هاتفان يطالبان بالملكية. حل التعارض في صفحة المزامنة.', 'Два телефона претендуют на владение. Разрешите конфликт на странице Sync.'],
-  ['Data source', 'Fonte de dados', 'مصدر البيانات', 'Источник данных'],
-  ['Local data', 'Dados locais', 'البيانات المحلية', 'Локальные данные'],
-  ['Run on this phone’s own data', 'Rodar com os dados do próprio celular', 'التشغيل ببيانات هذا الهاتف', 'Запуск на данных этого телефона'],
-  ['Read-only standby copy', 'Cópia em espera somente leitura', 'نسخة احتياطية للقراءة فقط', 'Копия ожидания только для чтения'],
-  ['Standby keeps a read-only copy of %1’s data and runs it here when that phone is offline.', 'A espera mantém uma cópia somente leitura dos dados de %1 e a executa aqui quando esse celular ficar offline.', 'يبقي الانتظار نسخة للقراءة فقط من بيانات %1 ويشغلها هنا عندما يفقد ذلك الهاتف الاتصال.', 'Резерв хранит копию только для чтения данных %1 и запускает её здесь, когда этот телефон отключится.'],
-  ['Standby: a read-only copy of %1’s data; it starts here when that phone is offline.', 'Em espera: uma cópia somente leitura dos dados de %1; ela inicia aqui quando esse celular ficar offline.', 'في الانتظار: نسخة للقراءة فقط من بيانات %1؛ تبدأ هنا عندما يفقد ذلك الهاتف الاتصال.', 'Ожидание: копия только для чтения данных %1; она запускается здесь, когда этот телефон отключится.'],
-  ['Set the data source in the module’s storage dialog.', 'Defina a fonte de dados na caixa de diálogo de armazenamento do módulo.', 'عيّن مصدر البيانات في نافذة تخزين الوحدة.', 'Укажите источник данных в диалоге хранилища модуля.'],
-  ['Also delete the standby copy of %1’s data', 'Excluir também a cópia em espera de %1', 'كما احذف النسخة الاحتياطية لـ %1', 'Также удалить резервную копию %1'],
-  ['A read-only copy: deleting it just makes the sync engine fetch the owner’s version again.', 'Uma cópia somente leitura: excluí-la apenas faz o mecanismo de sincronização buscar a versão do proprietário novamente.', 'نسخة للقراءة فقط: حذفها يجعل محرك المزامنة يجلب نسخة المالك مرة أخرى.', 'Копия только для чтения: её удаление просто заставит движок синхронизации снова загрузить версию владельца.'],
-  ['Sync owner', 'Proprietário da sync', 'مالك المزامنة', 'Владелец синхронизации'],
-  ['Standby', 'Em espera', 'وضع الانتظار', 'Ожидание'],
-  ['Standby: owned by %1', 'Em espera: propriedade de %1', 'في الانتظار: المِلك لـ %1', 'Ожидание: владелец %1'],
-  ['Runs on %1', 'Ativo em %1', 'يعمل على %1', 'Работает на %1'],
-  ['Sync conflict', 'Conflito de sync', 'تعارض في المزامنة', 'Конфликт синхронизации'],
-  ['Open Sync', 'Abrir Sync', 'فتح المزامنة', 'Открыть синхронизацию'],
-  ['This phone runs the module and shares its data with the cluster.', 'Este celular executa o módulo e compartilha seus dados com o cluster.', 'يعمل هذا الهاتف الوحدة ويتشارك بياناتها مع العنقود.', 'Этот телефон запускает модуль и делится его данными с кластером.'],
-  ['Runs on %1 — this phone keeps a read-only replica.', 'Ativo em %1 — este celular mantém uma cópia somente leitura.', 'يعمل على %1 — يحتفظ هذا الهاتف بنسخة للقراءة فقط.', 'Работает на %1 — этот телефон хранит копию только для чтения.'],
-  ['Another phone owns this module; this phone has not selected it for sync.', 'Outro celular possui este módulo; este celular não o selecionou para a sync.', 'هاتف آخر يملك هذه الوحدة؛ لم يخترها هذا الهاتف للمزامنة.', 'Этот модуль принадлежит другому телефону; этот телефон не выбрал его для синхронизации.'],
-  ['This module is enabled on more than one phone and no phone owns it yet. Resolve it on the Sync page.', 'Este módulo está ativado em mais de um celular e nenhum o possui ainda. Resolva na página Sync.', 'هذه الوحدة مفعّلة على أكثر من هاتف ولا يملكها أي هاتف بعد. حلّ التعارض في صفحة المزامنة.', 'Модуль включён более чем на одном телефоне и пока никому не принадлежит. Разрешите конфликт на странице синхронизации.'],
-  ['Move ownership here after this copy has fully caught up.', 'Transfira a propriedade para cá depois que esta cópia estiver totalmente atualizada.', 'انقل الملكية إلى هذا الهاتف بعد أن تكتمل هذه النسخة.', 'Передайте владение сюда, когда эта копия полностью догонит текущую.'],
   ['%1% complete', '%1% completo', '%1% مكتمل', '%1% готово'],
   ['Replicas appear once the other phones connect.', 'As cópias aparecem quando os outros celulares se conectarem.', 'تظهر النسخ عندما تتصل الهواتف الأخرى.', 'Копии появятся, когда подключатся остальные телефоны.'],
   ['This module is enabled on more than one phone and no phone owns it yet. Nothing is stopped until you choose.', 'Este módulo está ativado em mais de um celular e nenhum celular o possui ainda. Nada é parado até você escolher.', 'هذه الوحدة مفعّلة على أكثر من هاتف ولا يملكها أي هاتف بعد. لن يتوقف شيء حتى تختار.', 'Модуль включён более чем на одном телефоне, и пока ни у кого нет владения им. Ничего не остановится, пока вы не выберите.'],
   ['Choose which phone keeps it:', 'Escolha qual celular o mantém:', 'اختر الهاتف الذي يبقيها:', 'Выберите, какой телефон его сохранит:'],
   ['Keep on this phone', 'Manter neste celular', 'الإبقاء على هذا الهاتف', 'Оставить на этом телефоне'],
-  ['Sync turned on', 'Sincronização ativada', 'تم تشغيل المزامنة', 'Синхронизация включена'],
-  ['Sync turned off', 'Sincronização desativada', 'تم إيقاف المزامنة', 'Синхронизация выключена'],
-  ['Takeover started', 'Assunção iniciada', 'بدأت الاستعادة', 'Принятие владения начато'],
-  ['Take-back started', 'Retomada iniciada', 'بدأت الاستعادة', 'Возврат владения начат'],
   ['Ownership resolved', 'Propriedade resolvida', 'تم حل التعارض', 'Владение разрешено'],
+  ['Sync owner', 'Proprietário da sync', 'مالك المزامنة', 'Владелец синхронизации'],
+  ['Standby', 'Em espera', 'وضع الانتظار', 'Ожидание'],
+  ['Standby: owned by %1', 'Em espera: propriedade de %1', 'في الانتظار: المِلك لـ %1', 'Ожидание: владелец %1'],
+  ['Runs on %1', 'Ativo em %1', 'يعمل على %1', 'Работает на %1'],
+  ['Sync conflict', 'Conflito de sync', 'تعارض في المزامنة', 'Конфликт синхронизации'],
+  ['This phone runs the module and shares its data with the cluster.', 'Este celular executa o módulo e compartilha seus dados com o cluster.', 'يعمل هذا الهاتف الوحدة ويتشارك بياناتها مع العنقود.', 'Этот телефон запускает модуль и делится его данными с кластером.'],
+  ['Runs on %1 — this phone keeps a read-only replica.', 'Ativo em %1 — este celular mantém uma cópia somente leitura.', 'يعمل على %1 — يحتفظ هذا الهاتف بنسخة للقراءة فقط.', 'Работает на %1 — этот телефон хранит копию только для чтения.'],
+  ['Another phone owns this module; this phone has not selected it for sync.', 'Outro celular possui este módulo; este celular não o selecionou para a sync.', 'هاتف آخر يملك هذه الوحدة؛ لم يخترها هذا الهاتف للمزامنة.', 'Этот модуль принадлежит другому телефону; этот телефон не выбрал его для синхронизации.'],
+  ['Also delete the standby copy of %1’s data', 'Excluir também a cópia em espera de %1', 'كما احذف النسخة الاحتياطية لـ %1', 'Также удалить резервную копию %1'],
+  ['A read-only copy: deleting it just makes the sync engine fetch the owner’s version again.', 'Uma cópia somente leitura: excluí-la apenas faz o mecanismo de sincronização buscar a versão do proprietário novamente.', 'نسخة للقراءة فقط: حذفها يجعل محرك المزامنة يجلب نسخة المالك مرة أخرى.', 'Копия только для чтения: её удаление просто заставит движок синхронизации снова загрузить версию владельца.'],
 // ---- rows end
 ];
 /** The dashboard language: the saved choice (localStorage hd.lang) or the browser's, if a catalogue exists for it. */
@@ -4525,7 +4517,7 @@ function syncChipHtml(x) {
   if (s.role === 'owner') return `<span class="chip" title="${esc(t('This phone runs the module and shares its data with the cluster.'))}">${icon('cluster')}${esc(t('Sync owner'))}</span>`;
   if (s.role === 'replica') return `<span class="chip" title="${esc(t('Runs on %1 — this phone keeps a read-only replica.', s.owner))}">${icon('cluster')}${esc(t('Standby: owned by %1', s.owner))}</span>`;
   if (s.role === 'remote') return `<span class="chip" title="${esc(t('Another phone owns this module; this phone has not selected it for sync.'))}">${icon('cluster')}${esc(t('Runs on %1', s.owner))}</span>`;
-  if (s.role === 'conflict') return `<span class="chip" title="${esc(t('This module is enabled on more than one phone and no phone owns it yet. Resolve it on the Sync page.'))}">${icon('alert')}${esc(t('Sync conflict'))}</span>`;
+  if (s.role === 'conflict') return `<span class="chip" title="${esc(t('This module is enabled on more than one phone and no phone owns it yet. Resolve it on the Shared data page.'))}">${icon('alert')}${esc(t('Sync conflict'))}</span>`;
   return '';
 }
 // ---- End cluster awareness chips ----
@@ -4569,7 +4561,7 @@ function modCard(x) {
     ${x.kind === 'app' && x.installed && x.update?.status === 'error' ? `<div class="notice">${icon('alert')}<span>Couldn't check for updates: ${esc(x.update.error || 'check failed')}</span></div>` : ''}
     <div class="mod-foot">
       ${!x.installed ? `<button class="btn primary sm" data-act="install" data-id="${esc(x.id)}" ${busy ? 'disabled' : ''}>${icon('download')}Install</button>` : ''}
-      ${x.sync ? `<a class="btn sm" href="#sync">${icon('sync')}${esc(t('Open Sync'))}</a>` : ''}
+      ${x.sync ? `<a class="btn sm" href="#shared-data">${icon('sync')}${esc(t('Open Shared data'))}</a>` : ''}
       ${x.id === 'ai' && x.enabled ? `<a class="btn sm" href="#ai">${icon('sparkle')}Open AI</a>` : ''}
       ${needsLogin ? `<button class="btn primary sm" lang="${locale}" data-act="setupAppLogin" data-id="${esc(x.id)}" ${busy ? 'disabled' : ''}>${icon('key')}${esc(loginCopy.button)}</button>` : ''}
       ${openable ? `<a class="btn sm" href="${appUrl(x.port)}" target="_blank" rel="noopener">${icon('external')}Open</a>` : ''}
@@ -5666,24 +5658,6 @@ function addPhone() {
 }
 
 // ---- Actions: one delegated listener for every button ------------------------------------
-/**
- * The module's data-source radio in the storage dialog: this phone's local folder ("Inside the
- * app" and its volumes) versus a standby copy of the cluster owner's data. Picking the cluster
- * option stores the owner phone id as the module's dataset source; picking local stores "". The
- * server applies the choice on save (see Dashboard's storage POST and Sync.sourceOf).
- */
-function syncSourceHtml(s, x) {
-  if (!s.cluster) return '';
-  const cur = s.sync?.source ?? '';
-  const src = (value, label, sub, checked) => `<label class="vol-opt"><input type="radio" name="syncsource" value="${esc(value)}" ${checked ? 'checked' : ''}><span><span class="vol-label">${esc(label)}</span>${sub ? `<span class="vol-sub">${esc(sub)}</span>` : ''}</span></label>`;
-  return `<div class="hint" style="margin-top:12px;font-weight:600">${esc(t('Data source'))}</div>
-    <div class="vol-opts">
-      ${src('', t('Local data'), t('Run on this phone’s own data'), cur === '')}
-      ${src(s.cluster.owner, s.cluster.ownerName, `${t('Read-only standby copy')}${s.cluster.exists && s.cluster.size != null ? ` · ${bytes(s.cluster.size)}` : ''}${s.cluster.owner === (s.sync?.ownerId ?? '') ? ` · ${esc(t('Owned by %1', s.cluster.ownerName))}` : ''}`, cur === s.cluster.owner)}
-    </div>
-    <div class="hint" style="margin-top:4px">${esc(t('Standby keeps a read-only copy of %1’s data and runs it here when that phone is offline.', s.cluster.ownerName || ''))}</div>`;
-}
-
 const ACT = {
   theme() { cycleMode(); },
   async logout() { await api('logout', {method: 'POST'}).catch(() => {}); showLogin(); },
@@ -5723,14 +5697,10 @@ const ACT = {
     formDialog({title: `${s.label} location`, confirm: 'Save',
       body: `<div class="vol-opts">${opt(-1, 'Inside the app', 'Default · no permission needed', !s.current)}
         ${s.volumes.map(v => opt(v.index, v.label, `${bytes(v.free)} free${v.needsAccess ? ' · needs file access' : ''}`, s.currentIndex === v.index)).join('')}</div>
-        ${notice('', 'Existing files are not moved.' + (s.sharedWith?.length ? ` ${esc(x.name)} and ${esc(s.sharedWith.join(', '))} share this library.` : ''))}
-        ${syncSourceHtml(s, x)}`,
+        ${notice('', 'Existing files are not moved.' + (s.sharedWith?.length ? ` ${esc(x.name)} and ${esc(s.sharedWith.join(', '))} share this library.` : ''))}`,
       submit: async form => {
         const volume = Number(form.elements.volume.value);
-        const body = {volume};
-        const src = form.elements.syncsource?.value;
-        if (src !== undefined) body.source = src;
-        await api(`modules/${encodeURIComponent(x.id)}/storage`, {method: 'POST', body});
+        await api(`modules/${encodeURIComponent(x.id)}/storage`, {method: 'POST', body: {volume}});
         toast('Saved'); refresh();
       }});
   },
@@ -8119,13 +8089,21 @@ Object.assign(ACT, {
     catch (e) { toast(e.message, true); }
     refresh();
   },
-  async syToggle(b) {
+  async shShare(b) {
     const id = b.dataset.id, on = b.dataset.enabled === '1';
     b.disabled = true;
     await run(api('sync/enable', {method: 'POST', body: {module: id, enabled: on}}),
-      on ? t('Sync turned on') : t('Sync turned off'));
+      on ? t('Now shared with the cluster') : t('Stopped sharing with the cluster'));
   },
-  async syResolve(b) {
+  async shOffline(b) {
+    const id = b.dataset.id, on = b.dataset.enabled === '1';
+    const body = {module: id, enabled: on};
+    if (on) body.source = b.dataset.owner; // the copy follows the phone that owns the module
+    b.disabled = true;
+    await run(api('sync/enable', {method: 'POST', body}),
+      on ? t('Offline copy turned on') : t('Offline copy turned off'));
+  },
+  async shResolve(b) {
     const id = b.dataset.id, owner = b.dataset.owner;
     b.disabled = true;
     await run(api('sync/resolve', {method: 'POST', body: {module: id, owner}}), t('Ownership resolved'));
@@ -8156,22 +8134,42 @@ document.addEventListener('change', async e => {
 registerPage('export-import', renderExportImport, 4000);
 // ---- End export-import ---------------------------------------------------------------------------
 
-// ---- Sync (cluster replication) -------------------------------------------------------------------
-const sy = {};
-async function renderSync() {
+// ---- Shared data (cluster sharing) -------------------------------------------------------------------
+const sh = {};
+async function renderShared() {
   const s = await api('sync');
-  sy.s = s;
+  sh.s = s;
   const unpaired = !s.cluster.paired;
-  setHTML($('#syHead'), unpaired
-    ? notice('info', t('Pair phones in Cluster to use Sync — once they are paired, each phone replicates the selected modules to all the others.'),
+  setHTML($('#shHead'), unpaired
+    ? notice('info', t('Pair phones in Cluster to share data — once they are paired, each phone can share a module or keep an offline copy of another phone’s module.'),
         `<a class="btn sm" href="#cluster">${icon('cluster')}${t('Open Cluster')}</a>`)
     : '');
-  setHTML($('#syEngine'), unpaired ? '' : syEngineHtml(s));
-  setHTML($('#syModules'), unpaired ? '' : syModulesHtml(s));
+  setHTML($('#shEngine'), unpaired ? '' : shEngineHtml(s));
+  const self = s.cluster.self;
+  // One owner, the others shared-in: a module lands in exactly one section by its registry owner.
+  const out = s.modules.filter(m => m.ownerId == null || m.ownerId === self);
+  const inc = s.modules.filter(m => m.ownerId != null && m.ownerId !== self);
+  const empty = text => `<div class="card pad"><div class="hint">${esc(text)}</div></div>`;
+  setHTML($('#shOut'), unpaired ? '' : shSectionHtml(t('Shared out'),
+    t('Modules this phone runs and shares with the cluster — turn one on and the other phones can keep a copy.'),
+    !s.modules.length
+      ? empty(t('Install a module first — Shared data shares the data of installed modules.'))
+      : out.length ? out.map(m => shOutHtml(s, m)).join('')
+      : empty(t('Nothing shared out yet — switch a module on to share its data.'))));
+  setHTML($('#shIn'), unpaired ? '' : shSectionHtml(t('Shared in'),
+    t('Modules another phone owns. Available offline keeps an up-to-date read-only copy here.'),
+    inc.length ? inc.map(m => shInHtml(s, m)).join('')
+      : empty(t('Nothing shared in yet — modules other phones share appear here.'))));
 }
-const SY_ENGINE_STATE = {running: 'running', starting: 'starting', stopped: 'stopped', off: 'not started'};
-function syEngineHtml(s) {
-  const chips = [`<span class="chip">${icon('sync')}${esc(t('Sync engine'))}: ${esc(t(SY_ENGINE_STATE[s.engine.state] || s.engine.state))}</span>`];
+function shSectionHtml(title, hint, rows) {
+  return `<div class="stack" style="gap:8px">
+    <div class="row" style="gap:8px;align-items:baseline;flex-wrap:wrap"><b>${esc(title)}</b><span class="hint">${esc(hint)}</span></div>
+    ${rows}
+  </div>`;
+}
+const SH_ENGINE_STATE = {running: 'running', starting: 'starting', stopped: 'stopped', off: 'not started'};
+function shEngineHtml(s) {
+  const chips = [`<span class="chip">${icon('sync')}${esc(t('Sync engine'))}: ${esc(t(SH_ENGINE_STATE[s.engine.state] || s.engine.state))}</span>`];
   if (s.engine.version) chips.push(`<span class="chip" translate="no">Syncthing ${esc(s.engine.version)}</span>`);
   const members = s.cluster.members.map(m => m.name);
   chips.push(members.length
@@ -8179,62 +8177,52 @@ function syEngineHtml(s) {
     : `<span class="hint">${esc(t('No other phones in the cluster yet.'))}</span>`);
   return `<div class="card pad"><div class="row" style="gap:8px;flex-wrap:wrap">${chips.join('')}</div></div>`;
 }
-function syModulesHtml(s) {
-  if (!s.modules.length) return `<div class="card pad"><div class="hint">${esc(t('Install a module first — Sync replicates the data of installed modules.'))}</div></div>`;
-  return s.modules.map(m => syModuleHtml(s, m)).join('');
-}
-function syModuleHtml(s, m) {
-  const role = m.role === 'owner' ? `<span class="chip">${icon('check')}${esc(t('Owner'))}</span>`
-    : m.role === 'replica' ? `<span class="chip">${icon('download')}${esc(t('Replica'))}</span>`
-    : m.role === 'conflict' ? `<span class="chip">${icon('alert')}${esc(t('Conflict'))}</span>` : '';
-  const size = m.size == null ? esc(t('Measuring…')) : esc(bytes(m.size));
-  const toggle = `<button type="button" class="switch" role="switch" aria-checked="${!!m.syncEnabled}" aria-label="${esc(t('Sync %1', m.name))}" data-act="syToggle" data-id="${esc(m.id)}" data-enabled="${m.syncEnabled ? '0' : '1'}"></button>`;
+// Shared out: modules this phone owns (or can claim). The switch shares the module; the replicas'
+// freshness follows while sharing is on. A conflict resolves right here, on the module it concerns.
+function shOutHtml(s, m) {
+  const toggle = `<button type="button" class="switch" role="switch" aria-checked="${!!m.sharing}" aria-label="${esc(t('Share %1', m.name))}" data-act="shShare" data-id="${esc(m.id)}" data-enabled="${m.sharing ? '0' : '1'}"></button>`;
+  const reps = m.role === 'owner'
+    ? ((m.replicas || []).length
+      ? `<div class="row" style="gap:8px;flex-wrap:wrap">${m.replicas.map(r => `<span class="chip">${icon('cluster')}${esc(r.phone)}${r.completion == null ? '' : ' · ' + esc(t('%1% complete', r.completion))}</span>`).join('')}</div>`
+      : `<span class="hint">${esc(t('Replicas appear once the other phones connect.'))}</span>`)
+    : '';
   return `<div class="card pad stack">
-    <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><b style="flex:1 1 auto">${esc(m.name)}</b>${role}<span class="hint" translate="no">${size}</span>${toggle}</div>
-    ${m.role === 'conflict' ? syConflictHtml(m) : ''}
-    ${m.role === 'replica' ? syReplicaHtml(s, m) : ''}
-    ${m.role === 'none' && m.source ? syStandbyHtml(s, m) : ''}
-    ${m.role === 'owner' ? syOwnerHtml(s, m) : ''}
+    <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><b style="flex:1 1 auto">${esc(m.name)}</b><span class="hint" translate="no">${m.size == null ? esc(t('Measuring…')) : esc(bytes(m.size))}</span>${toggle}</div>
+    ${reps}
+    ${m.role === 'conflict' ? shConflictHtml(m) : ''}
   </div>`;
 }
-function syReplicaHtml(s, m) {
-  const seeding = m.seeding && m.seeding.pct != null
+// Shared in: modules another phone owns. Available offline keeps a read-only copy in sync here;
+// the module itself keeps running only on its owner.
+function shInHtml(s, m) {
+  const on = !!m.availableOffline;
+  const toggle = `<button type="button" class="switch" role="switch" aria-checked="${on}" aria-label="${esc(t('Keep %1 available offline', m.name))}" data-act="shOffline" data-id="${esc(m.id)}" data-owner="${esc(m.ownerId)}" data-enabled="${on ? '0' : '1'}"></button>`;
+  const seeding = on && m.seeding && m.seeding.pct != null
     ? `<div class="stack" style="gap:4px"><span class="hint">${esc(t('Seeding %1%', m.seeding.pct))}</span><progress max="100" value="${m.seeding.pct}" aria-label="${esc(t('Seeding'))}"></progress></div>` : '';
-  return `<div class="stack" style="gap:6px">
-    <span class="hint">${esc(t('Owned by %1', m.owner || ''))} — ${esc(t('Read-only: edits on this copy are overwritten by the owner.'))}</span>
+  const hint = on
+    ? t('Read-only: edits on this copy are overwritten by the owner.')
+    : t('Switch on Available offline to keep an up-to-date read-only copy of its data here.');
+  return `<div class="card pad stack">
+    <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><b style="flex:1 1 auto">${esc(m.name)}</b><span class="chip">${icon('cluster')}${esc(t('Owned by %1', m.ownerName || ''))}</span><span class="hint" translate="no">${m.size == null ? esc(t('Measuring…')) : esc(bytes(m.size))}</span>
+      <span class="row" style="gap:6px;align-items:center"><span class="hint">${esc(t('Available offline'))}</span>${toggle}</span></div>
+    <span class="hint">${esc(hint)}</span>
     ${seeding}
   </div>`;
 }
-// A module this phone does not sync but still holds as a standby copy of another phone's data
-// (the storage dialog's radio points at that phone): the module stays stopped here until the
-// owner drops, then the copy can run — the watchdog the Sync page promises, not a silent gap.
-function syStandbyHtml(s, m) {
-  const owner = (s.cluster.members.find(x => x.id === m.source) || {}).name || m.source;
-  return `<div class="stack" style="gap:6px">
-    <span class="hint">${esc(t('Standby: a read-only copy of %1’s data; it starts here when that phone is offline.', owner))} ${esc(t('Set the data source in the module’s storage dialog.'))}</span>
-  </div>`;
-}
-function syOwnerHtml(s, m) {
-  const reps = m.replicas || [];
-  const list = reps.length
-    ? reps.map(r => `<span class="chip">${icon('cluster')}${esc(r.phone)}${r.completion == null ? '' : ' · ' + esc(t('%1% complete', r.completion))}</span>`).join('')
-    : `<span class="hint">${esc(t('Replicas appear once the other phones connect.'))}</span>`;
-  return `<div class="row" style="gap:8px;flex-wrap:wrap">${list}</div>`;
-}
-function syConflictHtml(m) {
-  const self = sy.s.cluster.self;
-  const members = sy.s.cluster.members.filter(x => x.id !== self);
+function shConflictHtml(m) {
+  const self = sh.s.cluster.self;
+  const members = sh.s.cluster.members.filter(x => x.id !== self);
   return `<div class="stack" style="gap:6px">
     ${notice('bad', t('This module is enabled on more than one phone and no phone owns it yet. Nothing is stopped until you choose.'))}
     <span class="hint">${esc(t('Choose which phone keeps it:'))}</span>
     <div class="row" style="gap:8px;flex-wrap:wrap">
-      <button type="button" class="btn primary sm" data-act="syResolve" data-id="${esc(m.id)}" data-owner="${esc(self)}">${esc(t('Keep on this phone'))}</button>
-      ${members.map(x => `<button type="button" class="btn sm" data-act="syResolve" data-id="${esc(m.id)}" data-owner="${esc(x.id)}">${esc(x.name)}</button>`).join('')}
+      <button type="button" class="btn primary sm" data-act="shResolve" data-id="${esc(m.id)}" data-owner="${esc(self)}">${esc(t('Keep on this phone'))}</button>
+      ${members.map(x => `<button type="button" class="btn sm" data-act="shResolve" data-id="${esc(m.id)}" data-owner="${esc(x.id)}">${esc(x.name)}</button>`).join('')}
     </div>
   </div>`;
 }
-registerPage('sync', renderSync, 10000);
-// ---- End sync -------------------------------------------------------------------------------------
+registerPage('shared-data', renderShared, 10000);
+// ---- End shared data ---------------------------------------------------------------------------------
 
 
 

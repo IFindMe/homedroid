@@ -218,10 +218,10 @@ class Config(ctx: Context) {
     }
 
     /**
-     * The cluster source the user picked for [id] in the storage dialog: the id of the phone whose
-     * read-only copy this phone stands by on, or "" for this phone's own local data. Null when the
-     * user never picked; [Sync.sourceOf] then defaults a replica to standing by on the registry
-     * owner and everyone else to local data.
+     * The cluster dataset the user picked for [id] on the Shared data page: the id of the phone
+     * whose read-only copy this phone holds ("Available offline"), or "" for this phone's own
+     * local data. Null when the user never picked; [Sync.sourceOf] then means local data —
+     * holding a copy is opt-in.
      */
     fun syncSourceStored(id: String): String? = prefs.getString("syncsource.$id", null)
 

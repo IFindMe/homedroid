@@ -104,7 +104,7 @@ Per-phone component (started with the server, like `Supervisor`/`Tailscale`):
 - **Versioning (trash) is enabled on replica folders** (staggered versioning): corrupted or
   deleted files on a replica are recoverable, never silently lost. Delete propagation stays on
   (the owner is the truth) but the trash window limits the damage.
-- Only modules with a non-trivial `appdata` directory are offered (the Sync page lists catalog
+- Only modules with a non-trivial `appdata` directory are offered (the Shared data page lists catalog
   modules and shows each one's data size; huge folders are flagged before the first seed).
 
 ### 4. Ownership registry — the cluster-wide one-instance rule (new state)
@@ -117,7 +117,7 @@ Per-phone component (started with the server, like `Supervisor`/`Tailscale`):
   that loses a merge is simply superseded — that is the **fencing**.
 - **Propagation**: every change is pushed to all members (`POST /cluster/ownership`,
   best-effort with a small retry queue); the full registry is exchanged on pairing, on member
-  changes, and on SyncEngine hello; the Sync page fetches it on open. Enforcement always reads
+  changes, and on SyncEngine hello; the Shared data page fetches it on open. Enforcement always reads
   the **local** file (last known state) — documented window: a phone that has been offline
   since the last push enforces against stale ownership until it reconnects.
 - **Enforcement point**: `ServerService`'s desired-daemon computation (the input to
@@ -128,7 +128,7 @@ Per-phone component (started with the server, like `Supervisor`/`Tailscale`):
   module owned by another phone.
 - **Pairing conflict**: if two phones both have the same module installed+enabled when they
   first exchange registries, the module is marked **conflict** (no winner chosen by magic):
-  both keep running until the user picks one on the Sync page ("choose which phone keeps
+  both keep running until the user picks one on the Shared data page ("choose which phone keeps
   vaultwarden"); the loser's module is then stopped after confirmation and the registry updated
   (epoch++). Existing multi-phone setups upgrading into this feature surface the same way —
   nothing is killed silently on upgrade.
@@ -140,7 +140,7 @@ Per-phone component (started with the server, like `Supervisor`/`Tailscale`):
 - `POST /cluster/sync/registry` — a member pushes its registry **and its engine device id**;
   this phone merges, stores the sender's device id and answers with the merged registry and its
   own device id. One exchange converges both ownership and device discovery — no separate hello.
-- `GET /cluster/sync/registry` — pull the local registry (Sync page open).
+- `GET /cluster/sync/registry` — pull the local registry (Shared data page open).
 - `POST /cluster/sync/command` — `{cmd, module}` with `cmd` ∈ `make-read-write`,
   `make-read-only`, `release` (owner stops its module; ownership moves with the next claim),
   `start-module` (takeover handoff). Each phone applies the command to its **local**
@@ -151,7 +151,7 @@ Per-phone component (started with the server, like `Supervisor`/`Tailscale`):
 
 ### 6. Flows
 
-**Enable sync for a module** (Sync page toggle): the engine ships in the APK (nothing to
+**Enable sync for a module** (Shared data page switch): the engine ships in the APK (nothing to
 install); ensure it is running here and on every member, exchange device ids (registry
 exchange), owner shares the folder with every member; every member accepts it read-only;
 seeding starts (Syncthing: chunked, hashed, resumable; the page shows completion % and speed).
@@ -187,7 +187,7 @@ folder is re-pointed at the new owner automatically (share flip). No overwrite i
 
 ### 7. Phase 2 outline — `feature/sync-failover`
 
-- Cluster page (or Sync page): **designate a phone as the fallback** for a module.
+- Cluster page (or Shared data page): **designate a phone as the fallback** for a module.
 - Watchdog in `ServerService`: probe the owner every ~60 s (existing probe path); after **two
   consecutive misses (~5 min)** and only for designated fallbacks: run the takeover sequence
   automatically, then notify (dashboard job + Android notification via the existing cluster
@@ -212,16 +212,18 @@ Local (dashboard ↔ phone), all behind the normal dashboard auth:
 Long-running work (enable/seed/takeover/take-back) runs as **Jobs** with progress, serialized
 on the existing installer/worker executors, and refreshes the registry after completion.
 
-## UI — the Sync page
+## UI — the Shared data page
 
-- Nav: System group, entry **Sync** (`#sync`, `data-tab="sync"`), placed after Import & Export;
-  new `#i-sync` nav icon.
-- States: not paired → "Pair phones in Cluster to use Sync" + link; paired → module list.
-- Module row: name, data size, **Sync toggle**, role chip (Owner / Replica / Conflict / —),
-  per-replica freshness (completion %, last change), seed progress bar while seeding.
-- Actions: **Take over** (on replicas of a module owned elsewhere), **Take back** (owner),
-  conflict resolution prompt ("choose which phone keeps \<module\>"), per-module "open data
-  folder" link into Files.
+- Nav: Files & Data group, entry **Shared data** (`#shared-data`, `data-tab="shared-data"`),
+  placed after Files; the `#i-sync` icon. (Replaced the original System-group **Sync** page.)
+- States: not paired → "Pair phones in Cluster to share data" + link; paired → engine chip plus
+  two sections.
+- **Shared out**: modules this phone owns or can claim — name, data size, **share switch**, and
+  the replicas' freshness (completion % per member) while sharing is on. A conflict resolves right
+  here on the module it concerns ("choose which phone keeps \<module\>").
+- **Shared in**: modules another phone owns — "Owned by \<phone\>" chip and the
+  **Available offline** switch, which keeps an up-to-date read-only copy of the data here (the
+  module itself keeps running only on its owner) with a seeding progress bar while it seeds.
 - Copy: every string in `DASH_ROWS` with **en / pt-BR / ar / ru** rows from the first change
   (`docs/i18n.md`); `tests/sync.test.cjs` enforces the four-language parity like
   `tests/wgeasy.test.cjs` does; mock support in `tests/dashboard-mock/` + render/action tests
@@ -243,7 +245,7 @@ on the existing installer/worker executors, and refreshes the registry after com
 6. `Sync.kt` coordinator: local REST orchestration (device exchange, share/unshare, rw/ro
    flips, completion queries), cluster command application.
 7. `Dashboard.kt`: `/api/sync*` endpoints + Jobs wiring.
-8. Dashboard Sync page: nav entry, icon, render states, copy (4 languages).
+8. Dashboard Shared data page: nav entry, icon, render states, copy (4 languages).
 9. `tests/sync.test.cjs` + `tests/dashboard-mock/` support + mock tests.
 10. Takeover/take-back end-to-end incl. graceful handoff and conflict resolution UI.
 11. Docs: README (feature section, resource table, network-section note), `docs/guides/sync.md`

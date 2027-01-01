@@ -844,17 +844,17 @@ every dashboard. General app failover is not automatic.
 
 ## Cluster sync
 
-**Sync** (System group in the dashboard) replicates the data of selected modules to every paired
-phone, continuously: a module runs on one phone — the *owner* — and the others hold read-only
-replicas that seed from it and can **take over** with one tap if the owner goes away. Ownership
-moves with an epoch counter that merges deterministically on every phone, so an old owner that
-comes back is fenced and can never overwrite the new one; **take-back** moves ownership back the
-safe way, only after the replica has fully caught up. A module runs on at most one phone in the
-cluster at a time; if two phones have it enabled and nobody owns it yet, the Sync page asks which
-phone keeps it — nothing is stopped by magic. The engine is a hidden Syncthing instance with its
-own ports (22001/21028, never colliding with the Syncthing module) and no telemetry; it runs only
-while at least one module is selected, using ≈ 40–80 MB. Libraries on `@storage` volumes and the
-module installations themselves are not synced. See [the cluster sync guide](docs/guides/sync.md).
+**Shared data** (Files & Data group in the dashboard) shares the data of selected modules with
+every paired phone: a module runs on one phone — the *owner* — listed under **Shared out**, while
+the other phones see it under **Shared in** and can switch **Available offline** to keep an
+up-to-date read-only copy of its data. Ownership moves with an epoch counter that merges
+deterministically on every phone, so an old owner that comes back is fenced and can never
+overwrite the new one. A module runs on at most one phone in the cluster at a time; if two phones
+have it enabled and nobody owns it yet, the Shared data page asks which phone keeps it — nothing
+is stopped by magic. The engine is a hidden Syncthing instance with its own ports
+(22001/21028, never colliding with the Syncthing module) and no telemetry; it runs only while at
+least one module is shared, using ≈ 40–80 MB. Libraries on `@storage` volumes and the module
+installations themselves are not synced. See [the cluster sync guide](docs/guides/sync.md).
 
 ## Root features (optional)
 

@@ -54,22 +54,18 @@ object Sync {
 
     /**
      * The dataset [module] uses on this phone: the id of the phone whose read-only copy this phone
-     * stands by on, or null for this phone's own local data. The storage dialog's radio stores the
-     * choice; unset defaults to standing by on the registry owner when there is one (a replica
-     * stays stopped until its owner drops), and to local data otherwise.
+     * holds, or null for this phone's own local data. The Shared data page's "Available offline"
+     * switch stores the choice; unset means local data — a module installed on two phones runs on
+     * each phone's own data until one of them opts into holding the other's copy.
      */
-    fun sourceOf(ctx: Context, module: String): String? {
-        val stored = Config(ctx).syncSourceStored(module)
-        if (stored != null) return stored.ifEmpty { null }
-        val owner = store(ctx).get().owner(module)
-        return owner?.takeIf { it != selfId() }
-    }
+    fun sourceOf(ctx: Context, module: String): String? =
+        Config(ctx).syncSourceStored(module)?.ifEmpty { null }
 
     /**
      * Modules this phone holds as a read-only standby copy of another phone's data: owned elsewhere
-     * AND pointed at that owner (the default). This is what keeps the module stopped here while the
-     * owner is up; picking local data in the storage dialog takes a module out of this set and it
-     * runs on its own data instead.
+     * AND pointed at that owner through the Shared data page's "Available offline" switch (opt-in).
+     * This is what keeps the module stopped here while the owner is up; switching available-offline
+     * off takes a module out of this set and it runs on its own data instead.
      */
     fun standby(ctx: Context): Map<String, String> {
         val owned = ownedElsewhere(ctx)
@@ -316,17 +312,33 @@ object Sync {
      * steals), updates the selection, restarts the engine as the selection requires, propagates
      * and applies the folders. Runs on the job queue (the engine may need a moment to come up).
      */
-    fun setEnabled(ctx: Context, module: String, enabled: Boolean): String? {
+    /**
+     * Turns this phone's replication of [module] on or off — the Shared data page's switches.
+     * [source] optionally moves the dataset choice in the same call: the owner's phone id for
+     * "Available offline" (hold a synced read-only copy of the owner's data) or "" for local
+     * data. Switching available-offline off returns a foreign-owned module to local data — the
+     * standby gate lifts and any copy already on disk just stops updating, never gets deleted.
+     */
+    fun setEnabled(ctx: Context, module: String, enabled: Boolean, source: String? = null): String? {
         val paths = Paths(ctx)
         val apps = Apps(ctx, paths)
         val app = apps.catalog.firstOrNull { it.id == module } ?: return "no such module"
         if (enabled && !apps.isInstalled(app)) return "$module is not installed on this phone"
+        val foreignOwner = ownedElsewhere(ctx)[module]
+        if (!source.isNullOrEmpty() && source != foreignOwner) {
+            return "Only the phone that owns ${app.name} in the cluster can be its standby source"
+        }
         val current = selected(ctx).toMutableSet()
+        var src = source
         if (enabled) {
             current += module
             autoClaim(ctx, module)
         } else {
             current -= module
+            if (foreignOwner != null) src = "" // back to local data: the gate lifts, the copy goes stale in place
+        }
+        if (src != null && Config(ctx).syncSourceStored(module) != src) {
+            Config(ctx).setSyncSource(module, src)
         }
         setSelected(ctx, current)
         ServerService.reconcile(ctx) // the engine starts with the first selection and stops with the last
@@ -627,16 +639,22 @@ object Sync {
                 !standby -> "none"
                 else -> "replica"
             }
+            val source = sourceOf(ctx, app.id)
             val m = JSONObject()
                 .put("id", app.id)
                 .put("name", app.name)
                 .put("size", sizes[app.id] ?: JSONObject.NULL)
                 .put("syncEnabled", syncEnabled)
                 .put("role", role)
-                .put("owner", if (role == "replica") ownerName(owner ?: "") else JSONObject.NULL)
-                // The dataset this phone runs on: the owner phone id it stands by on, or null for
-                // its own local data (the storage dialog's radio; Sync.sourceOf holds the rule).
-                .put("source", sourceOf(ctx, app.id) ?: JSONObject.NULL)
+                // Shared data page: ownerId routes the module to Shared out (this phone or nobody
+                // owns it) or Shared in (another phone does); the two switches are the row state.
+                .put("ownerId", owner ?: JSONObject.NULL)
+                .put("ownerName", if (owner != null && owner != self) ownerName(owner) else JSONObject.NULL)
+                .put("sharing", SyncCore.sharingSwitch(owner, self, syncEnabled))
+                .put("availableOffline", SyncCore.availableOfflineSwitch(owner, self, syncEnabled, source))
+                // The dataset this phone runs on: the owner phone id it holds a copy of, or null
+                // for its own local data (Sync.sourceOf holds the rule).
+                .put("source", source ?: JSONObject.NULL)
             if (role == "owner") {
                 val reps = JSONArray()
                 for (p in peers) {

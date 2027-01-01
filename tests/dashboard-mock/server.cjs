@@ -16,7 +16,7 @@ const MIME = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.c
 // Direct links: a dashboard menu is also served on its own path (mirrors DirectLinksCore.kt).
 // "mcp" is left out because /mcp belongs to MCP clients, not to a dashboard page.
 const TAB_PATHS = ['dashboard', 'services', 'mail', 'files',
-  'hotspot', 'ethernet', 'tailscale', 'cluster', 'desktop', 'export-import', 'sync', 'terminal', 'settings'];
+  'hotspot', 'ethernet', 'tailscale', 'cluster', 'desktop', 'export-import', 'shared-data', 'terminal', 'settings'];
 const isTabPath = pathname => TAB_PATHS.includes(pathname.replace(/\/$/, '').slice(1));
 const fail = (code, message) => { throw Object.assign(new Error(message), {code}); };
 const need = (value, message = 'Not found') => value || fail(404, message);

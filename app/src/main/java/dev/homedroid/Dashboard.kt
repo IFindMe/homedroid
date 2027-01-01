@@ -230,7 +230,10 @@ class Dashboard(private val ctx: Context) {
     private fun syncRoute(r: Request, seg: List<String>): Response = when {
         r.method == "GET" && seg.isEmpty() -> Response.json(Sync.syncStatus(ctx))
         r.method == "POST" && seg == listOf("enable") -> syncAction(r) { o ->
-            Sync.setEnabled(ctx, o.optString("module"), o.optBoolean("enabled"))
+            Sync.setEnabled(
+                ctx, o.optString("module"), o.optBoolean("enabled"),
+                if (o.has("source")) o.optString("source") else null,
+            )
         }
         r.method == "POST" && seg == listOf("resolve") -> syncAction(r) { o ->
             Sync.resolveConflict(ctx, o.optString("module"), o.optString("owner"))

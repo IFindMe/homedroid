@@ -56,11 +56,14 @@ test('every phrase the Service Manager chips show has a row in all four language
   assert.ok(found.has('Standby: owned by %1') && found.has('Runs on %1'), 'the chip phrases are covered');
 });
 
-test('the card markup wires the chip, the standby badge and the Sync link', () => {
+test('the card markup wires the chip, the standby badge and the Shared data link', () => {
   assert.match(html, /const sy = syncChipHtml\(x\);/);
   // A fenced replica reads as standby, not as a broken or user-disabled module.
   assert.match(html, /x\.sync\?\.role === 'replica' \? `<span class="badge">\$\{esc\(t\('Standby'\)\)\}<\/span>`/);
-  assert.match(html, /x\.sync \? `<a class="btn sm" href="#sync">\$\{icon\('sync'\)\}\$\{esc\(t\('Open Sync'\)\)\}<\/a>`/);
+  assert.match(html, /x\.sync \? `<a class="btn sm" href="#shared-data">\$\{icon\('sync'\)\}\$\{esc\(t\('Open Shared data'\)\)\}<\/a>`/);
+  // The old Sync page is gone: no nav entry, no section, nothing links at #sync.
+  assert.doesNotMatch(html, /data-tab="sync"/);
+  assert.doesNotMatch(html, /href="#sync"/);
 });
 
 test('the mock reports the sync view on /api/modules only when the scenario sets it', async (t) => {
