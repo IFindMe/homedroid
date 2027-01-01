@@ -304,4 +304,33 @@ class SyncCoreTest {
         assertFalse(SyncCore.availableOfflineSwitch("other", "self", true, "third")) // stale source
         assertFalse(SyncCore.sharingSwitch("other", "self", true)) // shared-in is never shared-out
     }
+
+    @Test fun sharedInMissingListsForeignOwnedModulesThisPhoneLacks() {
+        fun record(module: String, owner: String) =
+            SyncCore.Record(module, owner, epoch = 1, updatedBy = owner, updatedAt = 0)
+        val registry = SyncCore.Registry(mapOf(
+            "wgeasy" to record("wgeasy", "other"),   // shared from another phone, not installed here
+            "jellyfin" to record("jellyfin", "self"), // owned here — shared out, never a missing row
+            "adguard" to record("adguard", "other"),  // foreign-owned but installed here — normal row
+            "gone" to record("gone", "other"),        // no longer in the catalog — not a row
+        ))
+        val catalog = listOf("wgeasy", "jellyfin", "adguard", "frigate") // "gone" left the catalog
+        // Catalog order is kept; only foreign-owned, not-installed, in-catalog modules qualify.
+        assertEquals(
+            listOf("wgeasy"),
+            SyncCore.sharedInMissing(registry, "self", catalog, installedIds = setOf("jellyfin", "adguard")),
+        )
+        // An unpaired phone (empty self) sees no foreign ownership, so nothing is missing.
+        assertEquals(emptyList<String>(), SyncCore.sharedInMissing(registry, "", catalog, emptySet()))
+        // With nothing installed here, every foreign-owned catalog module is a missing row.
+        assertEquals(listOf("wgeasy", "adguard"), SyncCore.sharedInMissing(registry, "self", catalog, emptySet()))
+    }
+
+    @Test fun replicaChipGreysOnlyKnownMissingMembers() {
+        // Known view without the module: grey it — the honest reason no data travels there.
+        assertTrue(SyncCore.replicaMissing(presentKnown = true, present = false))
+        // Known view with the module, and an unknown view (member has not answered): plain chip.
+        assertFalse(SyncCore.replicaMissing(presentKnown = true, present = true))
+        assertFalse(SyncCore.replicaMissing(presentKnown = false, present = false))
+    }
 }

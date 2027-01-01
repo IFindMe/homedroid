@@ -22,11 +22,18 @@ module: it has its own ports, its own config and no web UI of its own.
 1. Open the dashboard's **Shared data** page (Files & Data group, after Files).
 2. Under **Shared out**, flip a module's switch on. The first phone to share a module owns it; the
    engine starts on every phone that shares or keeps a copy, and stops when nothing is shared.
-3. On the other phones the module appears under **Shared in**, owned by the first phone. Install it
-   there (if needed) and flip **Available offline** to keep an up-to-date read-only copy of its
-   data on this phone. Each copy seeds from the owner — chunked, hashed and resumable, so a big
-   folder survives interruptions — and its row shows seeding progress. The module itself keeps
-   running only on its owner.
+3. On the other phones the module appears under **Shared in**, owned by the first phone — even
+   when that phone does not have the module installed: the row then shows greyed out with a
+   **Not installed here** tag and the reason, because sync replicates data, not installations.
+   Install the module there and flip **Available offline** to keep an up-to-date read-only copy of
+   its data on this phone. (If you rather want a standalone copy with the data right now, the
+   Cluster page's **Copy…** does that in one step.) Each copy
+   seeds from the owner — chunked, hashed and resumable, so a big folder survives interruptions —
+   and its row shows seeding progress. The module itself keeps running only on its owner.
+
+On the owner, the **Shared out** row lists every member as a replica chip: members that do not
+have the module installed show a greyed **not installed** chip — the honest reason no data is
+travelling to them — instead of a completion figure that never arrives.
 
 The owner shares its module's data folder (`appdata/<module>`) with every member; replicas never
 send anything back. **Do not edit replica data**: local edits are overwritten by the owner's

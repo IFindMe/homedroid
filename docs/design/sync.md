@@ -223,7 +223,11 @@ on the existing installer/worker executors, and refreshes the registry after com
   here on the module it concerns ("choose which phone keeps \<module\>").
 - **Shared in**: modules another phone owns — "Owned by \<phone\>" chip and the
   **Available offline** switch, which keeps an up-to-date read-only copy of the data here (the
-  module itself keeps running only on its owner) with a seeding progress bar while it seeds.
+  module itself keeps running only on its owner) with a seeding progress bar while it seeds. A
+  foreign-owned module shows here even when this phone does not have it installed (sync replicates
+  data, not installations): the row appears greyed out with a "Not installed here" tag and the
+  reason, so a share is never invisible. Symmetrically, **Shared out** marks members known not to
+  have the module with a greyed "not installed" replica chip instead of a completion figure.
 - Copy: every string in `DASH_ROWS` with **en / pt-BR / ar / ru** rows from the first change
   (`docs/i18n.md`); `tests/sync.test.cjs` enforces the four-language parity like
   `tests/wgeasy.test.cjs` does; mock support in `tests/dashboard-mock/` + render/action tests

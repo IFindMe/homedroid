@@ -165,6 +165,40 @@ test('shared in lists foreign-owned modules with the available-offline switch', 
   assert.doesNotMatch(dom.nodes['#shOut'].innerHTML, /Vaultwarden|AdGuard/);
 });
 
+test('a shared-in module this phone lacks shows greyed out with the reason', async () => {
+  const dom = await draw(paired([
+    // Sync.syncStatus lists foreign-owned catalog modules even when this phone lacks them:
+    // installed:false, no size, no switches — the row explains instead of vanishing.
+    inMod({id: 'wgeasy', name: 'WireGuard (wg-easy)', size: null, installed: false, source: null}),
+  ]));
+  const h = dom.nodes['#shIn'].innerHTML;
+  assert.match(h, /WireGuard \(wg-easy\)/);
+  assert.match(h, /Owned by Den phone/);
+  assert.match(h, /Not installed here/);
+  // The available-offline switch is visible but disabled — no action is possible without an install.
+  assert.match(h, /data-act="shOffline"[^>]*data-id="wgeasy"[^>]*disabled/);
+  assert.match(h, /doesn’t have the module installed yet/);
+  // A missing module never claims a size ("Measuring…" is for installed ones still being measured).
+  assert.doesNotMatch(h, /Measuring…/);
+  // It is a shared-in row only, never in shared out.
+  assert.match(dom.nodes['#shOut'].innerHTML, /Nothing shared out yet/);
+});
+
+test('the owner’s replica chip greys a member that lacks the module', async () => {
+  const dom = await draw(paired([
+    outMod({syncEnabled: true, role: 'owner', sharing: true, replicas: [
+      {phone: 'Den phone', completion: 100, installed: true},
+      {phone: 'Garage cam', completion: null, installed: false},
+    ]}),
+  ]));
+  const h = dom.nodes['#shOut'].innerHTML;
+  assert.match(h, /Den phone · 100% complete/);
+  // The member without the module gets a dimmed chip and the honest reason — never a fake completion.
+  assert.match(h, /class="chip dim"/);
+  assert.match(h, /Garage cam · not installed/);
+  assert.doesNotMatch(h, /Garage cam · \d+%/);
+});
+
 test('a conflict offers the keeper choice, never a magic winner', async () => {
   const dom = await draw(paired([outMod({id: 'adguard', name: 'AdGuard Home', size: 7, role: 'conflict'})]));
   const h = dom.nodes['#shOut'].innerHTML;
@@ -238,6 +272,43 @@ test('a foreign-owned module stays out of shared out until the offline switch cl
   const m3 = (await request('sync')).data.modules.find(x => x.id === 'adguard');
   assert.equal(m3.availableOffline, false);
   assert.equal(m3.role, 'none');
+});
+
+test('a shared module this phone lacks appears greyed in shared in and cannot be enabled here', async t => {
+  const {request, state} = await fixture(t);
+  // Den phone owns wgeasy; this phone never installed it — the registry share must still show here.
+  state.self.sync = {selected: new Set(), startedOnce: false, owners: {wgeasy: DEN}, sources: {}};
+  const st = await request('sync');
+  const m = st.data.modules.find(x => x.id === 'wgeasy');
+  assert.equal(m.installed, false);
+  assert.equal(m.ownerId, DEN);
+  assert.equal(m.ownerName, 'Den phone');
+  assert.equal(m.sharing, false);
+  assert.equal(m.availableOffline, false);
+  // Installed entries say so explicitly (the page only greys installed === false).
+  assert.equal(st.data.modules.find(x => x.id === 'jellyfin').installed, true);
+  // Turning Available offline on for a module this phone lacks is refused, like the real API.
+  const bad = await request('sync/enable', 'POST', {module: 'wgeasy', enabled: true, source: DEN});
+  assert.equal(bad.status, 400);
+  assert.match(bad.data.error || '', /wgeasy is not installed on this phone/);
+  // The page renders it in Shared in, greyed with the reason.
+  const dom = await draw(st.data);
+  assert.match(dom.nodes['#shIn'].innerHTML, /WireGuard \(wg-easy\)/);
+  assert.match(dom.nodes['#shIn'].innerHTML, /Not installed here/);
+  assert.match(dom.nodes['#shIn'].innerHTML, /data-act="shOffline"[^>]*data-id="wgeasy"[^>]*disabled/);
+});
+
+test('shared-out replica chips mark members that lack the module', async t => {
+  const {request} = await fixture(t);
+  await request('sync/enable', 'POST', {module: 'jellyfin', enabled: true});
+  const st = await request('sync');
+  const m = st.data.modules.find(x => x.id === 'jellyfin');
+  // Both members only have adguard installed: neither can receive jellyfin's data, so neither
+  // chip claims a completion.
+  assert.deepEqual(m.replicas.map(r => r.installed), [false, false]);
+  const dom = await draw(st.data);
+  assert.match(dom.nodes['#shOut'].innerHTML, /Den phone · not installed/);
+  assert.match(dom.nodes['#shOut'].innerHTML, /Garage cam · not installed/);
 });
 
 test('a standby source must be the phone that owns the module', async t => {

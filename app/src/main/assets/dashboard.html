@@ -2533,6 +2533,9 @@ const DASH_ROWS = [
   ['Available offline', 'Disponível offline', 'متاح دون اتصال', 'Доступно офлайн'],
   ['Keep %1 available offline', 'Manter %1 disponível offline', 'إبقاء %1 متاحًا دون اتصال', 'Хранить %1 офлайн'],
   ['Switch on Available offline to keep an up-to-date read-only copy of its data here.', 'Ative Disponível offline para manter aqui uma cópia somente leitura sempre atualizada desses dados.', 'فعّل «متاح دون اتصال» للاحتفاظ هنا بنسخة حديثة للقراءة فقط من بياناتها.', 'Включите «Доступно офлайн», чтобы хранить здесь актуальную копию его данных только для чтения.'],
+  ['Not installed here', 'Não instalado aqui', 'غير مثبّتة هنا', 'Не установлено здесь'],
+  ['This phone doesn’t have the module installed yet — install it here and switch Available offline on to receive its data.', 'Este celular ainda não tem o módulo instalado — instale-o aqui e ative Disponível offline para receber os dados dele.', 'لا يوجد هذا الهاتف الوحدة مثبتة بعد — ثبّتها هنا وفعّل «متاح دون اتصال» لتلقي بياناتها.', 'На этом телефоне модуль ещё не установлен — установите его здесь и включите «Доступно офлайн», чтобы получать его данные.'],
+  ['not installed', 'não instalado', 'غير مثبّتة', 'не установлен'],
   ['Offline copy turned on', 'Cópia offline ativada', 'تم تشغيل النسخة دون اتصال', 'Автономная копия включена'],
   ['Offline copy turned off', 'Cópia offline desativada', 'تم إيقاف النسخة دون اتصال', 'Автономная копия выключена'],
   ['Pair phones in Cluster to share data — once they are paired, each phone can share a module or keep an offline copy of another phone’s module.', 'Emparelhe celulares em Cluster para compartilhar dados — depois de emparelhados, cada celular pode compartilhar um módulo ou manter uma cópia offline do módulo de outro celular.', 'ازوِج الهواتف في العنقود لمشاركة البيانات — بعد الاقتران، يمكن لكل هاتف مشاركة وحدة أو الاحتفاظ بنسخة دون اتصال من وحدة يملكها هاتف آخر.', 'Сопрягите телефоны в «Кластере», чтобы делиться данными — после сопряжения каждый телефон может делиться модулем или хранить автономную копию модуля другого телефона.'],
@@ -8210,9 +8213,13 @@ function shEngineHtml(s) {
 // freshness follows while sharing is on. A conflict resolves right here, on the module it concerns.
 function shOutHtml(s, m) {
   const toggle = `<button type="button" class="switch" role="switch" aria-checked="${!!m.sharing}" aria-label="${esc(t('Share %1', m.name))}" data-act="shShare" data-id="${esc(m.id)}" data-enabled="${m.sharing ? '0' : '1'}"></button>`;
+  // A member known not to have the module gets a greyed chip instead of a completion figure:
+  // that is the honest reason no data travels to it.
   const reps = m.role === 'owner'
     ? ((m.replicas || []).length
-      ? `<div class="row" style="gap:8px;flex-wrap:wrap">${m.replicas.map(r => `<span class="chip">${icon('cluster')}${esc(r.phone)}${r.completion == null ? '' : ' · ' + esc(t('%1% complete', r.completion))}</span>`).join('')}</div>`
+      ? `<div class="row" style="gap:8px;flex-wrap:wrap">${m.replicas.map(r => r.installed === false
+        ? `<span class="chip dim">${icon('cluster')}${esc(r.phone)} · ${esc(t('not installed'))}</span>`
+        : `<span class="chip">${icon('cluster')}${esc(r.phone)}${r.completion == null ? '' : ' · ' + esc(t('%1% complete', r.completion))}</span>`).join('')}</div>`
       : `<span class="hint">${esc(t('Replicas appear once the other phones connect.'))}</span>`)
     : '';
   return `<div class="card pad stack">
@@ -8222,17 +8229,21 @@ function shOutHtml(s, m) {
   </div>`;
 }
 // Shared in: modules another phone owns. Available offline keeps a read-only copy in sync here;
-// the module itself keeps running only on its owner.
+// the module itself keeps running only on its owner. A module this phone does not have installed
+// still shows — greyed out with the reason — so a share is never invisible here.
 function shInHtml(s, m) {
+  const missing = m.installed === false;
   const on = !!m.availableOffline;
-  const toggle = `<button type="button" class="switch" role="switch" aria-checked="${on}" aria-label="${esc(t('Keep %1 available offline', m.name))}" data-act="shOffline" data-id="${esc(m.id)}" data-owner="${esc(m.ownerId)}" data-enabled="${on ? '0' : '1'}"></button>`;
+  const toggle = `<button type="button" class="switch" role="switch" aria-checked="${on}" aria-label="${esc(t('Keep %1 available offline', m.name))}" data-act="shOffline" data-id="${esc(m.id)}" data-owner="${esc(m.ownerId)}" data-enabled="${on ? '0' : '1'}"${missing ? ' disabled' : ''}></button>`;
   const seeding = on && m.seeding && m.seeding.pct != null
     ? `<div class="stack" style="gap:4px"><span class="hint">${esc(t('Seeding %1%', m.seeding.pct))}</span><progress max="100" value="${m.seeding.pct}" aria-label="${esc(t('Seeding'))}"></progress></div>` : '';
-  const hint = on
-    ? t('Read-only: edits on this copy are overwritten by the owner.')
-    : t('Switch on Available offline to keep an up-to-date read-only copy of its data here.');
+  const hint = missing
+    ? t('This phone doesn’t have the module installed yet — install it here and switch Available offline on to receive its data.')
+    : on
+      ? t('Read-only: edits on this copy are overwritten by the owner.')
+      : t('Switch on Available offline to keep an up-to-date read-only copy of its data here.');
   return `<div class="card pad stack">
-    <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><b style="flex:1 1 auto">${esc(m.name)}</b><span class="chip">${icon('cluster')}${esc(t('Owned by %1', m.ownerName || ''))}</span><span class="hint" translate="no">${m.size == null ? esc(t('Measuring…')) : esc(bytes(m.size))}</span>
+    <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><b style="flex:1 1 auto">${esc(m.name)}</b><span class="chip">${icon('cluster')}${esc(t('Owned by %1', m.ownerName || ''))}</span>${missing ? `<span class="chip dim">${icon('info')}${esc(t('Not installed here'))}</span>` : `<span class="hint" translate="no">${m.size == null ? esc(t('Measuring…')) : esc(bytes(m.size))}</span>`}
       <span class="row" style="gap:6px;align-items:center"><span class="hint">${esc(t('Available offline'))}</span>${toggle}</span></div>
     <span class="hint">${esc(hint)}</span>
     ${seeding}

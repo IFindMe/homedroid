@@ -200,6 +200,27 @@ object SyncCore {
     ): Boolean = sharedSection(registryOwner, self) == SharedSection.IN &&
         syncEnabled && !registryOwner.isNullOrEmpty() && source == registryOwner
 
+    /**
+     * Modules the Shared in section shows even though this phone does not have them installed:
+     * catalog modules ([candidates], in catalog order) the registry gives to another phone. A
+     * share must never be invisible on the receiving phone — the row appears greyed out with the
+     * reason, instead of the page silently showing nothing.
+     */
+    fun sharedInMissing(registry: Registry, self: String, candidates: List<String>, installedIds: Set<String>): List<String> =
+        candidates.filter { m ->
+            // As Sync.syncStatus's isOwner: a phone without an id yet owns everything it can,
+            // so foreign ownership only counts once this phone has one.
+            val owner = registry.owner(m)
+            self.isNotEmpty() && owner != null && owner != self && m !in installedIds
+        }
+
+    /**
+     * The owner's replica chip for one member: grey it ("not installed") when the member's cluster
+     * view is known and lacks the module — the honest reason no data travels to that phone. An
+     * unknown view (a member that has not answered yet) keeps the plain chip, never a false claim.
+     */
+    fun replicaMissing(presentKnown: Boolean, present: Boolean): Boolean = presentKnown && !present
+
     /** A cluster phone as far as sync cares: the modules it has installed and enabled. */
     data class MemberView(val id: String, val installedEnabled: Set<String>)
 
