@@ -584,8 +584,10 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
             a.enabled = true;
           }
         } else {
-          // Moving the library turns the failover option off: only the @data folders replicate.
+          // Moving the library or staying inside the app runs this phone on its own data: the
+          // failover option and the standby source both come off (as Dashboard.moduleStorage).
           if (p.sync.sharedRuns[a.def.id]) p.sync.sharedRuns[a.def.id] = null;
+          if (b.source === undefined && p.sync.sources[a.def.id]) p.sync.sources[a.def.id] = '';
           const idx = b.volume;
           if (idx === -1) a.storageDir = null;
           else if (idx === 1) a.storageDir = folder();

@@ -55,6 +55,11 @@ test('the Shared data category appears only for a module another phone owns', as
   const on = await openStorage(libStorage({cluster: {owner: DEN, ownerName: 'Den phone', exists: false, size: 0}, sharedRun: DEN}));
   assert.match(on.dlg.body, /value="shared" checked/);
 
+  // Available offline on from the Shared data page (source set, failover option not): the shared
+  // option is checked too — that is the dataset the module currently uses.
+  const standby = await openStorage(libStorage({cluster: {owner: DEN, ownerName: 'Den phone', exists: true, size: 5}, sync: {role: 'replica', owner: 'Den phone', ownerId: DEN, source: DEN}}));
+  assert.match(standby.dlg.body, /value="shared" checked/);
+
   // A standalone module: no category, no shared option, no shared notice.
   const alone = await openStorage(libStorage());
   assert.doesNotMatch(alone.dlg.body, /value="shared"/);
@@ -162,10 +167,11 @@ test('the mock serves the shared option: select, remember, clear, and refuse wro
   assert.equal(after.data.sharedRun, DEN);
   assert.equal(state.self.sync.sources.jellyfin, DEN);
 
-  // Moving the library turns the option off; the standby source stays.
+  // Moving the library turns the option off AND lifts the standby source: this phone runs on its
+  // own data again, so the module is not left stopped.
   assert.equal((await request('modules/jellyfin/storage', 'POST', {volume: -1})).status, 200);
   assert.equal((await request('modules/jellyfin/storage')).data.sharedRun, null);
-  assert.equal(state.self.sync.sources.jellyfin, DEN);
+  assert.equal(state.self.sync.sources.jellyfin, '');
 
   // Turning it off directly, and refusing anyone but the real owner.
   await request('modules/jellyfin/storage', 'POST', {shared: DEN});
