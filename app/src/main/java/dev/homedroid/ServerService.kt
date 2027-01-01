@@ -48,6 +48,7 @@ class ServerService : Service() {
         private const val EXTRA_VERSION = "version"
         private const val EXTRA_DELETE_DATA = "deleteData"
         private const val EXTRA_DELETE_LIBRARY = "deleteLibrary"
+        private const val EXTRA_DELETE_CLUSTER = "deleteCluster"
         private const val ACTION_MOVE = "dev.homedroid.MOVE"
         private const val EXTRA_FROM = "from"
         private const val CHANNEL = "server"
@@ -145,15 +146,17 @@ class ServerService : Service() {
             startJob(ctx, ACTION_UNINSTALL, app, deleteData, deleteLibrary)
 
         /** Resets [app] to a fresh install: settings and database go; the library only with [deleteLibrary]. */
-        fun clearData(ctx: Context, app: AppDef, deleteLibrary: Boolean) =
-            startJob(ctx, ACTION_CLEAR, app, true, deleteLibrary)
+        fun clearData(ctx: Context, app: AppDef, deleteLibrary: Boolean, deleteCluster: Boolean) =
+            startJob(ctx, ACTION_CLEAR, app, true, deleteLibrary, deleteCluster)
 
         private fun startJob(
             ctx: Context, action: String, app: AppDef, deleteData: Boolean = false, deleteLibrary: Boolean = false,
+            deleteCluster: Boolean = false,
         ) {
             ctx.startForegroundService(
                 Intent(ctx, ServerService::class.java).setAction(action).putExtra(EXTRA_APP, app.id)
                     .putExtra(EXTRA_DELETE_DATA, deleteData).putExtra(EXTRA_DELETE_LIBRARY, deleteLibrary)
+                    .putExtra(EXTRA_DELETE_CLUSTER, deleteCluster)
             )
         }
 
@@ -249,7 +252,8 @@ class ServerService : Service() {
                 val action = intent.action!!
                 val deleteData = intent.getBooleanExtra(EXTRA_DELETE_DATA, false)
                 val deleteLibrary = intent.getBooleanExtra(EXTRA_DELETE_LIBRARY, false)
-                installer.execute { runJob(id, action, deleteData, deleteLibrary) }
+                val deleteCluster = intent.getBooleanExtra(EXTRA_DELETE_CLUSTER, false)
+                installer.execute { runJob(id, action, deleteData, deleteLibrary, deleteCluster) }
             }
             ACTION_UPDATE_ALL -> {
                 val ids = intent.getStringArrayListExtra(EXTRA_APPS).orEmpty()
@@ -475,7 +479,7 @@ class ServerService : Service() {
         }
     }
 
-    private fun runJob(id: String?, action: String, deleteData: Boolean, deleteLibrary: Boolean) {
+    private fun runJob(id: String?, action: String, deleteData: Boolean, deleteLibrary: Boolean, deleteCluster: Boolean = false) {
         val paths = Paths(this)
         val apps = Apps(this, paths)
         val app = apps.catalog.firstOrNull { it.id == id } ?: return
@@ -496,6 +500,17 @@ class ServerService : Service() {
                 if (!apps.isInstalled(app)) throw java.io.IOException("${app.name} isn't installed")
                 withAppStopped(app) {
                     wipe(app, apps, alpine, deleteLibrary)
+                    // The read-only standby copy is a separate folder (appdata/cluster-<owner-id>/);
+                    // clearing it just makes Syncthing fetch the owner's version again.
+                    if (deleteCluster) {
+                        val owner = Sync.ownedElsewhere(this)[app.id]
+                        if (owner == null) Jobs.line("No cluster copy of ${app.name} to clear")
+                        else {
+                            val dir = apps.clusterDir(owner, app)
+                            Jobs.line("Deleting the read-only cluster copy of ${app.name} (${dir.path})")
+                            dir.deleteRecursively()
+                        }
+                    }
                     // Recreates the default settings the install script writes.
                     val rc = alpine.run(app.install, Jobs::line, progress = true)
                     if (rc == 0) null else "install script exited with $rc"

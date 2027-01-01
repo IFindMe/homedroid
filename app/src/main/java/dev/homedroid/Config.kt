@@ -217,6 +217,16 @@ class Config(ctx: Context) {
         if (!off) onModuleEnabled?.invoke(id)
     }
 
+    /**
+     * The cluster source the user picked for [id] in the storage dialog: the id of the phone whose
+     * read-only copy this phone stands by on, or "" for this phone's own local data. Null when the
+     * user never picked; [Sync.sourceOf] then defaults a replica to standing by on the registry
+     * owner and everyone else to local data.
+     */
+    fun syncSourceStored(id: String): String? = prefs.getString("syncsource.$id", null)
+
+    fun setSyncSource(id: String, ownerId: String) = prefs.edit().putString("syncsource.$id", ownerId).apply()
+
     /** Modules [id] waits for before it starts (the user's choice, on top of the catalog's); see [StartOrderCore]. */
     fun startAfter(id: String): List<String> = StartOrderCore.parse(prefs.getString("startafter.$id", null))
 

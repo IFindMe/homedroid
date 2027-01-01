@@ -11,7 +11,7 @@
 const ENGINE_VERSION = 'v2.2.0';
 
 function initial() {
-  return {selected: new Set(), startedOnce: false, owners: {}};
+  return {selected: new Set(), startedOnce: false, owners: {}, sources: {}};
 }
 
 /** A deterministic data size per module id (1 MB to ~500 MB), like the real size cache once filled. */
@@ -36,6 +36,9 @@ function status(p, st, members) {
     const m = {
       id, name: a.def.name, size: sizeOf(id), syncEnabled, role,
       owner: role === 'replica' ? members.find(x => x.id === owner)?.name || owner : null,
+      // As Sync.syncStatus/sourceOf: the dataset this phone runs on - the owner phone id it
+      // stands by on, or null for its own local data (the storage dialog's radio).
+      source: (st.sources && st.sources[id] !== undefined) ? (st.sources[id] || null) : (owner && owner !== self ? owner : null),
     };
     if (role === 'owner') m.replicas = members.map(mem => ({phone: mem.name, completion: mem.online ? 100 : null}));
     if (role === 'replica') m.seeding = {pct: 2 + ((sizeOf(id) % 96))};

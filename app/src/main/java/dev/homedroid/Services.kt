@@ -63,9 +63,9 @@ object Services {
         val known = apps.catalog.map { it.id }.toSet()
         val catalog = apps.catalog.associate { it.id to it.after }
         val user = known.associateWith { c.startAfter(it) }.filterValues { it.isNotEmpty() }
-        // The same ownership filter as [enabled]: a module that does not run here must not be
+        // The same standby filter as [enabled]: a module held as a read-only copy here must not be
         // waited for here, or its dependents would wait on a port that never opens.
-        val owned = Sync.ownedElsewhere(ctx)
+        val owned = Sync.standby(ctx)
         val running = apps.installed().filterNot { c.isDisabled(it.id) || it.id in skipAppIds || it.id in owned }
         return StartOrderCore.waits(
             StartOrderCore.effective(catalog, user, known),
@@ -88,7 +88,7 @@ object Services {
         val names = apps.catalog.associate { it.id to it.name }
         for ((id, owner) in owned) {
             if (id in lastOwnedLogged) continue
-            Jobs.line("${names[id] ?: id} belongs to ${Sync.ownerName(owner)} in the cluster — it runs on that phone only. Use Sync → Take over to move it here.")
+            Jobs.line("${names[id] ?: id} belongs to ${Sync.ownerName(owner)} in the cluster — this phone holds its read-only standby copy and does not run it.")
         }
         lastOwnedLogged = owned
     }
@@ -106,7 +106,7 @@ object Services {
         )
         val alpine = Alpine(ctx, p)
         val apps = Apps(ctx, p)
-        val owned = Sync.ownedElsewhere(ctx)
+        val owned = Sync.standby(ctx)
         logForeignOwned(apps, owned)
         val running = apps.installed().filterNot { c.isDisabled(it.id) || it.id in skipAppIds || it.id in owned }
         if (c.tailscaleEnabled) add(Tailscale(p, c).spec(TailscaleDnsCore.portMap(

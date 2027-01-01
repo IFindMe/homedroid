@@ -2532,6 +2532,15 @@ const DASH_ROWS = [
   ['Runs on this phone; the other phones keep read-only replicas.', 'Roda neste celular; os outros celulares mantêm cópias somente leitura.', 'يعمل على هذا الهاتف؛ وتحتفظ الهواتف الأخرى بنسخ للقراءة فقط.', 'Работает на этом телефоне; остальные телефоны хранят копии только для чтения.'],
   ['Runs on %1. Sync is off on this phone, so it has no local copy.', 'Roda em %1. O Sync está desligado neste celular, então ele não tem cópia local.', 'يعمل على %1. المزامنة معطلة على هذا الهاتف، لذا لا توجد نسخة محلية هنا.', 'Работает на %1. Sync выключен на этом телефоне, поэтому локальной копии нет.'],
   ['Two phones claim ownership. Resolve the conflict on the Sync page.', 'Dois celulares reivindicam a posse. Resolva o conflito na página Sync.', 'هاتفان يطالبان بالملكية. حل التعارض في صفحة المزامنة.', 'Два телефона претендуют на владение. Разрешите конфликт на странице Sync.'],
+  ['Data source', 'Fonte de dados', 'مصدر البيانات', 'Источник данных'],
+  ['Local data', 'Dados locais', 'البيانات المحلية', 'Локальные данные'],
+  ['Run on this phone’s own data', 'Rodar com os dados do próprio celular', 'التشغيل ببيانات هذا الهاتف', 'Запуск на данных этого телефона'],
+  ['Read-only standby copy', 'Cópia em espera somente leitura', 'نسخة احتياطية للقراءة فقط', 'Копия ожидания только для чтения'],
+  ['Standby keeps a read-only copy of %1’s data and runs it here when that phone is offline.', 'A espera mantém uma cópia somente leitura dos dados de %1 e a executa aqui quando esse celular ficar offline.', 'يبقي الانتظار نسخة للقراءة فقط من بيانات %1 ويشغلها هنا عندما يفقد ذلك الهاتف الاتصال.', 'Резерв хранит копию только для чтения данных %1 и запускает её здесь, когда этот телефон отключится.'],
+  ['Standby: a read-only copy of %1’s data; it starts here when that phone is offline.', 'Em espera: uma cópia somente leitura dos dados de %1; ela inicia aqui quando esse celular ficar offline.', 'في الانتظار: نسخة للقراءة فقط من بيانات %1؛ تبدأ هنا عندما يفقد ذلك الهاتف الاتصال.', 'Ожидание: копия только для чтения данных %1; она запускается здесь, когда этот телефон отключится.'],
+  ['Set the data source in the module’s storage dialog.', 'Defina a fonte de dados na caixa de diálogo de armazenamento do módulo.', 'عيّن مصدر البيانات في نافذة تخزين الوحدة.', 'Укажите источник данных в диалоге хранилища модуля.'],
+  ['Also delete the standby copy of %1’s data', 'Excluir também a cópia em espera de %1', 'كما احذف النسخة الاحتياطية لـ %1', 'Также удалить резервную копию %1'],
+  ['A read-only copy: deleting it just makes the sync engine fetch the owner’s version again.', 'Uma cópia somente leitura: excluí-la apenas faz o mecanismo de sincronização buscar a versão do proprietário novamente.', 'نسخة للقراءة فقط: حذفها يجعل محرك المزامنة يجلب نسخة المالك مرة أخرى.', 'Копия только для чтения: её удаление просто заставит движок синхронизации снова загрузить версию владельца.'],
   ['Sync owner', 'Proprietário da sync', 'مالك المزامنة', 'Владелец синхронизации'],
   ['Standby', 'Em espera', 'وضع الانتظار', 'Ожидание'],
   ['Standby: owned by %1', 'Em espera: propriedade de %1', 'في الانتظار: المِلك لـ %1', 'Ожидание: владелец %1'],
@@ -4646,13 +4655,23 @@ async function removeMod(x) {
   run(api(`modules/${x.id}/remove`, {method: 'POST', body}), `Removing ${x.name}`);
 }
 async function clearMod(x) {
+  // A synced module can hold two datasets: its own local data and a read-only standby copy of
+  // another phone's data (appdata/cluster-<owner-id>/<id>). Clearing must ask which one — the
+  // standby copy only costs a re-fetch from the owner, while the local one is real data.
+  let cluster = null;
+  if (x.sync?.role === 'replica' || x.sync?.role === 'remote') {
+    try { cluster = (await api(`modules/${encodeURIComponent(x.id)}/storage`)).cluster; } catch {}
+  }
+  const checks = [];
+  if (cluster) checks.push({label: t(`Also delete the standby copy of ${cluster.ownerName}'s data`), hint: t('A read-only copy: deleting it just makes the sync engine fetch the owner’s version again.')});
   const r = await ask({
     title: `Clear ${x.name}'s data?`, confirm: 'Clear data', danger: true,
     text: 'Its settings, accounts and database are deleted, and it starts again like a fresh install.',
-    checks: libraryCheck(x),
+    checks: [...checks, ...libraryCheck(x)],
   });
   if (!r) return;
-  const body = {deleteLibrary: !!r.checks[0]};
+  const body = {deleteLibrary: !!r.checks[checks.length]};
+  if (cluster) body.deleteCluster = !!r.checks[0];
   if (body.deleteLibrary && !(body.confirmLibrary = await confirmLibraryDelete(x, 'Clear and delete'))) return;
   run(api(`modules/${x.id}/clear`, {method: 'POST', body}), `Clearing ${x.name}'s data`);
 }
@@ -5648,26 +5667,21 @@ function addPhone() {
 
 // ---- Actions: one delegated listener for every button ------------------------------------
 /**
- * The Cluster section of a module's storage dialog: who owns the module in the cluster and the
- * ownership moves this phone can make. The Sync page keeps the status only; the moves live here
- * (and on the Sync page's conflict resolution), next to where the library folder changes.
+ * The module's data-source radio in the storage dialog: this phone's local folder ("Inside the
+ * app" and its volumes) versus a standby copy of the cluster owner's data. Picking the cluster
+ * option stores the owner phone id as the module's dataset source; picking local stores "". The
+ * server applies the choice on save (see Dashboard's storage POST and Sync.sourceOf).
  */
-function syncClusterHtml(s, x) {
-  const sy = s.sync;
-  const status = !sy ? esc(t('Not shared with the cluster yet. Turn on Sync for this module on the Sync page.'))
-    : sy.role === 'owner' ? esc(t('Runs on this phone; the other phones keep read-only replicas.'))
-    : sy.role === 'replica' ? `${esc(t('Owned by %1', sy.owner || ''))} — ${esc(t('Read-only: edits on this copy are overwritten by the owner.'))}`
-    : sy.role === 'remote' ? esc(t('Runs on %1. Sync is off on this phone, so it has no local copy.', sy.owner || ''))
-    : esc(t('Two phones claim ownership. Resolve the conflict on the Sync page.'));
-  const acts = sy && (sy.role === 'replica' || sy.role === 'remote')
-    ? `<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px">
-        <button type="button" class="btn sm" data-act="syncRunHere" data-id="${esc(x.id)}" title="${esc(t('Become the owner now.'))}">${icon('upload')}${esc(t('Run on this phone'))}</button>
-        ${sy.role === 'replica' ? `<button type="button" class="btn sm" data-act="syncOwnBack" data-id="${esc(x.id)}" title="${esc(t('Move ownership here after this copy has fully caught up.'))}">${icon('download')}${esc(t('Move ownership back here'))}</button>` : ''}
-      </div>` : '';
-  return `<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">
-    <div class="hint" style="font-weight:600">${esc(t('Cluster'))}</div>
-    <div class="hint" style="margin-top:4px">${status}</div>${acts}
-  </div>`;
+function syncSourceHtml(s, x) {
+  if (!s.cluster) return '';
+  const cur = s.sync?.source ?? '';
+  const src = (value, label, sub, checked) => `<label class="vol-opt"><input type="radio" name="syncsource" value="${esc(value)}" ${checked ? 'checked' : ''}><span><span class="vol-label">${esc(label)}</span>${sub ? `<span class="vol-sub">${esc(sub)}</span>` : ''}</span></label>`;
+  return `<div class="hint" style="margin-top:12px;font-weight:600">${esc(t('Data source'))}</div>
+    <div class="vol-opts">
+      ${src('', t('Local data'), t('Run on this phone’s own data'), cur === '')}
+      ${src(s.cluster.owner, s.cluster.ownerName, `${t('Read-only standby copy')}${s.cluster.exists && s.cluster.size != null ? ` · ${bytes(s.cluster.size)}` : ''}${s.cluster.owner === (s.sync?.ownerId ?? '') ? ` · ${esc(t('Owned by %1', s.cluster.ownerName))}` : ''}`, cur === s.cluster.owner)}
+    </div>
+    <div class="hint" style="margin-top:4px">${esc(t('Standby keeps a read-only copy of %1’s data and runs it here when that phone is offline.', s.cluster.ownerName || ''))}</div>`;
 }
 
 const ACT = {
@@ -5710,10 +5724,13 @@ const ACT = {
       body: `<div class="vol-opts">${opt(-1, 'Inside the app', 'Default · no permission needed', !s.current)}
         ${s.volumes.map(v => opt(v.index, v.label, `${bytes(v.free)} free${v.needsAccess ? ' · needs file access' : ''}`, s.currentIndex === v.index)).join('')}</div>
         ${notice('', 'Existing files are not moved.' + (s.sharedWith?.length ? ` ${esc(x.name)} and ${esc(s.sharedWith.join(', '))} share this library.` : ''))}
-        ${syncClusterHtml(s, x)}`,
+        ${syncSourceHtml(s, x)}`,
       submit: async form => {
         const volume = Number(form.elements.volume.value);
-        await api(`modules/${encodeURIComponent(x.id)}/storage`, {method: 'POST', body: {volume}});
+        const body = {volume};
+        const src = form.elements.syncsource?.value;
+        if (src !== undefined) body.source = src;
+        await api(`modules/${encodeURIComponent(x.id)}/storage`, {method: 'POST', body});
         toast('Saved'); refresh();
       }});
   },
@@ -8108,17 +8125,6 @@ Object.assign(ACT, {
     await run(api('sync/enable', {method: 'POST', body: {module: id, enabled: on}}),
       on ? t('Sync turned on') : t('Sync turned off'));
   },
-  async syncRunHere(b) {
-    const id = b.dataset.id; b.disabled = true;
-    // The dialog that hosted the button is done with it; the job tray takes over.
-    $('#modal')?.close?.();
-    await run(api('sync/takeover', {method: 'POST', body: {module: id}}), t('Takeover started'));
-  },
-  async syncOwnBack(b) {
-    const id = b.dataset.id; b.disabled = true;
-    $('#modal')?.close?.();
-    await run(api('sync/takeback', {method: 'POST', body: {module: id}}), t('Take-back started'));
-  },
   async syResolve(b) {
     const id = b.dataset.id, owner = b.dataset.owner;
     b.disabled = true;
@@ -8187,6 +8193,7 @@ function syModuleHtml(s, m) {
     <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><b style="flex:1 1 auto">${esc(m.name)}</b>${role}<span class="hint" translate="no">${size}</span>${toggle}</div>
     ${m.role === 'conflict' ? syConflictHtml(m) : ''}
     ${m.role === 'replica' ? syReplicaHtml(s, m) : ''}
+    ${m.role === 'none' && m.source ? syStandbyHtml(s, m) : ''}
     ${m.role === 'owner' ? syOwnerHtml(s, m) : ''}
   </div>`;
 }
@@ -8196,6 +8203,15 @@ function syReplicaHtml(s, m) {
   return `<div class="stack" style="gap:6px">
     <span class="hint">${esc(t('Owned by %1', m.owner || ''))} — ${esc(t('Read-only: edits on this copy are overwritten by the owner.'))}</span>
     ${seeding}
+  </div>`;
+}
+// A module this phone does not sync but still holds as a standby copy of another phone's data
+// (the storage dialog's radio points at that phone): the module stays stopped here until the
+// owner drops, then the copy can run — the watchdog the Sync page promises, not a silent gap.
+function syStandbyHtml(s, m) {
+  const owner = (s.cluster.members.find(x => x.id === m.source) || {}).name || m.source;
+  return `<div class="stack" style="gap:6px">
+    <span class="hint">${esc(t('Standby: a read-only copy of %1’s data; it starts here when that phone is offline.', owner))} ${esc(t('Set the data source in the module’s storage dialog.'))}</span>
   </div>`;
 }
 function syOwnerHtml(s, m) {

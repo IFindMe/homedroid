@@ -705,23 +705,50 @@ class Dashboard(private val ctx: Context) {
         val app = apps.catalog.firstOrNull { it.id == id } ?: return Response.error(404, "no module $id")
         if (app.storagePath == null) return Response.error(400, "${app.name} has no library to move")
         val volumes = Storage.volumes(ctx)
-        fun json() = JSONObject()
-            .put("label", app.storageLabel ?: "Library")
-            .put("current", cfg.storageDir(app) ?: JSONObject.NULL)
-            .put("currentIndex", volumes.indexOfFirst { Storage.folderOn(it, app).path == cfg.storageDir(app) })
-            .put("sharedWith", jsonArray(apps.sharing(app).map { it.name }))
-            // The dialog also hosts the module's cluster-ownership control, so it gets the same
-            // local-only view the Service Manager chips use (Sync.serviceSync); null when the
-            // module is not shared with the cluster.
-            .put("sync", Sync.serviceSync(ctx)[id] ?: JSONObject.NULL)
-            .put("volumes", jsonArray(volumes.mapIndexed { i, v ->
-                JSONObject().put("index", i).put("label", v.label).put("free", v.free)
-                    .put("needsAccess", Storage.needsAccess(v) && !Storage.hasAccess(ctx))
-            }))
+        fun json(): JSONObject {
+            val o = JSONObject()
+                .put("label", app.storageLabel ?: "Library")
+                .put("current", cfg.storageDir(app) ?: JSONObject.NULL)
+                .put("currentIndex", volumes.indexOfFirst { Storage.folderOn(it, app).path == cfg.storageDir(app) })
+                .put("sharedWith", jsonArray(apps.sharing(app).map { it.name }))
+                // The dialog also hosts the module's cluster dataset radio: the same local-only
+                // view the Service Manager chips use (Sync.serviceSync), null when not shared.
+                .put("sync", Sync.serviceSync(ctx)[id] ?: JSONObject.NULL)
+                .put("volumes", jsonArray(volumes.mapIndexed { i, v ->
+                    JSONObject().put("index", i).put("label", v.label).put("free", v.free)
+                        .put("needsAccess", Storage.needsAccess(v) && !Storage.hasAccess(ctx))
+                }))
+            // The read-only copy this phone holds when another phone owns the module:
+            // appdata/cluster-<owner-id>/<id>, with its size for the radio's subtitle.
+            val ownerId = Sync.ownedElsewhere(ctx)[id]
+            o.put("cluster", if (ownerId == null) JSONObject.NULL else {
+                val dir = apps.clusterDir(ownerId, app)
+                JSONObject().put("owner", ownerId).put("ownerName", Sync.ownerName(ownerId))
+                    .put("exists", dir.isDirectory).put("size", SyncCore.dirSize(dir))
+            })
+            return o
+        }
         return when (r.method) {
             "GET" -> Response.json(json())
             "POST" -> {
-                val idx = r.json().optInt("volume", -2)
+                val body = r.json()
+                // The radio's dataset choice: the standby source phone id, or "" for local data.
+                if (body.has("source")) {
+                    val src = body.optString("source")
+                    val owner = Sync.ownedElsewhere(ctx)[id]
+                    if (src.isNotEmpty() && (owner == null || src != owner)) {
+                        return Response.error(400, "Only the phone that owns ${app.name} in the cluster can be its standby source")
+                    }
+                    if (cfg.syncSourceStored(id) != src) {
+                        cfg.setSyncSource(id, src)
+                        // The dataset choice changes which folder this phone syncs and with which
+                        // role (owner: its own data read-write; replica: the cluster copy read-only).
+                        // The engine re-points the folder now; the supervisor re-checks whether the
+                        // module runs here in the reconcile below.
+                        Sync.applyFolders(ctx)
+                    }
+                }
+                val idx = body.optInt("volume", -2)
                 if (idx == -1) {
                     cfg.setStorageDir(app, null)
                 } else {
@@ -782,7 +809,7 @@ class Dashboard(private val ctx: Context) {
                 val body = r.json()
                 val library = body.optBoolean("deleteLibrary")
                 if (library && !LibraryDeleteCore.confirmed(body.optString(LibraryDeleteCore.FIELD))) return Response.error(400, LibraryDeleteCore.REFUSED)
-                ServerService.clearData(ctx, app, library)
+                ServerService.clearData(ctx, app, library, body.optBoolean("deleteCluster"))
             }
             "setup-login" -> return setupAppLogin(app, r)
             "start-after" -> return setStartAfter(app, r)

@@ -36,9 +36,10 @@ test('the Sync page is wired into the dashboard', () => {
   assert.match(html, /<section data-view="sync" class="hidden">/);
   for (const id of ['syHead', 'syEngine', 'syModules']) assert.ok(html.includes(`id="${id}"`), id);
   for (const act of ['syToggle', 'syResolve']) assert.match(pageCode, new RegExp(`data-act="${act}"`));
-  // The ownership moves left the Sync page for the module card's storage dialog (Cluster section).
+  // The ownership moves left the Sync page for the module card's storage dialog (data-source radio).
   assert.doesNotMatch(pageCode, /data-act="syTakeover"|data-act="syTakeback"/);
-  for (const act of ['syncRunHere', 'syncOwnBack']) assert.match(html, new RegExp(`data-act="${act}"`));
+  assert.match(html, /function syncSourceHtml/);
+  assert.doesNotMatch(html, /syncRunHere|syncOwnBack/);
   assert.ok(html.includes("registerPage('sync', renderSync, 10000);"));
   // The entry sits in the System group, after Import & Export.
   const nav = html.indexOf('data-group="system"');
@@ -239,31 +240,32 @@ test('the mock refuses unknown modules and unknown keepers', async (t) => {
   assert.equal((await request('sync/resolve', 'POST', {module: 'adguard'})).status, 400);
 });
 
-// ---- the ownership moves live on the module card's storage dialog ------------------------------
+// ---- the data-source radio lives on the module card's storage dialog ----------------------------
 
-test("the storage dialog's Cluster section shows the role and only the moves this phone can make", () => {
-  const code = slice('function syncClusterHtml', '\nconst ACT = {');
-  const ctx = vm.createContext({esc, t: (x, ...args) => String(x).replace(/%(\d)/g, (m, i) => args[i - 1] ?? m), icon: () => ''});
+test("the storage dialog's data-source radio offers local data and the standby copy", () => {
+  const code = slice('function syncSourceHtml', '\nconst ACT = {');
+  const ctx = vm.createContext({esc, t: (x, ...args) => String(x).replace(/%(\d)/g, (m, i) => args[i - 1] ?? m), bytes: n => `${n} B`});
   vm.runInContext(code, ctx);
-  const render = vm.runInContext('syncClusterHtml', ctx);
+  const render = vm.runInContext('syncSourceHtml', ctx);
   const x = {id: 'vaultwarden'};
-  const unshared = render({sync: null}, x);
-  assert.match(unshared, /Not shared with the cluster yet/);
-  assert.doesNotMatch(unshared, /data-act=/);
-  const owner = render({sync: {role: 'owner'}}, x);
-  assert.match(owner, /Runs on this phone; the other phones keep read-only replicas\./);
-  assert.doesNotMatch(owner, /data-act=/);
-  const replica = render({sync: {role: 'replica', owner: 'Den phone'}}, x);
-  assert.match(replica, /Owned by Den phone/);
-  assert.match(replica, /data-act="syncRunHere"[^>]*data-id="vaultwarden"/);
-  assert.match(replica, /data-act="syncOwnBack"[^>]*data-id="vaultwarden"/);
-  const remote = render({sync: {role: 'remote', owner: 'Den phone'}}, x);
-  assert.match(remote, /Runs on Den phone\. Sync is off on this phone, so it has no local copy\./);
-  assert.match(remote, /data-act="syncRunHere"/);
-  assert.doesNotMatch(remote, /data-act="syncOwnBack"/);
-  const conflict = render({sync: {role: 'conflict'}}, x);
-  assert.match(conflict, /Two phones claim ownership\. Resolve the conflict on the Sync page\./);
-  assert.doesNotMatch(conflict, /data-act=/);
+  // Unshared: no radio at all.
+  assert.equal(render({cluster: null}, x), '');
+  // A replica on the standby copy: local and the cluster option, the copy pre-selected.
+  const rep = render({cluster: {owner: 'q3f8d2c6e1a7', ownerName: 'Den phone', exists: true, size: 123_456_789},
+    sync: {role: 'replica', owner: 'Den phone', ownerId: 'q3f8d2c6e1a7', source: 'q3f8d2c6e1a7'}}, x);
+  assert.match(rep, /name="syncsource"/);
+  assert.match(rep, /value=""[^]*?>Local data/);
+  assert.match(rep, /value="q3f8d2c6e1a7"[^]*?checked/);
+  assert.match(rep, /Den phone/);
+  assert.match(rep, /Read-only standby copy/);
+  assert.match(rep, /Standby keeps a read-only copy/);
+  // No ownership-move buttons in the dialog anymore.
+  assert.doesNotMatch(rep, /data-act="syncRunHere"|data-act="syncOwnBack"/);
+  // Local choice: the local option carries the check, not the cluster one.
+  const loc = render({cluster: {owner: 'q3f8d2c6e1a7', ownerName: 'Den phone', exists: false, size: null},
+    sync: {role: 'replica', owner: 'Den phone', source: ''}}, x);
+  assert.match(loc, /value=""[^>]*checked/);
+  assert.doesNotMatch(loc, /value="q3f8d2c6e1a7"[^]*?checked/);
 });
 
 test('the storage endpoint reports the cluster view, and null while the module is unshared', async (t) => {
@@ -271,8 +273,23 @@ test('the storage endpoint reports the cluster view, and null while the module i
   const before = await request('modules/jellyfin/storage');
   assert.equal(before.status, 200);
   assert.equal(before.data.sync, null);
-  state.self.syncViews = {jellyfin: {role: 'replica', owner: 'Den phone'}};
+  assert.equal(before.data.cluster, null, 'no standby copy while nobody owns the module elsewhere');
+  state.self.syncViews = {jellyfin: {role: 'replica', owner: 'Den phone', ownerId: 'q3f8d2c6e1a7'}};
   const after = await request('modules/jellyfin/storage');
   assert.equal(after.data.sync.role, 'replica');
   assert.equal(after.data.sync.owner, 'Den phone');
+  assert.deepEqual(after.data.cluster, {owner: 'q3f8d2c6e1a7', ownerName: 'Den phone', exists: true, size: 123_456_789});
+  // The radio's save: source "" clears the standby, the owner id selects it, anything else fails.
+  assert.equal((await request('modules/jellyfin/storage', 'POST', {volume: -1, source: ''})).status, 200);
+  assert.equal((await request('modules/jellyfin/storage', 'POST', {volume: -1, source: 'q3f8d2c6e1a7'})).status, 200);
+  assert.equal((await request('modules/jellyfin/storage', 'POST', {volume: -1, source: 'zzzz'})).status, 400);
+});
+
+test('the Sync page shows standby modules as a read-only copy of another phone', async () => {
+  const dom = await draw(paired([
+    {id: 'jellyfin', name: 'Jellyfin', size: 5, syncEnabled: false, role: 'none', source: 'q3f8d2c6e1a7'},
+  ]));
+  const h = dom.nodes['#syModules'].innerHTML;
+  assert.match(h, /Standby: a read-only copy of Den phone’s data/);
+  assert.match(h, /Set the data source in the module’s storage dialog\./);
 });
