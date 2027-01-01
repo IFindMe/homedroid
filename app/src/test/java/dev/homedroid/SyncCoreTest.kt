@@ -333,4 +333,58 @@ class SyncCoreTest {
         assertFalse(SyncCore.replicaMissing(presentKnown = true, present = true))
         assertFalse(SyncCore.replicaMissing(presentKnown = false, present = false))
     }
+
+    // ---- failover: run the shared copy when the owner is gone --------------------------------------
+
+    @Test fun failoverRunsOnlyWithTheOptionOn() {
+        // The owner is gone, but the user never picked the shared-data option: stay stopped.
+        assertFalse(SyncCore.failoverRun(optedIn = false, now = 100_000, lastBeat = 0, baseline = 0, ownerRunsIt = false))
+        assertFalse(SyncCore.failoverRun(optedIn = false, now = 100_000, lastBeat = 0, baseline = 0, ownerRunsIt = true))
+    }
+
+    @Test fun failoverRunsWhenTheOwnerIsGoneOrNotRunningTheModule() {
+        // A recent beat with the module in it: the owner serves it — stay stopped.
+        assertFalse(SyncCore.failoverRun(optedIn = true, now = 10_000, lastBeat = 8_000, baseline = 0, ownerRunsIt = true))
+        // The owner is online but stopped the module there: run here on the copy.
+        assertTrue(SyncCore.failoverRun(optedIn = true, now = 10_000, lastBeat = 8_000, baseline = 0, ownerRunsIt = false))
+        // No beat for longer than the gone window: the owner is gone — run here.
+        assertTrue(SyncCore.failoverRun(optedIn = true, now = SyncCore.BEAT_GONE_MS + 1, lastBeat = 0, baseline = 0, ownerRunsIt = true))
+        // Exactly at the window boundary is still "here": one millisecond more is gone.
+        assertFalse(SyncCore.failoverRun(optedIn = true, now = SyncCore.BEAT_GONE_MS, lastBeat = 0, baseline = 0, ownerRunsIt = true))
+        assertTrue(SyncCore.failoverRun(optedIn = true, now = SyncCore.BEAT_GONE_MS + 1, lastBeat = 0, baseline = 0, ownerRunsIt = true))
+    }
+
+    @Test fun aNeverBeatenOwnerIsMeasuredFromTheClusterBoot() {
+        // Fresh boot, owner never beaten (its beats have not arrived yet): stay stopped even
+        // though the last known running set is empty — failing over here would run twice.
+        assertFalse(SyncCore.failoverRun(optedIn = true, now = 5_000, lastBeat = 0, baseline = 0, ownerRunsIt = false))
+        // The same phone long after its boot: a silent owner is gone.
+        assertTrue(SyncCore.failoverRun(optedIn = true, now = SyncCore.BEAT_GONE_MS + 1, lastBeat = 0, baseline = 0, ownerRunsIt = false))
+        // The later of beat and baseline wins: a beat older than the boot still measures from the boot.
+        assertFalse(SyncCore.failoverRun(optedIn = true, now = 20_000, lastBeat = 1_000, baseline = 15_000, ownerRunsIt = true))
+    }
+
+    @Test fun heartbeatCarriesTheRunningSetAndToleratesGarbage() {
+        val beat = SyncCore.heartbeatJson(listOf("jellyfin", "mosquitto"))
+        assertEquals(setOf("jellyfin", "mosquitto"), SyncCore.parseHeartbeat(beat))
+        // An empty set is a valid beat (the owner is up but runs none of them); malformed bodies
+        // parse as empty — never as a crash, and an empty set fails modules over, which is safe.
+        assertEquals(setOf<String>(), SyncCore.parseHeartbeat(SyncCore.heartbeatJson(emptyList())))
+        assertEquals(setOf<String>(), SyncCore.parseHeartbeat(null))
+        assertEquals(setOf<String>(), SyncCore.parseHeartbeat(org.json.JSONObject().put("running", "not-an-array")))
+        // Null and empty entries are skipped; the real ids survive.
+        assertEquals(setOf("a", "b"), SyncCore.parseHeartbeat(org.json.JSONObject("""{"running": ["a", "", null, "b"]}""")))
+    }
+
+    @Test fun ownerRunsLooksTheModuleUpInThatOwnersBeat() {
+        val beats = mapOf("phoneB" to setOf("jellyfin", "mosquitto"))
+        // The module in the owner's beat — and not the owner's own id (the lookup is per module).
+        assertTrue(SyncCore.ownerRunsIt(beats, "phoneB", "jellyfin"))
+        assertFalse(SyncCore.ownerRunsIt(beats, "phoneB", "vaultwarden"))
+        assertFalse(SyncCore.ownerRunsIt(beats, "phoneB", "phoneB"))
+        // An owner without a beat, or an empty beat, runs nothing.
+        assertFalse(SyncCore.ownerRunsIt(beats, "phoneC", "jellyfin"))
+        assertFalse(SyncCore.ownerRunsIt(mapOf("phoneB" to emptySet()), "phoneB", "jellyfin"))
+        assertFalse(SyncCore.ownerRunsIt(emptyMap(), "phoneB", "jellyfin"))
+    }
 }

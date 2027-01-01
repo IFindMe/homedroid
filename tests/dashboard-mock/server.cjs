@@ -544,31 +544,60 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
       return send(res, {notice: F.loginNotice(a.def.id, false)}, 200, {'Cache-Control': 'no-store'});
     }
     if ((method === 'GET' || method === 'POST') && s[0] === 'modules' && s.length === 3 && s[2] === 'storage') {
-      const a = need(p.apps.find(a => a.def.id === s[1] && a.def.storage), 'no module ' + s[1]);
+      // As Dashboard.moduleStorage: the dialog also serves a foreign-owned module with no library
+      // of its own — its only data location is the owner's shared copy (the Shared data category).
+      const view = p.syncViews && p.syncViews[s[1]];
+      const clusterOwner = view && view.ownerId && view.ownerId !== p.id ? view.ownerId : null;
+      const found = p.apps.find(a => a.def.id === s[1]);
+      if (!found) fail(404, 'no module ' + s[1]);
+      if (!found.def.storage && !clusterOwner) fail(400, `${found.def.name} has no library to move`);
+      const a = found;
       const volumes = [{index: 0, label: 'Internal storage', free: 8.3e9, needsAccess: false}, {index: 1, label: 'USB drive', free: 512e9, needsAccess: false}];
-      const folder = v => `/storage/7A1B-22F0/Homedroid/${a.def.storage.shared || a.def.name}`;
-      const json = () => ({label: a.def.storage.label, current: a.storageDir ?? null, currentIndex: a.storageDir === folder() ? 1 : -1,
-        sharedWith: a.def.storage.shared ? p.apps.filter(x => x !== a && x.installed && x.def.storage?.shared === a.def.storage.shared).map(x => x.def.name) : [],
+      const folder = () => `/storage/7A1B-22F0/Homedroid/${a.def.storage?.shared || a.def.name}`;
+      const json = () => ({label: a.def.storage?.label ?? 'Library', library: !!a.def.storage, current: a.storageDir ?? null, currentIndex: a.storageDir === folder() ? 1 : -1,
+        sharedWith: a.def.storage?.shared ? p.apps.filter(x => x !== a && x.installed && x.def.storage?.shared === a.def.storage.shared).map(x => x.def.name) : [],
         // As Dashboard.moduleStorage: the cluster view the dialog's data-source radio renders; null when unshared.
-        sync: (p.syncViews && p.syncViews[a.def.id]) || null,
-        // As Dashboard.moduleStorage: the read-only standby copy this phone holds (appdata/cluster-<owner-id>/),
-        // null when nobody else owns the module. Mirrors Sync.ownedElsewhere + Apps.clusterDir.
-        cluster: (p.syncViews && p.syncViews[a.def.id]) ? {owner: p.syncViews[a.def.id].ownerId ?? 'q3f8d2c6e1a7',
-          ownerName: p.syncViews[a.def.id].owner ?? 'Den phone', exists: true, size: 123_456_789} : null,
+        sync: view || null,
+        // As Dashboard.moduleStorage: the failover option ("Shared data from <phone>") — the owner
+        // phone id it points at (null when off) and whether the module runs here on the copy now.
+        sharedRun: (p.sync && p.sync.sharedRuns && p.sync.sharedRuns[a.def.id]) || null,
+        failover: !!(p.sync && p.sync.failover && p.sync.failover[a.def.id]),
+        // As Dashboard.moduleStorage: the read-only standby copy this phone holds (appdata/cluster-<owner-id>/).
+        // Mirrors Sync.ownedElsewhere + Apps.clusterDir.
+        cluster: clusterOwner ? {owner: clusterOwner, ownerName: view.owner ?? 'Den phone', exists: true, size: 123_456_789} : null,
         volumes});
       if (method === 'POST') {
-        const idx = b.volume;
-        if (idx === -1) a.storageDir = null;
-        else if (idx === 1) a.storageDir = folder();
-        else fail(400, 'Unknown storage volume');
-        // As Dashboard.moduleStorage POST: the radio's dataset choice. The mock owns the module
-        // when nobody claims it, so the only valid standby source is the natural owner.
-        if (b.source !== undefined) {
-          const src = String(b.source || '');
-          const owners = p.syncViews && p.syncViews[a.def.id];
-          if (src && (!owners || src !== (owners.ownerId ?? 'q3f8d2c6e1a7'))) fail(400, 'Only the phone that owns the module in the cluster can be its standby source');
-          p.sync ||= require('./sync.cjs').initial();
-          p.sync.sources[a.def.id] = src;
+        p.sync ||= require('./sync.cjs').initial();
+        p.sync.sharedRuns ||= {};
+        p.sync.failover ||= {};
+        if (b.shared !== undefined) {
+          // As Dashboard.moduleStorage POST: the dialog's Shared data option. Selecting it also
+          // points the dataset at the owner (the Shared data page's Available offline switch);
+          // an empty value turns the option off and leaves the source as it was.
+          const src = String(b.shared || '');
+          if (!src) p.sync.sharedRuns[a.def.id] = null;
+          else {
+            if (!clusterOwner || src !== clusterOwner) fail(400, `Only the phone that owns ${a.def.name} in the cluster can be its shared data source`);
+            p.sync.sources[a.def.id] = src;
+            p.sync.sharedRuns[a.def.id] = src;
+            // As Dashboard.moduleStorage POST: the option means "run here when the owner is gone".
+            a.enabled = true;
+          }
+        } else {
+          // Moving the library turns the failover option off: only the @data folders replicate.
+          if (p.sync.sharedRuns[a.def.id]) p.sync.sharedRuns[a.def.id] = null;
+          const idx = b.volume;
+          if (idx === -1) a.storageDir = null;
+          else if (idx === 1) a.storageDir = folder();
+          else fail(400, 'Unknown storage volume');
+          // As Dashboard.moduleStorage POST: the radio's dataset choice. The mock owns the module
+          // when nobody claims it, so the only valid standby source is the natural owner.
+          if (b.source !== undefined) {
+            const src = String(b.source || '');
+            const owners = clusterOwner;
+            if (src && (!owners || src !== owners)) fail(400, 'Only the phone that owns the module in the cluster can be its standby source');
+            p.sync.sources[a.def.id] = src;
+          }
         }
         return send(res, json());
       }

@@ -244,6 +244,14 @@ class ServerService : Service() {
         scheduler.scheduleWithFixedDelay({ runCatching { StatusWidget.refresh(this) } }, 5, 60, TimeUnit.SECONDS)
         // Opt-in automatic updates (both off by default); stops with the service like the other schedules.
         scheduler.scheduleWithFixedDelay(::autoUpdateTick, 90, 60, TimeUnit.SECONDS)
+        // The cluster failover heartbeat (docs/design/sync.md): tell members which owned modules
+        // this phone runs, and re-evaluate local failover — a beat that stopped arriving means the
+        // owner is gone (modules run here on their shared copies at once), a beat arriving means
+        // the owner is back (those modules stop here at once).
+        scheduler.scheduleWithFixedDelay(
+            { runCatching { heartbeatTick() } },
+            SyncCore.BEAT_INTERVAL_MS, SyncCore.BEAT_INTERVAL_MS, TimeUnit.MILLISECONDS,
+        )
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -352,6 +360,37 @@ class ServerService : Service() {
         Ethernet.get(this).startAuto()
         // tailscaled keeps its own state, but settings changed while it was off still need applying.
         if (cfg.tailscaleEnabled) Thread({ runCatching { Tailscale(paths, cfg).apply() } }, "tailscale-up").apply { isDaemon = true; start() }
+        // Tell the cluster right away which owned modules this phone runs: a replica whose owner
+        // just came back stops its failover copies on this first beat instead of waiting a tick.
+        Cluster.instance?.sendHeartbeat(ownedRunningIds())
+    }
+
+    /**
+     * The cluster heartbeat, both directions ([SyncCore.BEAT_INTERVAL_MS]): send the modules this
+     * phone owns and runs to every member, then re-evaluate local failover — an owner whose beats
+     * expired fails its opted-in modules over to this phone's shared copies, and one that answers
+     * stops them again. [Sync.applyFailover] is a no-op when nothing changed.
+     */
+    private fun heartbeatTick() {
+        Cluster.instance?.sendHeartbeat(ownedRunningIds())
+        Sync.applyFailover(this)
+    }
+
+    /** The modules this phone owns in the registry and runs right now — the heartbeat body. */
+    private fun ownedRunningIds(): Set<String> {
+        val self = Sync.selfId()
+        if (self.isEmpty()) return emptySet()
+        val cfg = Config(this)
+        val owned = Sync.store(this).get().records.values.filter { it.owner == self }.map { it.module }.toSet()
+        if (owned.isEmpty()) return emptySet()
+        val daemons = supervisor?.daemons.orEmpty()
+        return buildSet {
+            for (app in Apps(this@ServerService, Paths(this@ServerService)).catalog) {
+                if (app.id !in owned || cfg.isDisabled(app.id)) continue
+                val ds = app.serviceNames.mapNotNull { name -> daemons.firstOrNull { it.spec.name == name } }
+                if (ds.any { it.state == Supervisor.State.RUNNING || it.state == Supervisor.State.STARTING }) add(app.id)
+            }
+        }
     }
 
     /** Forgets [app]'s saved Tailscale Serve/Funnel/Service route; returns whether there was one. */

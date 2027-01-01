@@ -125,6 +125,15 @@ class Apps(ctx: Context, private val paths: Paths) {
      */
     fun clusterDir(ownerId: String, app: AppDef) = File(paths.root, "appdata/cluster-$ownerId/${app.id}")
 
+    /**
+     * Whether the cluster can sync this module's data at all: a library folder, or a bind into
+     * the app's data folder (`@data/...`, or the `@storage` fallback that lives inside it). A
+     * single-service apk keeps its config inside the rootfs, which replication never touches, so
+     * it gets no failover option in the storage dialog.
+     */
+    fun hasSyncableData(app: AppDef) = app.storagePath != null ||
+        app.services.any { svc -> svc.binds.any { (host, _) -> host == "@storage" || host.startsWith("@data") } }
+
     /** A random password for [app], created on first use. */
     fun secret(app: AppDef): String {
         val f = File(dataDir(app).also { it.mkdirs() }, ".secret")

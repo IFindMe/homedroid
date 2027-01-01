@@ -18,7 +18,7 @@ object Services {
     /** One process of a multi-service app, in its image's rootfs or in Alpine. */
     private fun serviceSpec(
         ctx: Context, app: AppDef, svc: ServiceDef, apps: Apps, alpine: Alpine, p: Paths, storageDir: String?,
-        procEnv: Map<String, String>,
+        procEnv: Map<String, String>, dataDir: File? = null,
     ): Spec {
         val rootfs = svc.image?.let { apps.imageDir(app, it) } ?: alpine.root
         val image = svc.image?.let { ImageConfig.read(rootfs) }
@@ -27,9 +27,9 @@ object Services {
         val env = svc.env.mapValues { it.value.replace("{{secret}}", secret) }
         val binds = svc.binds.map { (host, guest) ->
             val path = when {
-                host == "@storage" -> storageDir ?: File(apps.dataDir(app), "storage").path
+                host == "@storage" -> storageDir ?: File(dataDir ?: apps.dataDir(app), "storage").path
                 host == "@helpers" -> alpine.helpersDir.path
-                host.startsWith("@data/") -> File(apps.dataDir(app), host.removePrefix("@data/")).path
+                host.startsWith("@data/") -> File(dataDir ?: apps.dataDir(app), host.removePrefix("@data/")).path
                 else -> host
             }
             File(path).mkdirs()
@@ -64,9 +64,11 @@ object Services {
         val catalog = apps.catalog.associate { it.id to it.after }
         val user = known.associateWith { c.startAfter(it) }.filterValues { it.isNotEmpty() }
         // The same standby filter as [enabled]: a module held as a read-only copy here must not be
-        // waited for here, or its dependents would wait on a port that never opens.
+        // waited for here, or its dependents would wait on a port that never opens. A failover
+        // replica is the exception — it runs here, so its dependents wait for it here too.
         val owned = Sync.standby(ctx)
-        val running = apps.installed().filterNot { c.isDisabled(it.id) || it.id in skipAppIds || it.id in owned }
+        val failover = Sync.failoverDesired(ctx)
+        val running = apps.installed().filterNot { c.isDisabled(it.id) || it.id in skipAppIds || (it.id in owned && it.id !in failover) }
         return StartOrderCore.waits(
             StartOrderCore.effective(catalog, user, known),
             running.associate { it.id to it.serviceNames },
@@ -107,8 +109,12 @@ object Services {
         val alpine = Alpine(ctx, p)
         val apps = Apps(ctx, p)
         val owned = Sync.standby(ctx)
-        logForeignOwned(apps, owned)
-        val running = apps.installed().filterNot { c.isDisabled(it.id) || it.id in skipAppIds || it.id in owned }
+        // Failover (SyncCore.failoverRun): an opted-in module whose owner is gone or not running
+        // runs here on the owner's synced copy — the one exception to the standby filter below.
+        val failover = Sync.failoverDesired(ctx)
+        val failoverOwners = owned.filterKeys { it in failover }
+        logForeignOwned(apps, owned - failover)
+        val running = apps.installed().filterNot { c.isDisabled(it.id) || it.id in skipAppIds || (it.id in owned && it.id !in failover) }
         if (c.tailscaleEnabled) add(Tailscale(p, c).spec(TailscaleDnsCore.portMap(
             adguard = running.any { it.id == "adguard" },
             pihole = running.any { it.id == "pihole" },
@@ -139,11 +145,15 @@ object Services {
                     }
                 }
                 val dir = app.storagePath?.let { c.storageDir(app) }
+                // A failover replica runs on the owner's synced copy (appdata/cluster-<owner>/),
+                // so its @data binds point there instead of this phone's own local folder. The
+                // secret stays local: it is this phone's credential, not part of the shared data.
+                val dataDir = failoverOwners[app.id]?.let { apps.clusterDir(it, app) }
                 if (app.services.isEmpty()) {
                     val binds = if (dir != null) listOf(dir to app.storagePath!!) else emptyList()
                     add(Spec(app.id, waitFor(dir, alpine.daemonCommand(app.id, app.run, app.env, binds)), procEnv))
                 } else {
-                    for (svc in app.services) add(serviceSpec(ctx, app, svc, apps, alpine, p, dir, procEnv))
+                    for (svc in app.services) add(serviceSpec(ctx, app, svc, apps, alpine, p, dir, procEnv, dataDir))
                 }
             }
         }

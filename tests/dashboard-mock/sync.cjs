@@ -11,7 +11,7 @@
 const ENGINE_VERSION = 'v2.2.0';
 
 function initial() {
-  return {selected: new Set(), startedOnce: false, owners: {}, sources: {}};
+  return {selected: new Set(), startedOnce: false, owners: {}, sources: {}, sharedRuns: {}, failover: {}};
 }
 
 /** A deterministic data size per module id (1 MB to ~500 MB), like the real size cache once filled. */

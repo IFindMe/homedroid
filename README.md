@@ -840,7 +840,7 @@ Android’s tethering rules. A few things to know:
 **Cluster → Add a phone** pairs devices with a matching code. Switch phones in one dashboard,
 move apps with their data, copy files directly between phones and view every camera together.
 Cluster traffic uses mutual TLS on 8801. Paired phones can control one another, so protect
-every dashboard. General app failover is not automatic.
+every dashboard. App failover is opt-in per module — see **Shared data** below.
 
 ## Cluster sync
 
@@ -858,6 +858,15 @@ is stopped by magic. The engine is a hidden Syncthing instance with its own port
 (22001/21028, never colliding with the Syncthing module) and no telemetry; it runs only while at
 least one module is shared, using ≈ 40–80 MB. Libraries on `@storage` volumes and the module
 installations themselves are not synced. See [the cluster sync guide](docs/guides/sync.md).
+
+For a module another phone owns, the app's **Change** dialog (its data location) gains a third
+category — **Shared data** — with the owner's copy as an option. Picking **Shared data from
+\<phone\>** makes the module use the synced copy and runs it here whenever the owner is off or not
+running the app: a heartbeat every 10 seconds makes this immediate in both directions — when the
+owner's beats stop arriving the module starts here on its copy, and when the owner is back and
+running it, the module stops here and the copy goes read-only again. Ownership in the registry
+never changes (this is failover, not a takeover), and this phone's own copy of the data stays
+untouched. Only the app's `@data` folders fail over; a library on a `@storage` volume does not.
 
 ## Root features (optional)
 

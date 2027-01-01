@@ -976,6 +976,7 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--ba
 .search-wrap .i { position: absolute; left: 12px; top: 50%; translate: 0 -50%; width: 16px; height: 16px; color: var(--muted); pointer-events: none; }
 .search-wrap input { width: 100%; padding-left: 36px; height: 40px; }
 .vol-opts { display: flex; flex-direction: column; gap: 8px; }
+.vol-cat { font-size: 12px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; opacity: .6; margin-top: 6px; }
 .vol-opt { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); cursor: pointer; color: var(--text); }
 .vol-opt:hover { border-color: var(--line-2); }
 .vol-opt:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 2px var(--accent-soft), 0 0 0 3px var(--accent); }
@@ -1567,6 +1568,11 @@ const DASH_ROWS = [
   ['Also copy the %1', 'Copiar também %1', 'نسخ أيضًا %1', 'Также скопировать %1'],
   ['Can be large; it’s copied over the network. Without it, the app starts with an empty %1 there.', 'Pode ser grande; é copiado pela rede. Sem isso, o app inicia com um %1 vazio lá.', 'قد يكون كبيرًا؛ يُنسخ عبر الشبكة. بدونها يبدأ التطبيق مع %1 فارغ هناك.', 'Может быть большим; копируется по сети. Без него приложение запустится с пустым %1 там.'],
   ['This module has no library folder.', 'Este módulo não tem pasta de biblioteca.', 'هذه الوحدة لا تملك مجلد مكتبة.', 'У этого модуля нет папки медиатеки.'],
+  ['Shared data from %1', 'Dados compartilhados de %1', 'بيانات مشتركة من %1', 'Общие данные с %1'],
+  ['Runs here when %1 is off or not running the app', 'Funciona aqui quando %1 está desligado ou não executa o app', 'يعمل هنا عندما يكون %1 مغلقًا أو لا يشغّل التطبيق', 'Запускается здесь, когда %1 выключен или не запускает приложение'],
+  ['The app uses the other phone\'s copy of the data; this phone\'s own copy stays untouched.', 'O app usa a cópia de dados do outro celular; a cópia deste celular fica intocada.', 'يستخدم التطبيق نسخة البيانات من الهاتف الآخر؛ تبقى نسخة هذا الهاتف دون تغيير.', 'Приложение использует копию данных с другого телефона; копия на этом телефоне остаётся нетронутой.'],
+  ['%1 data', 'Dados de %1', 'بيانات %1', 'Данные %1'],
+  ['Shared copy from %1', 'Copia compartilhada de %1', 'نسخة مشتركة من %1', 'Общая копия с %1'],
   ['The copy installs and starts %1 here and leaves the old phone alone; turn it off there first when its data should travel in a consistent state.', 'A cópia instala e inicia %1 aqui e não mexe no celular antigo; desligue-o lá primeiro quando os dados devem viajar em um estado consistente.', 'النسخة تثبّت وتبدأ %1 هنا ولا تمس الهاتف القديم؛ أوقفه هناك أولاً عندما ينبغي أن تنتقل بياناته في حالة متسقة.', 'Копия установит и запустит %1 здесь и не трогает старый телефон; выключите его там сначала, если данные должны переехать в согласованном состоянии.'],
   ['Leave the cluster', 'Sair do cluster', 'مغادرة المجموعة', 'Покинуть кластер'],
   ['Chat with a model on this phone or a cloud service you connect, and use them from your other apps.', 'Converse com um modelo neste celular ou com um serviço na nuvem que você conectar, e use-os nos seus outros apps.', 'تحدّث مع نموذج على هذا الهاتف أو مع خدمة سحابية تربطها، واستخدمها في تطبيقاتك الأخرى.', 'Общайтесь с моделью на этом телефоне или с подключённым облачным сервисом и используйте их в других приложениях.'],
@@ -4569,7 +4575,14 @@ function modCard(x) {
     <div class="mod-details"><div class="mod-details-in">
     <div class="desc"${(x.id === 'mosquitto' || localized) ? ` lang="${locale}"` : ''}>${esc(x.id === 'mosquitto' ? copy.mosquitto : (localized?.description || x.description))}</div>
     ${chips.length ? `<div class="chips">${chips.join('')}</div>` : ''}
-    ${x.storageLabel ? `<div class="mrow"><span class="ml">${esc(x.storageLabel)}</span><span class="mv ellipsis">${esc(x.storageDir || 'inside the app')}</span>${x.installed ? `<button class="btn sm" data-act="modStorage" data-id="${esc(x.id)}">${icon('disk')}Change</button>` : '<span></span>'}</div>` : ''}
+    ${(() => {
+      // The Change button also serves foreign-owned modules with no library of their own: their
+      // only data location is the owner's shared copy (the dialog's Shared data category).
+      const sharedIn = x.installed && x.sync && x.sync.ownerId && x.sync.ownerId !== node;
+      if (!x.storageLabel && !sharedIn) return '';
+      const mv = x.storageDir || (sharedIn ? `Shared copy from ${x.sync.owner}` : 'inside the app');
+      return `<div class="mrow"><span class="ml">${esc(x.storageLabel || 'Shared data')}</span><span class="mv ellipsis">${esc(mv)}</span>${x.installed ? `<button class="btn sm" data-act="modStorage" data-id="${esc(x.id)}">${icon('disk')}Change</button>` : '<span></span>'}</div>`;
+    })()}
     ${modResources(x.resources, x.id === 'mosquitto' ? {text: copy.mosquittoNote, locale} : localized ? {text: localized.note, locale} : null)}
     ${notice ? `<div class="notice"${notice.locale ? ` lang="${notice.locale}"` : ''}>${icon('alert')}<span>${esc(notice.text)}</span></div>` : ''}
     ${setupNoticeHtml(x, locale)}
@@ -5726,13 +5739,21 @@ const ACT = {
     const x = findMod(b.dataset.id);
     const s = await api(`modules/${encodeURIComponent(x.id)}/storage`);
     const opt = (value, label, sub, checked) => `<label class="vol-opt"><input type="radio" name="volume" value="${value}" ${checked ? 'checked' : ''}><span><span class="vol-label">${esc(label)}</span>${sub ? `<span class="vol-sub">${esc(sub)}</span>` : ''}</span></label>`;
-    formDialog({title: `${s.label} location`, confirm: 'Save',
-      body: `<div class="vol-opts">${opt(-1, 'Inside the app', 'Default · no permission needed', !s.current)}
-        ${s.volumes.map(v => opt(v.index, v.label, `${bytes(v.free)} free${v.needsAccess ? ' · needs file access' : ''}`, s.currentIndex === v.index)).join('')}</div>
-        ${notice('', 'Existing files are not moved.' + (s.sharedWith?.length ? ` ${esc(x.name)} and ${esc(s.sharedWith.join(', '))} share this library.` : ''))}`,
+    // The Shared data category: only for a module another phone owns (a shared-in match). Picking
+    // it points the module at the owner's synced copy and runs it here while the owner is gone or
+    // not running it; it stops here again the moment the owner runs it.
+    const sharedHtml = s.cluster
+      ? `<div class="vol-cat">Shared data</div>${opt('shared', `Shared data from ${s.cluster.ownerName}`, `Runs here when ${s.cluster.ownerName} is off or not running the app`, !!s.sharedRun)}`
+      : '';
+    const body = `<div class="vol-opts">${s.library ? opt(-1, 'Inside the app', 'Default · no permission needed', !s.current) : ''}
+        ${s.volumes.map(v => opt(v.index, v.label, `${bytes(v.free)} free${v.needsAccess ? ' · needs file access' : ''}`, s.currentIndex === v.index)).join('')}${sharedHtml}</div>
+        ${s.library ? notice('', 'Existing files are not moved.' + (s.sharedWith?.length ? ` ${esc(x.name)} and ${esc(s.sharedWith.join(', '))} share this library.` : '')) : ''}
+        ${s.cluster ? notice('', "The app uses the other phone's copy of the data; this phone's own copy stays untouched.") : ''}`;
+    formDialog({title: s.library ? `${s.label} location` : `${x.name} data`, confirm: 'Save', body,
       submit: async form => {
-        const volume = Number(form.elements.volume.value);
-        await api(`modules/${encodeURIComponent(x.id)}/storage`, {method: 'POST', body: {volume}});
+        const v = form.elements.volume.value;
+        if (v === 'shared') await api(`modules/${encodeURIComponent(x.id)}/storage`, {method: 'POST', body: {shared: s.cluster.owner}});
+        else await api(`modules/${encodeURIComponent(x.id)}/storage`, {method: 'POST', body: {volume: Number(v)}});
         toast('Saved'); refresh();
       }});
   },

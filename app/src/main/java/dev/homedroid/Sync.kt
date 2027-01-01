@@ -73,6 +73,88 @@ object Sync {
         return owned.filter { (module, owner) -> sourceOf(ctx, module) == owner }
     }
 
+    // --- failover: run the shared copy when the owner is gone ---------------------------------
+
+    /**
+     * The owner phone id a foreign-owned module fails over to (the storage dialog's "Shared data
+     * from <phone>" option), or null when the option is off. While on, the module runs here on the
+     * synced copy as soon as the owner is gone or not running it, and stops again when the owner
+     * runs it — the one-instance rule without a takeover: registry ownership never changes.
+     */
+    fun sharedRunOwner(ctx: Context, module: String): String? =
+        Config(ctx).sharedRunStored(module)?.ifEmpty { null }
+
+    private val beats = ConcurrentHashMap<String, Long>() // member id → last heartbeat wall clock
+    private val ownerRunning = ConcurrentHashMap<String, Set<String>>() // member id → modules it runs
+    private val startedAt = System.currentTimeMillis()
+
+    /**
+     * The failover set right now: opted-in, installed-and-enabled modules another phone owns whose
+     * owner is gone (no recent beat — [SyncCore.BEAT_GONE_MS]) or online but not running them.
+     * Local reads only; [Services.enabled] and [applyFolders] both consult it.
+     */
+    fun failoverDesired(ctx: Context): Set<String> {
+        val owned = ownedElsewhere(ctx)
+        if (owned.isEmpty()) return emptySet()
+        val apps = Apps(ctx, Paths(ctx))
+        val cfg = Config(ctx)
+        val now = System.currentTimeMillis()
+        return buildSet {
+            for ((module, owner) in owned) {
+                val app = apps.catalog.firstOrNull { it.id == module } ?: continue
+                if (!apps.isInstalled(app) || cfg.isDisabled(module)) continue
+                val beat = beats[owner] ?: 0L
+                if (SyncCore.failoverRun(sharedRunOwner(ctx, module) != null, now, beat, startedAt, SyncCore.ownerRunsIt(ownerRunning, owner, module))) add(module)
+            }
+        }
+    }
+
+    /** What changed in the failover set since the last evaluation — modules that started/stopped. */
+    data class FailoverChange(val started: Set<String>, val stopped: Set<String>)
+
+    @Volatile private var lastFailover: Set<String> = emptySet()
+
+    @Synchronized
+    fun checkFailover(ctx: Context): FailoverChange {
+        val after = failoverDesired(ctx)
+        val before = lastFailover
+        lastFailover = after
+        return FailoverChange(after - before, before - after)
+    }
+
+    /**
+     * Re-evaluates the failover set and applies what changed: a log line with the reason, the
+     * engine folders re-pointed (read-only ↔ read-write) and a reconcile so the daemons start or
+     * stop on the shared copy. Called from the heartbeat tick (the owner's beat may have expired),
+     * when a beat arrives (the owner is back) and after the storage dialog changes an option.
+     */
+    fun applyFailover(ctx: Context) {
+        val (started, stopped) = checkFailover(ctx)
+        if (started.isEmpty() && stopped.isEmpty()) return
+        val apps = Apps(ctx, Paths(ctx))
+        val names = apps.catalog.associate { it.id to it.name }
+        val owned = ownedElsewhere(ctx)
+        for (id in started) {
+            Jobs.line("${names[id] ?: id} is not running on ${ownerName(owned[id].orEmpty())} — starting it here on the shared copy; it stops again when that phone runs it.")
+        }
+        for (id in stopped) {
+            val owner = owned[id]
+            if (owner != null && SyncCore.ownerRunsIt(ownerRunning, owner, id)) {
+                Jobs.line("${ownerName(owner)} is running ${names[id] ?: id} again — stopping it here; the shared copy goes back to read-only.")
+            } else {
+                Jobs.line("${names[id] ?: id} no longer fails over here — it stays stopped unless its owner is gone or not running it.")
+            }
+        }
+        applyFolders(ctx)
+        ServerService.reconcile(ctx)
+    }
+
+    /** Records a member's heartbeat: when it last arrived and which modules it runs. */
+    fun onHeartbeat(fromId: String, running: Set<String>) {
+        beats[fromId] = System.currentTimeMillis()
+        ownerRunning[fromId] = running
+    }
+
     /** A member's name for its id, for log lines; the id itself when the member is unknown. */
     fun ownerName(ownerId: String): String =
         Cluster.instance?.state?.peers()?.firstOrNull { it.id == ownerId }?.name ?: ownerId
@@ -202,11 +284,15 @@ object Sync {
             val owner = registry.owner(m)
             owner == null || owner == self || sourceOf(ctx, m) != null
         }
+        // A folder is read-write while this phone runs the module on it: as its owner, or as a
+        // failover replica whose owner is gone (SyncCore.failoverRun). Everything else stays
+        // receive-only, so a standby copy can never push into the owner's data.
+        val failover = failoverDesired(ctx)
         for (m in replicated) {
             // The dataset role follows what the user picked in the storage dialog: the stored
             // standby source, or the registry owner when there is none (Sync.sourceOf).
             val owner = sourceOf(ctx, m)
-            val isOwner = self.isEmpty() || owner == null || owner == self
+            val isOwner = self.isEmpty() || owner == null || owner == self || m in failover
             // A replica's folder is its read-only copy in appdata/cluster-<owner-id>/; the owner's
             // own data stays at appdata/<id>. Roles change never move data between the two.
             val dir = when {
