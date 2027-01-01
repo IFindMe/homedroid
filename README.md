@@ -236,7 +236,7 @@ On Tailscale's own server, an app's HTTPS address can also be set to **Service**
 | Pi-hole | Network-wide ad and tracker blocking, your own DNS server | UI 8082, DNS 53 (root) / 1053 |
 | WireGuard (wg-easy) | Self-hosted WireGuard VPN server with a web interface; new clients are DNS-only by default | UI 8097, VPN UDP 51820 |
 | Eclipse Mosquitto | Password-protected MQTT broker for Home Assistant and other smart home devices | 18830 |
-| Cluster | Paired phones, service management and file/app moves over mutual TLS | 8801 |
+| Cluster | Paired phones, service management and file/app copies over mutual TLS | 8801 |
 | Sync engine | Hidden Syncthing replicating selected modules between paired phones ([guide](docs/guides/sync.md)) | sync 22001, discovery 21028, API 127.0.0.1:8385 |
 | MCP server | Assistant tools, separate token, off by default | 8800, `/mcp` |
 | Mail (Stalwart) | SMTP, IMAP and JMAP for your own domain; web admin | 2525, 2587, 4650, 9930, 8825 |

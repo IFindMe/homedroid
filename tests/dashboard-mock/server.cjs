@@ -115,9 +115,16 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
     return `https://${m[1].toLowerCase()}${m[2] ? ':' + m[2] : ''}${m[3].replace(/\/+$/, '')}`;
   }
   function moduleAction(p, id, action, b) {
-    if (action === 'move') {
-      const source = phoneById(b.from), from = need(source.apps.find(a => a.def.id === id && a.installed)), to = need(p.apps.find(a => a.def.id === id));
-      return job(p, `Moving ${to.def.name}`, () => { to.installed = to.enabled = true; from.enabled = false; if (b.removeSource) from.installed = false; });
+    if (action === 'copy') {
+      // As ServerService.runCopyApp: the picked parts travel and the module installs on the
+      // target; the source phone is never touched — stopping or removing it stays manual.
+      const data = b.data !== false, image = b.image !== false;
+      const hasImages = Object.keys(p.apps.find(a => a.def.id === id)?.def.images || {}).length > 0;
+      if (!data && !(image && hasImages)) fail(400, "Choose what to copy: the app's data or its container image");
+      const source = phoneById(b.from);
+      need(source.apps.find(a => a.def.id === id && a.installed));
+      const to = need(p.apps.find(a => a.def.id === id));
+      return job(p, `Copying ${to.def.name}`, () => { to.installed = to.enabled = true; });
     }
     const core = F.CORE.find(c => c.id === id);
     if (core) {

@@ -203,7 +203,7 @@ class Dashboard(private val ctx: Context) {
             r.method == "POST" && seg == listOf("modules", "minecraft", "plugin", "delete") -> minecraftPluginDelete(r)
             r.method == "GET" && seg.size == 3 && seg[0] == "modules" && seg[2] == "storage" -> moduleStorage(seg[1], r)
             r.method == "POST" && seg.size == 3 && seg[0] == "modules" && seg[2] == "storage" -> moduleStorage(seg[1], r)
-            r.method == "POST" && seg.size == 3 && seg[0] == "modules" && seg[2] == "move" -> startMove(seg[1], r)
+            r.method == "POST" && seg.size == 3 && seg[0] == "modules" && seg[2] == "copy" -> startCopy(seg[1], r)
             r.method == "POST" && seg.size == 3 && seg[0] == "modules" -> moduleAction(seg[1], seg[2], r)
             r.method == "GET" && seg.size == 3 && seg[0] == "services" && seg[2] == "logs" -> logs(seg[1])
             r.method == "POST" && seg.size == 3 && seg[0] == "services" && seg[2] == "restart" -> restart(seg[1])
@@ -394,6 +394,9 @@ class Dashboard(private val ctx: Context) {
                 .put("storageLabel", a.storageLabel ?: JSONObject.NULL)
                 .put("storageDir", cfg.storageDir(a) ?: JSONObject.NULL)
                 .put("sharedWith", jsonArray(apps.sharing(a).map { it.name }))
+                // The Cluster page's copy dialog offers the container image as an option only for
+                // image-based modules; an apk module has no image to copy.
+                .put("hasImages", a.images.isNotEmpty())
                 .put("startAfterCatalog", jsonArray(a.after))
                 .put("startAfterUser", jsonArray(cfg.startAfter(a.id)))
                 .put("setupNotice", SetupNoticeCore.visible(a.setupNotice, installed, apps.dataDir(a)))
@@ -903,21 +906,32 @@ class Dashboard(private val ctx: Context) {
                 .put("arch", Oci.archFor(paths.libDir))
                 .put("sharedWith", jsonArray(apps.sharing(app).map { it.name })))
         }
-        if (!cfg.isDisabled(app.id) || app.serviceNames.any { daemon(it) != null }) {
+        // A data archive of a running module is mid-write (a live SQLite file, say); the copy
+        // refuses it and the user turns the module off on the source themselves first. The image
+        // archive is static on disk while the module runs, so it may stream at any time.
+        if (r.query["images"] != "1" && (!cfg.isDisabled(app.id) || app.serviceNames.any { daemon(it) != null })) {
             return Response.error(409, "Turn ${app.name} off on ${cluster.name} first")
         }
         return Response(200, ByteArray(0), "application/octet-stream", stream = { AppArchive.write(roots, it) })
     }
 
     /** Takes over app [id] from another phone; runs as a job on this phone. */
-    private fun startMove(id: String, r: Request): Response {
+    private fun startCopy(id: String, r: Request): Response {
         val body = r.json()
-        val from = cluster.state.peer(body.optString("from")) ?: return Response.error(404, "Pick a phone in the cluster to move it from")
+        val from = cluster.state.peer(body.optString("from")) ?: return Response.error(404, "Pick a phone in the cluster to copy it from")
         if (Jobs.running) return Response.error(409, "Another job is running on ${cluster.name}; wait for it to finish")
         val app = apps.catalog.firstOrNull { it.id == id } ?: return Response.error(404, "no module $id")
         val arch = Oci.archFor(paths.libDir)
         if (app.arches.isNotEmpty() && arch !in app.arches) return Response.error(409, "${app.name} isn't available for ${cluster.name}'s CPU ($arch)")
-        ServerService.move(ctx, id, from.id, body.optBoolean("library"), body.optBoolean("removeSource"))
+        // The copy dialog's standard options: the data and the container image are what travels;
+        // at least one of them has to be picked or there is nothing to copy. The old phone is
+        // never touched — stopping or removing it there is the user's own step.
+        val data = body.optBoolean("data", true)
+        val image = body.optBoolean("image", true)
+        if (!data && !(image && app.images.isNotEmpty())) {
+            return Response.error(400, "Choose what to copy: the app's data or its container image")
+        }
+        ServerService.copy(ctx, id, from.id, body.optBoolean("library"), data, image)
         return Response.ok()
     }
 
